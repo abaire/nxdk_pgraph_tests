@@ -900,6 +900,10 @@ void AntialiasingTests::TestComposite(const char *name, TestHost::AntiAliasingSe
   host_.DisableTextureStages();
   host_.SetupTextureStages();
 
+  Pushbuffer::Begin();
+  Pushbuffer::Push(NV097_SET_SMOOTHING_CONTROL, 0xFFFF0001);
+  Pushbuffer::End();
+
   pb_print("%s\n", name);
   pb_printat(3, 4, "Source %ux%u", source_backing_width, source_backing_height);
   pb_printat(3, 33, "Composite %ux%u SZ", kCompositeTargetSize, kCompositeTargetSize);
