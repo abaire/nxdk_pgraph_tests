@@ -690,8 +690,8 @@ void AntialiasingTests::TestComposite(const char *name, TestHost::AntiAliasingSe
     Pushbuffer::Begin();
     Pushbuffer::Push(NV097_SET_SURFACE_PITCH,
                      SET_MASK(NV097_SET_SURFACE_PITCH_COLOR, pitch) | SET_MASK(NV097_SET_SURFACE_PITCH_ZETA, pitch));
-    Pushbuffer::Push(NV097_SET_SMOOTHING_CONTROL, 0xFFFF0001);
     Pushbuffer::End();
+    host_.SetSmoothingControl(true);
 
     host_.SetFinalCombiner0Just(TestHost::SRC_DIFFUSE);
     host_.SetFinalCombiner1Just(TestHost::SRC_DIFFUSE, true);
@@ -728,9 +728,7 @@ void AntialiasingTests::TestComposite(const char *name, TestHost::AntiAliasingSe
     host_.SetVertex(16.f, kSourceHeightF - 48.f, 0.1f, 1.0f);
     host_.End();
 
-    Pushbuffer::Begin();
-    Pushbuffer::Push(NV097_SET_SMOOTHING_CONTROL, 0xFFFF0000);
-    Pushbuffer::End();
+    host_.SetSmoothingControl(false);
 
     host_.RenderToSurfaceEnd();
   }
@@ -900,9 +898,7 @@ void AntialiasingTests::TestComposite(const char *name, TestHost::AntiAliasingSe
   host_.DisableTextureStages();
   host_.SetupTextureStages();
 
-  Pushbuffer::Begin();
-  Pushbuffer::Push(NV097_SET_SMOOTHING_CONTROL, 0xFFFF0001);
-  Pushbuffer::End();
+  host_.SetSmoothingControl(true);
 
   pb_print("%s\n", name);
   pb_printat(3, 4, "Source %ux%u", source_backing_width, source_backing_height);
