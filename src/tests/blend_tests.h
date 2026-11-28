@@ -76,6 +76,9 @@ class BlendTests : public TestSuite {
   //! Unlike TestDetailed, this composits multiple subtests with every possible DFACTOR in one image.
   void TestSpot(const std::string &name, uint32_t blend_function, uint32_t src_factor);
 
+  //! Tests the per-channel result of a signed blend equation with ONE/ONE factors.
+  void TestSigned(const char *name, uint32_t blend_equation, const char *equation_name);
+
   //! Renders a series of concentric squares in green, red, blue, and white with their alpha channels blended.
   void DrawAlphaStack(uint32_t blend_function, uint32_t src_factor, uint32_t dst_factor, float left = 0.f,
                       float top = 0.f, float quad_size = 256.f, float increment = 24.f);

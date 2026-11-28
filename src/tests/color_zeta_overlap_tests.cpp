@@ -29,6 +29,8 @@ static constexpr char kZetaOntoColorRebindTestName[] = "ZetaOntoColorRebind";
 static constexpr char kColorOntoZetaRebindTestName[] = "ColorOntoZetaRebind";
 static constexpr char kColorMaskedZetaOntoColorTestName[] = "ColorMaskedZetaOntoColor";
 static constexpr char kReadOnlyZetaOntoColorTestName[] = "ReadOnlyZetaOntoColor";
+static constexpr char kColorWriteIntoStencilTestName[] = "ColorWriteIntoStencil";
+static constexpr char kSignedBlendIntoStencilTestName[] = "SignedBlendIntoStencil";
 
 static constexpr float kLeft = -2.75f;
 static constexpr float kRight = 2.75f;
@@ -114,6 +116,24 @@ static constexpr uint32_t kAllColorChannels =
  *   framebuffer at 2x scale, and the CPU-read values of one pixel from the middle of each half are printed below it.
  *   The depth test reads the shared memory: the left half fails the test and remains black (0x00000000) and the right
  *   half passes and is green (0xFF33FF33).
+ *
+ * @tc ColorWriteIntoStencil
+ *   Uses a 128x128 region (S) that is bound as both an A8R8G8B8 color surface and a Z24S8 zeta surface, and a separate
+ *   128x128 A8R8G8B8 color surface (C) filled with red, both linear and located in texture memory. Each word of S is
+ *   filled by the CPU with stencil 0x80 and minimum depth in the left half or maximum depth in the right half. With
+ *   only blue color writes enabled, depth writes disabled, and depth test LESS, a quad with blue 0x40 covering S is
+ *   drawn at a depth between near and far. The color target is then moved to C without modifying the zeta target and a
+ *   green quad covering C is drawn with stencil test NOTEQUAL 0x80. C is rendered to the framebuffer at 2x scale and
+ *   the CPU-read words of S at the center of each quadrant are printed below it. Blue occupies the stencil byte of
+ *   Z24S8: the right half of S reads 0xFFFFFF40 and is green in C, while the left half reads 0x00000080 and C remains
+ *   red.
+ *
+ * @tc SignedBlendIntoStencil
+ *   Identical to ColorWriteIntoStencil, except that blending is enabled with equation V_FUNC_ADD_SIGNED and factors
+ *   ONE/ONE, and the top half of S is drawn with blue 0xC0 and the bottom half with blue 0x40. The blend adds the
+ *   source as a two's complement byte to the stencil byte: the top right of S reads 0xFFFFFF40 (0x80 - 0x40), the
+ *   bottom right 0xFFFFFFC0 (0x80 + 0x40), and the left half 0x00000080. The right half of C is green and the left half
+ *   remains red.
  */
 ColorZetaOverlapTests::ColorZetaOverlapTests(TestHost& host, std::string output_dir, const Config& config)
     : TestSuite(host, std::move(output_dir), "Color zeta overlap", config) {
@@ -124,6 +144,8 @@ ColorZetaOverlapTests::ColorZetaOverlapTests(TestHost& host, std::string output_
   tests_[kColorOntoZetaRebindTestName] = [this]() { TestZetaRebindAfterColorMove(true); };
   tests_[kColorMaskedZetaOntoColorTestName] = [this]() { TestColorMaskedZetaOntoColor(); };
   tests_[kReadOnlyZetaOntoColorTestName] = [this]() { TestReadOnlyZetaOntoColor(); };
+  tests_[kColorWriteIntoStencilTestName] = [this]() { TestColorWriteIntoStencil(false); };
+  tests_[kSignedBlendIntoStencilTestName] = [this]() { TestColorWriteIntoStencil(true); };
 
   for (auto swizzle : {false, true}) {
     std::string suffix = swizzle ? "_sz" : "_l";
@@ -466,6 +488,109 @@ void ColorZetaOverlapTests::TestReadOnlyZetaOntoColor() {
   pb_draw_text_screen();
 
   FinishDraw(kReadOnlyZetaOntoColorTestName);
+}
+
+void ColorZetaOverlapTests::TestColorWriteIntoStencil(bool signed_blend) {
+  static constexpr uint32_t kSurfaceSize = 128;
+  static constexpr float kSurfaceSizeF = static_cast<float>(kSurfaceSize);
+  static constexpr uint32_t kStencilValue = 0x80;
+  static constexpr uint32_t kNearZetaValue = 0x00000000 | kStencilValue;
+  static constexpr uint32_t kFarZetaValue = 0xFFFFFF00 | kStencilValue;
+  static constexpr uint32_t kBackdropColor = 0xFFAA3333;
+  static constexpr uint32_t kStencilPassColor = 0xFF33FF33;
+  static constexpr float kMidZ = 0.f;
+
+  const char* test_name = signed_blend ? kSignedBlendIntoStencilTestName : kColorWriteIntoStencilTestName;
+
+  host_.PrepareDraw(0xFE242424);
+
+  uint8_t* color_surface = host_.GetTextureMemoryForStage(0);
+  uint8_t* shared_surface = host_.GetTextureMemoryForStage(1);
+
+  auto shared_pixels = reinterpret_cast<uint32_t*>(shared_surface);
+  auto color_pixels = reinterpret_cast<uint32_t*>(color_surface);
+  for (uint32_t y = 0; y < kSurfaceSize; ++y) {
+    for (uint32_t x = 0; x < kSurfaceSize; ++x) {
+      shared_pixels[y * kSurfaceSize + x] = x < kSurfaceSize / 2 ? kNearZetaValue : kFarZetaValue;
+      color_pixels[y * kSurfaceSize + x] = kBackdropColor;
+    }
+  }
+
+  host_.RenderToSurfaceStart(shared_surface, TestHost::SCF_A8R8G8B8, shared_surface, TestHost::SZF_Z24S8, kSurfaceSize,
+                             kSurfaceSize);
+  host_.SetColorMask(NV097_SET_COLOR_MASK_BLUE_WRITE_ENABLE);
+  if (signed_blend) {
+    host_.SetBlend(true, NV097_SET_BLEND_EQUATION_V_FUNC_ADD_SIGNED, NV097_SET_BLEND_FUNC_SFACTOR_V_ONE,
+                   NV097_SET_BLEND_FUNC_DFACTOR_V_ONE);
+  } else {
+    host_.SetBlend(false);
+  }
+
+  Pushbuffer::Begin();
+  Pushbuffer::Push(NV097_SET_STENCIL_TEST_ENABLE, false);
+  Pushbuffer::Push(NV097_SET_DEPTH_TEST_ENABLE, true);
+  Pushbuffer::Push(NV097_SET_DEPTH_MASK, false);
+  Pushbuffer::Push(NV097_SET_DEPTH_FUNC, NV097_SET_DEPTH_FUNC_V_LESS);
+  Pushbuffer::End();
+
+  // SetDiffuse takes 0xAABBGGRR.
+  if (signed_blend) {
+    host_.SetDiffuse(0xFFC00000);
+    host_.DrawScreenQuad(0.f, 0.f, kSurfaceSizeF, kSurfaceSizeF * 0.5f, kMidZ);
+    host_.SetDiffuse(0xFF400000);
+    host_.DrawScreenQuad(0.f, kSurfaceSizeF * 0.5f, kSurfaceSizeF, kSurfaceSizeF, kMidZ);
+  } else {
+    host_.SetDiffuse(0xFF400000);
+    host_.DrawScreenQuad(0.f, 0.f, kSurfaceSizeF, kSurfaceSizeF, kMidZ);
+  }
+
+  host_.SetBlend(false);
+  host_.SetColorMask();
+  Pushbuffer::Begin();
+  Pushbuffer::Push(NV097_SET_SURFACE_COLOR_OFFSET, VRAM_ADDR(color_surface));
+  Pushbuffer::Push(NV097_SET_DEPTH_TEST_ENABLE, false);
+  Pushbuffer::Push(NV097_SET_STENCIL_TEST_ENABLE, true);
+  Pushbuffer::Push(NV097_SET_STENCIL_FUNC, NV097_SET_STENCIL_FUNC_V_NOTEQUAL);
+  Pushbuffer::Push(NV097_SET_STENCIL_FUNC_REF, kStencilValue);
+  Pushbuffer::Push(NV097_SET_STENCIL_FUNC_MASK, 0xFF);
+  Pushbuffer::Push(NV097_SET_STENCIL_OP_FAIL, NV097_SET_STENCIL_OP_V_KEEP);
+  Pushbuffer::Push(NV097_SET_STENCIL_OP_ZFAIL, NV097_SET_STENCIL_OP_V_KEEP);
+  Pushbuffer::Push(NV097_SET_STENCIL_OP_ZPASS, NV097_SET_STENCIL_OP_V_KEEP);
+  Pushbuffer::End();
+
+  host_.SetDiffuse(kStencilPassColor);
+  host_.DrawScreenQuad(0.f, 0.f, kSurfaceSizeF, kSurfaceSizeF, kMidZ);
+
+  Pushbuffer::Begin();
+  Pushbuffer::Push(NV097_SET_STENCIL_TEST_ENABLE, false);
+  Pushbuffer::Push(NV097_SET_DEPTH_TEST_ENABLE, true);
+  Pushbuffer::Push(NV097_SET_DEPTH_MASK, true);
+  Pushbuffer::Push(NV097_SET_DEPTH_FUNC, NV097_SET_DEPTH_FUNC_V_ALWAYS);
+  Pushbuffer::End();
+
+  host_.RenderToSurfaceEnd();
+
+  host_.PBKitBusyWait();
+  auto shared = reinterpret_cast<volatile uint32_t*>(shared_surface);
+  const uint32_t top_row = (kSurfaceSize / 4) * kSurfaceSize;
+  const uint32_t bottom_row = ((kSurfaceSize * 3) / 4) * kSurfaceSize;
+  const uint32_t left_col = kSurfaceSize / 4;
+  const uint32_t right_col = (kSurfaceSize * 3) / 4;
+  const uint32_t top_left = shared[top_row + left_col];
+  const uint32_t top_right = shared[top_row + right_col];
+  const uint32_t bottom_left = shared[bottom_row + left_col];
+  const uint32_t bottom_right = shared[bottom_row + right_col];
+
+  DrawOverlapSurfaceToFramebuffer(color_surface);
+
+  pb_printat(0, 0, "%s", test_name);
+  pb_printat(1, 0, "Color writes blue into shared Z24S8 stencil");
+  pb_printat(2, 0, signed_blend ? "ADD_SIGNED 0xC0 top, 0x40 bottom" : "Blue 0x40, no blend");
+  pb_printat(14, 10, "Shared TL 0x%08X  TR 0x%08X", top_left, top_right);
+  pb_printat(15, 10, "Shared BL 0x%08X  BR 0x%08X", bottom_left, bottom_right);
+  pb_draw_text_screen();
+
+  FinishDraw(test_name);
 }
 
 void ColorZetaOverlapTests::DrawOverlapSurfaceToFramebuffer(uint8_t* surface) {

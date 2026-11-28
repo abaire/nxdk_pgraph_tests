@@ -14,7 +14,7 @@ class VertexBuffer;
 
 using namespace PBKitPlusPlus;
 
-// Tests two-sided lighting.
+//! Tests two-sided lighting.
 class LightingTwoSidedTests : public TestSuite {
  public:
   LightingTwoSidedTests(TestHost& host, std::string output_dir, const Config& config);
@@ -24,6 +24,7 @@ class LightingTwoSidedTests : public TestSuite {
 
  private:
   void Test();
+  void TestVertexShader();
 
  private:
   std::shared_ptr<VertexBuffer> vertex_buffer_;

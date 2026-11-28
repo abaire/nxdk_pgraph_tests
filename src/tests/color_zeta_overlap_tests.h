@@ -26,6 +26,7 @@ class ColorZetaOverlapTests : public TestSuite {
   void TestZetaRebindAfterColorMove(bool color_onto_zeta);
   void TestColorMaskedZetaOntoColor();
   void TestReadOnlyZetaOntoColor();
+  void TestColorWriteIntoStencil(bool signed_blend);
 
   //! Renders the given 128x128 linear A8R8G8B8 surface to the center of the framebuffer at 2x scale.
   void DrawOverlapSurfaceToFramebuffer(uint8_t* surface);

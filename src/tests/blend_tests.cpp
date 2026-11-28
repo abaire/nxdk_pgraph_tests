@@ -69,11 +69,499 @@ static constexpr uint32_t kColorSwatchSize = kTextureSize / 4;
 static constexpr uint32_t kColorSwatchTextureHeight = kColorSwatchSize * 4;
 static constexpr uint32_t kColorSwatchTexturePitch = kColorSwatchSize * 4;
 
+static constexpr char kSignedAddTestName[] = "SignedAdd";
+static constexpr char kSignedReverseSubtractTestName[] = "SignedReverseSubtract";
+
 /**
  * Initializes the test suite and creates test cases.
+ *
+ * Each #spot_<sfactor>_<equation> test renders 15 cells into a 512x512 A8R8G8B8 surface that is pre-filled with an
+ * 8 pixel checkerboard of 0x33333333 and 0xFF000000, then composites that surface with SRC_ALPHA/ONE_MINUS_SRC_ALPHA
+ * over a checkerboard background. The cells are laid out in rows of five, one per destination factor in the order
+ * ZERO, ONE, SRC_COLOR, ONE_MINUS_SRC_COLOR, SRC_ALPHA, ONE_MINUS_SRC_ALPHA, DST_ALPHA, ONE_MINUS_DST_ALPHA,
+ * DST_COLOR, ONE_MINUS_DST_COLOR, SRC_ALPHA_SATURATE, CONSTANT_COLOR, ONE_MINUS_CONSTANT_COLOR, CONSTANT_ALPHA,
+ * ONE_MINUS_CONSTANT_ALPHA. The blend constant color is 0x55555555. Each cell contains a column of green, red, blue
+ * and white swatches with alpha 0xDD whose color channels are blended and alpha is written unblended, a column of
+ * white, blue, red and green swatches with alpha 0xDD whose color and alpha are both blended, and a stack of
+ * concentric green, red, blue and white squares with alphas 0x7F, 0xFF, 0x80 and 0x00 whose colors are written
+ * unblended and alpha is blended.
+ *
+ * The <sfactor>_<equation>_<dfactor> tests are interactive only. Each renders the same three groups as one cell of
+ * the corresponding #spot test, enlarged, over a 16 pixel checkerboard, and produces the same per-channel results.
+ *
+ * @tc #spot_0_ADD
+ *   Renders one cell per destination factor with source factor ZERO and blend equation V_FUNC_ADD. Each channel is
+ *   source * sfactor + destination * dfactor, saturated at 0xFF.
+ *
+ * @tc #spot_1_ADD
+ *   Renders one cell per destination factor with source factor ONE and blend equation V_FUNC_ADD. Each channel is
+ *   source * sfactor + destination * dfactor, saturated at 0xFF.
+ *
+ * @tc #spot_srcRGB_ADD
+ *   Renders one cell per destination factor with source factor SRC_COLOR and blend equation V_FUNC_ADD. Each channel is
+ *   source * sfactor + destination * dfactor, saturated at 0xFF.
+ *
+ * @tc #spot_1-srcRGB_ADD
+ *   Renders one cell per destination factor with source factor ONE_MINUS_SRC_COLOR and blend equation V_FUNC_ADD. Each
+ *   channel is source * sfactor + destination * dfactor, saturated at 0xFF.
+ *
+ * @tc #spot_srcA_ADD
+ *   Renders one cell per destination factor with source factor SRC_ALPHA and blend equation V_FUNC_ADD. Each channel is
+ *   source * sfactor + destination * dfactor, saturated at 0xFF.
+ *
+ * @tc #spot_1-srcA_ADD
+ *   Renders one cell per destination factor with source factor ONE_MINUS_SRC_ALPHA and blend equation V_FUNC_ADD. Each
+ *   channel is source * sfactor + destination * dfactor, saturated at 0xFF.
+ *
+ * @tc #spot_dstA_ADD
+ *   Renders one cell per destination factor with source factor DST_ALPHA and blend equation V_FUNC_ADD. Each channel is
+ *   source * sfactor + destination * dfactor, saturated at 0xFF.
+ *
+ * @tc #spot_1-dstA_ADD
+ *   Renders one cell per destination factor with source factor ONE_MINUS_DST_ALPHA and blend equation V_FUNC_ADD. Each
+ *   channel is source * sfactor + destination * dfactor, saturated at 0xFF.
+ *
+ * @tc #spot_dstRGB_ADD
+ *   Renders one cell per destination factor with source factor DST_COLOR and blend equation V_FUNC_ADD. Each channel is
+ *   source * sfactor + destination * dfactor, saturated at 0xFF.
+ *
+ * @tc #spot_1-dstRGB_ADD
+ *   Renders one cell per destination factor with source factor ONE_MINUS_DST_COLOR and blend equation V_FUNC_ADD. Each
+ *   channel is source * sfactor + destination * dfactor, saturated at 0xFF.
+ *
+ * @tc #spot_srcAsat_ADD
+ *   Renders one cell per destination factor with source factor SRC_ALPHA_SATURATE and blend equation V_FUNC_ADD. Each
+ *   channel is source * sfactor + destination * dfactor, saturated at 0xFF.
+ *
+ * @tc #spot_cRGB_ADD
+ *   Renders one cell per destination factor with source factor CONSTANT_COLOR and blend equation V_FUNC_ADD. Each
+ *   channel is source * sfactor + destination * dfactor, saturated at 0xFF.
+ *
+ * @tc #spot_1-cRGB_ADD
+ *   Renders one cell per destination factor with source factor ONE_MINUS_CONSTANT_COLOR and blend equation V_FUNC_ADD.
+ *   Each channel is source * sfactor + destination * dfactor, saturated at 0xFF.
+ *
+ * @tc #spot_cA_ADD
+ *   Renders one cell per destination factor with source factor CONSTANT_ALPHA and blend equation V_FUNC_ADD. Each
+ *   channel is source * sfactor + destination * dfactor, saturated at 0xFF.
+ *
+ * @tc #spot_1-cA_ADD
+ *   Renders one cell per destination factor with source factor ONE_MINUS_CONSTANT_ALPHA and blend equation V_FUNC_ADD.
+ *   Each channel is source * sfactor + destination * dfactor, saturated at 0xFF.
+ *
+ * @tc #spot_0_SUB
+ *   Renders one cell per destination factor with source factor ZERO and blend equation V_FUNC_SUBTRACT. Each channel is
+ *   source * sfactor - destination * dfactor, clamped at 0x00.
+ *
+ * @tc #spot_1_SUB
+ *   Renders one cell per destination factor with source factor ONE and blend equation V_FUNC_SUBTRACT. Each channel is
+ *   source * sfactor - destination * dfactor, clamped at 0x00.
+ *
+ * @tc #spot_srcRGB_SUB
+ *   Renders one cell per destination factor with source factor SRC_COLOR and blend equation V_FUNC_SUBTRACT. Each
+ *   channel is source * sfactor - destination * dfactor, clamped at 0x00.
+ *
+ * @tc #spot_1-srcRGB_SUB
+ *   Renders one cell per destination factor with source factor ONE_MINUS_SRC_COLOR and blend equation V_FUNC_SUBTRACT.
+ *   Each channel is source * sfactor - destination * dfactor, clamped at 0x00.
+ *
+ * @tc #spot_srcA_SUB
+ *   Renders one cell per destination factor with source factor SRC_ALPHA and blend equation V_FUNC_SUBTRACT. Each
+ *   channel is source * sfactor - destination * dfactor, clamped at 0x00.
+ *
+ * @tc #spot_1-srcA_SUB
+ *   Renders one cell per destination factor with source factor ONE_MINUS_SRC_ALPHA and blend equation V_FUNC_SUBTRACT.
+ *   Each channel is source * sfactor - destination * dfactor, clamped at 0x00.
+ *
+ * @tc #spot_dstA_SUB
+ *   Renders one cell per destination factor with source factor DST_ALPHA and blend equation V_FUNC_SUBTRACT. Each
+ *   channel is source * sfactor - destination * dfactor, clamped at 0x00.
+ *
+ * @tc #spot_1-dstA_SUB
+ *   Renders one cell per destination factor with source factor ONE_MINUS_DST_ALPHA and blend equation V_FUNC_SUBTRACT.
+ *   Each channel is source * sfactor - destination * dfactor, clamped at 0x00.
+ *
+ * @tc #spot_dstRGB_SUB
+ *   Renders one cell per destination factor with source factor DST_COLOR and blend equation V_FUNC_SUBTRACT. Each
+ *   channel is source * sfactor - destination * dfactor, clamped at 0x00.
+ *
+ * @tc #spot_1-dstRGB_SUB
+ *   Renders one cell per destination factor with source factor ONE_MINUS_DST_COLOR and blend equation V_FUNC_SUBTRACT.
+ *   Each channel is source * sfactor - destination * dfactor, clamped at 0x00.
+ *
+ * @tc #spot_srcAsat_SUB
+ *   Renders one cell per destination factor with source factor SRC_ALPHA_SATURATE and blend equation V_FUNC_SUBTRACT.
+ *   Each channel is source * sfactor - destination * dfactor, clamped at 0x00.
+ *
+ * @tc #spot_cRGB_SUB
+ *   Renders one cell per destination factor with source factor CONSTANT_COLOR and blend equation V_FUNC_SUBTRACT. Each
+ *   channel is source * sfactor - destination * dfactor, clamped at 0x00.
+ *
+ * @tc #spot_1-cRGB_SUB
+ *   Renders one cell per destination factor with source factor ONE_MINUS_CONSTANT_COLOR and blend equation
+ *   V_FUNC_SUBTRACT. Each channel is source * sfactor - destination * dfactor, clamped at 0x00.
+ *
+ * @tc #spot_cA_SUB
+ *   Renders one cell per destination factor with source factor CONSTANT_ALPHA and blend equation V_FUNC_SUBTRACT. Each
+ *   channel is source * sfactor - destination * dfactor, clamped at 0x00.
+ *
+ * @tc #spot_1-cA_SUB
+ *   Renders one cell per destination factor with source factor ONE_MINUS_CONSTANT_ALPHA and blend equation
+ *   V_FUNC_SUBTRACT. Each channel is source * sfactor - destination * dfactor, clamped at 0x00.
+ *
+ * @tc #spot_0_REVSUB
+ *   Renders one cell per destination factor with source factor ZERO and blend equation V_FUNC_REVERSE_SUBTRACT. Each
+ *   channel is destination * dfactor - source * sfactor, clamped at 0x00.
+ *
+ * @tc #spot_1_REVSUB
+ *   Renders one cell per destination factor with source factor ONE and blend equation V_FUNC_REVERSE_SUBTRACT. Each
+ *   channel is destination * dfactor - source * sfactor, clamped at 0x00.
+ *
+ * @tc #spot_srcRGB_REVSUB
+ *   Renders one cell per destination factor with source factor SRC_COLOR and blend equation V_FUNC_REVERSE_SUBTRACT.
+ *   Each channel is destination * dfactor - source * sfactor, clamped at 0x00.
+ *
+ * @tc #spot_1-srcRGB_REVSUB
+ *   Renders one cell per destination factor with source factor ONE_MINUS_SRC_COLOR and blend equation
+ *   V_FUNC_REVERSE_SUBTRACT. Each channel is destination * dfactor - source * sfactor, clamped at 0x00.
+ *
+ * @tc #spot_srcA_REVSUB
+ *   Renders one cell per destination factor with source factor SRC_ALPHA and blend equation V_FUNC_REVERSE_SUBTRACT.
+ *   Each channel is destination * dfactor - source * sfactor, clamped at 0x00.
+ *
+ * @tc #spot_1-srcA_REVSUB
+ *   Renders one cell per destination factor with source factor ONE_MINUS_SRC_ALPHA and blend equation
+ *   V_FUNC_REVERSE_SUBTRACT. Each channel is destination * dfactor - source * sfactor, clamped at 0x00.
+ *
+ * @tc #spot_dstA_REVSUB
+ *   Renders one cell per destination factor with source factor DST_ALPHA and blend equation V_FUNC_REVERSE_SUBTRACT.
+ *   Each channel is destination * dfactor - source * sfactor, clamped at 0x00.
+ *
+ * @tc #spot_1-dstA_REVSUB
+ *   Renders one cell per destination factor with source factor ONE_MINUS_DST_ALPHA and blend equation
+ *   V_FUNC_REVERSE_SUBTRACT. Each channel is destination * dfactor - source * sfactor, clamped at 0x00.
+ *
+ * @tc #spot_dstRGB_REVSUB
+ *   Renders one cell per destination factor with source factor DST_COLOR and blend equation V_FUNC_REVERSE_SUBTRACT.
+ *   Each channel is destination * dfactor - source * sfactor, clamped at 0x00.
+ *
+ * @tc #spot_1-dstRGB_REVSUB
+ *   Renders one cell per destination factor with source factor ONE_MINUS_DST_COLOR and blend equation
+ *   V_FUNC_REVERSE_SUBTRACT. Each channel is destination * dfactor - source * sfactor, clamped at 0x00.
+ *
+ * @tc #spot_srcAsat_REVSUB
+ *   Renders one cell per destination factor with source factor SRC_ALPHA_SATURATE and blend equation
+ *   V_FUNC_REVERSE_SUBTRACT. Each channel is destination * dfactor - source * sfactor, clamped at 0x00.
+ *
+ * @tc #spot_cRGB_REVSUB
+ *   Renders one cell per destination factor with source factor CONSTANT_COLOR and blend equation
+ *   V_FUNC_REVERSE_SUBTRACT. Each channel is destination * dfactor - source * sfactor, clamped at 0x00.
+ *
+ * @tc #spot_1-cRGB_REVSUB
+ *   Renders one cell per destination factor with source factor ONE_MINUS_CONSTANT_COLOR and blend equation
+ *   V_FUNC_REVERSE_SUBTRACT. Each channel is destination * dfactor - source * sfactor, clamped at 0x00.
+ *
+ * @tc #spot_cA_REVSUB
+ *   Renders one cell per destination factor with source factor CONSTANT_ALPHA and blend equation
+ *   V_FUNC_REVERSE_SUBTRACT. Each channel is destination * dfactor - source * sfactor, clamped at 0x00.
+ *
+ * @tc #spot_1-cA_REVSUB
+ *   Renders one cell per destination factor with source factor ONE_MINUS_CONSTANT_ALPHA and blend equation
+ *   V_FUNC_REVERSE_SUBTRACT. Each channel is destination * dfactor - source * sfactor, clamped at 0x00.
+ *
+ * @tc #spot_0_MIN
+ *   Renders one cell per destination factor with source factor ZERO and blend equation V_MIN. The blend factors have no
+ *   effect, so every cell is identical. Each channel is the minimum of source and destination.
+ *
+ * @tc #spot_1_MIN
+ *   Renders one cell per destination factor with source factor ONE and blend equation V_MIN. The blend factors have no
+ *   effect, so every cell is identical. Each channel is the minimum of source and destination.
+ *
+ * @tc #spot_srcRGB_MIN
+ *   Renders one cell per destination factor with source factor SRC_COLOR and blend equation V_MIN. The blend factors
+ *   have no effect, so every cell is identical. Each channel is the minimum of source and destination.
+ *
+ * @tc #spot_1-srcRGB_MIN
+ *   Renders one cell per destination factor with source factor ONE_MINUS_SRC_COLOR and blend equation V_MIN. The blend
+ *   factors have no effect, so every cell is identical. Each channel is the minimum of source and destination.
+ *
+ * @tc #spot_srcA_MIN
+ *   Renders one cell per destination factor with source factor SRC_ALPHA and blend equation V_MIN. The blend factors
+ *   have no effect, so every cell is identical. Each channel is the minimum of source and destination.
+ *
+ * @tc #spot_1-srcA_MIN
+ *   Renders one cell per destination factor with source factor ONE_MINUS_SRC_ALPHA and blend equation V_MIN. The blend
+ *   factors have no effect, so every cell is identical. Each channel is the minimum of source and destination.
+ *
+ * @tc #spot_dstA_MIN
+ *   Renders one cell per destination factor with source factor DST_ALPHA and blend equation V_MIN. The blend factors
+ *   have no effect, so every cell is identical. Each channel is the minimum of source and destination.
+ *
+ * @tc #spot_1-dstA_MIN
+ *   Renders one cell per destination factor with source factor ONE_MINUS_DST_ALPHA and blend equation V_MIN. The blend
+ *   factors have no effect, so every cell is identical. Each channel is the minimum of source and destination.
+ *
+ * @tc #spot_dstRGB_MIN
+ *   Renders one cell per destination factor with source factor DST_COLOR and blend equation V_MIN. The blend factors
+ *   have no effect, so every cell is identical. Each channel is the minimum of source and destination.
+ *
+ * @tc #spot_1-dstRGB_MIN
+ *   Renders one cell per destination factor with source factor ONE_MINUS_DST_COLOR and blend equation V_MIN. The blend
+ *   factors have no effect, so every cell is identical. Each channel is the minimum of source and destination.
+ *
+ * @tc #spot_srcAsat_MIN
+ *   Renders one cell per destination factor with source factor SRC_ALPHA_SATURATE and blend equation V_MIN. The blend
+ *   factors have no effect, so every cell is identical. Each channel is the minimum of source and destination.
+ *
+ * @tc #spot_cRGB_MIN
+ *   Renders one cell per destination factor with source factor CONSTANT_COLOR and blend equation V_MIN. The blend
+ *   factors have no effect, so every cell is identical. Each channel is the minimum of source and destination.
+ *
+ * @tc #spot_1-cRGB_MIN
+ *   Renders one cell per destination factor with source factor ONE_MINUS_CONSTANT_COLOR and blend equation V_MIN. The
+ *   blend factors have no effect, so every cell is identical. Each channel is the minimum of source and destination.
+ *
+ * @tc #spot_cA_MIN
+ *   Renders one cell per destination factor with source factor CONSTANT_ALPHA and blend equation V_MIN. The blend
+ *   factors have no effect, so every cell is identical. Each channel is the minimum of source and destination.
+ *
+ * @tc #spot_1-cA_MIN
+ *   Renders one cell per destination factor with source factor ONE_MINUS_CONSTANT_ALPHA and blend equation V_MIN. The
+ *   blend factors have no effect, so every cell is identical. Each channel is the minimum of source and destination.
+ *
+ * @tc #spot_0_MAX
+ *   Renders one cell per destination factor with source factor ZERO and blend equation V_MAX. The blend factors have no
+ *   effect, so every cell is identical. Each channel is the maximum of source and destination.
+ *
+ * @tc #spot_1_MAX
+ *   Renders one cell per destination factor with source factor ONE and blend equation V_MAX. The blend factors have no
+ *   effect, so every cell is identical. Each channel is the maximum of source and destination.
+ *
+ * @tc #spot_srcRGB_MAX
+ *   Renders one cell per destination factor with source factor SRC_COLOR and blend equation V_MAX. The blend factors
+ *   have no effect, so every cell is identical. Each channel is the maximum of source and destination.
+ *
+ * @tc #spot_1-srcRGB_MAX
+ *   Renders one cell per destination factor with source factor ONE_MINUS_SRC_COLOR and blend equation V_MAX. The blend
+ *   factors have no effect, so every cell is identical. Each channel is the maximum of source and destination.
+ *
+ * @tc #spot_srcA_MAX
+ *   Renders one cell per destination factor with source factor SRC_ALPHA and blend equation V_MAX. The blend factors
+ *   have no effect, so every cell is identical. Each channel is the maximum of source and destination.
+ *
+ * @tc #spot_1-srcA_MAX
+ *   Renders one cell per destination factor with source factor ONE_MINUS_SRC_ALPHA and blend equation V_MAX. The blend
+ *   factors have no effect, so every cell is identical. Each channel is the maximum of source and destination.
+ *
+ * @tc #spot_dstA_MAX
+ *   Renders one cell per destination factor with source factor DST_ALPHA and blend equation V_MAX. The blend factors
+ *   have no effect, so every cell is identical. Each channel is the maximum of source and destination.
+ *
+ * @tc #spot_1-dstA_MAX
+ *   Renders one cell per destination factor with source factor ONE_MINUS_DST_ALPHA and blend equation V_MAX. The blend
+ *   factors have no effect, so every cell is identical. Each channel is the maximum of source and destination.
+ *
+ * @tc #spot_dstRGB_MAX
+ *   Renders one cell per destination factor with source factor DST_COLOR and blend equation V_MAX. The blend factors
+ *   have no effect, so every cell is identical. Each channel is the maximum of source and destination.
+ *
+ * @tc #spot_1-dstRGB_MAX
+ *   Renders one cell per destination factor with source factor ONE_MINUS_DST_COLOR and blend equation V_MAX. The blend
+ *   factors have no effect, so every cell is identical. Each channel is the maximum of source and destination.
+ *
+ * @tc #spot_srcAsat_MAX
+ *   Renders one cell per destination factor with source factor SRC_ALPHA_SATURATE and blend equation V_MAX. The blend
+ *   factors have no effect, so every cell is identical. Each channel is the maximum of source and destination.
+ *
+ * @tc #spot_cRGB_MAX
+ *   Renders one cell per destination factor with source factor CONSTANT_COLOR and blend equation V_MAX. The blend
+ *   factors have no effect, so every cell is identical. Each channel is the maximum of source and destination.
+ *
+ * @tc #spot_1-cRGB_MAX
+ *   Renders one cell per destination factor with source factor ONE_MINUS_CONSTANT_COLOR and blend equation V_MAX. The
+ *   blend factors have no effect, so every cell is identical. Each channel is the maximum of source and destination.
+ *
+ * @tc #spot_cA_MAX
+ *   Renders one cell per destination factor with source factor CONSTANT_ALPHA and blend equation V_MAX. The blend
+ *   factors have no effect, so every cell is identical. Each channel is the maximum of source and destination.
+ *
+ * @tc #spot_1-cA_MAX
+ *   Renders one cell per destination factor with source factor ONE_MINUS_CONSTANT_ALPHA and blend equation V_MAX. The
+ *   blend factors have no effect, so every cell is identical. Each channel is the maximum of source and destination.
+ *
+ * @tc #spot_0_SADD
+ *   Renders one cell per destination factor with source factor ZERO and blend equation V_FUNC_ADD_SIGNED. The blend
+ *   factors have no effect, so every cell is identical. Each channel is the destination plus the source interpreted as
+ *   a two's complement byte, saturated to [0x00, 0xFF].
+ *
+ * @tc #spot_1_SADD
+ *   Renders one cell per destination factor with source factor ONE and blend equation V_FUNC_ADD_SIGNED. The blend
+ *   factors have no effect, so every cell is identical. Each channel is the destination plus the source interpreted as
+ *   a two's complement byte, saturated to [0x00, 0xFF].
+ *
+ * @tc #spot_srcRGB_SADD
+ *   Renders one cell per destination factor with source factor SRC_COLOR and blend equation V_FUNC_ADD_SIGNED. The
+ *   blend factors have no effect, so every cell is identical. Each channel is the destination plus the source
+ *   interpreted as a two's complement byte, saturated to [0x00, 0xFF].
+ *
+ * @tc #spot_1-srcRGB_SADD
+ *   Renders one cell per destination factor with source factor ONE_MINUS_SRC_COLOR and blend equation
+ *   V_FUNC_ADD_SIGNED. The blend factors have no effect, so every cell is identical. Each channel is the destination
+ *   plus the source interpreted as a two's complement byte, saturated to [0x00, 0xFF].
+ *
+ * @tc #spot_srcA_SADD
+ *   Renders one cell per destination factor with source factor SRC_ALPHA and blend equation V_FUNC_ADD_SIGNED. The
+ *   blend factors have no effect, so every cell is identical. Each channel is the destination plus the source
+ *   interpreted as a two's complement byte, saturated to [0x00, 0xFF].
+ *
+ * @tc #spot_1-srcA_SADD
+ *   Renders one cell per destination factor with source factor ONE_MINUS_SRC_ALPHA and blend equation
+ *   V_FUNC_ADD_SIGNED. The blend factors have no effect, so every cell is identical. Each channel is the destination
+ *   plus the source interpreted as a two's complement byte, saturated to [0x00, 0xFF].
+ *
+ * @tc #spot_dstA_SADD
+ *   Renders one cell per destination factor with source factor DST_ALPHA and blend equation V_FUNC_ADD_SIGNED. The
+ *   blend factors have no effect, so every cell is identical. Each channel is the destination plus the source
+ *   interpreted as a two's complement byte, saturated to [0x00, 0xFF].
+ *
+ * @tc #spot_1-dstA_SADD
+ *   Renders one cell per destination factor with source factor ONE_MINUS_DST_ALPHA and blend equation
+ *   V_FUNC_ADD_SIGNED. The blend factors have no effect, so every cell is identical. Each channel is the destination
+ *   plus the source interpreted as a two's complement byte, saturated to [0x00, 0xFF].
+ *
+ * @tc #spot_dstRGB_SADD
+ *   Renders one cell per destination factor with source factor DST_COLOR and blend equation V_FUNC_ADD_SIGNED. The
+ *   blend factors have no effect, so every cell is identical. Each channel is the destination plus the source
+ *   interpreted as a two's complement byte, saturated to [0x00, 0xFF].
+ *
+ * @tc #spot_1-dstRGB_SADD
+ *   Renders one cell per destination factor with source factor ONE_MINUS_DST_COLOR and blend equation
+ *   V_FUNC_ADD_SIGNED. The blend factors have no effect, so every cell is identical. Each channel is the destination
+ *   plus the source interpreted as a two's complement byte, saturated to [0x00, 0xFF].
+ *
+ * @tc #spot_srcAsat_SADD
+ *   Renders one cell per destination factor with source factor SRC_ALPHA_SATURATE and blend equation V_FUNC_ADD_SIGNED.
+ *   The blend factors have no effect, so every cell is identical. Each channel is the destination plus the source
+ *   interpreted as a two's complement byte, saturated to [0x00, 0xFF].
+ *
+ * @tc #spot_cRGB_SADD
+ *   Renders one cell per destination factor with source factor CONSTANT_COLOR and blend equation V_FUNC_ADD_SIGNED. The
+ *   blend factors have no effect, so every cell is identical. Each channel is the destination plus the source
+ *   interpreted as a two's complement byte, saturated to [0x00, 0xFF].
+ *
+ * @tc #spot_1-cRGB_SADD
+ *   Renders one cell per destination factor with source factor ONE_MINUS_CONSTANT_COLOR and blend equation
+ *   V_FUNC_ADD_SIGNED. The blend factors have no effect, so every cell is identical. Each channel is the destination
+ *   plus the source interpreted as a two's complement byte, saturated to [0x00, 0xFF].
+ *
+ * @tc #spot_cA_SADD
+ *   Renders one cell per destination factor with source factor CONSTANT_ALPHA and blend equation V_FUNC_ADD_SIGNED. The
+ *   blend factors have no effect, so every cell is identical. Each channel is the destination plus the source
+ *   interpreted as a two's complement byte, saturated to [0x00, 0xFF].
+ *
+ * @tc #spot_1-cA_SADD
+ *   Renders one cell per destination factor with source factor ONE_MINUS_CONSTANT_ALPHA and blend equation
+ *   V_FUNC_ADD_SIGNED. The blend factors have no effect, so every cell is identical. Each channel is the destination
+ *   plus the source interpreted as a two's complement byte, saturated to [0x00, 0xFF].
+ *
+ * @tc #spot_0_SREVSUB
+ *   Renders one cell per destination factor with source factor ZERO and blend equation V_FUNC_REVERSE_SUBTRACT_SIGNED.
+ *   The blend factors have no effect, so every cell is identical. Each channel is the destination minus the source
+ *   interpreted as a two's complement byte, saturated to [0x00, 0xFF].
+ *
+ * @tc #spot_1_SREVSUB
+ *   Renders one cell per destination factor with source factor ONE and blend equation V_FUNC_REVERSE_SUBTRACT_SIGNED.
+ *   The blend factors have no effect, so every cell is identical. Each channel is the destination minus the source
+ *   interpreted as a two's complement byte, saturated to [0x00, 0xFF].
+ *
+ * @tc #spot_srcRGB_SREVSUB
+ *   Renders one cell per destination factor with source factor SRC_COLOR and blend equation
+ *   V_FUNC_REVERSE_SUBTRACT_SIGNED. The blend factors have no effect, so every cell is identical. Each channel is the
+ *   destination minus the source interpreted as a two's complement byte, saturated to [0x00, 0xFF].
+ *
+ * @tc #spot_1-srcRGB_SREVSUB
+ *   Renders one cell per destination factor with source factor ONE_MINUS_SRC_COLOR and blend equation
+ *   V_FUNC_REVERSE_SUBTRACT_SIGNED. The blend factors have no effect, so every cell is identical. Each channel is the
+ *   destination minus the source interpreted as a two's complement byte, saturated to [0x00, 0xFF].
+ *
+ * @tc #spot_srcA_SREVSUB
+ *   Renders one cell per destination factor with source factor SRC_ALPHA and blend equation
+ *   V_FUNC_REVERSE_SUBTRACT_SIGNED. The blend factors have no effect, so every cell is identical. Each channel is the
+ *   destination minus the source interpreted as a two's complement byte, saturated to [0x00, 0xFF].
+ *
+ * @tc #spot_1-srcA_SREVSUB
+ *   Renders one cell per destination factor with source factor ONE_MINUS_SRC_ALPHA and blend equation
+ *   V_FUNC_REVERSE_SUBTRACT_SIGNED. The blend factors have no effect, so every cell is identical. Each channel is the
+ *   destination minus the source interpreted as a two's complement byte, saturated to [0x00, 0xFF].
+ *
+ * @tc #spot_dstA_SREVSUB
+ *   Renders one cell per destination factor with source factor DST_ALPHA and blend equation
+ *   V_FUNC_REVERSE_SUBTRACT_SIGNED. The blend factors have no effect, so every cell is identical. Each channel is the
+ *   destination minus the source interpreted as a two's complement byte, saturated to [0x00, 0xFF].
+ *
+ * @tc #spot_1-dstA_SREVSUB
+ *   Renders one cell per destination factor with source factor ONE_MINUS_DST_ALPHA and blend equation
+ *   V_FUNC_REVERSE_SUBTRACT_SIGNED. The blend factors have no effect, so every cell is identical. Each channel is the
+ *   destination minus the source interpreted as a two's complement byte, saturated to [0x00, 0xFF].
+ *
+ * @tc #spot_dstRGB_SREVSUB
+ *   Renders one cell per destination factor with source factor DST_COLOR and blend equation
+ *   V_FUNC_REVERSE_SUBTRACT_SIGNED. The blend factors have no effect, so every cell is identical. Each channel is the
+ *   destination minus the source interpreted as a two's complement byte, saturated to [0x00, 0xFF].
+ *
+ * @tc #spot_1-dstRGB_SREVSUB
+ *   Renders one cell per destination factor with source factor ONE_MINUS_DST_COLOR and blend equation
+ *   V_FUNC_REVERSE_SUBTRACT_SIGNED. The blend factors have no effect, so every cell is identical. Each channel is the
+ *   destination minus the source interpreted as a two's complement byte, saturated to [0x00, 0xFF].
+ *
+ * @tc #spot_srcAsat_SREVSUB
+ *   Renders one cell per destination factor with source factor SRC_ALPHA_SATURATE and blend equation
+ *   V_FUNC_REVERSE_SUBTRACT_SIGNED. The blend factors have no effect, so every cell is identical. Each channel is the
+ *   destination minus the source interpreted as a two's complement byte, saturated to [0x00, 0xFF].
+ *
+ * @tc #spot_cRGB_SREVSUB
+ *   Renders one cell per destination factor with source factor CONSTANT_COLOR and blend equation
+ *   V_FUNC_REVERSE_SUBTRACT_SIGNED. The blend factors have no effect, so every cell is identical. Each channel is the
+ *   destination minus the source interpreted as a two's complement byte, saturated to [0x00, 0xFF].
+ *
+ * @tc #spot_1-cRGB_SREVSUB
+ *   Renders one cell per destination factor with source factor ONE_MINUS_CONSTANT_COLOR and blend equation
+ *   V_FUNC_REVERSE_SUBTRACT_SIGNED. The blend factors have no effect, so every cell is identical. Each channel is the
+ *   destination minus the source interpreted as a two's complement byte, saturated to [0x00, 0xFF].
+ *
+ * @tc #spot_cA_SREVSUB
+ *   Renders one cell per destination factor with source factor CONSTANT_ALPHA and blend equation
+ *   V_FUNC_REVERSE_SUBTRACT_SIGNED. The blend factors have no effect, so every cell is identical. Each channel is the
+ *   destination minus the source interpreted as a two's complement byte, saturated to [0x00, 0xFF].
+ *
+ * @tc #spot_1-cA_SREVSUB
+ *   Renders one cell per destination factor with source factor ONE_MINUS_CONSTANT_ALPHA and blend equation
+ *   V_FUNC_REVERSE_SUBTRACT_SIGNED. The blend factors have no effect, so every cell is identical. Each channel is the
+ *   destination minus the source interpreted as a two's complement byte, saturated to [0x00, 0xFF].
+ *
+ * @tc SignedAdd
+ *   Fills a 128x32 linear A8R8G8B8 surface in texture memory with 0xFFC08040 and renders four vertical strips into it
+ *   with blend equation V_FUNC_ADD_SIGNED and factors ONE/ONE. Every channel of each strip's diffuse color has the
+ *   same byte: 0x01, 0xFF, 0x7F, and 0x80 from left to right. The CPU-read value at the center of each strip is
+ *   printed. Each destination channel differs, so a single strip shows mid-range arithmetic (0x80), saturation
+ *   towards 0xFF (0xC0, 0xFF), and saturation towards 0x00 (0x40). The source is added to the destination as a two's
+ *   complement byte, saturating at 0x00 and 0xFF: the strips read 0xFFC18141, 0xFEBF7F3F, 0xFFFFFFBF, and 0x7F400000.
+ *
+ * @tc SignedReverseSubtract
+ *   Identical to SignedAdd, except that the blend equation is V_FUNC_REVERSE_SUBTRACT_SIGNED. The source, as a two's
+ *   complement byte, is subtracted from the destination, saturating at 0x00 and 0xFF: the strips read 0xFEBF7F3F,
+ *   0xFFC18141, 0x80410100, and 0xFFFFFFC0.
  */
 BlendTests::BlendTests(TestHost &host, std::string output_dir, const Config &config)
     : TestSuite(host, std::move(output_dir), "Blend tests", config) {
+  tests_[kSignedAddTestName] = [this]() {
+    TestSigned(kSignedAddTestName, NV097_SET_BLEND_EQUATION_V_FUNC_ADD_SIGNED, "ADD_SIGNED");
+  };
+  tests_[kSignedReverseSubtractTestName] = [this]() {
+    TestSigned(kSignedReverseSubtractTestName, NV097_SET_BLEND_EQUATION_V_FUNC_REVERSE_SUBTRACT_SIGNED,
+               "REVERSE_SUBTRACT_SIGNED");
+  };
+
   for (const auto &test_eqn : kBlendEqns) {
     for (const auto &test_sfactor : kBlendFactors) {
       uint32_t sfactor = test_sfactor.value;
@@ -158,6 +646,64 @@ void PrepareBlendBackground(TestHost &host, uint32_t texture_width, uint32_t tex
 }
 
 }  // namespace
+
+void BlendTests::TestSigned(const char *name, uint32_t blend_equation, const char *equation_name) {
+  static constexpr uint32_t kSurfaceWidth = 128;
+  static constexpr uint32_t kSurfaceHeight = 32;
+  static constexpr uint32_t kDestinationValue = 0xFFC08040;
+  static constexpr uint32_t kSourceBytes[] = {0x01, 0xFF, 0x7F, 0x80};
+  static constexpr uint32_t kNumStrips = sizeof(kSourceBytes) / sizeof(kSourceBytes[0]);
+  static constexpr uint32_t kStripWidth = kSurfaceWidth / kNumStrips;
+
+  host_.SetBlend(false);
+  host_.PrepareDraw(0xFE312F31);
+
+  uint8_t *surface = host_.GetTextureMemoryForStage(0);
+  auto pixels = reinterpret_cast<uint32_t *>(surface);
+  for (uint32_t i = 0; i < kSurfaceWidth * kSurfaceHeight; ++i) {
+    pixels[i] = kDestinationValue;
+  }
+
+  host_.SetFinalCombiner0Just(TestHost::SRC_DIFFUSE);
+  host_.SetFinalCombiner1Just(TestHost::SRC_DIFFUSE, true);
+  host_.SetShaderStageProgram(TestHost::STAGE_NONE);
+
+  host_.RenderToSurfaceStart(surface, TestHost::SCF_A8R8G8B8, kSurfaceWidth, kSurfaceHeight);
+  host_.SetColorMask();
+  host_.SetBlend(true, blend_equation, NV097_SET_BLEND_FUNC_SFACTOR_V_ONE, NV097_SET_BLEND_FUNC_DFACTOR_V_ONE);
+
+  for (uint32_t i = 0; i < kNumStrips; ++i) {
+    const uint32_t value = kSourceBytes[i];
+    const float left = static_cast<float>(i * kStripWidth);
+    const float right = left + static_cast<float>(kStripWidth);
+    const float bottom = static_cast<float>(kSurfaceHeight);
+
+    host_.Begin(TestHost::PRIMITIVE_QUADS);
+    host_.SetDiffuse(value | (value << 8) | (value << 16) | (value << 24));
+    host_.SetVertex(left, 0.f, 0.1f, 1.0f);
+    host_.SetVertex(right, 0.f, 0.1f, 1.0f);
+    host_.SetVertex(right, bottom, 0.1f, 1.0f);
+    host_.SetVertex(left, bottom, 0.1f, 1.0f);
+    host_.End();
+  }
+
+  host_.SetBlend(false);
+  host_.RenderToSurfaceEnd();
+
+  host_.PBKitBusyWait();
+  auto result = reinterpret_cast<volatile uint32_t *>(surface);
+  const uint32_t middle_row = (kSurfaceHeight / 2) * kSurfaceWidth;
+
+  pb_printat(0, 0, "%s", name);
+  pb_printat(1, 0, "%s ONE/ONE onto 0x%08X", equation_name, kDestinationValue);
+  for (uint32_t i = 0; i < kNumStrips; ++i) {
+    const uint32_t value = result[middle_row + i * kStripWidth + kStripWidth / 2];
+    pb_printat(3 + i, 0, "Source 0x%02X: 0x%08X", kSourceBytes[i], value);
+  }
+  pb_draw_text_screen();
+
+  FinishDraw(name);
+}
 
 void BlendTests::TestSpot(const std::string &name, uint32_t blend_function, uint32_t src_factor) {
   host_.SetBlend(false);
