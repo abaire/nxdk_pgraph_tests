@@ -951,11 +951,12 @@ void ThreeDPrimitiveTests::Test(TestHost::DrawPrimitive primitive, DrawMode draw
     Pushbuffer::Begin();
     Pushbuffer::Push(NV097_SET_DEPTH_TEST_ENABLE, true);
     Pushbuffer::Push(NV097_SET_ALPHA_TEST_ENABLE, true);
-    Pushbuffer::Push(NV097_SET_SMOOTHING_CONTROL, 0xFFFF0000);  // From MS Dashboard, this enables poly smoothing
     Pushbuffer::Push(NV097_SET_LINE_SMOOTH_ENABLE, line_smooth);
     Pushbuffer::Push(NV097_SET_POLY_SMOOTH_ENABLE, poly_smooth);
     Pushbuffer::End();
   }
+  // From MS Dashboard, this enables poly smoothing
+  host_.SetSmoothingControl(false);
   host_.SetBlend(true);
 
   switch (primitive) {
@@ -1010,11 +1011,11 @@ void ThreeDPrimitiveTests::Test(TestHost::DrawPrimitive primitive, DrawMode draw
       break;
   }
 
+  // From Tenchu: Return from Darkness, this disables poly smoothing regardless of whether the individual flags are
+  // enabled.
+  host_.SetSmoothingControl(true);
   {
     Pushbuffer::Begin();
-    // From Tenchu: Return from Darkness, this disables poly smoothing regardless of whether the individual flags are
-    // enabled.
-    Pushbuffer::Push(NV097_SET_SMOOTHING_CONTROL, 0xFFFF0001);
     Pushbuffer::Push(NV097_SET_LINE_SMOOTH_ENABLE, false);
     Pushbuffer::Push(NV097_SET_POLY_SMOOTH_ENABLE, false);
     Pushbuffer::End();

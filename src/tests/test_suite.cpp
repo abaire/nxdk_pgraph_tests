@@ -171,7 +171,6 @@ void TestSuite::Initialize() {
     Pushbuffer::Push(NV097_SET_POINT_SMOOTH_ENABLE, false);
     Pushbuffer::Push(NV097_SET_POINT_SIZE, 8);
     Pushbuffer::Push(NV097_SET_LINE_WIDTH, 8);
-    Pushbuffer::Push(NV097_SET_SMOOTHING_CONTROL, 0xFFFF0001);
 
     Pushbuffer::Push(NV097_SET_DOT_RGBMAPPING, 0);
 
@@ -179,6 +178,8 @@ void TestSuite::Initialize() {
     Pushbuffer::Push(NV097_SET_FLAT_SHADE_OP, NV097_SET_FLAT_SHADE_OP_VERTEX_LAST);
     Pushbuffer::End();
   }
+
+  host_.SetSmoothingControl(true);
 
   host_.SetWindowClipExclusive(false);
   // Note, setting the first clip region will cause the hardware to also set all subsequent regions.

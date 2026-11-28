@@ -263,10 +263,10 @@ static void RenderToAntialiasedTextureEnd(TestHost &host) {
 void SwathWidthTests::Test(const std::string &name, uint32_t swath_width) {
   host_.PrepareDraw(0xFF222322);
 
+  host_.SetSmoothingControl(true);
   {
     Pushbuffer::Begin();
     Pushbuffer::Push(NV097_SET_SWATH_WIDTH, swath_width);
-    Pushbuffer::Push(NV097_SET_SMOOTHING_CONTROL, 0xFFFF0001);
     Pushbuffer::Push(NV097_SET_LINE_SMOOTH_ENABLE, true);
     Pushbuffer::Push(NV097_SET_POLY_SMOOTH_ENABLE, true);
     Pushbuffer::End();
@@ -284,9 +284,9 @@ void SwathWidthTests::Test(const std::string &name, uint32_t swath_width) {
 
   RenderTexturedQuad(host_, kLeft, kTop, kLeft + kQuadWidth, kTop + kQuadHeight);
 
+  host_.SetSmoothingControl(false);
   {
     Pushbuffer::Begin();
-    Pushbuffer::Push(NV097_SET_SMOOTHING_CONTROL, 0xFFFF0000);
     Pushbuffer::Push(NV097_SET_SWATH_WIDTH, NV097_SET_SWATH_WIDTH_V_OFF);
     Pushbuffer::Push(NV097_SET_LINE_SMOOTH_ENABLE, false);
     Pushbuffer::Push(NV097_SET_POLY_SMOOTH_ENABLE, false);
@@ -298,4 +298,6 @@ void SwathWidthTests::Test(const std::string &name, uint32_t swath_width) {
   pb_print("%s\n", name.c_str());
   pb_draw_text_screen();
   FinishDraw(name);
+
+  host_.SetSmoothingControl(true);
 }
