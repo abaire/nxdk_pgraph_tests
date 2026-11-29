@@ -10,6 +10,8 @@
 
 static constexpr char kTestName[] = "TwoSidedLighting";
 static constexpr char kVertexShaderTestName[] = "TwoSidedVertexShader";
+static constexpr char kBackMaterialSourceTestName[] = "BackMaterialSource";
+static constexpr char kBackMaterialSourceAlphaTestName[] = "BackMaterialSourceAlpha";
 
 /**
  * Initializes the test suite and creates test cases.
@@ -31,11 +33,45 @@ static constexpr char kVertexShaderTestName[] = "TwoSidedVertexShader";
  *   are submitted clockwise on screen (front facing) and the right quad's counterclockwise (back facing). The upper row
  *   is drawn with NV097_SET_LIGHT_TWO_SIDE_ENABLE true and the lower row with it false. With two-sided lighting enabled
  *   the back facing quad uses the back diffuse color and is blue; all other quads are red.
+ *
+ * @tc BackMaterialSource
+ *   Renders a grid of back facing quads with fixed function lighting, NV097_SET_LIGHT_TWO_SIDE_ENABLE true, culling
+ *   disabled, specular enabled with separate specular, and a single infinite light shining along +Z with half vector
+ *   (0, 0, 1). All quads have normal (0, 0, -1). The pixel shader outputs diffuse + specular. The vertex diffuse color
+ *   is green (0, 0.75, 0), vertex specular is red (0.75, 0, 0), vertex back diffuse is blue (0, 0, 0.75) and vertex
+ *   back specular is magenta (0.75, 0, 0.75), all with alpha 1.0. Front light colors, scene ambient and material
+ *   emission are 0, front color material sources are all from material, and the back material alpha is 1.0. Each row
+ *   isolates one back lighting term; all other back light colors, the back scene ambient and the back material
+ *   emission are 0:
+ *     Emissive: back scene ambient (0.25, 0.25, 0.25) and back material emission (0.5, 0.5, 0.5).
+ *     Ambient: back light ambient (0.5, 0.5, 0.5).
+ *     Diffuse: back light diffuse (0.5, 0.5, 0.5).
+ *     Specular: back light specular (0.5, 0.5, 0.5).
+ *   Each column sets the row's back SET_COLOR_MATERIAL field (bits 8-15) to: material, vertex diffuse, vertex specular.
+ *   All other back fields are from material.
+ *   Vertex sources select the front vertex diffuse and specular colors; the vertex back colors are not used. In the
+ *   Emissive row, the material cell is dark gray (0x40, 0x40, 0x40), the vertex diffuse cell is light green
+ *   (0x40, 0x9F, 0x40) and the vertex specular cell is light red (0x9F, 0x40, 0x40). In the other rows, the material
+ *   cells are gray (0x80, 0x80, 0x80 for Ambient and Diffuse; 0x7F, 0x7F, 0x7F for Specular), the vertex diffuse cells
+ *   are green (0x00, 0x60, 0x00) and the vertex specular cells are red (0x60, 0x00, 0x00).
+ *
+ * @tc BackMaterialSourceAlpha
+ *   Renders three back facing quads with fixed function lighting, NV097_SET_LIGHT_TWO_SIDE_ENABLE true, culling
+ *   disabled, and a single infinite light shining along +Z. All quads have normal (0, 0, -1). The pixel shader outputs
+ *   the diffuse alpha replicated into the color channels. All light colors, scene ambient colors and material emissions
+ *   are 0, and front color material sources are all from material. The back material alpha is 0.1. The vertex diffuse
+ *   alpha is 0.3, vertex specular alpha is 0.5, vertex back diffuse alpha is 0.7 and vertex back specular alpha is 0.9.
+ *   From left to right, the back diffuse SET_COLOR_MATERIAL field (bits 12-13) is set to: material, vertex diffuse,
+ *   vertex specular. All other back fields are from material.
+ *   The quads are gray levels matching the back material alpha (0x19), the vertex diffuse alpha (0x4C) and the vertex
+ *   specular alpha (0x80); the vertex back alphas are not used.
  */
 LightingTwoSidedTests::LightingTwoSidedTests(TestHost &host, std::string output_dir, const Config &config)
     : TestSuite(host, std::move(output_dir), "Lighting Two Sided", config) {
   tests_[kTestName] = [this]() { Test(); };
   tests_[kVertexShaderTestName] = [this]() { TestVertexShader(); };
+  tests_[kBackMaterialSourceTestName] = [this]() { TestBackMaterialSource(); };
+  tests_[kBackMaterialSourceAlphaTestName] = [this]() { TestBackMaterialSourceAlpha(); };
 }
 
 static void SetLight() {
@@ -69,6 +105,12 @@ static void SetLightAndMaterial() {
   Pushbuffer::PushF(NV097_SET_SCENE_AMBIENT_COLOR, 0.031373, 0.031373, 0.031373);
   Pushbuffer::Push(NV097_SET_MATERIAL_EMISSION, 0x0, 0x0, 0x0);
   Pushbuffer::PushF(NV097_SET_MATERIAL_ALPHA, 1.0f);
+  Pushbuffer::Push(NV097_SET_SCENE_AMBIENT_COLOR_BACK, 0x0, 0x0, 0x0);
+  Pushbuffer::Push(NV097_SET_MATERIAL_EMISSION_BACK, 0x0, 0x0, 0x0);
+  // By default back alpha is 0, so it must be set in the test.
+  // It is set to half transparent to demonstrate that it has no effect when two sided lighting is off.
+  Pushbuffer::PushF(NV097_SET_BACK_MATERIAL_ALPHA, 0.5f);
+  Pushbuffer::Push(NV097_SET_SPECULAR_ENABLE, false);
   Pushbuffer::End();
 
   SetLight();
@@ -95,20 +137,10 @@ void LightingTwoSidedTests::Initialize() {
     // Culling must be disabled for two-sided lighting to have any effect.
     Pushbuffer::Push(NV097_SET_CULL_FACE_ENABLE, false);
     Pushbuffer::Push(NV097_SET_DEPTH_TEST_ENABLE, true);
-
-    // By default back alpha is 0, so it must be set in the test.
-    // It is set to half transparent to demonstrate that it has no effect when two sided lighting is off.
-    Pushbuffer::PushF(NV097_SET_BACK_MATERIAL_ALPHA, 0.5f);
-
     Pushbuffer::End();
   }
 
   host_.SetCombinerControl(1);
-  host_.SetInputColorCombiner(0, TestHost::SRC_DIFFUSE, false, TestHost::MAP_UNSIGNED_IDENTITY, TestHost::SRC_ZERO,
-                              false, TestHost::MAP_UNSIGNED_INVERT);
-  host_.SetInputAlphaCombiner(0, TestHost::SRC_DIFFUSE, true, TestHost::MAP_UNSIGNED_IDENTITY, TestHost::SRC_ZERO,
-                              false, TestHost::MAP_UNSIGNED_INVERT);
-
   host_.SetOutputColorCombiner(0, TestHost::DST_DISCARD, TestHost::DST_DISCARD, TestHost::DST_R0);
   host_.SetOutputAlphaCombiner(0, TestHost::DST_DISCARD, TestHost::DST_DISCARD, TestHost::DST_R0);
 
@@ -116,8 +148,13 @@ void LightingTwoSidedTests::Initialize() {
   host_.SetFinalCombiner1(TestHost::SRC_ZERO, false, false, TestHost::SRC_ZERO, false, false, TestHost::SRC_R0, true,
                           false, /*specular_add_invert_r0*/ false, /* specular_add_invert_v1*/ false,
                           /* specular_clamp */ true);
+}
 
-  SetLightAndMaterial();
+static void SetDiffuseOnlyPixelShader(TestHost &host) {
+  host.SetInputColorCombiner(0, TestHost::SRC_DIFFUSE, false, TestHost::MAP_UNSIGNED_IDENTITY, TestHost::SRC_ZERO,
+                             false, TestHost::MAP_UNSIGNED_INVERT);
+  host.SetInputAlphaCombiner(0, TestHost::SRC_DIFFUSE, true, TestHost::MAP_UNSIGNED_IDENTITY, TestHost::SRC_ZERO, false,
+                             TestHost::MAP_UNSIGNED_INVERT);
 }
 
 void LightingTwoSidedTests::Deinitialize() {
@@ -129,6 +166,8 @@ void LightingTwoSidedTests::Test() {
   static constexpr uint32_t kBackgroundColor = 0xFF424243;
 
   host_.SetVertexShaderProgram(nullptr);
+  SetDiffuseOnlyPixelShader(host_);
+  SetLightAndMaterial();
   SetVertexColorAttributes();
   {
     Pushbuffer::Begin();
@@ -242,6 +281,7 @@ void LightingTwoSidedTests::TestVertexShader() {
 
   auto shader = std::make_shared<PassthroughVertexShader>();
   host_.SetVertexShaderProgram(shader);
+  SetDiffuseOnlyPixelShader(host_);
   SetVertexColorAttributes();
   {
     // Fixed function lighting replaces the vertex program's colors, so it must be disabled.
@@ -294,4 +334,201 @@ void LightingTwoSidedTests::TestVertexShader() {
   pb_draw_text_screen();
 
   FinishDraw(kVertexShaderTestName);
+}
+
+static void SetBackMaterialSourceLighting() {
+  Pushbuffer::Begin();
+  Pushbuffer::Push(NV097_SET_LIGHTING_ENABLE, true);
+  Pushbuffer::Push(NV097_SET_SPECULAR_ENABLE, true);
+  Pushbuffer::Push(NV097_SET_LIGHT_CONTROL, NV097_SET_LIGHT_CONTROL_V_SEPARATE_SPECULAR);
+  Pushbuffer::Push(NV097_SET_LIGHT_TWO_SIDE_ENABLE, true);
+
+  Pushbuffer::Push(NV097_SET_SCENE_AMBIENT_COLOR, 0x0, 0x0, 0x0);
+  Pushbuffer::Push(NV097_SET_MATERIAL_EMISSION, 0x0, 0x0, 0x0);
+  Pushbuffer::PushF(NV097_SET_MATERIAL_ALPHA, 1.f);
+  Pushbuffer::PushF(NV097_SET_BACK_MATERIAL_ALPHA, 1.f);
+
+  Pushbuffer::Push(NV097_SET_LIGHT_AMBIENT_COLOR, 0x0, 0x0, 0x0);
+  Pushbuffer::Push(NV097_SET_LIGHT_DIFFUSE_COLOR, 0x0, 0x0, 0x0);
+  Pushbuffer::Push(NV097_SET_LIGHT_SPECULAR_COLOR, 0x0, 0x0, 0x0);
+
+  Pushbuffer::PushF(NV097_SET_SPECULAR_PARAMS + 0x00, -0.170208f, -0.855843f, 1.68563f);
+  Pushbuffer::PushF(NV097_SET_SPECULAR_PARAMS + 0x0c, -0.0f, -0.494592f, 1.49459f);
+  Pushbuffer::PushF(NV097_SET_SPECULAR_PARAMS_BACK + 0x00, -0.170208f, -0.855843f, 1.68563f);
+  Pushbuffer::PushF(NV097_SET_SPECULAR_PARAMS_BACK + 0x0c, -0.0f, -0.494592f, 1.49459f);
+
+  Pushbuffer::PushF(NV097_SET_LIGHT_LOCAL_RANGE, 1e30f);
+  Pushbuffer::PushF(NV097_SET_LIGHT_INFINITE_HALF_VECTOR, 0.f, 0.f, 1.f);
+  Pushbuffer::PushF(NV097_SET_LIGHT_INFINITE_DIRECTION, 0.f, 0.f, 1.f);
+  Pushbuffer::Push(NV097_SET_LIGHT_ENABLE_MASK, NV097_SET_LIGHT_ENABLE_MASK_LIGHT0_INFINITE);
+  Pushbuffer::End();
+}
+
+void LightingTwoSidedTests::TestBackMaterialSource() {
+  static constexpr uint32_t kBackgroundColor = 0xFF101010;
+
+  struct Row {
+    const char *name;
+    uint32_t source_shift;
+    float back_scene_ambient;
+    float back_material_emission;
+    float back_light_ambient;
+    float back_light_diffuse;
+    float back_light_specular;
+  };
+  static constexpr Row kRows[] = {
+      {"Emissive", 8, 0.25f, 0.5f, 0.f, 0.f, 0.f},
+      {"Ambient", 10, 0.f, 0.f, 0.5f, 0.f, 0.f},
+      {"Diffuse", 12, 0.f, 0.f, 0.f, 0.5f, 0.f},
+      {"Specular", 14, 0.f, 0.f, 0.f, 0.f, 0.5f},
+  };
+  static constexpr uint32_t kSources[] = {0, 1, 2};
+  static constexpr float kColumnLeft[] = {130.f, 300.f, 470.f};
+  static constexpr float kColumnWidth = 150.f;
+  static constexpr float kRowTop[] = {70.f, 170.f, 270.f, 370.f};
+  static constexpr int kRowTextRow[] = {3, 7, 11, 15};
+  static constexpr float kRowHeight = 80.f;
+
+  host_.SetVertexShaderProgram(nullptr);
+
+  host_.SetInputColorCombiner(0, TestHost::SRC_DIFFUSE, false, TestHost::MAP_UNSIGNED_IDENTITY, TestHost::SRC_ZERO,
+                              false, TestHost::MAP_UNSIGNED_INVERT, TestHost::SRC_SPECULAR, false,
+                              TestHost::MAP_UNSIGNED_IDENTITY, TestHost::SRC_ZERO, false,
+                              TestHost::MAP_UNSIGNED_INVERT);
+  host_.SetInputAlphaCombiner(0, TestHost::SRC_DIFFUSE, true, TestHost::MAP_UNSIGNED_IDENTITY, TestHost::SRC_ZERO,
+                              false, TestHost::MAP_UNSIGNED_INVERT);
+
+  SetBackMaterialSourceLighting();
+
+  host_.PrepareDraw(kBackgroundColor);
+
+  for (uint32_t row = 0; row < 4; ++row) {
+    const auto &r = kRows[row];
+
+    Pushbuffer::Begin();
+    Pushbuffer::PushF(NV097_SET_SCENE_AMBIENT_COLOR_BACK, r.back_scene_ambient, r.back_scene_ambient,
+                      r.back_scene_ambient);
+    Pushbuffer::PushF(NV097_SET_MATERIAL_EMISSION_BACK, r.back_material_emission, r.back_material_emission,
+                      r.back_material_emission);
+    Pushbuffer::PushF(NV097_SET_BACK_LIGHT_AMBIENT_COLOR, r.back_light_ambient, r.back_light_ambient,
+                      r.back_light_ambient);
+    Pushbuffer::PushF(NV097_SET_BACK_LIGHT_DIFFUSE_COLOR, r.back_light_diffuse, r.back_light_diffuse,
+                      r.back_light_diffuse);
+    Pushbuffer::PushF(NV097_SET_BACK_LIGHT_SPECULAR_COLOR, r.back_light_specular, r.back_light_specular,
+                      r.back_light_specular);
+    Pushbuffer::End();
+
+    const float top = kRowTop[row];
+    const float bottom = top + kRowHeight;
+
+    for (uint32_t col = 0; col < 3; ++col) {
+      Pushbuffer::Begin();
+      Pushbuffer::Push(NV097_SET_COLOR_MATERIAL, kSources[col] << r.source_shift);
+      Pushbuffer::End();
+
+      const float left = kColumnLeft[col];
+      const float right = left + kColumnWidth;
+      const float pts[4][2] = {{left, bottom}, {right, bottom}, {right, top}, {left, top}};
+
+      host_.Begin(TestHost::PRIMITIVE_QUADS);
+      host_.SetNormal(0.f, 0.f, -1.f);
+      host_.SetDiffuse(0.f, 0.75f, 0.f, 1.f);
+      host_.SetSpecular(0.75f, 0.f, 0.f, 1.f);
+      host_.SetBackDiffuse(0.f, 0.f, 0.75f, 1.f);
+      host_.SetBackSpecular(0.75f, 0.f, 0.75f, 1.f);
+      for (auto &pt : pts) {
+        host_.SetScreenVertex(pt[0], pt[1]);
+      }
+      host_.End();
+    }
+
+    pb_printat(kRowTextRow[row], 1, "%s", r.name);
+  }
+
+  {
+    Pushbuffer::Begin();
+    Pushbuffer::Push(NV097_SET_COLOR_MATERIAL, NV097_SET_COLOR_MATERIAL_ALL_FROM_MATERIAL);
+    Pushbuffer::Push(NV097_SET_LIGHT_TWO_SIDE_ENABLE, false);
+    Pushbuffer::End();
+  }
+
+  pb_printat(0, 0, "%s", kBackMaterialSourceTestName);
+  pb_printat(1, 11, "Material");
+  pb_printat(1, 28, "V.Diffuse");
+  pb_printat(1, 45, "V.Specular");
+
+  pb_draw_text_screen();
+
+  FinishDraw(kBackMaterialSourceTestName);
+}
+
+void LightingTwoSidedTests::TestBackMaterialSourceAlpha() {
+  static constexpr uint32_t kBackgroundColor = 0xFF101010;
+  static constexpr uint32_t kSources[] = {
+      NV097_SET_COLOR_MATERIAL_BACK_DIFFUSE_FROM_MATERIAL,
+      NV097_SET_COLOR_MATERIAL_BACK_DIFFUSE_FROM_VERTEX_DIFFUSE,
+      NV097_SET_COLOR_MATERIAL_BACK_DIFFUSE_FROM_VERTEX_SPECULAR,
+  };
+  static constexpr float kColumnLeft[] = {130.f, 300.f, 470.f};
+  static constexpr float kColumnWidth = 150.f;
+  static constexpr float kTop = 170.f;
+  static constexpr float kBottom = 330.f;
+
+  host_.SetVertexShaderProgram(nullptr);
+
+  host_.SetInputColorCombiner(0, TestHost::SRC_DIFFUSE, true, TestHost::MAP_UNSIGNED_IDENTITY, TestHost::SRC_ZERO,
+                              false, TestHost::MAP_UNSIGNED_INVERT);
+  host_.SetInputAlphaCombiner(0, TestHost::SRC_ZERO, true, TestHost::MAP_UNSIGNED_INVERT, TestHost::SRC_ZERO, false,
+                              TestHost::MAP_UNSIGNED_INVERT);
+
+  SetBackMaterialSourceLighting();
+  {
+    Pushbuffer::Begin();
+    Pushbuffer::Push(NV097_SET_SCENE_AMBIENT_COLOR_BACK, 0x0, 0x0, 0x0);
+    Pushbuffer::Push(NV097_SET_MATERIAL_EMISSION_BACK, 0x0, 0x0, 0x0);
+    Pushbuffer::Push(NV097_SET_BACK_LIGHT_AMBIENT_COLOR, 0x0, 0x0, 0x0);
+    Pushbuffer::Push(NV097_SET_BACK_LIGHT_DIFFUSE_COLOR, 0x0, 0x0, 0x0);
+    Pushbuffer::Push(NV097_SET_BACK_LIGHT_SPECULAR_COLOR, 0x0, 0x0, 0x0);
+    Pushbuffer::PushF(NV097_SET_BACK_MATERIAL_ALPHA, 0.1f);
+    Pushbuffer::End();
+  }
+
+  host_.PrepareDraw(kBackgroundColor);
+
+  for (uint32_t col = 0; col < 3; ++col) {
+    Pushbuffer::Begin();
+    Pushbuffer::Push(NV097_SET_COLOR_MATERIAL, kSources[col]);
+    Pushbuffer::End();
+
+    const float left = kColumnLeft[col];
+    const float right = left + kColumnWidth;
+    const float pts[4][2] = {{left, kBottom}, {right, kBottom}, {right, kTop}, {left, kTop}};
+
+    host_.Begin(TestHost::PRIMITIVE_QUADS);
+    host_.SetNormal(0.f, 0.f, -1.f);
+    host_.SetDiffuse(0.f, 0.75f, 0.f, 0.3f);
+    host_.SetSpecular(0.75f, 0.f, 0.f, 0.5f);
+    host_.SetBackDiffuse(0.f, 0.f, 0.75f, 0.7f);
+    host_.SetBackSpecular(0.75f, 0.f, 0.75f, 0.9f);
+    for (auto &pt : pts) {
+      host_.SetScreenVertex(pt[0], pt[1]);
+    }
+    host_.End();
+  }
+
+  {
+    Pushbuffer::Begin();
+    Pushbuffer::Push(NV097_SET_COLOR_MATERIAL, NV097_SET_COLOR_MATERIAL_ALL_FROM_MATERIAL);
+    Pushbuffer::Push(NV097_SET_LIGHT_TWO_SIDE_ENABLE, false);
+    Pushbuffer::End();
+  }
+
+  pb_printat(0, 0, "%s", kBackMaterialSourceAlphaTestName);
+  pb_printat(5, 11, "Material");
+  pb_printat(5, 28, "V.Diffuse");
+  pb_printat(5, 45, "V.Specular");
+
+  pb_draw_text_screen();
+
+  FinishDraw(kBackMaterialSourceAlphaTestName);
 }
