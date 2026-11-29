@@ -71,6 +71,8 @@ static constexpr uint32_t kColorSwatchTexturePitch = kColorSwatchSize * 4;
 
 static constexpr char kSignedAddTestName[] = "SignedAdd";
 static constexpr char kSignedReverseSubtractTestName[] = "SignedReverseSubtract";
+static constexpr char kSignedAddOrderTestName[] = "SignedAddOrder";
+static constexpr char kSignedReverseSubtractOrderTestName[] = "SignedReverseSubtractOrder";
 
 /**
  * Initializes the test suite and creates test cases.
@@ -551,6 +553,34 @@ static constexpr char kSignedReverseSubtractTestName[] = "SignedReverseSubtract"
  *   Identical to SignedAdd, except that the blend equation is V_FUNC_REVERSE_SUBTRACT_SIGNED. The source, as a two's
  *   complement byte, is subtracted from the destination, saturating at 0x00 and 0xFF: the strips read 0xFEBF7F3F,
  *   0xFFC18141, 0x80410100, and 0xFFFFFFC0.
+ *
+ * @tc SignedAddOrder
+ *   Renders six vertical 32x32 strips into a 192x32 linear A8R8G8B8 surface in texture memory with blend equation
+ *   V_FUNC_ADD_SIGNED and factors ONE/ONE, depth and stencil tests disabled. Each strip is pre-filled with a flat
+ *   destination byte (same in all channels) and receives two overlapping quads covering the whole strip, drawn in order
+ *   with flat diffuse colors whose channels all have the same byte. Bytes are listed as destination, first quad,
+ *   second quad:
+ *     strip 0: 0x01, 0xFE, 0x02, both quads in a single begin/end pair
+ *     strip 1: 0xFE, 0xFE, 0x02, single begin/end pair
+ *     strip 2: 0x80, 0xFE, 0x02, single begin/end pair
+ *     strip 3: 0x01, 0xFE, 0x02, quads in separate begin/end pairs
+ *     strip 4: 0xFE, 0x02, 0xFE, single begin/end pair
+ *     strip 5: 0x01, 0x02, 0xFE, single begin/end pair
+ *   The CPU-read value at the center of each strip is printed. Each quad is applied in draw order and saturated before
+ *   the next, including within a single begin/end pair: the strips read 0x02020202, 0xFEFEFEFE, 0x80808080,
+ *   0x02020202, 0xFDFDFDFD, and 0x01010101.
+ *
+ * @tc SignedReverseSubtractOrder
+ *   Identical to SignedAddOrder, except that the blend equation is V_FUNC_REVERSE_SUBTRACT_SIGNED and the source bytes
+ *   are swapped (0x02 and 0xFE exchanged). Bytes are listed as destination, first quad, second quad:
+ *     strip 0: 0x01, 0x02, 0xFE, single begin/end pair
+ *     strip 1: 0xFE, 0x02, 0xFE, single begin/end pair
+ *     strip 2: 0x80, 0x02, 0xFE, single begin/end pair
+ *     strip 3: 0x01, 0x02, 0xFE, quads in separate begin/end pairs
+ *     strip 4: 0xFE, 0xFE, 0x02, single begin/end pair
+ *     strip 5: 0x01, 0xFE, 0x02, single begin/end pair
+ *   As with SignedAddOrder, each quad is applied in draw order and saturated before the next: the strips read
+ *   0x02020202, 0xFEFEFEFE, 0x80808080, 0x02020202, 0xFDFDFDFD, and 0x01010101.
  */
 BlendTests::BlendTests(TestHost &host, std::string output_dir, const Config &config)
     : TestSuite(host, std::move(output_dir), "Blend tests", config) {
@@ -560,6 +590,13 @@ BlendTests::BlendTests(TestHost &host, std::string output_dir, const Config &con
   tests_[kSignedReverseSubtractTestName] = [this]() {
     TestSigned(kSignedReverseSubtractTestName, NV097_SET_BLEND_EQUATION_V_FUNC_REVERSE_SUBTRACT_SIGNED,
                "REVERSE_SUBTRACT_SIGNED");
+  };
+  tests_[kSignedAddOrderTestName] = [this]() {
+    TestSignedOrder(kSignedAddOrderTestName, NV097_SET_BLEND_EQUATION_V_FUNC_ADD_SIGNED, "ADD_SIGNED");
+  };
+  tests_[kSignedReverseSubtractOrderTestName] = [this]() {
+    TestSignedOrder(kSignedReverseSubtractOrderTestName, NV097_SET_BLEND_EQUATION_V_FUNC_REVERSE_SUBTRACT_SIGNED,
+                    "REVERSE_SUBTRACT_SIGNED");
   };
 
   for (const auto &test_eqn : kBlendEqns) {
@@ -700,6 +737,95 @@ void BlendTests::TestSigned(const char *name, uint32_t blend_equation, const cha
     const uint32_t value = result[middle_row + i * kStripWidth + kStripWidth / 2];
     pb_printat(3 + i, 0, "Source 0x%02X: 0x%08X", kSourceBytes[i], value);
   }
+  pb_draw_text_screen();
+
+  FinishDraw(name);
+}
+
+void BlendTests::TestSignedOrder(const char *name, uint32_t blend_equation, const char *equation_name) {
+  // Deltas are the effective signed contribution of each quad; the source byte is derived from the equation.
+  struct Strip {
+    uint32_t destination;
+    int32_t first_delta;
+    int32_t second_delta;
+    bool separate_draws;
+  };
+  static constexpr Strip kStrips[] = {
+      {0x01, -2, 2, false}, {0xFE, -2, 2, false}, {0x80, -2, 2, false},
+      {0x01, -2, 2, true},  {0xFE, 2, -2, false}, {0x01, 2, -2, false},
+  };
+  const bool reverse = blend_equation == NV097_SET_BLEND_EQUATION_V_FUNC_REVERSE_SUBTRACT_SIGNED;
+  auto source_byte = [reverse](int32_t delta) { return static_cast<uint32_t>(reverse ? -delta : delta) & 0xFF; };
+  static constexpr uint32_t kNumStrips = sizeof(kStrips) / sizeof(kStrips[0]);
+  static constexpr uint32_t kStripWidth = 32;
+  static constexpr uint32_t kSurfaceWidth = kStripWidth * kNumStrips;
+  static constexpr uint32_t kSurfaceHeight = 32;
+
+  auto replicate = [](uint32_t value) { return value | (value << 8) | (value << 16) | (value << 24); };
+
+  host_.SetBlend(false);
+  host_.PrepareDraw(0xFE312F31);
+
+  uint8_t *surface = host_.GetTextureMemoryForStage(0);
+  auto pixels = reinterpret_cast<uint32_t *>(surface);
+  for (uint32_t y = 0; y < kSurfaceHeight; ++y) {
+    for (uint32_t x = 0; x < kSurfaceWidth; ++x) {
+      pixels[y * kSurfaceWidth + x] = replicate(kStrips[x / kStripWidth].destination);
+    }
+  }
+
+  host_.SetFinalCombiner0Just(TestHost::SRC_DIFFUSE);
+  host_.SetFinalCombiner1Just(TestHost::SRC_DIFFUSE, true);
+  host_.SetShaderStageProgram(TestHost::STAGE_NONE);
+
+  host_.RenderToSurfaceStart(surface, TestHost::SCF_A8R8G8B8, kSurfaceWidth, kSurfaceHeight);
+  host_.SetColorMask();
+  Pushbuffer::Begin();
+  Pushbuffer::Push(NV097_SET_DEPTH_TEST_ENABLE, false);
+  Pushbuffer::Push(NV097_SET_STENCIL_TEST_ENABLE, false);
+  Pushbuffer::End();
+  host_.SetBlend(true, blend_equation, NV097_SET_BLEND_FUNC_SFACTOR_V_ONE, NV097_SET_BLEND_FUNC_DFACTOR_V_ONE);
+
+  auto quad = [this](float left, float right, float bottom, uint32_t color) {
+    host_.SetDiffuse(color);
+    host_.SetVertex(left, 0.f, 0.1f, 1.0f);
+    host_.SetVertex(right, 0.f, 0.1f, 1.0f);
+    host_.SetVertex(right, bottom, 0.1f, 1.0f);
+    host_.SetVertex(left, bottom, 0.1f, 1.0f);
+  };
+
+  for (uint32_t i = 0; i < kNumStrips; ++i) {
+    const auto &strip = kStrips[i];
+    const float left = static_cast<float>(i * kStripWidth);
+    const float right = left + static_cast<float>(kStripWidth);
+    const float bottom = static_cast<float>(kSurfaceHeight);
+
+    host_.Begin(TestHost::PRIMITIVE_QUADS);
+    quad(left, right, bottom, replicate(source_byte(strip.first_delta)));
+    if (strip.separate_draws) {
+      host_.End();
+      host_.Begin(TestHost::PRIMITIVE_QUADS);
+    }
+    quad(left, right, bottom, replicate(source_byte(strip.second_delta)));
+    host_.End();
+  }
+
+  host_.SetBlend(false);
+  host_.RenderToSurfaceEnd();
+
+  host_.PBKitBusyWait();
+  auto result = reinterpret_cast<volatile uint32_t *>(surface);
+  const uint32_t middle_row = (kSurfaceHeight / 2) * kSurfaceWidth;
+
+  pb_printat(0, 0, "%s", name);
+  pb_printat(1, 0, "%s ONE/ONE", equation_name);
+  for (uint32_t i = 0; i < kNumStrips; ++i) {
+    const auto &strip = kStrips[i];
+    const uint32_t value = result[middle_row + i * kStripWidth + kStripWidth / 2];
+    pb_printat(3 + i, 0, "%02X %02X,%02X%s: 0x%08X", strip.destination, source_byte(strip.first_delta),
+               source_byte(strip.second_delta), strip.separate_draws ? " sep" : "", value);
+  }
+  pb_printat(10, 0, "dst first,second [sep = separate draws]");
   pb_draw_text_screen();
 
   FinishDraw(name);
