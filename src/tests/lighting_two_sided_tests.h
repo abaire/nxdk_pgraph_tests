@@ -25,6 +25,8 @@ class LightingTwoSidedTests : public TestSuite {
  private:
   void Test();
   void TestVertexShader();
+  void TestBackMaterialSource();
+  void TestBackMaterialSourceAlpha();
 
  private:
   std::shared_ptr<VertexBuffer> vertex_buffer_;
