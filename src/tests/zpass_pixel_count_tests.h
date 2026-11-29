@@ -32,6 +32,8 @@ class ZPassPixelCountTests : public TestSuite {
  private:
   void Test();
 
+  void TestSignedBlend(const char *name, uint32_t blend_equation, const char *equation_name, bool depth_test);
+
   void TestPointSize(uint32_t point_size);
   void TestPointSizeProgrammable(uint32_t point_size);
 
