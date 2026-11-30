@@ -73,6 +73,12 @@ static constexpr char kSignedAddTestName[] = "SignedAdd";
 static constexpr char kSignedReverseSubtractTestName[] = "SignedReverseSubtract";
 static constexpr char kSignedAddOrderTestName[] = "SignedAddOrder";
 static constexpr char kSignedReverseSubtractOrderTestName[] = "SignedReverseSubtractOrder";
+static constexpr char kSignedAddOverlapDepthTestName[] = "SignedAddOverlapDepth";
+static constexpr char kSignedReverseSubtractOverlapDepthTestName[] = "SignedReverseSubtractOverlapDepth";
+static constexpr char kSignedAddOverlapStencilTestName[] = "SignedAddOverlapStencil";
+static constexpr char kSignedReverseSubtractOverlapStencilTestName[] = "SignedReverseSubtractOverlapStencil";
+static constexpr char kSignedAddDrawArraysTestName[] = "SignedAddDrawArrays";
+static constexpr char kSignedReverseSubtractDrawArraysTestName[] = "SignedReverseSubtractDrawArrays";
 
 /**
  * Initializes the test suite and creates test cases.
@@ -581,6 +587,51 @@ static constexpr char kSignedReverseSubtractOrderTestName[] = "SignedReverseSubt
  *     strip 5: 0x01, 0xFE, 0x02, single begin/end pair
  *   As with SignedAddOrder, each quad is applied in draw order and saturated before the next: the strips read
  *   0x02020202, 0xFEFEFEFE, 0x80808080, 0x02020202, 0xFDFDFDFD, and 0x01010101.
+ *
+ * @tc SignedAddDrawArrays
+ *   Renders four vertical 32x32 strips into a 128x32 linear A8R8G8B8 surface in texture memory, with a Z24S8 zeta
+ *   buffer, blend equation V_FUNC_ADD_SIGNED and factors ONE/ONE, stencil test disabled. Each strip is pre-filled with
+ *   a flat destination byte (same in all channels) and receives two quads covering the whole strip, each drawn by its
+ *   own BEGIN(QUADS), DRAW_ARRAYS, END sequence from a single vertex buffer, with the two sequences pushed back to
+ *   back. Diffuse colors have the same byte in all channels. The depth buffer is cleared to the far value and, for
+ *   strip 3 only, the depth test is enabled with LESS and depth writes on. Values are listed as destination, first
+ *   quad, second quad:
+ *     strip 0: 0x01, 0xFE, 0x02, no depth test
+ *     strip 1: 0xFE, 0x02, 0xFE, no depth test
+ *     strip 2: 0xFE, 0xFE, 0x02, no depth test
+ *     strip 3: 0x80, 0x02, 0x02, depth test on, first quad nearer than the second
+ *   The CPU-read value at the center of each strip is printed.
+ *   Each quad is applied in draw order and saturated before the next, and the second quad of strip 3 fails the depth
+ *   test against the depth written by the first: the strips read 0x02020202, 0xFDFDFDFD, 0xFEFEFEFE, and 0x82828282.
+ *
+ * @tc SignedReverseSubtractDrawArrays
+ *   Identical to SignedAddDrawArrays, except that the blend equation is V_FUNC_REVERSE_SUBTRACT_SIGNED and the source
+ *   bytes are negated (0x02 and 0xFE exchanged).
+ *   The strips read the same values as in SignedAddDrawArrays: 0x02020202, 0xFDFDFDFD, 0xFEFEFEFE, and 0x82828282.
+ *
+ * @tc SignedAddOverlapDepth
+ *   Renders into a 32x32 linear A8R8G8B8 surface in texture memory pre-filled with 0x80808080, with a Z24S8 zeta
+ *   buffer cleared to the far value, blend equation V_FUNC_ADD_SIGNED and factors ONE/ONE. The depth test is enabled
+ *   with LESS and depth writes on, and the stencil test is disabled. A single begin/end pair draws two quads covering
+ *   the whole surface: the first is nearer and has diffuse bytes 0x02, the second is farther and has diffuse bytes
+ *   0x02. The CPU-read value at the center is printed.
+ *   The second quad fails the depth test against the depth written by the first, so the surface reads 0x82828282.
+ *
+ * @tc SignedReverseSubtractOverlapDepth
+ *   Identical to SignedAddOverlapDepth, except that the blend equation is V_FUNC_REVERSE_SUBTRACT_SIGNED and the
+ *   diffuse bytes are 0xFE. The second quad is rejected as in that test, so the surface reads 0x82828282.
+ *
+ * @tc SignedAddOverlapStencil
+ *   Renders into a 32x32 linear A8R8G8B8 surface in texture memory pre-filled with 0x80808080, with a Z24S8 zeta
+ *   buffer cleared to depth far and stencil 0, blend equation V_FUNC_ADD_SIGNED and factors ONE/ONE. The depth test is
+ *   disabled. The stencil test is enabled with func EQUAL, reference 0, mask 0xFF, write mask 0xFF, and ops
+ *   KEEP/KEEP/INCR for fail/zfail/zpass. A single begin/end pair draws two quads covering the whole surface, both
+ *   with diffuse bytes 0x02. The CPU-read value at the center is printed.
+ *   The second quad fails the stencil test against the stencil written by the first, so the surface reads 0x82828282.
+ *
+ * @tc SignedReverseSubtractOverlapStencil
+ *   Identical to SignedAddOverlapStencil, except that the blend equation is V_FUNC_REVERSE_SUBTRACT_SIGNED and the
+ *   diffuse bytes are 0xFE. The second quad is rejected as in that test, so the surface reads 0x82828282.
  */
 BlendTests::BlendTests(TestHost &host, std::string output_dir, const Config &config)
     : TestSuite(host, std::move(output_dir), "Blend tests", config) {
@@ -597,6 +648,27 @@ BlendTests::BlendTests(TestHost &host, std::string output_dir, const Config &con
   tests_[kSignedReverseSubtractOrderTestName] = [this]() {
     TestSignedOrder(kSignedReverseSubtractOrderTestName, NV097_SET_BLEND_EQUATION_V_FUNC_REVERSE_SUBTRACT_SIGNED,
                     "REVERSE_SUBTRACT_SIGNED");
+  };
+  tests_[kSignedAddOverlapDepthTestName] = [this]() {
+    TestSignedOverlap(kSignedAddOverlapDepthTestName, NV097_SET_BLEND_EQUATION_V_FUNC_ADD_SIGNED, "ADD_SIGNED", false);
+  };
+  tests_[kSignedReverseSubtractOverlapDepthTestName] = [this]() {
+    TestSignedOverlap(kSignedReverseSubtractOverlapDepthTestName,
+                      NV097_SET_BLEND_EQUATION_V_FUNC_REVERSE_SUBTRACT_SIGNED, "REVERSE_SUBTRACT_SIGNED", false);
+  };
+  tests_[kSignedAddOverlapStencilTestName] = [this]() {
+    TestSignedOverlap(kSignedAddOverlapStencilTestName, NV097_SET_BLEND_EQUATION_V_FUNC_ADD_SIGNED, "ADD_SIGNED", true);
+  };
+  tests_[kSignedReverseSubtractOverlapStencilTestName] = [this]() {
+    TestSignedOverlap(kSignedReverseSubtractOverlapStencilTestName,
+                      NV097_SET_BLEND_EQUATION_V_FUNC_REVERSE_SUBTRACT_SIGNED, "REVERSE_SUBTRACT_SIGNED", true);
+  };
+  tests_[kSignedAddDrawArraysTestName] = [this]() {
+    TestSignedDrawArrays(kSignedAddDrawArraysTestName, NV097_SET_BLEND_EQUATION_V_FUNC_ADD_SIGNED, "ADD_SIGNED");
+  };
+  tests_[kSignedReverseSubtractDrawArraysTestName] = [this]() {
+    TestSignedDrawArrays(kSignedReverseSubtractDrawArraysTestName,
+                         NV097_SET_BLEND_EQUATION_V_FUNC_REVERSE_SUBTRACT_SIGNED, "REVERSE_SUBTRACT_SIGNED");
   };
 
   for (const auto &test_eqn : kBlendEqns) {
@@ -826,6 +898,197 @@ void BlendTests::TestSignedOrder(const char *name, uint32_t blend_equation, cons
                source_byte(strip.second_delta), strip.separate_draws ? " sep" : "", value);
   }
   pb_printat(10, 0, "dst first,second [sep = separate draws]");
+  pb_draw_text_screen();
+
+  FinishDraw(name);
+}
+
+void BlendTests::TestSignedDrawArrays(const char *name, uint32_t blend_equation, const char *equation_name) {
+  // Deltas are the effective signed contribution of each quad; the source byte is derived from the equation.
+  struct Strip {
+    uint32_t destination;
+    int32_t first_delta;
+    int32_t second_delta;
+    float first_z;
+    float second_z;
+    bool depth_test;
+  };
+  static constexpr Strip kStrips[] = {
+      {0x01, -2, 2, 1000.f, 1000.f, false},
+      {0xFE, 2, -2, 1000.f, 1000.f, false},
+      {0xFE, -2, 2, 1000.f, 1000.f, false},
+      {0x80, 2, 2, 1000.f, 2000.f, true},
+  };
+  const bool reverse = blend_equation == NV097_SET_BLEND_EQUATION_V_FUNC_REVERSE_SUBTRACT_SIGNED;
+  auto source_byte = [reverse](int32_t delta) { return static_cast<uint32_t>(reverse ? -delta : delta) & 0xFF; };
+  static constexpr uint32_t kNumStrips = sizeof(kStrips) / sizeof(kStrips[0]);
+  static constexpr uint32_t kStripWidth = 32;
+  static constexpr uint32_t kSurfaceWidth = kStripWidth * kNumStrips;
+  static constexpr uint32_t kSurfaceHeight = 32;
+  static constexpr uint32_t kVerticesPerStrip = 8;
+
+  auto replicate = [](uint32_t value) { return value | (value << 8) | (value << 16) | (value << 24); };
+
+  host_.SetBlend(false);
+  host_.PrepareDraw(0xFE312F31);
+
+  uint8_t *surface = host_.GetTextureMemoryForStage(0);
+  auto pixels = reinterpret_cast<uint32_t *>(surface);
+  for (uint32_t y = 0; y < kSurfaceHeight; ++y) {
+    for (uint32_t x = 0; x < kSurfaceWidth; ++x) {
+      pixels[y * kSurfaceWidth + x] = replicate(kStrips[x / kStripWidth].destination);
+    }
+  }
+
+  auto buffer = host_.AllocateVertexBuffer(kNumStrips * kVerticesPerStrip);
+  {
+    auto vertex = buffer->Lock();
+    for (const auto &strip : kStrips) {
+      const float left = static_cast<float>((&strip - kStrips) * kStripWidth);
+      const float right = left + static_cast<float>(kStripWidth);
+      const float bottom = static_cast<float>(kSurfaceHeight);
+      for (uint32_t quad = 0; quad < 2; ++quad) {
+        const float value = static_cast<float>(source_byte(quad ? strip.second_delta : strip.first_delta)) / 255.f;
+        const float z = quad ? strip.second_z : strip.first_z;
+        const float xs[] = {left, right, right, left};
+        const float ys[] = {0.f, 0.f, bottom, bottom};
+        for (uint32_t i = 0; i < 4; ++i, ++vertex) {
+          vertex->SetPosition(xs[i], ys[i], z);
+          vertex->SetDiffuse(value, value, value, value);
+        }
+      }
+    }
+    buffer->Unlock();
+  }
+  host_.SetVertexBuffer(buffer);
+
+  host_.SetFinalCombiner0Just(TestHost::SRC_DIFFUSE);
+  host_.SetFinalCombiner1Just(TestHost::SRC_DIFFUSE, true);
+  host_.SetShaderStageProgram(TestHost::STAGE_NONE);
+
+  host_.RenderToSurfaceStart(surface, TestHost::SCF_A8R8G8B8, host_.GetTextureMemoryForStage(1), TestHost::SZF_Z24S8,
+                             kSurfaceWidth, kSurfaceHeight);
+  host_.ClearDepthStencilRegion(0xFFFFFFFF, 0, 0, 0, kSurfaceWidth, kSurfaceHeight);
+  host_.SetColorMask();
+  Pushbuffer::Begin();
+  Pushbuffer::Push(NV097_SET_STENCIL_TEST_ENABLE, false);
+  Pushbuffer::Push(NV097_SET_DEPTH_MASK, true);
+  Pushbuffer::Push(NV097_SET_DEPTH_FUNC, NV097_SET_DEPTH_FUNC_V_LESS);
+  Pushbuffer::End();
+  host_.SetBlend(true, blend_equation, NV097_SET_BLEND_FUNC_SFACTOR_V_ONE, NV097_SET_BLEND_FUNC_DFACTOR_V_ONE);
+  host_.SetVertexBufferAttributes(TestHost::POSITION | TestHost::DIFFUSE);
+
+  for (uint32_t i = 0; i < kNumStrips; ++i) {
+    const uint32_t start = i * kVerticesPerStrip;
+    Pushbuffer::Begin();
+    Pushbuffer::Push(NV097_SET_DEPTH_TEST_ENABLE, kStrips[i].depth_test);
+    Pushbuffer::End();
+
+    Pushbuffer::Begin();
+    Pushbuffer::Push(NV097_SET_BEGIN_END, NV097_SET_BEGIN_END_OP_QUADS);
+    Pushbuffer::Push(NV097_DRAW_ARRAYS, MASK(NV097_DRAW_ARRAYS_COUNT, 3) | MASK(NV097_DRAW_ARRAYS_START_INDEX, start));
+    Pushbuffer::Push(NV097_SET_BEGIN_END, NV097_SET_BEGIN_END_OP_END);
+    Pushbuffer::Push(NV097_SET_BEGIN_END, NV097_SET_BEGIN_END_OP_QUADS);
+    Pushbuffer::Push(NV097_DRAW_ARRAYS,
+                     MASK(NV097_DRAW_ARRAYS_COUNT, 3) | MASK(NV097_DRAW_ARRAYS_START_INDEX, start + 4));
+    Pushbuffer::Push(NV097_SET_BEGIN_END, NV097_SET_BEGIN_END_OP_END);
+    Pushbuffer::End();
+  }
+
+  Pushbuffer::Begin();
+  Pushbuffer::Push(NV097_SET_DEPTH_TEST_ENABLE, false);
+  Pushbuffer::End();
+  host_.SetBlend(false);
+  host_.RenderToSurfaceEnd();
+
+  host_.PBKitBusyWait();
+  auto result = reinterpret_cast<volatile uint32_t *>(surface);
+  const uint32_t middle_row = (kSurfaceHeight / 2) * kSurfaceWidth;
+
+  pb_printat(0, 0, "%s", name);
+  pb_printat(1, 0, "%s ONE/ONE", equation_name);
+  for (uint32_t i = 0; i < kNumStrips; ++i) {
+    const auto &strip = kStrips[i];
+    const uint32_t value = result[middle_row + i * kStripWidth + kStripWidth / 2];
+    pb_printat(3 + i, 0, "%02X %02X,%02X%s: 0x%08X", strip.destination, source_byte(strip.first_delta),
+               source_byte(strip.second_delta), strip.depth_test ? " z" : "", value);
+  }
+  pb_printat(7, 0, "dst first,second [z = LESS depth test, second farther]");
+  pb_draw_text_screen();
+
+  FinishDraw(name);
+}
+
+void BlendTests::TestSignedOverlap(const char *name, uint32_t blend_equation, const char *equation_name,
+                                   bool use_stencil) {
+  static constexpr uint32_t kSize = 32;
+  static constexpr uint32_t kDestination = 0x80808080;
+  static constexpr float kNearZ = 1000.f;
+  static constexpr float kFarZ = 2000.f;
+  const bool reverse = blend_equation == NV097_SET_BLEND_EQUATION_V_FUNC_REVERSE_SUBTRACT_SIGNED;
+  const uint32_t source = reverse ? 0xFE : 0x02;
+  const uint32_t color = source | (source << 8) | (source << 16) | (source << 24);
+
+  host_.SetBlend(false);
+  host_.PrepareDraw(0xFE312F31);
+
+  uint8_t *surface = host_.GetTextureMemoryForStage(0);
+  auto pixels = reinterpret_cast<uint32_t *>(surface);
+  for (uint32_t i = 0; i < kSize * kSize; ++i) {
+    pixels[i] = kDestination;
+  }
+
+  host_.SetFinalCombiner0Just(TestHost::SRC_DIFFUSE);
+  host_.SetFinalCombiner1Just(TestHost::SRC_DIFFUSE, true);
+  host_.SetShaderStageProgram(TestHost::STAGE_NONE);
+
+  host_.RenderToSurfaceStart(surface, TestHost::SCF_A8R8G8B8, host_.GetTextureMemoryForStage(1), TestHost::SZF_Z24S8,
+                             kSize, kSize);
+  host_.ClearDepthStencilRegion(0xFFFFFF, 0, 0, 0, kSize, kSize);
+  host_.SetColorMask();
+  Pushbuffer::Begin();
+  Pushbuffer::Push(NV097_SET_DEPTH_TEST_ENABLE, !use_stencil);
+  Pushbuffer::Push(NV097_SET_DEPTH_MASK, true);
+  Pushbuffer::Push(NV097_SET_DEPTH_FUNC, NV097_SET_DEPTH_FUNC_V_LESS);
+  Pushbuffer::Push(NV097_SET_STENCIL_TEST_ENABLE, use_stencil);
+  Pushbuffer::Push(NV097_SET_STENCIL_MASK, 0xFF);
+  Pushbuffer::Push(NV097_SET_STENCIL_FUNC, NV097_SET_STENCIL_FUNC_V_EQUAL);
+  Pushbuffer::Push(NV097_SET_STENCIL_FUNC_REF, 0);
+  Pushbuffer::Push(NV097_SET_STENCIL_FUNC_MASK, 0xFF);
+  Pushbuffer::Push(NV097_SET_STENCIL_OP_FAIL, NV097_SET_STENCIL_OP_V_KEEP);
+  Pushbuffer::Push(NV097_SET_STENCIL_OP_ZFAIL, NV097_SET_STENCIL_OP_V_KEEP);
+  Pushbuffer::Push(NV097_SET_STENCIL_OP_ZPASS, NV097_SET_STENCIL_OP_V_INCR);
+  Pushbuffer::End();
+  host_.SetBlend(true, blend_equation, NV097_SET_BLEND_FUNC_SFACTOR_V_ONE, NV097_SET_BLEND_FUNC_DFACTOR_V_ONE);
+
+  auto quad = [this, color](float z) {
+    host_.SetDiffuse(color);
+    host_.SetVertex(0.f, 0.f, z, 1.0f);
+    host_.SetVertex(kSize, 0.f, z, 1.0f);
+    host_.SetVertex(kSize, kSize, z, 1.0f);
+    host_.SetVertex(0.f, kSize, z, 1.0f);
+  };
+
+  host_.Begin(TestHost::PRIMITIVE_QUADS);
+  quad(kNearZ);
+  quad(use_stencil ? kNearZ : kFarZ);
+  host_.End();
+
+  Pushbuffer::Begin();
+  Pushbuffer::Push(NV097_SET_DEPTH_TEST_ENABLE, false);
+  Pushbuffer::Push(NV097_SET_STENCIL_TEST_ENABLE, false);
+  Pushbuffer::End();
+  host_.SetBlend(false);
+  host_.RenderToSurfaceEnd();
+
+  host_.PBKitBusyWait();
+  auto result = reinterpret_cast<volatile uint32_t *>(surface);
+
+  pb_printat(0, 0, "%s", name);
+  pb_printat(1, 0, "%s ONE/ONE onto 0x%08X", equation_name, kDestination);
+  pb_printat(2, 0, "Two overlapping quads, source 0x%02X", source);
+  pb_printat(3, 0, "Reject second quad via: %s", use_stencil ? "stencil EQUAL 0, INCR" : "depth LESS");
+  pb_printat(5, 0, "Center: 0x%08X", result[(kSize / 2) * kSize + kSize / 2]);
   pb_draw_text_screen();
 
   FinishDraw(name);

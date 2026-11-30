@@ -42,6 +42,18 @@
   size matches the color format (`SZF_Z24S8` for 32-bit color, `SZF_Z16` for 16-bit color), or set the surface format
   explicitly beforehand. Point `zeta_address` at an unused, appropriately sized region of texture memory when depth is
   not needed.
+- **Any render-to-texture draw with depth or stencil enabled must use the overload that takes `zeta_address` and
+  `zeta_format`.** This applies to linear surfaces too. The overload without them leaves the zeta DMA channel and
+  offset on the framebuffer's zeta buffer while recomputing the zeta pitch for the new surface. Hardware can then
+  raise a zeta buffer limit error that crashes the test run. xemu does not enforce the limit, so passing on xemu proves
+  nothing.
+- Give the test its own zeta region (e.g. `host_.GetTextureMemoryForStage(1)` when stage 1 is otherwise unused), then
+  initialize it with `host_.ClearDepthStencilRegion(...)` after `RenderToSurfaceStart`:
+  ```cpp
+  host_.RenderToSurfaceStart(surface, TestHost::SCF_A8R8G8B8, host_.GetTextureMemoryForStage(1), TestHost::SZF_Z24S8,
+                             kSurfaceWidth, kSurfaceHeight);
+  host_.ClearDepthStencilRegion(0xFFFFFFFF, 0, 0, 0, kSurfaceWidth, kSurfaceHeight);
+  ```
 
 ## Texture Generation
 
