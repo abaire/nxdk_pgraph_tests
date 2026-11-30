@@ -35,12 +35,19 @@ class PixelShaderTests : public TestSuite {
   //! Demonstrates the use of NV097_SET_TEXTURE_SET_BUMP_ENV_MAT to modify texture UV coordinates with a normal map.
   //!
   //! In luminance mode, demonstrates use of NV097_SET_TEXTURE_SET_BUMP_ENV_SCALE and
-  //! NV097_SET_TEXTURE_SET_BUMP_ENV_OFFSET to calculate final RGB color from the normal map's blue channel via
-  //! `out_color = out_color * (lum_scale * nm.b + lum_bias)`.
+  //! NV097_SET_TEXTURE_SET_BUMP_ENV_OFFSET to calculate final RGB color from the normal map's red channel via
+  //! `out_color = out_color * (lum_scale * nm.r + lum_bias)`.
   //!
-  //! u' = u + BUMPENVMAT00 * normalmap.r + BUMPENVMAT10 * normalmap.g
-  //! v' = v + BUMPENVMAT01 * normalmap.r + BUMPENVMAT11 * normalmap.g
+  //! With MAT[0..3] being the NV097_SET_TEXTURE_SET_BUMP_ENV_MAT words in the order passed to
+  //! TextureStage::SetBumpEnv (mat00, mat01, mat10, mat11) and normalmap.b and normalmap.g taken as signed bytes
+  //! (see BumpEnvMapChannels):
+  //! u' = u + MAT[0] * normalmap.b + MAT[3] * normalmap.g
+  //! v' = v + MAT[1] * normalmap.b + MAT[2] * normalmap.g
   void TestBumpEnvMap(bool luminance = false);
+
+  //! Tests which channels of the PS_TEXTUREMODES_BUMPENVMAP source texture feed du and dv and how each element of
+  //! NV097_SET_TEXTURE_SET_BUMP_ENV_MAT is applied to them.
+  void TestBumpEnvMapChannels();
 
   //  //! Tests PS_TEXTUREMODES_BRDF
   //  void TestBRDF();

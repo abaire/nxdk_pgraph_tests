@@ -7,10 +7,17 @@
 
 #include <xboxkrnl/xboxkrnl.h>
 
+#include <cstring>
+#include <memory>
+#include <vector>
+
 #include "debug_output.h"
+#include "shaders/passthrough_vertex_shader.h"
 #include "test_host.h"
+#include "texture_format.h"
 #include "texture_generator.h"
 #include "third_party/gpu_m2m.h"
+#include "xbox-swizzle/swizzle.h"
 #include "xbox_math_matrix.h"
 
 static constexpr char kPassthrough[] = "Passthru";
@@ -18,6 +25,7 @@ static constexpr char kPassthroughClamping[] = "PassthruClamping";
 static constexpr char kClipPlane[] = "ClipPlane";
 static constexpr char kBumpEnvMap[] = "BumpEnvMap";
 static constexpr char kBumpEnvMapLuminance[] = "BumpEnvMapLuminance";
+static constexpr char kBumpEnvMapChannels[] = "BumpEnvMapChannels";
 // static constexpr char kBRDF[] = "BRDF";
 static constexpr char kDotST[] = "DotST";
 static constexpr char kDotZW[] = "DotZW";
@@ -55,6 +63,24 @@ static constexpr char kStageDependentGB[] = "StageDependentGreenBlue";
  *   matrix (the value of each element is identical and printed in row 1). Columns are divided up by the scale factor,
  *   whose value is printed in row 2. Rows are defined by the offset value: {0, 0.25, 0.75, 1.0}.
  *
+ * @tc BumpEnvMapChannels
+ *   Renders patches with a passthrough vertex shader, blending disabled, using PS_TEXTUREMODES_BUMPENVMAP on stage 1
+ *   with a constant texture coordinate of (128.5, 128.5) / 256, NV097_SET_TEXTURE_SET_BUMP_ENV_SCALE of 1 and
+ *   NV097_SET_TEXTURE_SET_BUMP_ENV_OFFSET of 0. Stage 0 is a swizzled 16x16 A8R8G8B8 texture in which one byte holds a
+ *   test value, the other color bytes are 0 and alpha is FF (unless alpha holds the value), using point sampling.
+ *   Stage 1 is a 256x256 swizzled A8R8G8B8 texture whose texel (x, y) has red = x, green = y, blue = 0, using point
+ *   sampling and clamp to edge. Every patch outputs stage 1 unmodified.
+ *   The top grid uses NV097_SET_TEXTURE_SET_BUMP_ENV_MAT of 0.25 on the diagonal (mat00 and mat11) and 0 elsewhere.
+ *   Each column uses the value printed above it (00, 01, 40, 7F, 80, 81, C0, FF). Rows:
+ *   R s: value in R, all channels signed.
+ *   A s: value in alpha (R, G, and B 0), all channels signed.
+ *   The bottom grid (Mat) uses the value 40 with no channels signed, in B (row B 40) or G (row G 40). Each column
+ *   sets only the named bump env matrix entry (m00, m01, m10, m11, as passed to TextureStage::SetBumpEnv) to 0.25 and
+ *   the others to 0.
+ *   The R s and A s rows read 128,128 in every patch.
+ *   In the bottom grid (red,green), B 40 reads 160,128 (m00), 128,160 (m01), 128,128 (m10), and 128,128 (m11), and
+ *   G 40 reads 128,128 (m00), 128,128 (m01), 128,160 (m10), and 160,128 (m11).
+ *
  * @tc DotST
  *   Renders a quad using PS_TEXTUREMODES_DOT_ST. Texture stage 0 is set to a bump map, stage 2 to an image with
  *   diagonal lines. Texture coordinates 1 are set to a normalized vector from the eye coordinate to each vertex
@@ -84,6 +110,7 @@ PixelShaderTests::PixelShaderTests(TestHost &host, std::string output_dir, const
   tests_[kClipPlane] = [this]() { TestClipPlane(); };
   tests_[kBumpEnvMap] = [this]() { TestBumpEnvMap(); };
   tests_[kBumpEnvMapLuminance] = [this]() { TestBumpEnvMap(true); };
+  tests_[kBumpEnvMapChannels] = [this]() { TestBumpEnvMapChannels(); };
 
   tests_[kDotST] = [this]() { TestDotST(); };
   tests_[kDotZW] = [this]() { TestDotZW(); };
@@ -501,6 +528,202 @@ void PixelShaderTests::TestBumpEnvMap(bool luminance) {
   pb_draw_text_screen();
 
   FinishDraw(luminance ? kBumpEnvMapLuminance : kBumpEnvMap);
+}
+
+void PixelShaderTests::TestBumpEnvMapChannels() {
+  static constexpr uint8_t kValues[] = {0x00, 0x01, 0x40, 0x7F, 0x80, 0x81, 0xC0, 0xFF};
+
+  //! Byte offsets of each channel within an A8R8G8B8 texel in memory.
+  static constexpr int kBlueByte = 0;
+  static constexpr int kGreenByte = 1;
+  static constexpr int kRedByte = 2;
+  static constexpr int kAlphaByte = 3;
+
+  struct DecodeRow {
+    const char *label;
+    //! Byte of the stage 0 texel that holds the column value. All other color bytes are 0 and alpha is FF unless
+    //! the value is placed in alpha.
+    int value_byte;
+  };
+  static constexpr DecodeRow kDecodeRows[] = {{"R s", kRedByte}, {"A s", kAlphaByte}};
+
+  struct MatrixColumn {
+    const char *label;
+    float mat00;
+    float mat01;
+    float mat10;
+    float mat11;
+  };
+  static constexpr float kBumpMatrixScale = 0.25f;
+  static constexpr MatrixColumn kMatrixColumns[] = {
+      {"m00", kBumpMatrixScale, 0.f, 0.f, 0.f},
+      {"m01", 0.f, kBumpMatrixScale, 0.f, 0.f},
+      {"m10", 0.f, 0.f, kBumpMatrixScale, 0.f},
+      {"m11", 0.f, 0.f, 0.f, kBumpMatrixScale},
+  };
+  struct MatrixRow {
+    const char *label;
+    int value_byte;
+  };
+  static constexpr MatrixRow kMatrixRows[] = {{"B 40", kBlueByte}, {"G 40", kGreenByte}};
+  static constexpr uint8_t kMatrixProbeValue = 0x40;
+
+  static constexpr int kFirstPatchCol = 5;
+  static constexpr int kColStride = 6;
+  static constexpr float kPatchWidth = 52.f;
+  static constexpr float kPatchHeight = 20.f;
+  static constexpr int kFirstDecodeRow = 3;
+  static constexpr int kMatrixHeaderRow =
+      kFirstDecodeRow + static_cast<int>(sizeof(kDecodeRows) / sizeof(kDecodeRows[0]));
+  static constexpr int kFirstMatrixRow = kMatrixHeaderRow + 1;
+  static constexpr uint32_t kSourceTextureSize = 16;
+  static constexpr uint32_t kLookupTextureSize = 256;
+  //! Normalized coordinate of the center of the lookup texel (128, 128).
+  static constexpr float kLookupCenter = 128.5f / kLookupTextureSize;
+
+  auto text_row_y = [](int row) { return 25.f + 25.f * static_cast<float>(row); };
+  auto text_col_x = [](int col) { return 20.f + 10.f * static_cast<float>(col); };
+
+  const auto &texture_format = GetTextureFormatInfo(NV097_SET_TEXTURE_FORMAT_COLOR_SZ_A8R8G8B8);
+
+  host_.SetVertexShaderProgram(std::make_shared<PassthroughVertexShader>());
+  host_.SetBlend(false);
+  host_.SetAlphaFunc(false, NV097_SET_ALPHA_FUNC_V_ALWAYS);
+
+  SetDefaultTextureFormat();
+  host_.SetTextureStageEnabled(0, true);
+  host_.SetTextureStageEnabled(1, true);
+  host_.SetTextureStageEnabled(2, false);
+  host_.SetTextureStageEnabled(3, false);
+  host_.SetShaderStageProgram(TestHost::STAGE_2D_PROJECTIVE, TestHost::STAGE_BUMPENVMAP);
+  host_.SetShaderStageInput(0, 0);
+
+  host_.SetFinalCombiner0Just(TestHost::SRC_TEX1);
+  host_.SetFinalCombiner1Just(TestHost::SRC_ZERO, true, true);
+
+  auto &stage = host_.GetTextureStage(0);
+  stage.SetFormat(texture_format);
+  stage.SetTextureDimensions(kSourceTextureSize, kSourceTextureSize);
+  stage.SetImageDimensions(kSourceTextureSize, kSourceTextureSize);
+
+  auto &lookup_stage = host_.GetTextureStage(1);
+  {
+    lookup_stage.SetFormat(texture_format);
+    lookup_stage.SetTextureDimensions(kLookupTextureSize, kLookupTextureSize);
+    lookup_stage.SetImageDimensions(kLookupTextureSize, kLookupTextureSize);
+
+    std::vector<uint32_t> lookup(kLookupTextureSize * kLookupTextureSize);
+    auto texel = lookup.begin();
+    for (uint32_t y = 0; y < kLookupTextureSize; ++y) {
+      for (uint32_t x = 0; x < kLookupTextureSize; ++x) {
+        *texel++ = 0xFF000000 | (x << 16) | (y << 8);
+      }
+    }
+    swizzle_rect(reinterpret_cast<const uint8_t *>(lookup.data()), kLookupTextureSize, kLookupTextureSize,
+                 host_.GetTextureMemoryForStage(1), kLookupTextureSize * 4, 4);
+  }
+
+  auto draw = [this](float left, float top, float right, float bottom) {
+    host_.Begin(TestHost::PRIMITIVE_QUADS);
+    host_.SetDiffuse(0xFFFFFFFF);
+    host_.SetTexCoord0(0.5f, 0.5f);
+    host_.SetTexCoord1(kLookupCenter, kLookupCenter);
+    host_.SetVertex(left, top, 1.f);
+    host_.SetVertex(right, top, 1.f);
+    host_.SetVertex(right, bottom, 1.f);
+    host_.SetVertex(left, bottom, 1.f);
+    host_.End();
+  };
+
+  auto set_bump_source = [this](int value_byte, uint8_t value) {
+    // Wait for any pending draws that may reference the current texture contents.
+    host_.PBKitBusyWait();
+
+    // Byte order in memory is B, G, R, A.
+    uint8_t texel[4] = {0x00, 0x00, 0x00, 0xFF};
+    texel[value_byte] = value;
+    auto texture_memory = host_.GetTextureMemoryForStage(0);
+    for (uint32_t offset = 0; offset < kSourceTextureSize * kSourceTextureSize * sizeof(texel);
+         offset += sizeof(texel)) {
+      memcpy(texture_memory + offset, texel, sizeof(texel));
+    }
+  };
+
+  auto set_source_signed = [&stage](bool all_signed) {
+    stage.SetFilter(0, TextureStage::K_QUINCUNX, TextureStage::MIN_BOX_LOD0, TextureStage::MAG_BOX_LOD0, all_signed,
+                    all_signed, all_signed, all_signed);
+  };
+
+  host_.PrepareDraw(0xFF202020);
+
+  // Decode grid: diagonal matrix, one channel of the bump source holds the column value.
+  lookup_stage.SetBumpEnv(kBumpMatrixScale, 0.f, 0.f, kBumpMatrixScale, 1.f, 0.f);
+  int text_row = kFirstDecodeRow;
+  for (const auto &row : kDecodeRows) {
+    const float top = text_row_y(text_row);
+    int col = kFirstPatchCol;
+    for (auto value : kValues) {
+      set_bump_source(row.value_byte, value);
+      set_source_signed(true);
+      host_.SetupTextureStages();
+
+      const float left = text_col_x(col);
+      draw(left, top, left + kPatchWidth, top + kPatchHeight);
+      col += kColStride;
+    }
+    pb_printat(text_row, 0, "%s", row.label);
+    ++text_row;
+  }
+
+  // Matrix probe: one matrix element set per column, one channel of the bump source holds 40.
+  text_row = kFirstMatrixRow;
+  for (const auto &row : kMatrixRows) {
+    const float top = text_row_y(text_row);
+    set_bump_source(row.value_byte, kMatrixProbeValue);
+    set_source_signed(false);
+
+    int col = kFirstPatchCol;
+    for (const auto &column : kMatrixColumns) {
+      lookup_stage.SetBumpEnv(column.mat00, column.mat01, column.mat10, column.mat11, 1.f, 0.f);
+      host_.SetupTextureStages();
+
+      const float left = text_col_x(col);
+      draw(left, top, left + kPatchWidth, top + kPatchHeight);
+      col += kColStride;
+    }
+    pb_printat(text_row, 0, "%s", row.label);
+    ++text_row;
+  }
+
+  host_.PBKitBusyWait();
+  SetDefaultTextureFormat();
+  host_.SetTextureStageEnabled(0, false);
+  host_.SetTextureStageEnabled(1, false);
+  host_.SetShaderStageProgram(TestHost::STAGE_NONE);
+  host_.SetupTextureStages();
+  host_.SetVertexShaderProgram(nullptr);
+  host_.SetBlend();
+
+  int col = kFirstPatchCol;
+  for (auto value : kValues) {
+    pb_printat(kFirstDecodeRow - 1, col + 2, "%02X", value);
+    col += kColStride;
+  }
+  col = kFirstPatchCol;
+  for (const auto &column : kMatrixColumns) {
+    pb_printat(kMatrixHeaderRow, col + 1, "%s", column.label);
+    col += kColStride;
+  }
+
+  pb_printat(0, 0, "%s", kBumpEnvMapChannels);
+  pb_printat(1, 0, "Bump env map. Tex0 one byte: column, rest 0, A FF");
+  pb_printat(kMatrixHeaderRow, 0, "Mat");
+  pb_printat(13, 0, "Tex1 256x256: red x, green y. Coord (128.5, 128.5)/256");
+  pb_printat(14, 0, "Top: matrix 0.25 diagonal. s: all channels signed");
+  pb_printat(15, 0, "Bottom: only the named matrix entry 0.25, unsigned");
+  pb_draw_text_screen();
+
+  FinishDraw(kBumpEnvMapChannels);
 }
 
 void PixelShaderTests::TestDotST() {
