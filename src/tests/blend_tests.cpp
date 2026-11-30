@@ -4,6 +4,7 @@
 
 #include <memory>
 #include <utility>
+#include <vector>
 
 #include "shaders/passthrough_vertex_shader.h"
 #include "test_host.h"
@@ -79,6 +80,9 @@ static constexpr char kSignedAddOverlapStencilTestName[] = "SignedAddOverlapSten
 static constexpr char kSignedReverseSubtractOverlapStencilTestName[] = "SignedReverseSubtractOverlapStencil";
 static constexpr char kSignedAddDrawArraysTestName[] = "SignedAddDrawArrays";
 static constexpr char kSignedReverseSubtractDrawArraysTestName[] = "SignedReverseSubtractDrawArrays";
+static constexpr char kSignedAddTriangleStripTestName[] = "SignedAddTriangleStrip";
+static constexpr char kSignedAddTriangleFanTestName[] = "SignedAddTriangleFan";
+static constexpr char kSignedAddQuadStripTestName[] = "SignedAddQuadStrip";
 
 /**
  * Initializes the test suite and creates test cases.
@@ -632,6 +636,38 @@ static constexpr char kSignedReverseSubtractDrawArraysTestName[] = "SignedRevers
  * @tc SignedReverseSubtractOverlapStencil
  *   Identical to SignedAddOverlapStencil, except that the blend equation is V_FUNC_REVERSE_SUBTRACT_SIGNED and the
  *   diffuse bytes are 0xFE. The second quad is rejected as in that test, so the surface reads 0x82828282.
+ *
+ * @tc SignedAddTriangleStrip
+ *   Renders twelve 32x32 cells into a 384x32 linear A8R8G8B8 surface in texture memory pre-filled with 0x10101010,
+ *   with a Z24S8 zeta buffer, blend equation V_FUNC_ADD_SIGNED and factors ONE/ONE, depth and stencil tests disabled,
+ *   flat shading, front face CCW, and cull face BACK. Each cell is one begin/end pair drawing a TRIANGLE_STRIP of five
+ *   vertices at (0,0), (0,32), (32,0), (0,0), (0,32) relative to the cell, so all three triangles cover the same
+ *   pixels. The first and third triangles are counter-clockwise on screen; the second, whose vertex order the strip
+ *   reverses, is clockwise. Diffuse colors have the same byte in all channels: 0xEC, 0x04, 0x08, 0x40, 0x20 with
+ *   FLAT_SHADE_OP FIRST and 0x40, 0x20, 0xEC, 0x04, 0x08 with LAST, so the provoking vertices of the three triangles
+ *   (vertex i for FIRST, i + 2 for LAST) have bytes 0xEC, 0x04, 0x08 in draw order. From left to right, the cells
+ *   cover every combination of submission (inline SET_VERTEX4F vertices, DRAW_ARRAYS, ARRAY_ELEMENT16/32 inline
+ *   elements), FLAT_SHADE_OP (FIRST, LAST), and culling (off, on). The CPU-read value at (10, 10) in each cell is
+ *   printed.
+ *   Each triangle is applied in draw order and saturated before the next, so 0x10 - 0x14 saturates to 0x00 and then
+ *   0x04 and 0x08 are added. Cells without culling read 0x0C0C0C0C. With culling, the clockwise second triangle is
+ *   discarded and the cells read 0x08080808.
+ *
+ * @tc SignedAddTriangleFan
+ *   Identical to SignedAddTriangleStrip, except that each cell draws a TRIANGLE_FAN with its hub at (0,0) and the
+ *   remaining vertices at (0,32), (32,0), (0,32), (32,0). Triangle i uses the hub and vertices i + 1 and i + 2; the
+ *   first and third are counter-clockwise and the second is clockwise. Diffuse bytes are 0x30, 0xEC, 0x04, 0x08, 0x40
+ *   with FLAT_SHADE_OP FIRST and 0x30, 0x40, 0xEC, 0x04, 0x08 with LAST, so the provoking vertices (vertex i + 1 for
+ *   FIRST, i + 2 for LAST, never the hub) have bytes 0xEC, 0x04, 0x08 in draw order.
+ *   As in SignedAddTriangleStrip, cells without culling read 0x0C0C0C0C and cells with culling read 0x08080808.
+ *
+ * @tc SignedAddQuadStrip
+ *   Identical to SignedAddTriangleStrip, except that each cell draws a QUAD_STRIP of eight vertices at (2,2), (2,30),
+ *   (30,2), (30,30), repeated twice. Quad i uses vertices 2i, 2i + 1, 2i + 3, 2i + 2, so all three quads cover the
+ *   same pixels; the first and third are counter-clockwise and the second is clockwise. Diffuse bytes are 0x40, 0x40,
+ *   0x40, 0xEC, 0x40, 0x04, 0x40, 0x08 with either FLAT_SHADE_OP, so the provoking vertices (vertex 2i + 3 in both
+ *   modes) have bytes 0xEC, 0x04, 0x08 in draw order. The CPU-read value at (16, 8) in each cell is printed.
+ *   As in SignedAddTriangleStrip, cells without culling read 0x0C0C0C0C and cells with culling read 0x08080808.
  */
 BlendTests::BlendTests(TestHost &host, std::string output_dir, const Config &config)
     : TestSuite(host, std::move(output_dir), "Blend tests", config) {
@@ -669,6 +705,15 @@ BlendTests::BlendTests(TestHost &host, std::string output_dir, const Config &con
   tests_[kSignedReverseSubtractDrawArraysTestName] = [this]() {
     TestSignedDrawArrays(kSignedReverseSubtractDrawArraysTestName,
                          NV097_SET_BLEND_EQUATION_V_FUNC_REVERSE_SUBTRACT_SIGNED, "REVERSE_SUBTRACT_SIGNED");
+  };
+  tests_[kSignedAddTriangleStripTestName] = [this]() {
+    TestSignedPrimitive(kSignedAddTriangleStripTestName, TestHost::PRIMITIVE_TRIANGLE_STRIP);
+  };
+  tests_[kSignedAddTriangleFanTestName] = [this]() {
+    TestSignedPrimitive(kSignedAddTriangleFanTestName, TestHost::PRIMITIVE_TRIANGLE_FAN);
+  };
+  tests_[kSignedAddQuadStripTestName] = [this]() {
+    TestSignedPrimitive(kSignedAddQuadStripTestName, TestHost::PRIMITIVE_QUAD_STRIP);
   };
 
   for (const auto &test_eqn : kBlendEqns) {
@@ -1089,6 +1134,202 @@ void BlendTests::TestSignedOverlap(const char *name, uint32_t blend_equation, co
   pb_printat(2, 0, "Two overlapping quads, source 0x%02X", source);
   pb_printat(3, 0, "Reject second quad via: %s", use_stencil ? "stencil EQUAL 0, INCR" : "depth LESS");
   pb_printat(5, 0, "Center: 0x%08X", result[(kSize / 2) * kSize + kSize / 2]);
+  pb_draw_text_screen();
+
+  FinishDraw(name);
+}
+
+void BlendTests::TestSignedPrimitive(const char *name, TestHost::DrawPrimitive primitive) {
+  enum class Path { kInline, kArrays, kElements };
+  struct Cell {
+    Path path;
+    bool provoking_first;
+    bool cull;
+  };
+  static constexpr Cell kCells[] = {
+      {Path::kInline, true, false},  {Path::kInline, true, true},     {Path::kInline, false, false},
+      {Path::kInline, false, true},  {Path::kArrays, true, false},    {Path::kArrays, true, true},
+      {Path::kArrays, false, false}, {Path::kArrays, false, true},    {Path::kElements, true, false},
+      {Path::kElements, true, true}, {Path::kElements, false, false}, {Path::kElements, false, true},
+  };
+  static constexpr uint32_t kNumCells = sizeof(kCells) / sizeof(kCells[0]);
+  static constexpr uint32_t kCellSize = 32;
+  static constexpr uint32_t kSurfaceWidth = kCellSize * kNumCells;
+  static constexpr uint32_t kSurfaceHeight = kCellSize;
+  static constexpr uint32_t kDestination = 0x10;
+  static constexpr uint32_t kMaxVertices = 8;
+
+  // Signed contributions of the provoking vertices of the first, second, and third primitive, and of vertices that
+  // should never provoke.
+  static constexpr int32_t kA = -0x14;
+  static constexpr int32_t kB = 0x04;
+  static constexpr int32_t kC = 0x08;
+  static constexpr int32_t kW1 = 0x40;
+  static constexpr int32_t kW2 = 0x20;
+  static constexpr int32_t kHub = 0x30;
+
+  // Every primitive covers the same front facing (counter-clockwise on screen) region, except the second which covers
+  // it with the opposite winding.
+  struct Layout {
+    uint32_t count;
+    float xy[kMaxVertices][2];
+    int32_t first_deltas[kMaxVertices];
+    int32_t last_deltas[kMaxVertices];
+    uint32_t sample_x;
+    uint32_t sample_y;
+  };
+  static constexpr float kS = static_cast<float>(kCellSize);
+  static constexpr Layout kTriangleStrip = {
+      5, {{0.f, 0.f}, {0.f, kS}, {kS, 0.f}, {0.f, 0.f}, {0.f, kS}}, {kA, kB, kC, kW1, kW2}, {kW1, kW2, kA, kB, kC}, 10,
+      10};
+  static constexpr Layout kTriangleFan = {
+      5, {{0.f, 0.f}, {0.f, kS}, {kS, 0.f}, {0.f, kS}, {kS, 0.f}}, {kHub, kA, kB, kC, kW1}, {kHub, kW1, kA, kB, kC}, 10,
+      10};
+  static constexpr float kQ0 = 2.f;
+  static constexpr float kQ1 = kS - 2.f;
+  static constexpr Layout kQuadStrip = {
+      8,
+      {{kQ0, kQ0}, {kQ0, kQ1}, {kQ1, kQ0}, {kQ1, kQ1}, {kQ0, kQ0}, {kQ0, kQ1}, {kQ1, kQ0}, {kQ1, kQ1}},
+      {kW1, kW1, kW1, kA, kW1, kB, kW1, kC},
+      {kW1, kW1, kW1, kA, kW1, kB, kW1, kC},
+      16,
+      8};
+
+  const Layout *layout;
+  const char *primitive_name;
+  switch (primitive) {
+    case TestHost::PRIMITIVE_TRIANGLE_STRIP:
+      layout = &kTriangleStrip;
+      primitive_name = "TRIANGLE_STRIP";
+      break;
+    case TestHost::PRIMITIVE_TRIANGLE_FAN:
+      layout = &kTriangleFan;
+      primitive_name = "TRIANGLE_FAN";
+      break;
+    case TestHost::PRIMITIVE_QUAD_STRIP:
+      layout = &kQuadStrip;
+      primitive_name = "QUAD_STRIP";
+      break;
+    default:
+      ASSERT(!"Unsupported primitive");
+      return;
+  }
+
+  auto replicate = [](uint32_t value) { return value | (value << 8) | (value << 16) | (value << 24); };
+  auto delta_byte = [](int32_t delta) { return static_cast<uint32_t>(delta) & 0xFF; };
+  auto deltas = [layout](const Cell &cell) {
+    return cell.provoking_first ? layout->first_deltas : layout->last_deltas;
+  };
+
+  host_.SetBlend(false);
+  host_.PrepareDraw(0xFE312F31);
+
+  uint8_t *surface = host_.GetTextureMemoryForStage(0);
+  auto pixels = reinterpret_cast<uint32_t *>(surface);
+  for (uint32_t i = 0; i < kSurfaceWidth * kSurfaceHeight; ++i) {
+    pixels[i] = replicate(kDestination);
+  }
+
+  auto buffer = host_.AllocateVertexBuffer(kNumCells * layout->count);
+  {
+    auto vertex = buffer->Lock();
+    for (uint32_t c = 0; c < kNumCells; ++c) {
+      const float left = static_cast<float>(c * kCellSize);
+      const int32_t *cell_deltas = deltas(kCells[c]);
+      for (uint32_t i = 0; i < layout->count; ++i, ++vertex) {
+        const float value = static_cast<float>(delta_byte(cell_deltas[i])) / 255.f;
+        vertex->SetPosition(left + layout->xy[i][0], layout->xy[i][1], 0.1f);
+        vertex->SetDiffuse(value, value, value, value);
+      }
+    }
+    buffer->Unlock();
+  }
+  host_.SetVertexBuffer(buffer);
+
+  host_.SetFinalCombiner0Just(TestHost::SRC_DIFFUSE);
+  host_.SetFinalCombiner1Just(TestHost::SRC_DIFFUSE, true);
+  host_.SetShaderStageProgram(TestHost::STAGE_NONE);
+
+  host_.RenderToSurfaceStart(surface, TestHost::SCF_A8R8G8B8, host_.GetTextureMemoryForStage(1), TestHost::SZF_Z24S8,
+                             kSurfaceWidth, kSurfaceHeight);
+  host_.ClearDepthStencilRegion(0xFFFFFF, 0, 0, 0, kSurfaceWidth, kSurfaceHeight);
+  host_.SetColorMask();
+  Pushbuffer::Begin();
+  Pushbuffer::Push(NV097_SET_DEPTH_TEST_ENABLE, false);
+  Pushbuffer::Push(NV097_SET_STENCIL_TEST_ENABLE, false);
+  Pushbuffer::Push(NV097_SET_FRONT_POLYGON_MODE, NV097_SET_FRONT_POLYGON_MODE_V_FILL);
+  Pushbuffer::Push(NV097_SET_BACK_POLYGON_MODE, NV097_SET_FRONT_POLYGON_MODE_V_FILL);
+  Pushbuffer::Push(NV097_SET_FRONT_FACE, NV097_SET_FRONT_FACE_V_CCW);
+  Pushbuffer::Push(NV097_SET_CULL_FACE, NV097_SET_CULL_FACE_V_BACK);
+  Pushbuffer::Push(NV097_SET_SHADE_MODEL, NV097_SET_SHADE_MODEL_FLAT);
+  Pushbuffer::End();
+  host_.SetBlend(true, NV097_SET_BLEND_EQUATION_V_FUNC_ADD_SIGNED, NV097_SET_BLEND_FUNC_SFACTOR_V_ONE,
+                 NV097_SET_BLEND_FUNC_DFACTOR_V_ONE);
+
+  // Inline vertices are drawn before vertex arrays are configured.
+  for (uint32_t c = 0; c < kNumCells; ++c) {
+    const auto &cell = kCells[c];
+    const uint32_t base = c * layout->count;
+
+    Pushbuffer::Begin();
+    Pushbuffer::Push(NV097_SET_CULL_FACE_ENABLE, cell.cull);
+    Pushbuffer::Push(NV097_SET_FLAT_SHADE_OP,
+                     cell.provoking_first ? NV097_SET_FLAT_SHADE_OP_VERTEX_FIRST : NV097_SET_FLAT_SHADE_OP_VERTEX_LAST);
+    Pushbuffer::End();
+
+    switch (cell.path) {
+      case Path::kInline: {
+        const float left = static_cast<float>(c * kCellSize);
+        const int32_t *cell_deltas = deltas(cell);
+        host_.Begin(primitive);
+        for (uint32_t i = 0; i < layout->count; ++i) {
+          host_.SetDiffuse(replicate(delta_byte(cell_deltas[i])));
+          host_.SetVertex(left + layout->xy[i][0], layout->xy[i][1], 0.1f, 1.0f);
+        }
+        host_.End();
+      } break;
+
+      case Path::kArrays:
+        host_.SetVertexBufferAttributes(TestHost::POSITION | TestHost::DIFFUSE);
+        Pushbuffer::Begin();
+        Pushbuffer::Push(NV097_SET_BEGIN_END, primitive);
+        Pushbuffer::Push(NV097_DRAW_ARRAYS,
+                         MASK(NV097_DRAW_ARRAYS_COUNT, layout->count - 1) | MASK(NV097_DRAW_ARRAYS_START_INDEX, base));
+        Pushbuffer::Push(NV097_SET_BEGIN_END, NV097_SET_BEGIN_END_OP_END);
+        Pushbuffer::End();
+        break;
+
+      case Path::kElements: {
+        std::vector<uint32_t> indices;
+        for (uint32_t i = 0; i < layout->count; ++i) {
+          indices.push_back(base + i);
+        }
+        host_.DrawInlineElements16(indices, TestHost::POSITION | TestHost::DIFFUSE, primitive);
+      } break;
+    }
+  }
+
+  Pushbuffer::Begin();
+  Pushbuffer::Push(NV097_SET_CULL_FACE_ENABLE, false);
+  Pushbuffer::Push(NV097_SET_SHADE_MODEL, NV097_SET_SHADE_MODEL_SMOOTH);
+  Pushbuffer::End();
+  host_.SetBlend(false);
+  host_.RenderToSurfaceEnd();
+
+  host_.PBKitBusyWait();
+  auto result = reinterpret_cast<volatile uint32_t *>(surface);
+
+  pb_printat(0, 0, "%s", name);
+  pb_printat(1, 0, "%s ADD_SIGNED ONE/ONE onto 0x%08X", primitive_name, replicate(kDestination));
+  pb_printat(2, 0, "Provoking bytes in order: %02X,%02X,%02X; 2nd is back facing", delta_byte(kA), delta_byte(kB),
+             delta_byte(kC));
+  static constexpr const char *kPathNames[] = {"Inline", "Arrays", "Elem16"};
+  for (uint32_t c = 0; c < kNumCells; ++c) {
+    const auto &cell = kCells[c];
+    const uint32_t value = result[layout->sample_y * kSurfaceWidth + c * kCellSize + layout->sample_x];
+    pb_printat(3 + c, 0, "%s %s %s: 0x%08X", kPathNames[static_cast<uint32_t>(cell.path)],
+               cell.provoking_first ? "FIRST" : "LAST ", cell.cull ? "cull" : "    ", value);
+  }
   pb_draw_text_screen();
 
   FinishDraw(name);

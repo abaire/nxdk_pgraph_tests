@@ -89,6 +89,11 @@ class BlendTests : public TestSuite {
   //! the depth test or the stencil test after the first writes zeta.
   void TestSignedOverlap(const char *name, uint32_t blend_equation, const char *equation_name, bool use_stencil);
 
+  //! Tests V_FUNC_ADD_SIGNED with flat shaded, exactly overlapping primitives of a single TRIANGLE_STRIP, TRIANGLE_FAN,
+  //! or QUAD_STRIP draw, submitted as inline vertices, DRAW_ARRAYS, or inline elements, with each provoking vertex
+  //! mode and with back face culling on and off.
+  void TestSignedPrimitive(const char *name, TestHost::DrawPrimitive primitive);
+
   //! Renders a series of concentric squares in green, red, blue, and white with their alpha channels blended.
   void DrawAlphaStack(uint32_t blend_function, uint32_t src_factor, uint32_t dst_factor, float left = 0.f,
                       float top = 0.f, float quad_size = 256.f, float increment = 24.f);
