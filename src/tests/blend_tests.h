@@ -82,6 +82,13 @@ class BlendTests : public TestSuite {
   //! Tests saturation order of signed blend equations with two overlapping quads in a single draw.
   void TestSignedOrder(const char *name, uint32_t blend_equation, const char *equation_name);
 
+  //! Tests saturation order of signed blend equations with consecutive BEGIN/DRAW_ARRAYS/END sequences.
+  void TestSignedDrawArrays(const char *name, uint32_t blend_equation, const char *equation_name);
+
+  //! Tests signed blend equations with two overlapping quads in one draw, the second of which is rejected by either
+  //! the depth test or the stencil test after the first writes zeta.
+  void TestSignedOverlap(const char *name, uint32_t blend_equation, const char *equation_name, bool use_stencil);
+
   //! Renders a series of concentric squares in green, red, blue, and white with their alpha channels blended.
   void DrawAlphaStack(uint32_t blend_function, uint32_t src_factor, uint32_t dst_factor, float left = 0.f,
                       float top = 0.f, float quad_size = 256.f, float increment = 24.f);
