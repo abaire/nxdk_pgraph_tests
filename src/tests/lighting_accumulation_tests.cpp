@@ -40,6 +40,7 @@ static constexpr char kDirectionalName[] = "Directional";
 static constexpr char kPointName[] = "Point";
 static constexpr char kSpotName[] = "Spot";
 static constexpr char kMixed[] = "All";
+static constexpr char kColorPrecisionName[] = "ColorPrecision";
 
 static std::string MakeTestName(const std::string& prefix, uint32_t num_lights) {
   char buf[32];
@@ -48,6 +49,23 @@ static std::string MakeTestName(const std::string& prefix, uint32_t num_lights) 
 }
 
 /**
+ * Initializes the test suite and creates test cases.
+ *
+ * @tc ColorPrecision-Base00
+ *  Asks at what precision the fixed function's lit diffuse color reaches the rasterizer. Lighting is enabled with one
+ *  directional light whose ambient, diffuse and specular colors are 0, so the lit diffuse color is the scene ambient
+ *  color, which is set to k/1024 (k = 0..8, one column each) in all channels. Each column is a quad of constant color
+ *  (identical vertices, so interpolation does not change it). Rows: "x1" shows the diffuse color as is; "x4" and
+ *  "x16" show 4 * (diffuse - base) and 16 * (diffuse - base) using combiner OP_SHIFT_LEFT_2 stages, with base
+ *  (combiner C0) = 0 on this page.
+ *  If the lit color is rounded to 8 bits, the x1 row steps from 0 to 1/255 at k = 3 and to 2/255 at k = 7. If it is
+ *  truncated to 8 bits, the steps are at k = 5 (1/255) and none within k <= 8 reaches 2/255. If more than 8 bits reach
+ *  the combiners, the x4 / x16 rows show intermediate steps (multiples of less than 4 / 16 LSBs) between columns.
+ *
+ * @tc ColorPrecision-Base80
+ *  As ColorPrecision-Base00, but the scene ambient color is 128/255 + k/1024 and base = 128/255 (C0 = 0x80), so the
+ *  x4 and x16 rows show the fraction above 0x80. Tells whether the quantization of the lit color is the same away from
+ *  zero.
  */
 LightingAccumulationTests::LightingAccumulationTests(TestHost& host, std::string output_dir, const Config& config)
     : TestSuite(host, std::move(output_dir), "Lighting accumulation", config) {
@@ -120,6 +138,13 @@ LightingAccumulationTests::LightingAccumulationTests(TestHost& host, std::string
     }
     Test(kMixed, lights);
   };
+
+  tests_[std::string(kColorPrecisionName) + "-Base00"] = [this]() {
+    TestColorPrecision(std::string(kColorPrecisionName) + "-Base00", 0x00);
+  };
+  tests_[std::string(kColorPrecisionName) + "-Base80"] = [this]() {
+    TestColorPrecision(std::string(kColorPrecisionName) + "-Base80", 0x80);
+  };
 }
 
 void LightingAccumulationTests::Deinitialize() { vertex_buffer_mesh_.reset(); }
@@ -134,28 +159,30 @@ void LightingAccumulationTests::CreateGeometry() {
   model.PopulateVertexBuffer(vertex_buffer_mesh_);
 }
 
+static void SetDefaultCombiners(TestHost& host) {
+  host.SetCombinerControl(1);
+  host.SetInputColorCombiner(0, TestHost::SRC_DIFFUSE, false, TestHost::MAP_UNSIGNED_IDENTITY, TestHost::SRC_ZERO,
+                             false, TestHost::MAP_UNSIGNED_INVERT, TestHost::SRC_SPECULAR, false,
+                             TestHost::MAP_UNSIGNED_IDENTITY, TestHost::SRC_ZERO, false, TestHost::MAP_UNSIGNED_INVERT);
+
+  host.SetInputAlphaCombiner(0, TestHost::SRC_DIFFUSE, true, TestHost::MAP_UNSIGNED_IDENTITY, TestHost::SRC_ZERO, false,
+                             TestHost::MAP_UNSIGNED_INVERT, TestHost::SRC_SPECULAR, true,
+                             TestHost::MAP_UNSIGNED_IDENTITY, TestHost::SRC_ZERO, false, TestHost::MAP_UNSIGNED_INVERT);
+
+  host.SetOutputColorCombiner(0, TestHost::DST_DISCARD, TestHost::DST_DISCARD, TestHost::DST_R0);
+  host.SetOutputAlphaCombiner(0, TestHost::DST_DISCARD, TestHost::DST_DISCARD, TestHost::DST_R0);
+
+  host.SetFinalCombiner0Just(TestHost::SRC_R0);
+  host.SetFinalCombiner1(TestHost::SRC_ZERO, false, false, TestHost::SRC_ZERO, false, false, TestHost::SRC_R0, true,
+                         false, /*specular_add_invert_r0*/ false, /* specular_add_invert_v1*/ false,
+                         /* specular_clamp */ true);
+}
+
 void LightingAccumulationTests::Initialize() {
   TestSuite::Initialize();
   CreateGeometry();
 
-  host_.SetCombinerControl(1);
-  host_.SetInputColorCombiner(0, TestHost::SRC_DIFFUSE, false, TestHost::MAP_UNSIGNED_IDENTITY, TestHost::SRC_ZERO,
-                              false, TestHost::MAP_UNSIGNED_INVERT, TestHost::SRC_SPECULAR, false,
-                              TestHost::MAP_UNSIGNED_IDENTITY, TestHost::SRC_ZERO, false,
-                              TestHost::MAP_UNSIGNED_INVERT);
-
-  host_.SetInputAlphaCombiner(0, TestHost::SRC_DIFFUSE, true, TestHost::MAP_UNSIGNED_IDENTITY, TestHost::SRC_ZERO,
-                              false, TestHost::MAP_UNSIGNED_INVERT, TestHost::SRC_SPECULAR, true,
-                              TestHost::MAP_UNSIGNED_IDENTITY, TestHost::SRC_ZERO, false,
-                              TestHost::MAP_UNSIGNED_INVERT);
-
-  host_.SetOutputColorCombiner(0, TestHost::DST_DISCARD, TestHost::DST_DISCARD, TestHost::DST_R0);
-  host_.SetOutputAlphaCombiner(0, TestHost::DST_DISCARD, TestHost::DST_DISCARD, TestHost::DST_R0);
-
-  host_.SetFinalCombiner0Just(TestHost::SRC_R0);
-  host_.SetFinalCombiner1(TestHost::SRC_ZERO, false, false, TestHost::SRC_ZERO, false, false, TestHost::SRC_R0, true,
-                          false, /*specular_add_invert_r0*/ false, /* specular_add_invert_v1*/ false,
-                          /* specular_clamp */ true);
+  SetDefaultCombiners(host_);
 
   {
     Pushbuffer::Begin();
@@ -212,6 +239,112 @@ void LightingAccumulationTests::Test(const std::string& name, std::vector<std::s
   host_.DrawArrays(host_.POSITION | host_.NORMAL | host_.DIFFUSE | host_.SPECULAR);
 
   pb_print("%s\n", name.c_str());
+  pb_draw_text_screen();
+
+  FinishDraw(name);
+}
+
+void LightingAccumulationTests::TestColorPrecision(const std::string& name, uint32_t base) {
+  host_.SetXDKDefaultViewportAndFixedFunctionMatrices();
+  host_.SetVertexShaderProgram(nullptr);
+
+  static constexpr uint32_t kBackgroundColor = 0xFF232623;
+  host_.PrepareDraw(kBackgroundColor);
+
+  vector_t eye{0.0f, 0.0f, -7.0f, 1.0f};
+  vector_t at{0.0f, 0.0f, 0.0f, 1.0f};
+  vector_t look_dir{0.f, 0.f, 0.f, 1.f};
+  VectorSubtractVector(at, eye, look_dir);
+  VectorNormalize(look_dir);
+
+  DirectionalLight light(0, kDirectionalLightDir);
+  light.SetAmbient(0.f, 0.f, 0.f);
+  light.SetDiffuse(0.f, 0.f, 0.f);
+  light.SetSpecular(0.f, 0.f, 0.f);
+  light.Commit(host_, look_dir);
+
+  {
+    Pushbuffer::Begin();
+    Pushbuffer::Push(NV097_SET_LIGHT_ENABLE_MASK, light.light_enable_mask());
+    Pushbuffer::Push(NV097_SET_LIGHT_CONTROL, NV097_SET_LIGHT_CONTROL_V_SEPARATE_SPECULAR |
+                                                  NV097_SET_LIGHT_CONTROL_V_ALPHA_FROM_MATERIAL_SPECULAR);
+    Pushbuffer::Push(NV097_SET_LIGHTING_ENABLE, true);
+    Pushbuffer::Push(NV097_SET_SPECULAR_ENABLE, true);
+    Pushbuffer::End();
+  }
+
+  const uint32_t base_color = 0xFF000000 | (base << 16) | (base << 8) | base;
+  const float base_value = static_cast<float>(base) / 255.f;
+
+  host_.SetCombinerControl(2);
+  host_.SetCombinerFactorC0(0, base_color);
+  host_.SetOutputAlphaCombiner(0, TestHost::DST_DISCARD);
+  host_.SetOutputAlphaCombiner(1, TestHost::DST_DISCARD);
+  host_.SetFinalCombiner0Just(TestHost::SRC_R0);
+  host_.SetFinalCombiner1Just(TestHost::SRC_ZERO, true, true);
+
+  static constexpr uint32_t kNumColumns = 9;
+  static constexpr float kQuadLeft = 40.f;
+  static constexpr float kQuadWidth = 56.f;
+  static constexpr float kQuadSpacing = 8.f;
+  static constexpr float kQuadHeight = 70.f;
+  static constexpr float kRowTop[] = {100.f, 200.f, 300.f};
+  static constexpr const char* kRowLabels[] = {"x1: diffuse", "x4: 4 * (diffuse - base)", "x16: 16 * (diffuse - base)"};
+
+  for (uint32_t row = 0; row < 3; ++row) {
+    if (row == 0) {
+      host_.SetInputColorCombiner(0, TestHost::ColorInput(TestHost::SRC_DIFFUSE), TestHost::OneInput());
+      host_.SetOutputColorCombiner(0, TestHost::DST_R0);
+    } else {
+      host_.SetInputColorCombiner(0, TestHost::ColorInput(TestHost::SRC_DIFFUSE), TestHost::OneInput(),
+                                  TestHost::ColorInput(TestHost::SRC_C0), TestHost::NegativeOneInput());
+      host_.SetOutputColorCombiner(0, TestHost::DST_DISCARD, TestHost::DST_DISCARD, TestHost::DST_R0, false, false,
+                                   TestHost::SM_SUM, TestHost::OP_SHIFT_LEFT_2);
+    }
+    host_.SetInputColorCombiner(1, TestHost::ColorInput(TestHost::SRC_R0), TestHost::OneInput());
+    host_.SetOutputColorCombiner(1, TestHost::DST_R0, TestHost::DST_DISCARD, TestHost::DST_DISCARD, false, false,
+                                 TestHost::SM_SUM, row == 2 ? TestHost::OP_SHIFT_LEFT_2 : TestHost::OP_IDENTITY);
+
+    for (uint32_t k = 0; k < kNumColumns; ++k) {
+      const float ambient = base_value + static_cast<float>(k) / 1024.f;
+      Pushbuffer::Begin();
+      Pushbuffer::PushF(NV097_SET_SCENE_AMBIENT_COLOR, ambient, ambient, ambient);
+      Pushbuffer::End();
+
+      const float left = kQuadLeft + static_cast<float>(k) * (kQuadWidth + kQuadSpacing);
+      const float right = left + kQuadWidth;
+      const float top = kRowTop[row];
+      const float bottom = top + kQuadHeight;
+
+      host_.Begin(TestHost::PRIMITIVE_QUADS);
+      host_.SetNormal(0.f, 0.f, -1.f);
+      host_.SetDiffuse(0.f, 0.f, 0.f, 1.f);
+      host_.SetSpecular(0.f, 0.f, 0.f, 1.f);
+      host_.SetScreenVertex(left, top, 0.f);
+      host_.SetScreenVertex(right, top, 0.f);
+      host_.SetScreenVertex(right, bottom, 0.f);
+      host_.SetScreenVertex(left, bottom, 0.f);
+      host_.End();
+    }
+  }
+
+  SetDefaultCombiners(host_);
+  {
+    Pushbuffer::Begin();
+    Pushbuffer::Push3F(NV097_SET_SCENE_AMBIENT_COLOR, kSceneAmbientColor);
+    Pushbuffer::End();
+  }
+
+  pb_printat(0, 0, "%s", name.c_str());
+  pb_printat(0, 25, "ambient = base + k/1024, base %02X", base);
+  for (uint32_t k = 0; k < kNumColumns; ++k) {
+    const auto center =
+        static_cast<uint32_t>(kQuadLeft + static_cast<float>(k) * (kQuadWidth + kQuadSpacing) + kQuadWidth * 0.5f);
+    pb_printat(1, (center - 20) / 10, "%d", k);
+  }
+  for (uint32_t row = 0; row < 3; ++row) {
+    pb_printat(2 + 4 * row, 0, "%s", kRowLabels[row]);
+  }
   pb_draw_text_screen();
 
   FinishDraw(name);
