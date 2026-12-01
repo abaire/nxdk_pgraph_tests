@@ -36,6 +36,82 @@ static constexpr NamedSurfaceFormat kSurfaceFormats[]{
     {"Fmt_G8B8", TestHost::SCF_G8B8},
 };
 
+// Layout of the Dither_* pages: 8 ramp rows per section, each of the 128 values per row filling a 4x8 block.
+static constexpr uint32_t kDitherLeft = 64;
+static constexpr uint32_t kDitherBlockWidth = 4;
+static constexpr uint32_t kDitherRowHeight = 8;
+static constexpr uint32_t kDitherBlocksPerRow = 128;
+static constexpr uint32_t kDitherSectionHeight = 8 * kDitherRowHeight;
+static constexpr uint32_t kDitherOpaqueTop = 100;
+static constexpr uint32_t kDitherBlendedTop = 225;
+
+struct NamedDitherTest {
+  const char *name;
+  TestHost::SurfaceColorFormat format;
+  bool dither;
+};
+
+static constexpr NamedDitherTest kDitherTests[]{
+    {"Dither_R5G6B5_Off", TestHost::SCF_R5G6B5, false},
+    {"Dither_R5G6B5_On", TestHost::SCF_R5G6B5, true},
+    {"Dither_X1R5G5B5_Off", TestHost::SCF_X1R5G5B5_O1R5G5B5, false},
+    {"Dither_X1R5G5B5_On", TestHost::SCF_X1R5G5B5_O1R5G5B5, true},
+};
+
+// Layout of the DstExpand_* pages: one row of cells per blend configuration, one column per destination word.
+static constexpr uint32_t kDstExpandFirstTextRow = 2;
+static constexpr uint32_t kDstExpandCellLeft = 200;
+static constexpr uint32_t kDstExpandCellPitch = 80;
+static constexpr uint32_t kDstExpandCellWidth = 64;
+static constexpr uint32_t kDstExpandCellHeight = 16;
+static constexpr uint32_t kDstExpandNumColumns = 5;
+
+// Destination grey levels 15, 16, 7, 1 and 31 (5-bit fields; the R5G6B5 green field is twice the value).
+static constexpr uint16_t kDstExpandR5G6B5Words[kDstExpandNumColumns] = {0x7BEF, 0x8410, 0x39E7, 0x0841, 0xFFFF};
+static constexpr uint16_t kDstExpandX1R5G5B5Words[kDstExpandNumColumns] = {0xBDEF, 0xC210, 0x9CE7, 0x8421, 0xFFFF};
+
+struct DstExpandRow {
+  const char *label;
+  uint32_t sfactor;
+  uint32_t dfactor;
+  //! Source grey level (0-255) of the blended quad.
+  uint32_t source;
+};
+
+static constexpr DstExpandRow kDstExpandRows[] = {
+    {"ZERO,ONE s=00", NV097_SET_BLEND_FUNC_SFACTOR_V_ZERO, NV097_SET_BLEND_FUNC_DFACTOR_V_ONE, 0x00},
+    {"ONE,ONE s=00", NV097_SET_BLEND_FUNC_SFACTOR_V_ONE, NV097_SET_BLEND_FUNC_DFACTOR_V_ONE, 0x00},
+    {"ONE,ONE s=01", NV097_SET_BLEND_FUNC_SFACTOR_V_ONE, NV097_SET_BLEND_FUNC_DFACTOR_V_ONE, 0x01},
+    {"ONE,ONE s=02", NV097_SET_BLEND_FUNC_SFACTOR_V_ONE, NV097_SET_BLEND_FUNC_DFACTOR_V_ONE, 0x02},
+    {"ONE,ONE s=03", NV097_SET_BLEND_FUNC_SFACTOR_V_ONE, NV097_SET_BLEND_FUNC_DFACTOR_V_ONE, 0x03},
+    {"ONE,ONE s=04", NV097_SET_BLEND_FUNC_SFACTOR_V_ONE, NV097_SET_BLEND_FUNC_DFACTOR_V_ONE, 0x04},
+    {"ONE,ONE s=05", NV097_SET_BLEND_FUNC_SFACTOR_V_ONE, NV097_SET_BLEND_FUNC_DFACTOR_V_ONE, 0x05},
+    {"ONE,ONE s=06", NV097_SET_BLEND_FUNC_SFACTOR_V_ONE, NV097_SET_BLEND_FUNC_DFACTOR_V_ONE, 0x06},
+    {"ONE,ONE s=07", NV097_SET_BLEND_FUNC_SFACTOR_V_ONE, NV097_SET_BLEND_FUNC_DFACTOR_V_ONE, 0x07},
+    {"DSTC,ZERO s=FF", NV097_SET_BLEND_FUNC_SFACTOR_V_DST_COLOR, NV097_SET_BLEND_FUNC_DFACTOR_V_ZERO, 0xFF},
+    {"DSTC,ZERO s=80", NV097_SET_BLEND_FUNC_SFACTOR_V_DST_COLOR, NV097_SET_BLEND_FUNC_DFACTOR_V_ZERO, 0x80},
+};
+
+static void DisableDepthAndStencil() {
+  Pushbuffer::Begin();
+  Pushbuffer::Push(NV097_SET_DEPTH_TEST_ENABLE, false);
+  Pushbuffer::Push(NV097_SET_DEPTH_MASK, false);
+  Pushbuffer::Push(NV097_SET_STENCIL_TEST_ENABLE, false);
+  Pushbuffer::Push(NV097_SET_STENCIL_MASK, false);
+  Pushbuffer::End();
+}
+
+//! Draws a screen space rectangle with a constant diffuse color (ABGR) through the passthrough vertex shader.
+static void DrawSolidRect(TestHost &host, uint32_t abgr, float left, float top, float right, float bottom) {
+  host.Begin(TestHost::PRIMITIVE_QUADS);
+  host.SetDiffuse(abgr);
+  host.SetVertex(left, top, 0.1f, 1.f);
+  host.SetVertex(right, top, 0.1f, 1.f);
+  host.SetVertex(right, bottom, 0.1f, 1.f);
+  host.SetVertex(left, bottom, 0.1f, 1.f);
+  host.End();
+}
+
 /**
  * Initializes the test suite and creates test cases.
  *
@@ -79,6 +155,37 @@ static constexpr NamedSurfaceFormat kSurfaceFormats[]{
  *   Quads appear similar to A8R8G8B8, but the alpha is set to fully transparent (no quads should appear in the top
  *   half of the image).
  *
+ * @tc Dither_R5G6B5_Off
+ *   Control for Dither_R5G6B5_On with NV097_SET_DITHER_ENABLE off. Eight rows of ramps (red, green, blue and grey,
+ *   values 0-127 and 128-255) are rendered into an R5G6B5 surface, opaque in the upper section and blended
+ *   (SRC_ALPHA, ONE_MINUS_SRC_ALPHA with alpha 0x80 over a zeroed surface) in the lower one. Each value fills a 4x8
+ *   pixel block. The stored words are then decoded by the CPU into the framebuffer 1:1 with each 5-bit field written as
+ *   value << 3 and each 6-bit field as value << 2, so the stored value is the output byte divided by 8 (green: by 4).
+ *
+ * @tc Dither_R5G6B5_On
+ *   As Dither_R5G6B5_Off with NV097_SET_DITHER_ENABLE on. Tests whether and how the hardware dithers 16-bit writes.
+ *   Uniform blocks mean no dithering. Variation by one step within a block shows the dither pattern; its period in x
+ *   and y gives the matrix size, and comparing the opaque and blended sections shows whether blended results are
+ *   dithered as well.
+ *
+ * @tc Dither_X1R5G5B5_Off
+ *   As Dither_R5G6B5_Off on an X1R5G5B5_O1R5G5B5 surface.
+ *
+ * @tc Dither_X1R5G5B5_On
+ *   As Dither_R5G6B5_On on an X1R5G5B5_O1R5G5B5 surface.
+ *
+ * @tc DstExpand_R5G6B5
+ *   Tests how a stored 5- or 6-bit destination value is expanded to the blender's precision. Each column of cells is
+ *   pre-filled by the CPU with the 16-bit word printed above it (grey levels 15, 16, 7, 1 and 31), then quads with the
+ *   labelled blend factors and source grey level are blended over them; the stored words are decoded as in the Dither
+ *   pages. In the ONE,ONE rows, the first source level that increments a stored value v identifies the expansion of
+ *   v: with bit replication (v << 3 | v >> 2) it is 8 - (v >> 2), with zero low bits (v << 3) it is 8 (assuming the
+ *   store truncates). ZERO,ONE shows the round trip of the destination alone and the DST_COLOR rows show the
+ *   destination used as a factor.
+ *
+ * @tc DstExpand_X1R5G5B5
+ *   As DstExpand_R5G6B5 on an X1R5G5B5_O1R5G5B5 surface.
+ *
  */
 SurfaceFormatTests::SurfaceFormatTests(TestHost &host, std::string output_dir, const Config &config)
     : TestSuite(host, std::move(output_dir), "Surface format", config) {
@@ -86,6 +193,16 @@ SurfaceFormatTests::SurfaceFormatTests(TestHost &host, std::string output_dir, c
     std::string name = format.name;
     tests_[name] = [this, name, &format]() { Test(name, format.format); };
   }
+
+  for (auto &test : kDitherTests) {
+    std::string name = test.name;
+    tests_[name] = [this, name, &test]() { TestDither(name, test.format, test.dither); };
+  }
+
+  tests_["DstExpand_R5G6B5"] = [this]() { TestDestinationExpansion("DstExpand_R5G6B5", TestHost::SCF_R5G6B5); };
+  tests_["DstExpand_X1R5G5B5"] = [this]() {
+    TestDestinationExpansion("DstExpand_X1R5G5B5", TestHost::SCF_X1R5G5B5_O1R5G5B5);
+  };
 }
 
 void SurfaceFormatTests::Initialize() {
@@ -246,4 +363,165 @@ void SurfaceFormatTests::RenderToTextureEnd() const {
   host_.CommitSurfaceFormat();
 
   host_.SetBlend(true);
+}
+
+void SurfaceFormatTests::CopyRaw16BitSurfaceToFramebuffer(TestHost::SurfaceColorFormat color_format, uint32_t left,
+                                                          uint32_t top, uint32_t right, uint32_t bottom) const {
+  const uint32_t surface_pitch = TestHost::GetSurfaceColorPitch(color_format, host_.GetFramebufferWidth());
+  const uint32_t framebuffer_pitch = host_.GetFramebufferWidth() * 4;
+  const auto *surface = host_.GetTextureMemoryForStage(0);
+  auto *framebuffer = pb_back_buffer();
+
+  for (uint32_t y = top; y < bottom; ++y) {
+    auto src = reinterpret_cast<const uint16_t *>(surface + y * surface_pitch);
+    auto dst = reinterpret_cast<uint32_t *>(framebuffer + y * framebuffer_pitch);
+    for (uint32_t x = left; x < right; ++x) {
+      const uint32_t word = src[x];
+      uint32_t r, g, b;
+      if (color_format == TestHost::SCF_R5G6B5) {
+        r = ((word >> 11) & 0x1F) << 3;
+        g = ((word >> 5) & 0x3F) << 2;
+        b = (word & 0x1F) << 3;
+      } else {
+        r = ((word >> 10) & 0x1F) << 3;
+        g = ((word >> 5) & 0x1F) << 3;
+        b = (word & 0x1F) << 3;
+      }
+      dst[x] = 0xFF000000 | (r << 16) | (g << 8) | b;
+    }
+  }
+}
+
+void SurfaceFormatTests::TestDither(const std::string &name, TestHost::SurfaceColorFormat color_format, bool dither) {
+  auto shader = std::make_shared<PassthroughVertexShader>();
+  host_.SetVertexShaderProgram(shader);
+  host_.PrepareDraw(0xFF000000);
+  DisableDepthAndStencil();
+
+  RenderToTextureStart(color_format);
+  host_.SetFinalCombiner0Just(TestHost::SRC_DIFFUSE);
+  host_.SetFinalCombiner1Just(TestHost::SRC_DIFFUSE, true);
+
+  Pushbuffer::Begin();
+  Pushbuffer::Push(NV097_SET_DITHER_ENABLE, dither);
+  Pushbuffer::End();
+
+  // Each entry is the ABGR mask selecting the channels that carry the ramp value.
+  static constexpr uint32_t kChannelMasks[] = {0x000000FF, 0x0000FF00, 0x00FF0000, 0x00FFFFFF};
+
+  auto draw_ramps = [this](uint32_t section_top, uint32_t alpha) {
+    uint32_t row = 0;
+    for (auto mask : kChannelMasks) {
+      for (uint32_t half = 0; half < 2; ++half, ++row) {
+        const float top = static_cast<float>(section_top + row * kDitherRowHeight);
+        for (uint32_t i = 0; i < kDitherBlocksPerRow; ++i) {
+          const uint32_t value = half * kDitherBlocksPerRow + i;
+          const uint32_t abgr = (alpha << 24) | ((value | (value << 8) | (value << 16)) & mask);
+          const float left = static_cast<float>(kDitherLeft + i * kDitherBlockWidth);
+          DrawSolidRect(host_, abgr, left, top, left + kDitherBlockWidth, top + kDitherRowHeight);
+        }
+      }
+    }
+  };
+
+  host_.SetBlend(false);
+  draw_ramps(kDitherOpaqueTop, 0xFF);
+
+  host_.SetBlend(true, NV097_SET_BLEND_EQUATION_V_FUNC_ADD, NV097_SET_BLEND_FUNC_SFACTOR_V_SRC_ALPHA,
+                 NV097_SET_BLEND_FUNC_DFACTOR_V_ONE_MINUS_SRC_ALPHA);
+  draw_ramps(kDitherBlendedTop, 0x80);
+
+  Pushbuffer::Begin();
+  Pushbuffer::Push(NV097_SET_DITHER_ENABLE, false);
+  Pushbuffer::End();
+
+  RenderToTextureEnd();
+  host_.WaitForGPU();
+  host_.PBKitBusyWait();
+
+  const uint32_t right = kDitherLeft + kDitherBlocksPerRow * kDitherBlockWidth;
+  CopyRaw16BitSurfaceToFramebuffer(color_format, kDitherLeft, kDitherOpaqueTop, right,
+                                   kDitherOpaqueTop + kDitherSectionHeight);
+  CopyRaw16BitSurfaceToFramebuffer(color_format, kDitherLeft, kDitherBlendedTop, right,
+                                   kDitherBlendedTop + kDitherSectionHeight);
+
+  host_.SetFinalCombiner0Just(TestHost::SRC_DIFFUSE);
+  host_.SetFinalCombiner1Just(TestHost::SRC_DIFFUSE, true);
+
+  pb_printat(0, 0, "%s", name.c_str());
+  pb_printat(1, 0, "Stored words decoded 1:1, 5 bit = v<<3, 6 bit = v<<2");
+  pb_printat(2, 0, "Opaque, blend off");
+  pb_printat(7, 0, "Blended SRC_ALPHA a=0x80 over 0");
+  pb_printat(12, 0, "Rows: R 0-127, R 128-255, G.., B.., grey..");
+  pb_printat(13, 0, "Each value fills a 4x8 block");
+  pb_draw_text_screen();
+
+  FinishDraw(name);
+}
+
+void SurfaceFormatTests::TestDestinationExpansion(const std::string &name, TestHost::SurfaceColorFormat color_format) {
+  auto shader = std::make_shared<PassthroughVertexShader>();
+  host_.SetVertexShaderProgram(shader);
+  host_.PrepareDraw(0xFF000000);
+  DisableDepthAndStencil();
+
+  const uint16_t *dst_words = color_format == TestHost::SCF_R5G6B5 ? kDstExpandR5G6B5Words : kDstExpandX1R5G5B5Words;
+  static constexpr uint32_t kNumRows = sizeof(kDstExpandRows) / sizeof(kDstExpandRows[0]);
+
+  auto cell_top = [](uint32_t row) { return 25 + 25 * (kDstExpandFirstTextRow + row); };
+  auto cell_left = [](uint32_t column) { return kDstExpandCellLeft + column * kDstExpandCellPitch; };
+
+  RenderToTextureStart(color_format);
+  host_.PBKitBusyWait();
+
+  // Fill each cell with its destination word.
+  {
+    const uint32_t surface_pitch = TestHost::GetSurfaceColorPitch(color_format, host_.GetFramebufferWidth());
+    auto *surface = host_.GetTextureMemoryForStage(0);
+    for (uint32_t row = 0; row < kNumRows; ++row) {
+      for (uint32_t column = 0; column < kDstExpandNumColumns; ++column) {
+        for (uint32_t y = cell_top(row); y < cell_top(row) + kDstExpandCellHeight; ++y) {
+          auto line = reinterpret_cast<uint16_t *>(surface + y * surface_pitch);
+          for (uint32_t x = cell_left(column); x < cell_left(column) + kDstExpandCellWidth; ++x) {
+            line[x] = dst_words[column];
+          }
+        }
+      }
+    }
+  }
+
+  host_.SetFinalCombiner0Just(TestHost::SRC_DIFFUSE);
+  host_.SetFinalCombiner1Just(TestHost::SRC_DIFFUSE, true);
+
+  for (uint32_t row = 0; row < kNumRows; ++row) {
+    const auto &config = kDstExpandRows[row];
+    host_.SetBlend(true, NV097_SET_BLEND_EQUATION_V_FUNC_ADD, config.sfactor, config.dfactor);
+    const uint32_t s = config.source;
+    const uint32_t abgr = 0xFF000000 | s | (s << 8) | (s << 16);
+    for (uint32_t column = 0; column < kDstExpandNumColumns; ++column) {
+      const auto left = static_cast<float>(cell_left(column));
+      const auto top = static_cast<float>(cell_top(row));
+      DrawSolidRect(host_, abgr, left, top, left + kDstExpandCellWidth, top + kDstExpandCellHeight);
+    }
+  }
+
+  RenderToTextureEnd();
+  host_.WaitForGPU();
+  host_.PBKitBusyWait();
+
+  CopyRaw16BitSurfaceToFramebuffer(color_format, kDstExpandCellLeft, cell_top(0),
+                                   cell_left(kDstExpandNumColumns - 1) + kDstExpandCellWidth,
+                                   cell_top(kNumRows - 1) + kDstExpandCellHeight);
+
+  pb_printat(0, 0, "%s", name.c_str());
+  for (uint32_t column = 0; column < kDstExpandNumColumns; ++column) {
+    pb_printat(1, 18 + column * 8, "%04X", dst_words[column]);
+  }
+  for (uint32_t row = 0; row < kNumRows; ++row) {
+    pb_printat(kDstExpandFirstTextRow + row, 0, "%s", kDstExpandRows[row].label);
+  }
+  pb_printat(14, 0, "Stored words decoded 1:1, 5 bit = v<<3, 6 bit = v<<2");
+  pb_draw_text_screen();
+
+  FinishDraw(name);
 }

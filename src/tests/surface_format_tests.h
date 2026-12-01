@@ -31,6 +31,14 @@ class SurfaceFormatTests : public TestSuite {
 
  private:
   void Test(const std::string &name, TestHost::SurfaceColorFormat color_format);
+  void TestDither(const std::string &name, TestHost::SurfaceColorFormat color_format, bool dither);
+  void TestDestinationExpansion(const std::string &name, TestHost::SurfaceColorFormat color_format);
+
+  //! Decodes the 16-bit render target in texture memory into the framebuffer, one pixel per stored word. Each 5-bit
+  //! field is written as `value << 3` and each 6-bit field as `value << 2`, so the stored value can be read exactly
+  //! from the output image.
+  void CopyRaw16BitSurfaceToFramebuffer(TestHost::SurfaceColorFormat color_format, uint32_t left, uint32_t top,
+                                        uint32_t right, uint32_t bottom) const;
 
   void RenderToTextureStart(TestHost::SurfaceColorFormat color_format) const;
   void RenderToTextureEnd() const;
