@@ -17,6 +17,7 @@ static constexpr const char kTestFixedFunctionZeroW[] = "ff_w_zero_";
 static constexpr const char kTestFixedFunctionZeroInfW[] = "ff_w_zero_inf_";
 static constexpr const char kTestProgZeroInfW[] = "prog_w_zero_inf_";
 static constexpr const char kTestRccZeroInfW[] = "rcc_w_zero_inf_";
+static constexpr const char kTestCornerW[] = "corner_w_";
 static constexpr float kMinW = 5.421011e-20f;
 static constexpr float kMaxW = 1.8446744e19f;
 
@@ -64,6 +65,32 @@ static std::string MakeRccZeroInfWTestName(float w_multiplier) {
   return std::string(kTestRccZeroInfW) + "_z" + format_float(w_multiplier);
 }
 
+//! How the far corner of the CornerW triangles is specified.
+enum class CornerWMode {
+  //! Fixed function, clip (x, y) = (100, 100) * w, so x / w is always (100, 100).
+  FF_SCALED,
+  //! Fixed function, clip (x, y) = (100, 100) regardless of w, so x / w grows as w shrinks.
+  FF_FIXED,
+  //! Passthrough program, screen position (420, 340) regardless of w.
+  PROG,
+};
+
+static const char *CornerWModeName(CornerWMode mode) {
+  switch (mode) {
+    case CornerWMode::FF_SCALED:
+      return "ff_scaled";
+    case CornerWMode::FF_FIXED:
+      return "ff_fixed";
+    case CornerWMode::PROG:
+      return "prog";
+  }
+  return "?";
+}
+
+static std::string MakeCornerWTestName(int mode, float w) {
+  return std::string(kTestCornerW) + CornerWModeName(static_cast<CornerWMode>(mode)) + "_w" + format_float(w);
+}
+
 static bool IsNegative(float value) { return *(int32_t *)&value < 0; }
 
 // pb_print doesn't print the sign for negative zero floats
@@ -78,6 +105,73 @@ static void print_precision_warning() {
   pb_print("Numerical\ninstability\npossible with\nOpenGL/Vulkan.\n");
 }
 
+/**
+ * Initializes the test suite and creates test cases.
+ *
+ * @tc corner_w_ff_scaled_w1.00
+ *   Control for the corner_w_* tests. A fixed function triangle (identity matrices, viewport offset 320, 240, texture
+ *   perspective enabled) with two corners at w = 1, screen (120, 100) and (520, 100), and a third corner whose clip
+ *   position is (100 * w, 100 * w, 0, w), so it lands at screen (420, 340) for any valid w. The corners are red, green
+ *   and blue, modulated by a 4x4 checkerboard texture (white / grey) spanning the triangle.
+ *
+ * @tc corner_w_ff_scaled_w0.95e-06
+ *   As corner_w_ff_scaled_w1.00 with the third corner's w = 2^-20. Comparing the colour and checker run towards the
+ *   third corner with the control shows how perspective-correct interpolation treats a very small w.
+ *
+ * @tc corner_w_ff_scaled_w9.09e-13
+ *   As corner_w_ff_scaled_w1.00 with the third corner's w = 2^-40.
+ *
+ * @tc corner_w_ff_scaled_w5.42e-20
+ *   As corner_w_ff_scaled_w1.00 with the third corner's w = 2^-64, the smallest magnitude w the hardware is thought to
+ *   keep without clamping.
+ *
+ * @tc corner_w_ff_scaled_w-0.95e-06
+ *   As corner_w_ff_scaled_w1.00 with the third corner's w = -2^-20. x / w is still (100, 100), so a triangle drawn
+ *   through screen (420, 340) means the corner is set up from x / w; no triangle, or one reaching the screen edge,
+ *   means w <= 0 is clipped or handled by a separate path.
+ *
+ * @tc corner_w_ff_scaled_w-1.00
+ *   As corner_w_ff_scaled_w-0.95e-06 with the third corner's w = -1.
+ *
+ * @tc corner_w_ff_fixed_w1.00
+ *   As corner_w_ff_scaled_w1.00, but the third corner's clip position is (100, 100, 0, w) for every w, so x / w grows
+ *   as w shrinks (2^64 * 100 for w = 2^-64). Where the long edges leave the screen shows whether the screen position
+ *   is clamped, wrapped or set up some other way.
+ *
+ * @tc corner_w_ff_fixed_w0.95e-06
+ *   As corner_w_ff_fixed_w1.00 with w = 2^-20.
+ *
+ * @tc corner_w_ff_fixed_w9.09e-13
+ *   As corner_w_ff_fixed_w1.00 with w = 2^-40.
+ *
+ * @tc corner_w_ff_fixed_w5.42e-20
+ *   As corner_w_ff_fixed_w1.00 with w = 2^-64.
+ *
+ * @tc corner_w_ff_fixed_w-0.95e-06
+ *   As corner_w_ff_fixed_w1.00 with w = -2^-20 (x / w points up and to the left).
+ *
+ * @tc corner_w_ff_fixed_w-1.00
+ *   As corner_w_ff_fixed_w1.00 with w = -1 (x / w = (-100, -100), screen (220, 140)).
+ *
+ * @tc corner_w_prog_w1.00
+ *   As corner_w_ff_scaled_w1.00, drawn with a passthrough vertex program that outputs the screen positions directly:
+ *   the third corner is always at screen (420, 340) with the given w.
+ *
+ * @tc corner_w_prog_w0.95e-06
+ *   As corner_w_prog_w1.00 with w = 2^-20.
+ *
+ * @tc corner_w_prog_w9.09e-13
+ *   As corner_w_prog_w1.00 with w = 2^-40.
+ *
+ * @tc corner_w_prog_w5.42e-20
+ *   As corner_w_prog_w1.00 with w = 2^-64.
+ *
+ * @tc corner_w_prog_w-0.95e-06
+ *   As corner_w_prog_w1.00 with w = -2^-20.
+ *
+ * @tc corner_w_prog_w-1.00
+ *   As corner_w_prog_w1.00 with w = -1.
+ */
 WParamTests::WParamTests(TestHost &host, std::string output_dir, const Config &config)
     : TestSuite(host, std::move(output_dir), "W param", config) {
   for (auto texture_perspective_enable : {false, true}) {
@@ -130,6 +224,13 @@ WParamTests::WParamTests(TestHost &host, std::string output_dir, const Config &c
       if (!quad) {
         tests_[MakeRccZeroInfWTestName(w_multiplier)] = [this, w_multiplier]() { this->TestRccZeroInfW(w_multiplier); };
       }
+    }
+  }
+
+  for (auto mode : {CornerWMode::FF_SCALED, CornerWMode::FF_FIXED, CornerWMode::PROG}) {
+    for (auto w : {1.0f, 0x1p-20f, 0x1p-40f, 0x1p-64f, -0x1p-20f, -1.0f}) {
+      const auto mode_int = static_cast<int>(mode);
+      tests_[MakeCornerWTestName(mode_int, w)] = [this, mode_int, w]() { this->TestCornerW(mode_int, w); };
     }
   }
 }
@@ -822,6 +923,119 @@ void WParamTests::TestRccZeroInfW(float w_multiplier) {
 
   host_.SetTextureStageEnabled(0, false);
   host_.SetShaderStageProgram(TestHost::STAGE_NONE);
+
+  auto shader = std::make_shared<PassthroughVertexShader>();
+  host_.SetVertexShaderProgram(shader);
+  host_.SetDefaultViewportAndFixedFunctionMatrices();
+
+  host_.SetFinalCombiner0Just(TestHost::SRC_DIFFUSE);
+  host_.SetFinalCombiner1Just(TestHost::SRC_DIFFUSE, true);
+}
+
+void WParamTests::TestCornerW(int mode_int, float w) {
+  const auto mode = static_cast<CornerWMode>(mode_int);
+  const bool fixed_function = mode != CornerWMode::PROG;
+
+  if (fixed_function) {
+    host_.SetVertexShaderProgram(nullptr);
+    host_.SetViewportOffset(320, 240, 0, 0);
+    host_.SetViewportScale(0, 0, 0, 0);
+
+    matrix4_t matrix;
+    MatrixSetIdentity(matrix);
+    host_.SetFixedFunctionModelViewMatrix(matrix);
+    host_.SetFixedFunctionProjectionMatrix(matrix);
+  } else {
+    auto shader = std::make_shared<PassthroughVertexShader>();
+    host_.SetVertexShaderProgram(shader);
+  }
+  host_.SetWindowClip(host_.GetFramebufferWidth(), host_.GetFramebufferHeight());
+  host_.PrepareDraw(0xFE251135);
+
+  {
+    Pushbuffer::Begin();
+    Pushbuffer::Push(NV097_SET_CONTROL0, 0x100001);
+    Pushbuffer::Push(NV097_SET_ZMIN_MAX_CONTROL, NV097_SET_ZMIN_MAX_CONTROL_ZCLAMP_EN_CLAMP);
+    Pushbuffer::Push(NV097_SET_CULL_FACE_ENABLE, false);
+    Pushbuffer::End();
+  }
+
+  // A 4x4 checkerboard over the whole triangle.
+  static constexpr uint32_t kTextureSize = 32;
+  {
+    memset(host_.GetTextureMemory(), 0, kTextureSize * kTextureSize * 4);
+    GenerateRGBACheckerboard(host_.GetTextureMemory(), 0, 0, kTextureSize, kTextureSize, kTextureSize * 4, 0xFFFFFFFF,
+                             0xFF808080, kTextureSize / 4);
+
+    host_.SetTextureStageEnabled(0, true);
+    host_.SetShaderStageProgram(TestHost::STAGE_2D_PROJECTIVE);
+    host_.SetTextureFormat(GetTextureFormatInfo(NV097_SET_TEXTURE_FORMAT_COLOR_LU_IMAGE_A8R8G8B8));
+    auto &texture_stage = host_.GetTextureStage(0);
+    texture_stage.SetTextureDimensions(kTextureSize, kTextureSize);
+    texture_stage.SetImageDimensions(kTextureSize, kTextureSize);
+    host_.SetupTextureStages();
+
+    host_.SetFinalCombiner0(TestHost::SRC_TEX0, false, false, TestHost::SRC_DIFFUSE);
+    host_.SetFinalCombiner1Just(TestHost::SRC_ZERO, true, true);
+  }
+
+  {
+    const auto depth = 0.0f;
+    host_.Begin(TestHost::PRIMITIVE_TRIANGLES);
+
+    host_.SetDiffuse(1.0f, 0.0f, 0.0f);
+    host_.SetTexCoord0(0.0f, 0.0f);
+    if (fixed_function) {
+      host_.SetVertex(-200.0f, -140.0f, depth, 1.0f);
+    } else {
+      host_.SetVertex(120.0f, 100.0f, depth, 1.0f);
+    }
+
+    host_.SetDiffuse(0.0f, 1.0f, 0.0f);
+    host_.SetTexCoord0(kTextureSize, 0.0f);
+    if (fixed_function) {
+      host_.SetVertex(200.0f, -140.0f, depth, 1.0f);
+    } else {
+      host_.SetVertex(520.0f, 100.0f, depth, 1.0f);
+    }
+
+    host_.SetDiffuse(0.0f, 0.0f, 1.0f);
+    host_.SetTexCoord0(kTextureSize * 0.5f, kTextureSize);
+    switch (mode) {
+      case CornerWMode::FF_SCALED:
+        host_.SetVertex(100.0f * w, 100.0f * w, depth, w);
+        break;
+      case CornerWMode::FF_FIXED:
+        host_.SetVertex(100.0f, 100.0f, depth, w);
+        break;
+      case CornerWMode::PROG:
+        host_.SetVertex(420.0f, 340.0f, depth, w);
+        break;
+    }
+
+    host_.End();
+  }
+
+  host_.SetTextureStageEnabled(0, false);
+  host_.SetShaderStageProgram(TestHost::STAGE_NONE);
+
+  const auto name = MakeCornerWTestName(mode_int, w);
+  pb_print("%s\n", name.c_str());
+  switch (mode) {
+    case CornerWMode::FF_SCALED:
+      pb_print("FF, far corner clip xy = (100, 100) * w\n");
+      break;
+    case CornerWMode::FF_FIXED:
+      pb_print("FF, far corner clip xy = (100, 100)\n");
+      break;
+    case CornerWMode::PROG:
+      pb_print("Prog, far corner screen xy = (420, 340)\n");
+      break;
+  }
+  pb_print("far corner w = %e\n", w);
+  pb_draw_text_screen();
+
+  FinishDraw(name);
 
   auto shader = std::make_shared<PassthroughVertexShader>();
   host_.SetVertexShaderProgram(shader);
