@@ -32,6 +32,9 @@ class LightingAccumulationTests : public TestSuite {
   //! Tests the behavior of multiple lights on a mesh.
   void Test(const std::string& name, std::vector<std::shared_ptr<Light>> light);
 
+  //! Tests the precision of the lit diffuse color as it enters the rasterizer.
+  void TestColorPrecision(const std::string& name, uint32_t base);
+
   void CreateGeometry();
 
  private:
