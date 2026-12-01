@@ -25,6 +25,10 @@ class SpecularTests : public TestSuite {
   //! Tests handling of LIGHTING_ENABLE, SPECULAR_ENABLE, and SEPARATE_SPECULAR.
   void TestControlFlags(const std::string& name, bool use_fixed_function, bool enable_lighting, bool enable_light);
 
+  //! Tests whether a vertex program's constant oD0 / oD1 outputs reach the combiners unchanged under the lighting
+  //! flags.
+  void TestProgramConstantColors(const std::string& name, bool enable_lighting);
+
   //! Tests the behavior of NV097_SET_SPECULAR_PARAMS.
   void TestSpecularParams(const std::string& name, const float* specular_params);
 

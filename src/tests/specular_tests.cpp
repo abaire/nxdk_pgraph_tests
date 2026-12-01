@@ -11,6 +11,7 @@
 #include <xbox_math_vector.h>
 
 #include "debug_output.h"
+#include "shaders/passthrough_vertex_shader.h"
 #include "shaders/perspective_vertex_shader_no_lighting.h"
 #include "test_host.h"
 
@@ -20,6 +21,16 @@ static constexpr char kTestControlFlagsNoLightFixedFunction[] = "ControlFlagsNoL
 static constexpr char kTestControlNoLightFlagsShader[] = "ControlFlagsNoLight_VS";
 static constexpr char kTestControlFlagsFixedFunction[] = "ControlFlags_FF";
 static constexpr char kTestControlFlagsShader[] = "ControlFlags_VS";
+static constexpr char kTestProgramConstantColorsLightOn[] = "ProgConstColors_LightOn";
+static constexpr char kTestProgramConstantColorsLightOff[] = "ProgConstColors_LightOff";
+
+static constexpr uint32_t kPassthroughMulColorsShader[] = {
+#include "passthrough_mul_color_by_constant.vshinc"
+};
+
+// Constant colors written by the vertex program in the ProgConstColors tests.
+static constexpr vector_t kProgramDiffuse{0.1f, 0.2f, 0.3f, 0.4f};
+static constexpr vector_t kProgramSpecular{0.5f, 0.6f, 0.7f, 0.8f};
 
 static constexpr uint32_t kCheckerboardA = 0xFF202020;
 static constexpr uint32_t kCheckerboardB = 0xFF000000;
@@ -214,6 +225,26 @@ static constexpr SpecularParamTestCase kSpecularParamSets[]{
  *  by the lighting calculations.
  * \endparblock
  *
+ * @tc ProgConstColors_LightOn
+ * \parblock
+ *  Asks whether any fixed-function lighting or LIGHT_CONTROL behavior is applied to the color outputs of a vertex
+ *  program. The quads are drawn by a vertex program that passes the position through and writes the constant colors
+ *  oD0 = {0.1, 0.2, 0.3, 0.4} and oD1 = {0.5, 0.6, 0.7, 0.8} (vertex colors {1, 1, 1, 1} multiplied by program
+ *  constants), with a directional light enabled and LIGHTING_ENABLE = true.
+ *
+ *  Rows, top to bottom: SET_SPECULAR_ENABLE = false showing oD1 (specular) then oD0 (diffuse), SET_SPECULAR_ENABLE =
+ *  true showing oD1 then oD0. Columns: SET_LIGHT_CONTROL = SEPARATE_SPECULAR + ALPHA_FROM_MATERIAL_SPECULAR,
+ *  SEPARATE_SPECULAR, ALPHA_FROM_MATERIAL_SPECULAR, 0. The combiners output the selected color with its alpha.
+ *
+ *  If the program's outputs reach the combiners, the diffuse rows are {0.1, 0.2, 0.3, 0.4} in every column and the
+ *  specular rows are {0.5, 0.6, 0.7, 0.8}, or the specular enable / LIGHT_CONTROL substitute values (e.g. {0, 0, 0, 1})
+ *  with no dependence on the light. Lit colors, white (the vertex colors) or a dependence on the light mean that the
+ *  hardware overrides the program outputs.
+ * \endparblock
+ *
+ * @tc ProgConstColors_LightOff
+ *  As ProgConstColors_LightOn, with LIGHTING_ENABLE = false and no lights enabled.
+ *
  * @tc SpecParams_FF_AllZero
  *  Renders a number of meshes with a directional light and a point light, shading the specular channel only.
  *  LIGHT_CONTROL is set to SEPARATE_SPECULAR and SET_SPECULAR_PARAMS is set to the values displayed in the image.
@@ -262,6 +293,13 @@ SpecularTests::SpecularTests(TestHost& host, std::string output_dir, const Confi
     TestControlFlags(kTestControlFlagsFixedFunction, true, true, true);
   };
   tests_[kTestControlFlagsShader] = [this]() { TestControlFlags(kTestControlFlagsShader, false, true, true); };
+
+  tests_[kTestProgramConstantColorsLightOn] = [this]() {
+    TestProgramConstantColors(kTestProgramConstantColorsLightOn, true);
+  };
+  tests_[kTestProgramConstantColorsLightOff] = [this]() {
+    TestProgramConstantColors(kTestProgramConstantColorsLightOff, false);
+  };
 
   tests_[kTestControlFlagsLightOffFixedFunction] = [this]() {
     TestControlFlags(kTestControlFlagsLightOffFixedFunction, true, false, false);
@@ -777,6 +815,127 @@ void SpecularTests::TestNonUnitNormals(const std::string& name, float normal_len
   host_.End();
 
   pb_print("%s\n", name.c_str());
+  pb_draw_text_screen();
+
+  FinishDraw(name);
+}
+
+void SpecularTests::TestProgramConstantColors(const std::string& name, bool enable_lighting) {
+  host_.SetXDKDefaultViewportAndFixedFunctionMatrices();
+
+  auto shader = std::make_shared<PassthroughVertexShader>();
+  shader->SetShader(kPassthroughMulColorsShader, sizeof(kPassthroughMulColorsShader));
+  static constexpr uint32_t kDiffuseMultiplierSlot = 120 - PassthroughVertexShader::kShaderUserConstantOffset;
+  static constexpr uint32_t kSpecularMultiplierSlot = 121 - PassthroughVertexShader::kShaderUserConstantOffset;
+  static constexpr uint32_t kBackDiffuseMultiplierSlot = 122 - PassthroughVertexShader::kShaderUserConstantOffset;
+  static constexpr uint32_t kBackSpecularMultiplierSlot = 123 - PassthroughVertexShader::kShaderUserConstantOffset;
+  shader->SetUniform4F(kDiffuseMultiplierSlot, kProgramDiffuse);
+  shader->SetUniform4F(kSpecularMultiplierSlot, kProgramSpecular);
+  shader->SetUniform4F(kBackDiffuseMultiplierSlot, kProgramDiffuse);
+  shader->SetUniform4F(kBackSpecularMultiplierSlot, kProgramSpecular);
+  host_.SetVertexShaderProgram(shader);
+
+  host_.PrepareDraw(0xFE323232);
+
+  uint32_t light_mode_bitvector = 0;
+  if (enable_lighting) {
+    auto light = DirectionalLight(0, kDirectionalLightDir);
+    light.SetAmbient(kDirectionalLightAmbientColor);
+    light.SetDiffuse(kDirectionalLightDiffuseColor);
+    light.SetSpecular(kDirectionalLightSpecularColor);
+
+    vector_t eye{0.0f, 0.0f, -7.0f, 1.0f};
+    vector_t at{0.0f, 0.0f, 0.0f, 1.0f};
+    vector_t look_dir{0.f, 0.f, 0.f, 1.f};
+    VectorSubtractVector(at, eye, look_dir);
+    VectorNormalize(look_dir);
+    light.Commit(host_, look_dir);
+
+    light_mode_bitvector |= light.light_enable_mask();
+  }
+
+  {
+    Pushbuffer::Begin();
+    Pushbuffer::Push(NV097_SET_LIGHTING_ENABLE, enable_lighting);
+    Pushbuffer::Push(NV097_SET_LIGHT_ENABLE_MASK, light_mode_bitvector);
+    Pushbuffer::End();
+  }
+
+  static constexpr float kQuadWidth = 100.f;
+  static constexpr float kQuadHeight = 70.f;
+  static constexpr float kQuadSpacing = 15.f;
+  static constexpr float kFirstColumnLeft = 160.f;
+  static constexpr float kFirstRowTop = 75.f;
+  static constexpr float kRowPitch = 100.f;
+  static constexpr uint32_t kLightControls[] = {
+      NV097_SET_LIGHT_CONTROL_V_SEPARATE_SPECULAR | NV097_SET_LIGHT_CONTROL_V_ALPHA_FROM_MATERIAL_SPECULAR,
+      NV097_SET_LIGHT_CONTROL_V_SEPARATE_SPECULAR,
+      NV097_SET_LIGHT_CONTROL_V_ALPHA_FROM_MATERIAL_SPECULAR,
+      0,
+  };
+
+  auto draw_quad = [this](float left, float top) {
+    const float right = left + kQuadWidth;
+    const float bottom = top + kQuadHeight;
+    host_.Begin(TestHost::PRIMITIVE_QUADS);
+    host_.SetDiffuse(1.f, 1.f, 1.f, 1.f);
+    host_.SetSpecular(1.f, 1.f, 1.f, 1.f);
+    host_.SetBackDiffuse(1.f, 1.f, 1.f, 1.f);
+    host_.SetBackSpecular(1.f, 1.f, 1.f, 1.f);
+    host_.SetNormal(0.f, 0.f, -1.f);
+    host_.SetVertex(left, top, 0.f, 1.f);
+    host_.SetVertex(right, top, 0.f, 1.f);
+    host_.SetVertex(right, bottom, 0.f, 1.f);
+    host_.SetVertex(left, bottom, 0.f, 1.f);
+    host_.End();
+  };
+
+  for (uint32_t row = 0; row < 4; ++row) {
+    const bool specular_enable = row >= 2;
+    const bool show_specular = !(row & 1);
+    const auto source = show_specular ? TestHost::SRC_SPECULAR : TestHost::SRC_DIFFUSE;
+
+    host_.SetInputColorCombiner(0, source, false, TestHost::MAP_UNSIGNED_IDENTITY, TestHost::SRC_ZERO, false,
+                                TestHost::MAP_UNSIGNED_INVERT);
+    host_.SetInputAlphaCombiner(0, source, true, TestHost::MAP_UNSIGNED_IDENTITY, TestHost::SRC_ZERO, false,
+                                TestHost::MAP_UNSIGNED_INVERT);
+
+    Pushbuffer::Begin();
+    Pushbuffer::Push(NV097_SET_SPECULAR_ENABLE, specular_enable);
+    Pushbuffer::End();
+
+    const float top = kFirstRowTop + kRowPitch * static_cast<float>(row);
+    float left = kFirstColumnLeft;
+    for (auto light_control : kLightControls) {
+      Pushbuffer::Begin();
+      Pushbuffer::Push(NV097_SET_LIGHT_CONTROL, light_control);
+      Pushbuffer::End();
+      draw_quad(left, top);
+      left += kQuadWidth + kQuadSpacing;
+    }
+  }
+
+  host_.SetInputColorCombiner(0, TestHost::SRC_SPECULAR, false, TestHost::MAP_UNSIGNED_IDENTITY, TestHost::SRC_ZERO,
+                              false, TestHost::MAP_UNSIGNED_INVERT);
+  host_.SetInputAlphaCombiner(0, TestHost::SRC_SPECULAR, true, TestHost::MAP_UNSIGNED_IDENTITY, TestHost::SRC_ZERO,
+                              false, TestHost::MAP_UNSIGNED_INVERT);
+  host_.SetVertexShaderProgram(nullptr);
+
+  pb_printat(0, 0, "%s", name.c_str());
+  pb_printat(0, 26, "oD0 .1 .2 .3 .4  oD1 .5 .6 .7 .8");
+  pb_printat(1, 14, "SEP_SPEC");
+  pb_printat(2, 14, "ALPHA_MAT");
+  pb_printat(1, 25, "SEP_SPEC");
+  pb_printat(2, 37, "ALPHA_MAT");
+  pb_printat(2, 48, "0");
+  pb_printat(3, 0, "SPEC_EN=F");
+  pb_printat(4, 0, "oD1");
+  pb_printat(7, 0, "SPEC_EN=F");
+  pb_printat(8, 0, "oD0");
+  pb_printat(11, 0, "SPEC_EN=T");
+  pb_printat(12, 0, "oD1");
+  pb_printat(15, 0, "SPEC_EN=T");
+  pb_printat(15, 10, "oD0");
   pb_draw_text_screen();
 
   FinishDraw(name);
