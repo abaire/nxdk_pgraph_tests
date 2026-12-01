@@ -17,6 +17,33 @@ static constexpr auto kWUpperRightTwo = 1.f;
 static constexpr auto kWLowerRightTwo = 2.980578f;
 static constexpr auto kWLowerLeftTwo = -0.5f;
 
+static constexpr uint32_t kTieTextureSize = 64;
+// Texture coordinates of the quads' first texel, chosen so that no tie involves the texture edge.
+static constexpr uint32_t kTieTexelOrigin = 16;
+// Width and height of each tie quad, in both pixels and texels.
+static constexpr uint32_t kTieQuadSize = 32;
+
+static std::string MakeTieTestName(bool texture_perspective_enable) {
+  return std::string("TexelTies_") + (texture_perspective_enable ? "PerspOn" : "PerspOff");
+}
+
+//! Fills a swizzled A8R8G8B8 texture in which each texel encodes its own position: red = 4 * s + 2,
+//! green = 4 * t + 2, and blue alternates between 0x40 and 0xC0 in a 1 texel checkerboard.
+static void GenerateTexelIndexTexture(uint8_t* target) {
+  auto texels = reinterpret_cast<uint32_t*>(target);
+  for (uint32_t t = 0; t < kTieTextureSize; ++t) {
+    for (uint32_t s = 0; s < kTieTextureSize; ++s) {
+      uint32_t offset = 0;
+      for (uint32_t bit = 0; (1u << bit) < kTieTextureSize; ++bit) {
+        offset |= ((s >> bit) & 1) << (2 * bit);
+        offset |= ((t >> bit) & 1) << (2 * bit + 1);
+      }
+      const uint32_t blue = ((s + t) & 1) ? 0xC0 : 0x40;
+      texels[offset] = 0xFF000000 | ((4 * s + 2) << 16) | ((4 * t + 2) << 8) | blue;
+    }
+  }
+}
+
 static std::string MakeTestName(bool texture_enabled) {
   std::string ret = "TexPerspective_";
   if (texture_enabled) {
@@ -39,6 +66,25 @@ static std::string MakeTestName(bool texture_enabled) {
  *   Renders two pairs of quads, each of which have interesting W parameters.
  *   The quads are textured with a checkerboard pattern.
  *   The left quads have bit 20 unset. The right have it set.
+ *
+ * @tc TexelTies_PerspOff
+ *   Asks which texel is sampled when an interpolated texture coordinate falls exactly on a texel boundary at a pixel
+ *   centre, and what decides it. NV097_SET_CONTROL0 bit 20 is cleared. A passthrough program draws 32x32 pixel quads
+ *   whose vertices are at pixel centres (integer + 0.5), point sampling a 64x64 swizzled texture mapped 1:1 (texels 16
+ *   to 48 in s and t, w = 1), so every pixel centre sits exactly on a texel boundary in both s and t. Each texel
+ * encodes its position: red = 4 * s + 2, green = 4 * t + 2, blue a 1 texel checkerboard. Reading red and green of each
+ * pixel gives the texel chosen; a pixel k pixels right of the quad's left vertex shows either texel 16 + k (the larger)
+ * or 16 + k - 1 (the smaller). Top row: each quad as two triangles (v0, v1, v2) and (v0, v2, v3), starting at the upper
+ * left (UL), upper right (UR), lower right (LR) or lower left (LL) vertex, in clockwise ("cw") or counterclockwise
+ * ("cc") screen order. The diagonal is v0-v2, so UL/LR quads split along one diagonal and UR/LL quads along the other.
+ * A choice that changes at the diagonal, or with the rotation or winding, means the tie is decided per triangle or per
+ * vertex order. Bottom row: texture coordinates mirrored: s decreasing to the right ("s-"), t decreasing downwards
+ * ("t-"), or both
+ *   ("st-"), each split along both diagonals ("/" = split along UR-LL, backslash = split along UL-LR). This tells
+ * whether the larger texel or the texel in the direction of the gradient wins.
+ *
+ * @tc TexelTies_PerspOn
+ *   As TexelTies_PerspOff with NV097_SET_CONTROL0 bit 20 (texture perspective) set.
  */
 TexturePerspectiveEnableTests::TexturePerspectiveEnableTests(TestHost& host, std::string output_dir,
                                                              const Config& config)
@@ -46,6 +92,11 @@ TexturePerspectiveEnableTests::TexturePerspectiveEnableTests(TestHost& host, std
   for (auto texture_enabled : {false, true}) {
     auto name = MakeTestName(texture_enabled);
     tests_[name] = [this, name, texture_enabled]() { Test(name, texture_enabled); };
+  }
+
+  for (auto texture_perspective_enable : {false, true}) {
+    auto name = MakeTieTestName(texture_perspective_enable);
+    tests_[name] = [this, name, texture_perspective_enable]() { TestTies(name, texture_perspective_enable); };
   }
 }
 
@@ -163,6 +214,114 @@ void TexturePerspectiveEnableTests::Test(const std::string& name, bool texture_e
   snprintf(buf, sizeof(buf), "%f", kWLowerRightTwo);
   pb_printat(14, 25, "%s", buf);
 
+  pb_draw_text_screen();
+
+  FinishDraw(name);
+}
+
+void TexturePerspectiveEnableTests::TestTies(const std::string& name, bool texture_perspective_enable) {
+  host_.PrepareDraw(0xFE202020);
+
+  {
+    Pushbuffer::Begin();
+    Pushbuffer::Push(NV097_SET_CULL_FACE_ENABLE, false);
+    Pushbuffer::Push(NV097_SET_DEPTH_TEST_ENABLE, false);
+    Pushbuffer::End();
+  }
+
+  constexpr auto kStage = 0;
+  GenerateTexelIndexTexture(host_.GetTextureMemoryForStage(kStage));
+  host_.SetTextureStageEnabled(kStage, true);
+  host_.SetShaderStageProgram(TestHost::STAGE_2D_PROJECTIVE);
+  host_.SetTextureFormat(GetTextureFormatInfo(NV097_SET_TEXTURE_FORMAT_COLOR_SZ_A8R8G8B8));
+  auto& texture_stage = host_.GetTextureStage(kStage);
+  texture_stage.SetTextureDimensions(kTieTextureSize, kTieTextureSize);
+  host_.SetupTextureStages();
+  host_.SetFinalCombiner0Just(TestHost::SRC_TEX0);
+  host_.SetFinalCombiner1Just(TestHost::SRC_ZERO, true, true);
+
+  host_.SetupControl0(false, false, texture_perspective_enable);
+
+  struct Corner {
+    float x;
+    float y;
+    float s;
+    float t;
+  };
+
+  static constexpr float kTexelScale = 1.0f / static_cast<float>(kTieTextureSize);
+  static constexpr float kLow = static_cast<float>(kTieTexelOrigin) * kTexelScale;
+  static constexpr float kHigh = static_cast<float>(kTieTexelOrigin + kTieQuadSize) * kTexelScale;
+
+  // Draws a quad whose upper left vertex is at the center of pixel (left, top). Corners are listed clockwise from the
+  // upper left; the quad is drawn as (v0, v1, v2), (v0, v2, v3) starting at corner `first`, in clockwise order or in
+  // counterclockwise order.
+  auto draw_quad = [this](int left, int top, uint32_t first, bool clockwise, bool mirror_s, bool mirror_t) {
+    const auto l = static_cast<float>(left) + 0.5f;
+    const auto t = static_cast<float>(top) + 0.5f;
+    const auto r = l + static_cast<float>(kTieQuadSize);
+    const auto b = t + static_cast<float>(kTieQuadSize);
+    const float s0 = mirror_s ? kHigh : kLow;
+    const float s1 = mirror_s ? kLow : kHigh;
+    const float t0 = mirror_t ? kHigh : kLow;
+    const float t1 = mirror_t ? kLow : kHigh;
+    const Corner corners[4] = {{l, t, s0, t0}, {r, t, s1, t0}, {r, b, s1, t1}, {l, b, s0, t1}};
+
+    uint32_t order[4];
+    for (uint32_t i = 0; i < 4; ++i) {
+      order[i] = clockwise ? (first + i) % 4 : (first + 4 - i) % 4;
+    }
+
+    host_.Begin(TestHost::PRIMITIVE_TRIANGLES);
+    for (auto index : {order[0], order[1], order[2], order[0], order[2], order[3]}) {
+      const auto& corner = corners[index];
+      host_.SetTexCoord0(corner.s, corner.t);
+      host_.SetVertex(corner.x, corner.y, 1.0f, 1.0f);
+    }
+    host_.End();
+  };
+
+  static constexpr const char* kCornerNames[] = {"UL", "UR", "LR", "LL"};
+  static constexpr int kSpacing = 64;
+  static constexpr int kFirstLeft = 64;
+  static constexpr int kTopRow = 100;
+  static constexpr int kBottomRow = 250;
+
+  // Top row: four starting corners x two windings.
+  for (uint32_t i = 0; i < 8; ++i) {
+    const uint32_t first = i / 2;
+    const bool clockwise = !(i & 1);
+    const int left = kFirstLeft + kSpacing * static_cast<int>(i);
+    draw_quad(left, kTopRow, first, clockwise, false, false);
+    pb_printat(2, (left - 20) / 10, "%s%s", kCornerNames[first], clockwise ? "cw" : "cc");
+  }
+
+  // Bottom row: mirrored coordinates, split along both diagonals.
+  struct Mirror {
+    const char* label;
+    bool s;
+    bool t;
+  };
+  static constexpr Mirror kMirrors[] = {{"s-", true, false}, {"t-", false, true}, {"st-", true, true}};
+  for (uint32_t i = 0; i < 6; ++i) {
+    const auto& mirror = kMirrors[i / 2];
+    // Starting at UL splits along UL-LR, starting at UR along UR-LL.
+    const uint32_t first = (i & 1) ? 1 : 0;
+    const int left = kFirstLeft + kSpacing * static_cast<int>(i);
+    draw_quad(left, kBottomRow, first, true, mirror.s, mirror.t);
+    pb_printat(8, (left - 20) / 10, "%s%s", mirror.label, first ? "/" : "\\");
+  }
+
+  host_.SetTextureStageEnabled(kStage, false);
+  host_.SetShaderStageProgram(TestHost::STAGE_NONE);
+  host_.SetFinalCombiner0Just(TestHost::SRC_DIFFUSE);
+  host_.SetFinalCombiner1Just(TestHost::SRC_DIFFUSE, true);
+  host_.SetupControl0();
+
+  pb_printat(0, 0, "%s", name.c_str());
+  pb_printat(1, 0, "Pixel centres on texel edges; R = 4s+2, G = 4t+2");
+  pb_printat(13, 0, "Quad: texels 16..48 over 32 px, vertices at px + 0.5");
+  pb_printat(14, 0, "First vertex, winding / mirrored coord, diagonal");
   pb_draw_text_screen();
 
   FinishDraw(name);
