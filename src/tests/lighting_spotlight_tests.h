@@ -73,12 +73,15 @@ class LightingSpotlightTests : public TestSuite {
  private:
   void Test(const std::string& name, const Spotlight& light);
   void TestFixed(const std::string& name, const Spotlight& light);
+  void TestAttenuationSpotEdge(const std::string& name, const std::string& label, float attenuation_constant);
 
   void CreateGeometry();
+  void CreateSpotEdgeStrips();
 
  private:
   std::shared_ptr<VertexBuffer> vertex_buffer_plane_;
   std::shared_ptr<VertexBuffer> vertex_buffer_cylinder_;
+  std::shared_ptr<VertexBuffer> vertex_buffer_spot_edge_strips_[4];
 };
 
 #endif  // NXDK_PGRAPH_TESTS_LIGHTING_SPOTLIGHT_TESTS_H
