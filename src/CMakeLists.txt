@@ -145,6 +145,11 @@ generate_nv2a_vshinc_files(
         shaders/vertex_shader_exceptional/paths_const_mul_ab.vsh
         shaders/vertex_shader_exceptional/paths_const_mul_ba.vsh
         shaders/vertex_shader_exceptional/ref.vsh
+        shaders/vertex_shader_ilu_precision/expp.vsh
+        shaders/vertex_shader_ilu_precision/lit.vsh
+        shaders/vertex_shader_ilu_precision/logp.vsh
+        shaders/vertex_shader_ilu_precision/rcp.vsh
+        shaders/vertex_shader_ilu_precision/rsq.vsh
         shaders/vertex_shader_rounding_add.vsh
         shaders/vertex_shader_rounding_dp4.vsh
         shaders/vertex_shader_rounding_dp4_sum_ab.vsh
@@ -441,6 +446,7 @@ add_executable(
         tests/vertex_shader_independence_tests.cpp
         tests/vertex_shader_independence_tests.h
         tests/vertex_shader_exceptional_value_tests.cpp
+        tests/vertex_shader_ilu_precision_tests.cpp
         tests/vertex_shader_exceptional_value_tests_generated.cpp
         tests/vertex_shader_exceptional_value_tests.h
         tests/vertex_shader_rounding_tests.cpp

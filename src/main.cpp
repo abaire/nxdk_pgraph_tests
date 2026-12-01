@@ -131,6 +131,7 @@
 #include "tests/three_d_primitive_tests.h"
 #include "tests/two_d_line_tests.h"
 #include "tests/vertex_shader_exceptional_value_tests.h"
+#include "tests/vertex_shader_ilu_precision_tests.h"
 #include "tests/vertex_shader_independence_tests.h"
 #include "tests/vertex_shader_rounding_tests.h"
 #include "tests/vertex_shader_swizzle_tests.h"
@@ -582,6 +583,7 @@ static void RegisterSuites(TestHost& host, RuntimeConfig& runtime_config,
   REG_TEST(VertexShaderExceptionalMACTests)
   REG_TEST(VertexShaderExceptionalMOVTests)
   REG_TEST(VertexShaderExceptionalPathsTests)
+  REG_TEST(VertexShaderILUPrecisionTests)
   REG_TEST(VertexShaderIndependenceTests)
   REG_TEST(VertexShaderRoundingTests)
   REG_TEST(VertexShaderSwizzleTests)
