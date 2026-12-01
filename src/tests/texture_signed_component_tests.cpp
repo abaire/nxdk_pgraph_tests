@@ -45,6 +45,7 @@ static constexpr char kRenderToTextureTest[] = "RenderToTexture";
 static constexpr char kBumpEnvDecodeTest[] = "BumpEnvDecode";
 static constexpr char kBumpEnvFilteredTest[] = "BumpEnvFiltered";
 static constexpr char kBumpEnvLuminanceTest[] = "BumpEnvLuminance";
+static constexpr char kBumpEnvLuminanceYB16YA16Test[] = "BumpEnvLuminanceYB16YA16";
 static constexpr char kFormatTestPrefix[] = "Fmt_";
 
 //! Formats exercised by TestFormat.
@@ -386,6 +387,24 @@ static void SetStageFilter(TextureStage &stage, const SignFlags &flags,
  *   (s.5 o.5) with no sign flags (U) or only RSIGNED (R) set on stage 0.
  *   The U and R rows are identical. s1 o0 reads 0, 1, 64, 127, 128, 129, 192, and 255 across the columns, and s.5 o.5
  *   reads 127, 128, 159, 191, 191, 192, 223, and 255.
+ *
+ * @tc BumpEnvLuminanceYB16YA16
+ *   Renders a grid of patches using PS_TEXTUREMODES_BUMPENVMAP_LUM on stage 1 with a constant texture coordinate of
+ *   (0.5, 0.5) for both stages and a bump environment matrix of all zeros. Stage 1 samples a solid 16x16 texture whose
+ *   every 32-bit texel is 0xE15A7B26 (YB = E15A in the high 16 bits, YA = 7B26 in the low 16 bits; bytes 26, 7B, 5A,
+ *   E1 in memory), using point sampling, clamp to edge, and no sign flags. Stage 0 is a swizzled 16x16 A8R8G8B8
+ *   texture with no sign flags, R set to the value printed above the column group (00, 80, FF), B and G set to 0 and
+ *   alpha set to FF. Each column group has two patches: stage 1's RGB ("RGB") and stage 1's alpha replicated into RGB
+ *   ("A"), both read with UNSIGNED_IDENTITY and output alpha forced to 1. Rows:
+ *   SZ s1 o0: stage 1 is SZ_YB_16_YA_16, NV097_SET_TEXTURE_SET_BUMP_ENV_SCALE 1 and
+ *   NV097_SET_TEXTURE_SET_BUMP_ENV_OFFSET 0.
+ *   SZ s.5 o.5: as SZ s1 o0 with scale 0.5 and offset 0.5.
+ *   LU s1 o0: as SZ s1 o0 with stage 1 LU_IMAGE_YB16YA16.
+ *   LU s.5 o.5: as LU s1 o0 with scale 0.5 and offset 0.5.
+ *   The SZ and LU rows are identical. The A patches read E1 in every row and column. The RGB patches read 5A7B26
+ *   (R = YB low byte, G = YA high byte, B = YA low byte) wherever scale * L + offset is 1 (FF column, and s.5 o.5 with
+ *   L FF). Elsewhere each RGB byte is scaled individually: s1 o0 reads 000000 at L 00 and 2D3D13 at L 80; s.5 o.5 reads
+ *   2D3D13 at L 00 and 435C1C at L 80.
  */
 TextureSignedComponentTests::TextureSignedComponentTests(TestHost &host, std::string output_dir, const Config &config)
     : TestSuite(host, std::move(output_dir), "Texture signed component tests", config) {
@@ -425,6 +444,7 @@ TextureSignedComponentTests::TextureSignedComponentTests(TestHost &host, std::st
   tests_[kBumpEnvDecodeTest] = [this]() { TestBumpEnvDecode(kBumpEnvDecodeTest); };
   tests_[kBumpEnvFilteredTest] = [this]() { TestBumpEnvFiltered(kBumpEnvFilteredTest); };
   tests_[kBumpEnvLuminanceTest] = [this]() { TestBumpEnvLuminance(kBumpEnvLuminanceTest); };
+  tests_[kBumpEnvLuminanceYB16YA16Test] = [this]() { TestBumpEnvLuminanceYB16YA16(kBumpEnvLuminanceYB16YA16Test); };
 
   for (auto format : kSignedFormatTests) {
     const TextureFormatInfo &texture_format_info = GetTextureFormatInfo(format);
@@ -2253,6 +2273,124 @@ void TextureSignedComponentTests::TestBumpEnvLuminance(const std::string &name) 
   pb_printat(1, 0, "Bump env map luminance. Tex0 R: column, B G 0, A FF");
   pb_printat(13, 0, "Tex1 solid white. Output: white * (scale * L + offset)");
   pb_printat(14, 0, "U:no sign R:RSIGNED on stage 0. s:scale o:offset");
+  pb_draw_text_screen();
+
+  FinishDraw(name);
+}
+
+void TextureSignedComponentTests::TestBumpEnvLuminanceYB16YA16(const std::string &name) {
+  ConfigurePatchTestState();
+
+  static constexpr uint8_t kLuminanceValues[] = {0x00, 0x80, 0xFF};
+  //! YB in the high 16 bits, YA in the low 16 bits. All four bytes differ so a misplaced byte is visible.
+  static constexpr uint32_t kLookupTexel = 0xE15A7B26;
+
+  struct Row {
+    const char *label;
+    uint32_t format;
+    float scale;
+    float offset;
+  };
+  static constexpr Row kRows[] = {
+      {"SZ s1 o0", NV097_SET_TEXTURE_FORMAT_COLOR_SZ_YB_16_YA_16, 1.f, 0.f},
+      {"SZ s.5 o.5", NV097_SET_TEXTURE_FORMAT_COLOR_SZ_YB_16_YA_16, 0.5f, 0.5f},
+      {"LU s1 o0", NV097_SET_TEXTURE_FORMAT_COLOR_LU_IMAGE_YB16YA16, 1.f, 0.f},
+      {"LU s.5 o.5", NV097_SET_TEXTURE_FORMAT_COLOR_LU_IMAGE_YB16YA16, 0.5f, 0.5f},
+  };
+
+  static constexpr int kFirstPatchCol = 12;
+  static constexpr int kGroupStride = 15;
+  static constexpr int kAlphaPatchOffset = 5;
+  static constexpr float kPatchWidth = 44.f;
+  static constexpr float kPatchHeight = 44.f;
+  static constexpr int kFirstPatchRow = 4;
+  static constexpr int kRowStride = 2;
+
+  const auto &luminance_format = GetTextureFormatInfo(NV097_SET_TEXTURE_FORMAT_COLOR_SZ_A8R8G8B8);
+
+  host_.SetTextureStageEnabled(1, true);
+  host_.SetShaderStageProgram(TestHost::STAGE_2D_PROJECTIVE, TestHost::STAGE_BUMPENVMAP_LUMINANCE);
+  host_.SetShaderStageInput(0, 0);
+
+  auto &stage = host_.GetTextureStage(0);
+  SetStageFilter(stage, kNoSignFlags);
+
+  auto &lookup_stage = host_.GetTextureStage(1);
+  SetStageFilter(lookup_stage, kNoSignFlags);
+  lookup_stage.SetUWrap(TextureStage::WRAP_CLAMP_TO_EDGE);
+  lookup_stage.SetVWrap(TextureStage::WRAP_CLAMP_TO_EDGE);
+  lookup_stage.SetTextureDimensions(kSolidTextureSize, kSolidTextureSize);
+  lookup_stage.SetImageDimensions(kSolidTextureSize, kSolidTextureSize);
+  {
+    // Every texel is identical, so the same memory serves both the swizzled and linear layouts.
+    host_.PBKitBusyWait();
+    auto texels = reinterpret_cast<uint32_t *>(host_.GetTextureMemoryForStage(1));
+    for (uint32_t i = 0; i < kSolidTextureSize * kSolidTextureSize; ++i) {
+      texels[i] = kLookupTexel;
+    }
+  }
+
+  auto draw = [this](float left, float top, float right, float bottom) {
+    host_.Begin(TestHost::PRIMITIVE_QUADS);
+    host_.SetDiffuse(0xFFFFFFFF);
+    host_.SetTexCoord0(0.5f, 0.5f);
+    host_.SetTexCoord1(0.5f, 0.5f);
+    host_.SetVertex(left, top, 1.f);
+    host_.SetVertex(right, top, 1.f);
+    host_.SetVertex(right, bottom, 1.f);
+    host_.SetVertex(left, bottom, 1.f);
+    host_.End();
+  };
+
+  host_.PrepareDraw(0xFF202020);
+
+  int col = kFirstPatchCol;
+  for (auto value : kLuminanceValues) {
+    // Bump source texel: B = du = 0, G = dv = 0, R = luminance, A = FF.
+    const uint8_t texel[4] = {0x00, 0x00, value, 0xFF};
+    SetSolidTexture(luminance_format, texel, sizeof(texel));
+
+    int text_row = kFirstPatchRow;
+    for (const auto &row : kRows) {
+      lookup_stage.SetFormat(GetTextureFormatInfo(row.format));
+      lookup_stage.SetBumpEnv(0.f, 0.f, 0.f, 0.f, row.scale, row.offset);
+      host_.SetupTextureStages();
+
+      const float top = TextRowY(text_row);
+      float left = TextColX(col);
+      SetReadoutCombiner(TestHost::SRC_TEX1, false, Readout::kPositive);
+      draw(left, top, left + kPatchWidth, top + kPatchHeight);
+
+      left = TextColX(col + kAlphaPatchOffset);
+      SetReadoutCombiner(TestHost::SRC_TEX1, true, Readout::kPositive);
+      draw(left, top, left + kPatchWidth, top + kPatchHeight);
+
+      text_row += kRowStride;
+    }
+
+    pb_printat(kFirstPatchRow - 2, col + 2, "L %02X", value);
+    pb_printat(kFirstPatchRow - 1, col, "RGB");
+    pb_printat(kFirstPatchRow - 1, col + kAlphaPatchOffset + 1, "A");
+    col += kGroupStride;
+  }
+
+  host_.PBKitBusyWait();
+  lookup_stage.SetBumpEnv(0.f, 0.f, 0.f, 0.f, 1.f, 0.f);
+  host_.SetTextureStageEnabled(1, false);
+  host_.SetShaderStageProgram(TestHost::STAGE_2D_PROJECTIVE);
+  host_.SetupTextureStages();
+
+  int text_row = kFirstPatchRow;
+  for (const auto &row : kRows) {
+    pb_printat(text_row, 0, "%s", row.label);
+    text_row += kRowStride;
+  }
+
+  pb_printat(0, 0, "%s", name.c_str());
+  pb_printat(1, 0, "Bump env map luminance. Tex0 R: L, B G 0, A FF");
+  pb_printat(13, 0, "Tex1 solid YB16YA16 0x%08X (YB E15A, YA 7B26)", kLookupTexel);
+  pb_printat(14, 0, "SZ:SZ_YB_16_YA_16 LU:LU_IMAGE_YB16YA16");
+  pb_printat(15, 0, "s:scale o:offset. Output: tex1 * (scale * L + offset)");
   pb_draw_text_screen();
 
   FinishDraw(name);
