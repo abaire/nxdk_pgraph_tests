@@ -101,6 +101,31 @@ static constexpr uint32_t kFogGenModes[] = {
     NV097_SET_FOG_GEN_MODE_V_FOG_X,
 };
 
+static constexpr char kFactorQuantizationTestName[] = "FogQuant-linear";
+
+static std::string MakeInfZeroMultiplierTestName(uint32_t fog_mode) {
+  switch (fog_mode) {
+    case NV097_SET_FOG_MODE_V_EXP:
+      return "InfZeroMul-exp";
+    case NV097_SET_FOG_MODE_V_EXP2:
+      return "InfZeroMul-exp2";
+    case NV097_SET_FOG_MODE_V_LINEAR:
+      return "InfZeroMul-linear";
+    default:
+      ASSERT(!"Unhandled fog mode");
+  }
+  return "";
+}
+
+//! Mixes between the output pixel color and the fog color using the fog alpha value.
+static void SetFogMixFinalCombiner(TestHost& host) {
+  host.SetFinalCombiner0(TestHost::SRC_FOG, true, false, TestHost::SRC_DIFFUSE, false, false, TestHost::SRC_FOG, false,
+                         false);
+  host.SetFinalCombiner1(TestHost::SRC_ZERO, false, false, TestHost::SRC_ZERO, false, false, TestHost::SRC_DIFFUSE,
+                         true, false, /*specular_add_invert_r0*/ false, /* specular_add_invert_v1*/ false,
+                         /* specular_clamp */ true);
+}
+
 static std::string MakeTestName(uint32_t fog_mode, uint32_t gen_mode) {
   std::string ret = "FogExc";
 
@@ -691,6 +716,28 @@ static std::string MakeTestName(uint32_t fog_mode, uint32_t gen_mode) {
  *     Tests NaN fog value with fog mode NV097_SET_FOG_MODE_V_LINEAR_ABS and fog generation mode
  *     NV097_SET_FOG_GEN_MODE_V_SPEC_ALPHA. The bias param is listed on the right edge of the screen and the multiplier
  *     above each quad.
+ *
+ * @tc FogQuant-linear
+ *     Determines whether the per-pixel fog factor is truncated or rounded to 8 bits. A vertex program writes oFog = 0
+ *     and NV097_SET_FOG_MODE_V_LINEAR is used with a multiplier of 0, so the fog factor is the constant (bias - 1).
+ *     Each row uses a base step k (0, 1, 127, 254) and each column adds an offset of 0, 0.25, 0.5 or 0.75 of one step
+ *     (factor = (k + offset) / 255). The final combiner outputs the fog alpha directly as grey, and the value of the
+ *     red channel read back from the center of each quad is printed above it. Truncation gives k in all four columns;
+ *     rounding gives k, k, k + 1, k + 1 (or k + 1 starting at the 0.5 column).
+ *
+ * @tc InfZeroMul-exp
+ *     Determines what the fog unit does with an infinite fog coordinate multiplied by a zero multiplier. A vertex
+ *     program writes oFog = +inf (top row), 0 (middle row, finite control) and -inf (bottom row), the fog multiplier
+ *     is 0 and the bias of each column is 1.5 - n/16 for n = 0, 1, 2, 4, 8 (NV097_SET_FOG_MODE_V_EXP). The fog alpha
+ *     is drawn as grey and the read back value is printed above each quad. If inf * 0 is taken as 0, the +inf and -inf
+ *     rows match the control row (a factor that changes with the bias); if it is taken as NaN, each infinite row shows
+ *     a single value regardless of the bias.
+ *
+ * @tc InfZeroMul-exp2
+ *     As InfZeroMul-exp with NV097_SET_FOG_MODE_V_EXP2.
+ *
+ * @tc InfZeroMul-linear
+ *     As InfZeroMul-exp with NV097_SET_FOG_MODE_V_LINEAR, as a control for the exponential modes.
  */
 FogExceptionalValueTests::FogExceptionalValueTests(TestHost& host, std::string output_dir, const Config& config)
     : TestSuite(host, std::move(output_dir), "Fog exceptional value", config) {
@@ -716,6 +763,12 @@ FogExceptionalValueTests::FogExceptionalValueTests(TestHost& host, std::string o
       };
     }
   }
+
+  tests_[kFactorQuantizationTestName] = [this]() { TestFactorQuantization(kFactorQuantizationTestName); };
+  for (auto fog_mode : {NV097_SET_FOG_MODE_V_EXP, NV097_SET_FOG_MODE_V_EXP2, NV097_SET_FOG_MODE_V_LINEAR}) {
+    std::string name = MakeInfZeroMultiplierTestName(fog_mode);
+    tests_[name] = [this, name, fog_mode]() { TestInfiniteTimesZeroMultiplier(name, fog_mode); };
+  }
 }
 
 void FogExceptionalValueTests::Initialize() {
@@ -736,12 +789,7 @@ void FogExceptionalValueTests::Initialize() {
   host_.SetInputAlphaCombiner(0, TestHost::SRC_DIFFUSE, true, TestHost::MAP_UNSIGNED_IDENTITY, TestHost::SRC_ZERO,
                               false, TestHost::MAP_UNSIGNED_INVERT);
 
-  // Mix between the output pixel color and the fog color using the fog alpha value.
-  host_.SetFinalCombiner0(TestHost::SRC_FOG, true, false, TestHost::SRC_DIFFUSE, false, false, TestHost::SRC_FOG, false,
-                          false);
-  host_.SetFinalCombiner1(TestHost::SRC_ZERO, false, false, TestHost::SRC_ZERO, false, false, TestHost::SRC_DIFFUSE,
-                          true, false, /*specular_add_invert_r0*/ false, /* specular_add_invert_v1*/ false,
-                          /* specular_clamp */ true);
+  SetFogMixFinalCombiner(host_);
 }
 
 static std::shared_ptr<PerspectiveVertexShader> SetupVertexShader(TestHost& host, bool use_rcp_shader = false) {
@@ -1032,4 +1080,165 @@ void FogExceptionalValueTests::TestParams(const std::string& name, uint32_t fog_
   pb_draw_text_screen();
 
   FinishDraw(name);
+}
+
+//! Draws an untextured quad at the given screen position through the perspective vertex shader.
+static void DrawFlatQuad(TestHost& host, const std::shared_ptr<PerspectiveVertexShader>& shader, float left, float top,
+                         float width, float height) {
+  auto vertex = [&host, &shader](float x, float y) {
+    vector_t screen_point{x, y, 0.f, 1.f};
+    vector_t world_point{0.f, 0.f, 0.f, 1.f};
+    shader->UnprojectPoint(world_point, screen_point, 0.f);
+    host.SetVertex(world_point);
+  };
+
+  host.Begin(TestHost::PRIMITIVE_QUADS);
+  host.SetDiffuse(1.f, 1.f, 1.f, 1.f);
+  vertex(left, top);
+  vertex(left + width, top);
+  vertex(left + width, top + height);
+  vertex(left, top + height);
+  host.End();
+}
+
+//! Returns the red channel of the given backbuffer pixel. The caller must wait for the GPU to finish first.
+static uint32_t ReadBackbufferRed(uint32_t x, uint32_t y) {
+  auto fb = static_cast<const uint32_t*>(pb_agp_access(pb_back_buffer()));
+  const uint32_t pitch_pixels = pb_back_buffer_pitch() / 4;
+  return (fb[y * pitch_pixels + x] >> 16) & 0xFF;
+}
+
+//! Configures the final combiner to output the fog alpha as an opaque grey value.
+static void SetFogAlphaFinalCombiner(TestHost& host) {
+  host.SetFinalCombiner0Just(TestHost::SRC_FOG, true);
+  host.SetFinalCombiner1Just(TestHost::SRC_ZERO, true, true);
+}
+
+void FogExceptionalValueTests::TestFactorQuantization(const std::string& name) {
+  host_.SetXDKDefaultViewportAndFixedFunctionMatrices();
+  auto shader = SetupVertexShader(host_, false);
+  static constexpr auto kFogValueIndex = 120 - PerspectiveVertexShader::kShaderUserConstantOffset;
+  shader->SetUniformF(kFogValueIndex, 0.f, 0.f, 0.f, 0.f);
+  shader->PrepareDraw();
+
+  host_.PrepareDraw(0xFF402020);
+
+  Pushbuffer::Begin();
+  Pushbuffer::Push(NV097_SET_FOG_COLOR, 0x00000000);
+  Pushbuffer::Push(NV097_SET_FOG_GEN_MODE, NV097_SET_FOG_GEN_MODE_V_FOG_X);
+  Pushbuffer::Push(NV097_SET_FOG_MODE, NV097_SET_FOG_MODE_V_LINEAR);
+  Pushbuffer::End();
+  SetFogAlphaFinalCombiner(host_);
+
+  static constexpr uint32_t kSteps[] = {0, 1, 127, 254};
+  static constexpr float kOffsets[] = {0.f, 0.25f, 0.5f, 0.75f};
+  static constexpr const char* kOffsetLabels[] = {"+0", "+.25", "+.5", "+.75"};
+
+  // Each row occupies three text rows: a label row followed by a 40 pixel tall quad.
+  static constexpr uint32_t kFirstTextRow = 2;
+  static constexpr uint32_t kTextRowStride = 3;
+  static constexpr uint32_t kFirstTextCol = 10;
+  static constexpr uint32_t kTextColStride = 12;
+  static constexpr float kQuadWidth = 100.f;
+  static constexpr float kQuadHeight = 40.f;
+
+  auto quad_left = [](uint32_t col) { return static_cast<float>(20 + 10 * (kFirstTextCol + col * kTextColStride)); };
+  auto quad_top = [](uint32_t row) { return static_cast<float>(25 + 25 * (kFirstTextRow + row * kTextRowStride + 1)); };
+
+  for (uint32_t row = 0; row < sizeof(kSteps) / sizeof(kSteps[0]); ++row) {
+    for (uint32_t col = 0; col < sizeof(kOffsets) / sizeof(kOffsets[0]); ++col) {
+      const float factor = (static_cast<float>(kSteps[row]) + kOffsets[col]) / 255.f;
+      Pushbuffer::Begin();
+      Pushbuffer::PushF(NV097_SET_FOG_PARAMS, 1.f + factor, 0.f, 0.f);
+      Pushbuffer::End();
+      DrawFlatQuad(host_, shader, quad_left(col), quad_top(row), kQuadWidth, kQuadHeight);
+    }
+  }
+
+  host_.PBKitBusyWait();
+
+  for (uint32_t row = 0; row < sizeof(kSteps) / sizeof(kSteps[0]); ++row) {
+    const uint32_t text_row = kFirstTextRow + row * kTextRowStride;
+    pb_printat(text_row, 0, "k=%d", kSteps[row]);
+    for (uint32_t col = 0; col < sizeof(kOffsets) / sizeof(kOffsets[0]); ++col) {
+      const auto x = static_cast<uint32_t>(quad_left(col) + kQuadWidth * 0.5f);
+      const auto y = static_cast<uint32_t>(quad_top(row) + kQuadHeight * 0.5f);
+      pb_printat(text_row, kFirstTextCol + col * kTextColStride, "%s %d", kOffsetLabels[col], ReadBackbufferRed(x, y));
+    }
+  }
+
+  pb_printat(0, 0, "%s", name.c_str());
+  pb_printat(1, 0, "Fog factor (k + offset) / 255, read back value");
+  pb_draw_text_screen();
+
+  FinishDraw(name);
+
+  SetFogMixFinalCombiner(host_);
+}
+
+void FogExceptionalValueTests::TestInfiniteTimesZeroMultiplier(const std::string& name, uint32_t fog_mode) {
+  host_.SetXDKDefaultViewportAndFixedFunctionMatrices();
+  auto shader = SetupVertexShader(host_, false);
+  static constexpr auto kFogValueIndex = 120 - PerspectiveVertexShader::kShaderUserConstantOffset;
+
+  host_.PrepareDraw(0xFF402020);
+
+  Pushbuffer::Begin();
+  Pushbuffer::Push(NV097_SET_FOG_COLOR, 0x00000000);
+  Pushbuffer::Push(NV097_SET_FOG_GEN_MODE, NV097_SET_FOG_GEN_MODE_V_FOG_X);
+  Pushbuffer::Push(NV097_SET_FOG_MODE, fog_mode);
+  Pushbuffer::End();
+  SetFogAlphaFinalCombiner(host_);
+
+  struct FogValue {
+    const char* label;
+    uint32_t bits;
+  };
+  static constexpr FogValue kFogValues[] = {{"+inf", kPositiveInfinity}, {"0", 0}, {"-inf", kNegativeInfinity}};
+  static constexpr uint32_t kBiasSteps[] = {0, 1, 2, 4, 8};
+
+  static constexpr uint32_t kFirstTextRow = 3;
+  static constexpr uint32_t kTextRowStride = 4;
+  static constexpr uint32_t kFirstTextCol = 8;
+  static constexpr uint32_t kTextColStride = 10;
+  static constexpr float kQuadWidth = 80.f;
+  static constexpr float kQuadHeight = 60.f;
+
+  auto quad_left = [](uint32_t col) { return static_cast<float>(20 + 10 * (kFirstTextCol + col * kTextColStride)); };
+  auto quad_top = [](uint32_t row) { return static_cast<float>(25 + 25 * (kFirstTextRow + row * kTextRowStride + 1)); };
+
+  for (uint32_t row = 0; row < sizeof(kFogValues) / sizeof(kFogValues[0]); ++row) {
+    shader->SetUniformF(kFogValueIndex, *reinterpret_cast<const float*>(&kFogValues[row].bits), 0.f, 0.f, 0.f);
+    shader->PrepareDraw();
+    for (uint32_t col = 0; col < sizeof(kBiasSteps) / sizeof(kBiasSteps[0]); ++col) {
+      const float bias = 1.5f - static_cast<float>(kBiasSteps[col]) / 16.f;
+      Pushbuffer::Begin();
+      Pushbuffer::PushF(NV097_SET_FOG_PARAMS, bias, 0.f, 0.f);
+      Pushbuffer::End();
+      DrawFlatQuad(host_, shader, quad_left(col), quad_top(row), kQuadWidth, kQuadHeight);
+    }
+  }
+
+  host_.PBKitBusyWait();
+
+  for (uint32_t col = 0; col < sizeof(kBiasSteps) / sizeof(kBiasSteps[0]); ++col) {
+    pb_printat(kFirstTextRow - 1, kFirstTextCol + col * kTextColStride, "n=%d", kBiasSteps[col]);
+  }
+  for (uint32_t row = 0; row < sizeof(kFogValues) / sizeof(kFogValues[0]); ++row) {
+    const uint32_t text_row = kFirstTextRow + row * kTextRowStride;
+    pb_printat(text_row + 2, 0, "%s", kFogValues[row].label);
+    for (uint32_t col = 0; col < sizeof(kBiasSteps) / sizeof(kBiasSteps[0]); ++col) {
+      const auto x = static_cast<uint32_t>(quad_left(col) + kQuadWidth * 0.5f);
+      const auto y = static_cast<uint32_t>(quad_top(row) + kQuadHeight * 0.5f);
+      pb_printat(text_row, kFirstTextCol + col * kTextColStride, "%d", ReadBackbufferRed(x, y));
+    }
+  }
+
+  pb_printat(0, 0, "%s", name.c_str());
+  pb_printat(1, 0, "oFog per row, multiplier 0, bias 1.5 - n/16");
+  pb_draw_text_screen();
+
+  FinishDraw(name);
+
+  SetFogMixFinalCombiner(host_);
 }
