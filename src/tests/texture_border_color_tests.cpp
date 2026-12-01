@@ -6,6 +6,7 @@
 #include "test_host.h"
 
 static constexpr const char* kTestName = "TextureBorderColor";
+static constexpr const char* kYB16YA16TestName = "TextureBorderColorYB16YA16";
 
 static constexpr uint32_t kTextureSize = 8;
 static constexpr uint32_t kTestBorderColor = 0x33FF22CC;
@@ -45,7 +46,13 @@ static constexpr TextureFormat kTestFormats[] = {
     {NV097_SET_TEXTURE_FORMAT_COLOR_LU_IMAGE_A8B8G8R8, "LU_ABGR", false},
     {NV097_SET_TEXTURE_FORMAT_COLOR_LU_IMAGE_B8G8R8A8, "LU_BGRA", false},
     {NV097_SET_TEXTURE_FORMAT_COLOR_LU_IMAGE_R8G8B8A8, "LU_RGBA", false},
+};
 
+static constexpr TextureFormat kYB16YA16TestFormats[] = {
+    {NV097_SET_TEXTURE_FORMAT_COLOR_SZ_A8R8G8B8, "SZ_ARGB", true},
+    {NV097_SET_TEXTURE_FORMAT_COLOR_SZ_YB_16_YA_16, "SZ_YBYA", true},
+    {NV097_SET_TEXTURE_FORMAT_COLOR_LU_IMAGE_A8R8G8B8, "LU_ARGB", false},
+    {NV097_SET_TEXTURE_FORMAT_COLOR_LU_IMAGE_YB16YA16, "LU_YBYA", false},
 };
 
 /**
@@ -53,10 +60,21 @@ static constexpr TextureFormat kTestFormats[] = {
  *
  * @tc TextureBorderColor
  *   Demonstrates that texture format has no effect on texture border color.
+ *
+ * @tc TextureBorderColorYB16YA16
+ *   As TextureBorderColor, rendering an 8x8 texture whose every byte is 0x80 with address mode BORDER for U and V and
+ *   NV097_SET_TEXTURE_BORDER_COLOR 0x33FF22CC as the border source. Formats are SZ_A8R8G8B8 (SZ_ARGB) and
+ *   LU_IMAGE_A8R8G8B8 (LU_ARGB) as references, then SZ_YB_16_YA_16 (SZ_YBYA) and LU_IMAGE_YB16YA16 (LU_YBYA). The
+ *   final combiner outputs the stage 0 texture RGB and alpha.
+ *   The YB16YA16 quads are identical to the A8R8G8B8 quads: the border is 0x33FF22CC taken as ARGB, reading 330729
+ *   over the black checkerboard squares and 693D5F over the grey ones.
  */
 TextureBorderColorTests::TextureBorderColorTests(TestHost& host, std::string output_dir, const Config& config)
     : TestSuite(host, std::move(output_dir), "Texture border color", config) {
-  tests_[kTestName] = [this]() { Test(); };
+  tests_[kTestName] = [this]() { Test(kTestName, kTestFormats, sizeof(kTestFormats) / sizeof(kTestFormats[0])); };
+  tests_[kYB16YA16TestName] = [this]() {
+    Test(kYB16YA16TestName, kYB16YA16TestFormats, sizeof(kYB16YA16TestFormats) / sizeof(kYB16YA16TestFormats[0]));
+  };
 }
 
 void TextureBorderColorTests::Initialize() {
@@ -66,7 +84,7 @@ void TextureBorderColorTests::Initialize() {
   host_.SetXDKDefaultViewportAndFixedFunctionMatrices();
 }
 
-void TextureBorderColorTests::Test() {
+void TextureBorderColorTests::Test(const char* name, const TextureFormat* formats, size_t num_formats) {
   static constexpr uint32_t kBackgroundColor = 0xFF101010;
   host_.PrepareDraw(kBackgroundColor);
 
@@ -80,6 +98,7 @@ void TextureBorderColorTests::Test() {
 
   host_.SetShaderStageProgram(TestHost::STAGE_2D_PROJECTIVE);
   auto& stage = host_.GetTextureStage(0);
+  stage.SetFilter();
   stage.SetBorderColor(kTestBorderColor);
   stage.SetTextureDimensions(kTextureSize, kTextureSize);
   stage.SetImageDimensions(kTextureSize, kTextureSize);
@@ -115,7 +134,8 @@ void TextureBorderColorTests::Test() {
   int text_x = 4;
   int text_y = 2;
 
-  for (auto& format : kTestFormats) {
+  for (size_t i = 0; i < num_formats; ++i) {
+    const auto& format = formats[i];
     host_.SetTextureFormat(GetTextureFormatInfo(format.format), 0);
     host_.SetupTextureStages();
     draw_quad(left, top, format.is_swizzled);
@@ -136,8 +156,8 @@ void TextureBorderColorTests::Test() {
   host_.SetShaderStageProgram(TestHost::STAGE_NONE);
   host_.SetTextureStageEnabled(0, false);
 
-  pb_printat(0, 0, "%s - Tex 0x%2X+ Border 0x%X", kTestName, kTextureByteValue, kTestBorderColor);
+  pb_printat(0, 0, "%s - Tex 0x%2X+ Border 0x%X", name, kTextureByteValue, kTestBorderColor);
   pb_draw_text_screen();
 
-  FinishDraw(kTestName);
+  FinishDraw(name);
 }

@@ -7,6 +7,7 @@
 #include "test_suite.h"
 
 class TestHost;
+struct TextureFormat;
 
 //! Tests behavior of texture border colors with various texture formats
 class TextureBorderColorTests : public TestSuite {
@@ -15,7 +16,7 @@ class TextureBorderColorTests : public TestSuite {
   void Initialize() override;
 
  private:
-  void Test();
+  void Test(const char* name, const TextureFormat* formats, size_t num_formats);
 };
 
 #endif  // NXDK_PGRAPH_TESTS_TEXTURE_BORDER_COLOR_TESTS_H
