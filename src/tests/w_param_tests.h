@@ -29,6 +29,7 @@ class WParamTests : public TestSuite {
   void TestFixedFunctionZeroInfW(bool draw_quad, float w_multiplier);
   void TestProgZeroInfW(bool draw_quad, float w_multiplier);
   void TestRccZeroInfW(float w_multiplier);
+  void TestCornerW(int mode, float w);
 
  private:
   std::shared_ptr<PBKitPlusPlus::VertexBuffer> triangle_strip_;
