@@ -36,14 +36,21 @@ static constexpr NamedSurfaceFormat kSurfaceFormats[]{
     {"Fmt_G8B8", TestHost::SCF_G8B8},
 };
 
-// Layout of the Dither_* pages: 8 ramp rows per section, each of the 128 values per row filling a 4x8 block.
+// Layout of the Dither_* pages: one row of flat grey blocks per section. Blocks and sections are aligned to the block
+// size so every block covers the same screen-space phase. Below each rendered row, the CPU draws a copy that shows only
+// the lowest bit of each stored field.
 static constexpr uint32_t kDitherLeft = 64;
-static constexpr uint32_t kDitherBlockWidth = 4;
-static constexpr uint32_t kDitherRowHeight = 8;
-static constexpr uint32_t kDitherBlocksPerRow = 128;
-static constexpr uint32_t kDitherSectionHeight = 8 * kDitherRowHeight;
-static constexpr uint32_t kDitherOpaqueTop = 100;
-static constexpr uint32_t kDitherBlendedTop = 225;
+static constexpr uint32_t kDitherBlockSize = 32;
+static constexpr uint32_t kDitherBlockPitch = 64;
+static constexpr uint32_t kDitherNumBlocks = 8;
+static constexpr uint32_t kDitherOpaqueTop = 96;
+static constexpr uint32_t kDitherBlendedTop = 224;
+//! Distance from the top of a rendered row to the top of its low-bit copy.
+static constexpr uint32_t kDitherLowBitsOffset = 36;
+//! Grey level of the first opaque block; each following block adds one, covering every value of the low 3 bits.
+static constexpr uint32_t kDitherOpaqueBase = 0x40;
+//! Grey level of the first blended block; each following block adds two.
+static constexpr uint32_t kDitherBlendedBase = 0x80;
 
 struct NamedDitherTest {
   const char *name;
@@ -66,7 +73,7 @@ static constexpr uint32_t kDstExpandCellWidth = 64;
 static constexpr uint32_t kDstExpandCellHeight = 16;
 static constexpr uint32_t kDstExpandNumColumns = 5;
 
-// Destination grey levels 15, 16, 7, 1 and 31 (5-bit fields; the R5G6B5 green field is twice the value).
+// Destination words. The 5-bit fields hold 15, 16, 7, 1 and 31. The R5G6B5 green fields hold 31, 32, 15, 2 and 63.
 static constexpr uint16_t kDstExpandR5G6B5Words[kDstExpandNumColumns] = {0x7BEF, 0x8410, 0x39E7, 0x0841, 0xFFFF};
 static constexpr uint16_t kDstExpandX1R5G5B5Words[kDstExpandNumColumns] = {0xBDEF, 0xC210, 0x9CE7, 0x8421, 0xFFFF};
 
@@ -80,7 +87,6 @@ struct DstExpandRow {
 
 static constexpr DstExpandRow kDstExpandRows[] = {
     {"ZERO,ONE s=00", NV097_SET_BLEND_FUNC_SFACTOR_V_ZERO, NV097_SET_BLEND_FUNC_DFACTOR_V_ONE, 0x00},
-    {"ONE,ONE s=00", NV097_SET_BLEND_FUNC_SFACTOR_V_ONE, NV097_SET_BLEND_FUNC_DFACTOR_V_ONE, 0x00},
     {"ONE,ONE s=01", NV097_SET_BLEND_FUNC_SFACTOR_V_ONE, NV097_SET_BLEND_FUNC_DFACTOR_V_ONE, 0x01},
     {"ONE,ONE s=02", NV097_SET_BLEND_FUNC_SFACTOR_V_ONE, NV097_SET_BLEND_FUNC_DFACTOR_V_ONE, 0x02},
     {"ONE,ONE s=03", NV097_SET_BLEND_FUNC_SFACTOR_V_ONE, NV097_SET_BLEND_FUNC_DFACTOR_V_ONE, 0x03},
@@ -88,18 +94,10 @@ static constexpr DstExpandRow kDstExpandRows[] = {
     {"ONE,ONE s=05", NV097_SET_BLEND_FUNC_SFACTOR_V_ONE, NV097_SET_BLEND_FUNC_DFACTOR_V_ONE, 0x05},
     {"ONE,ONE s=06", NV097_SET_BLEND_FUNC_SFACTOR_V_ONE, NV097_SET_BLEND_FUNC_DFACTOR_V_ONE, 0x06},
     {"ONE,ONE s=07", NV097_SET_BLEND_FUNC_SFACTOR_V_ONE, NV097_SET_BLEND_FUNC_DFACTOR_V_ONE, 0x07},
+    {"ONE,ONE s=08", NV097_SET_BLEND_FUNC_SFACTOR_V_ONE, NV097_SET_BLEND_FUNC_DFACTOR_V_ONE, 0x08},
     {"DSTC,ZERO s=FF", NV097_SET_BLEND_FUNC_SFACTOR_V_DST_COLOR, NV097_SET_BLEND_FUNC_DFACTOR_V_ZERO, 0xFF},
     {"DSTC,ZERO s=80", NV097_SET_BLEND_FUNC_SFACTOR_V_DST_COLOR, NV097_SET_BLEND_FUNC_DFACTOR_V_ZERO, 0x80},
 };
-
-static void DisableDepthAndStencil() {
-  Pushbuffer::Begin();
-  Pushbuffer::Push(NV097_SET_DEPTH_TEST_ENABLE, false);
-  Pushbuffer::Push(NV097_SET_DEPTH_MASK, false);
-  Pushbuffer::Push(NV097_SET_STENCIL_TEST_ENABLE, false);
-  Pushbuffer::Push(NV097_SET_STENCIL_MASK, false);
-  Pushbuffer::End();
-}
 
 //! Draws a screen space rectangle with a constant diffuse color (ABGR) through the passthrough vertex shader.
 static void DrawSolidRect(TestHost &host, uint32_t abgr, float left, float top, float right, float bottom) {
@@ -156,35 +154,60 @@ static void DrawSolidRect(TestHost &host, uint32_t abgr, float left, float top, 
  *   half of the image).
  *
  * @tc Dither_R5G6B5_Off
- *   Control for Dither_R5G6B5_On with NV097_SET_DITHER_ENABLE off. Eight rows of ramps (red, green, blue and grey,
- *   values 0-127 and 128-255) are rendered into an R5G6B5 surface, opaque in the upper section and blended
- *   (SRC_ALPHA, ONE_MINUS_SRC_ALPHA with alpha 0x80 over a zeroed surface) in the lower one. Each value fills a 4x8
- *   pixel block. The stored words are then decoded by the CPU into the framebuffer 1:1 with each 5-bit field written as
- *   value << 3 and each 6-bit field as value << 2, so the stored value is the output byte divided by 8 (green: by 4).
+ *   Renders flat grey 32x32 blocks into an R5G6B5 surface with NV097_SET_DITHER_ENABLE off. The upper row holds opaque
+ *   greys 0x40-0x47 with blending off. The lower row holds greys 0x80-0x8E blended with SRC_ALPHA, ONE_MINUS_SRC_ALPHA
+ *   and alpha 0x80 over a zeroed surface. The CPU then decodes the stored words into the framebuffer, one pixel per
+ *   word, writing each 5-bit field as value << 3 and the 6-bit field as value << 2. Below each row, labelled LSB, it
+ *   draws a second copy that sets each channel to 0xFF where the lowest bit of the stored field is set. Every block is
+ *   uniform, and each field of an opaque block holds the 8-bit grey with its low bits dropped.
  *
  * @tc Dither_R5G6B5_On
- *   As Dither_R5G6B5_Off with NV097_SET_DITHER_ENABLE on. Tests whether and how the hardware dithers 16-bit writes.
- *   Uniform blocks mean no dithering. Variation by one step within a block shows the dither pattern; its period in x
- *   and y gives the matrix size, and comparing the opaque and blended sections shows whether blended results are
- *   dithered as well.
+ *   As Dither_R5G6B5_Off with NV097_SET_DITHER_ENABLE on. Each stored field holds either the truncated value or one
+ *   more. For an opaque grey whose dropped bits are n, every 4x4 pixel tile has exactly n/8 of its pixels incremented
+ *   in the 5-bit fields and n/4 in the 6-bit green field. The incremented pixels repeat every 16 pixels horizontally
+ *   and vertically, and half coverage (0x44 in red and blue, 0x42 and 0x46 in green) is a one-pixel checkerboard. The
+ *   patterns are not nested: some pixels incremented at one grey level are not incremented at the next. Red and blue
+ *   always receive the same pattern; green receives a different one.
+ *   In the blended row, blocks 0x80-0x84 have no red or blue pixels incremented, 0x86, 0x88 and 0x8A have 2/8, 4/8
+ *   and 6/8 of their red and blue pixels incremented, and every red and blue pixel of 0x8C and 0x8E is incremented (9
+ *   where the Off page stores 8). The green field is incremented in half the pixels of 0x84 and 0x8C, in every pixel
+ *   of 0x86 and 0x8E, and nowhere in the other blocks.
+ *   The green field stores 17 for opaque 0x44-0x47 and blended 0x88-0x8E with dithering off, so in those blocks a lit
+ *   green LSB pixel is one that was not incremented.
  *
  * @tc Dither_X1R5G5B5_Off
- *   As Dither_R5G6B5_Off on an X1R5G5B5_O1R5G5B5 surface.
+ *   As Dither_R5G6B5_Off on an X1R5G5B5_O1R5G5B5 surface. Every block is uniform, and each field of an opaque
+ *   block holds the 8-bit grey with its low 3 bits dropped.
  *
  * @tc Dither_X1R5G5B5_On
- *   As Dither_R5G6B5_On on an X1R5G5B5_O1R5G5B5 surface.
+ *   As Dither_R5G6B5_On on an X1R5G5B5_O1R5G5B5 surface. Each field holds either the truncated value or one more, and
+ *   every 4x4 tile of an opaque block has exactly n/8 of its pixels incremented for dropped bits n. The patterns
+ *   repeat every 16 pixels in both directions and 0x44 is a one-pixel checkerboard in every field. Red and blue
+ *   receive the same pattern. Green, although it is also a 5-bit field, receives a different pattern at every level
+ *   except 0x44. In the blended row every field is incremented at the same rates as red and blue in
+ *   Dither_R5G6B5_On.
  *
  * @tc DstExpand_R5G6B5
- *   Tests how a stored 5- or 6-bit destination value is expanded to the blender's precision. Each column of cells is
- *   pre-filled by the CPU with the 16-bit word printed above it (grey levels 15, 16, 7, 1 and 31), then quads with the
- *   labelled blend factors and source grey level are blended over them; the stored words are decoded as in the Dither
- *   pages. In the ONE,ONE rows, the first source level that increments a stored value v identifies the expansion of
- *   v: with bit replication (v << 3 | v >> 2) it is 8 - (v >> 2), with zero low bits (v << 3) it is 8 (assuming the
- *   store truncates). ZERO,ONE shows the round trip of the destination alone and the DST_COLOR rows show the
- *   destination used as a factor.
+ *   Each column of cells in an R5G6B5 surface is pre-filled by the CPU with the 16-bit word printed above it. The 5-bit
+ *   fields hold 15, 16, 7, 1 and 31 and the green fields hold 31, 32, 15, 2 and 63. Quads with the labelled blend
+ *   factors and source grey level are then blended over the cells, and the stored words are decoded as in the Dither
+ *   pages.
+ *   ZERO,ONE leaves every cell unchanged.
+ *   ONE,ONE with sources 0x01-0x03 leaves every cell unchanged. With sources 0x04-0x07 the red and blue fields are
+ *   unchanged and the green field increases by one, except at 63. With source 0x08 red and blue increase by one and
+ *   green by two in every column except FFFF.
+ *   DST_COLOR,ZERO with source 0xFF leaves every cell unchanged except the 39E7 column, where red and blue go from 7 to
+ *   6 and green from 15 to 14.
+ *   DST_COLOR,ZERO with source 0x80 stores red and blue 7, 8, 3, 0 and 16 and green 15, 16, 7, 1 and 32.
  *
  * @tc DstExpand_X1R5G5B5
- *   As DstExpand_R5G6B5 on an X1R5G5B5_O1R5G5B5 surface.
+ *   As DstExpand_R5G6B5 on an X1R5G5B5_O1R5G5B5 surface. Every field of a column holds the same value: 15, 16, 7, 1 and
+ *   31.
+ *   ZERO,ONE and ONE,ONE with sources 0x01-0x07 leave every cell unchanged. ONE,ONE with source 0x08 increases every
+ *   field by one in every column except FFFF.
+ *   DST_COLOR,ZERO with source 0xFF leaves every cell unchanged except the 9CE7 column, where every field goes from 7
+ *   to 6.
+ *   DST_COLOR,ZERO with source 0x80 stores 7, 8, 3, 0 and 16.
  *
  */
 SurfaceFormatTests::SurfaceFormatTests(TestHost &host, std::string output_dir, const Config &config)
@@ -392,11 +415,32 @@ void SurfaceFormatTests::CopyRaw16BitSurfaceToFramebuffer(TestHost::SurfaceColor
   }
 }
 
+void SurfaceFormatTests::CopyLowBits16BitSurfaceToFramebuffer(TestHost::SurfaceColorFormat color_format, uint32_t left,
+                                                              uint32_t top, uint32_t right, uint32_t bottom,
+                                                              uint32_t framebuffer_top) const {
+  const uint32_t surface_pitch = TestHost::GetSurfaceColorPitch(color_format, host_.GetFramebufferWidth());
+  const uint32_t framebuffer_pitch = host_.GetFramebufferWidth() * 4;
+  const auto *surface = host_.GetTextureMemoryForStage(0);
+  auto *framebuffer = reinterpret_cast<uint8_t *>(pb_back_buffer());
+  const uint32_t red_shift = color_format == TestHost::SCF_R5G6B5 ? 11 : 10;
+
+  for (uint32_t y = top; y < bottom; ++y) {
+    auto src = reinterpret_cast<const uint16_t *>(surface + y * surface_pitch);
+    auto dst = reinterpret_cast<uint32_t *>(framebuffer + (framebuffer_top + y - top) * framebuffer_pitch);
+    for (uint32_t x = left; x < right; ++x) {
+      const uint32_t word = src[x];
+      const uint32_t r = (word >> red_shift) & 1 ? 0xFF : 0;
+      const uint32_t g = (word >> 5) & 1 ? 0xFF : 0;
+      const uint32_t b = word & 1 ? 0xFF : 0;
+      dst[x] = 0xFF000000 | (r << 16) | (g << 8) | b;
+    }
+  }
+}
+
 void SurfaceFormatTests::TestDither(const std::string &name, TestHost::SurfaceColorFormat color_format, bool dither) {
   auto shader = std::make_shared<PassthroughVertexShader>();
   host_.SetVertexShaderProgram(shader);
   host_.PrepareDraw(0xFF000000);
-  DisableDepthAndStencil();
 
   RenderToTextureStart(color_format);
   host_.SetFinalCombiner0Just(TestHost::SRC_DIFFUSE);
@@ -406,30 +450,22 @@ void SurfaceFormatTests::TestDither(const std::string &name, TestHost::SurfaceCo
   Pushbuffer::Push(NV097_SET_DITHER_ENABLE, dither);
   Pushbuffer::End();
 
-  // Each entry is the ABGR mask selecting the channels that carry the ramp value.
-  static constexpr uint32_t kChannelMasks[] = {0x000000FF, 0x0000FF00, 0x00FF0000, 0x00FFFFFF};
-
-  auto draw_ramps = [this](uint32_t section_top, uint32_t alpha) {
-    uint32_t row = 0;
-    for (auto mask : kChannelMasks) {
-      for (uint32_t half = 0; half < 2; ++half, ++row) {
-        const float top = static_cast<float>(section_top + row * kDitherRowHeight);
-        for (uint32_t i = 0; i < kDitherBlocksPerRow; ++i) {
-          const uint32_t value = half * kDitherBlocksPerRow + i;
-          const uint32_t abgr = (alpha << 24) | ((value | (value << 8) | (value << 16)) & mask);
-          const float left = static_cast<float>(kDitherLeft + i * kDitherBlockWidth);
-          DrawSolidRect(host_, abgr, left, top, left + kDitherBlockWidth, top + kDitherRowHeight);
-        }
-      }
+  auto draw_blocks = [this](uint32_t section_top, uint32_t alpha, uint32_t base, uint32_t step) {
+    const auto top = static_cast<float>(section_top);
+    for (uint32_t i = 0; i < kDitherNumBlocks; ++i) {
+      const uint32_t value = base + i * step;
+      const uint32_t abgr = (alpha << 24) | value | (value << 8) | (value << 16);
+      const auto left = static_cast<float>(kDitherLeft + i * kDitherBlockPitch);
+      DrawSolidRect(host_, abgr, left, top, left + kDitherBlockSize, top + kDitherBlockSize);
     }
   };
 
   host_.SetBlend(false);
-  draw_ramps(kDitherOpaqueTop, 0xFF);
+  draw_blocks(kDitherOpaqueTop, 0xFF, kDitherOpaqueBase, 1);
 
   host_.SetBlend(true, NV097_SET_BLEND_EQUATION_V_FUNC_ADD, NV097_SET_BLEND_FUNC_SFACTOR_V_SRC_ALPHA,
                  NV097_SET_BLEND_FUNC_DFACTOR_V_ONE_MINUS_SRC_ALPHA);
-  draw_ramps(kDitherBlendedTop, 0x80);
+  draw_blocks(kDitherBlendedTop, 0x80, kDitherBlendedBase, 2);
 
   Pushbuffer::Begin();
   Pushbuffer::Push(NV097_SET_DITHER_ENABLE, false);
@@ -439,21 +475,34 @@ void SurfaceFormatTests::TestDither(const std::string &name, TestHost::SurfaceCo
   host_.WaitForGPU();
   host_.PBKitBusyWait();
 
-  const uint32_t right = kDitherLeft + kDitherBlocksPerRow * kDitherBlockWidth;
-  CopyRaw16BitSurfaceToFramebuffer(color_format, kDitherLeft, kDitherOpaqueTop, right,
-                                   kDitherOpaqueTop + kDitherSectionHeight);
-  CopyRaw16BitSurfaceToFramebuffer(color_format, kDitherLeft, kDitherBlendedTop, right,
-                                   kDitherBlendedTop + kDitherSectionHeight);
+  const uint32_t right = kDitherLeft + (kDitherNumBlocks - 1) * kDitherBlockPitch + kDitherBlockSize;
+  for (auto top : {kDitherOpaqueTop, kDitherBlendedTop}) {
+    CopyRaw16BitSurfaceToFramebuffer(color_format, kDitherLeft, top, right, top + kDitherBlockSize);
+    CopyLowBits16BitSurfaceToFramebuffer(color_format, kDitherLeft, top, right, top + kDitherBlockSize,
+                                         top + kDitherLowBitsOffset);
+  }
 
   host_.SetFinalCombiner0Just(TestHost::SRC_DIFFUSE);
   host_.SetFinalCombiner1Just(TestHost::SRC_DIFFUSE, true);
 
+  // Text column whose two characters sit under the center of block i (text columns are 10 pixels from x = 20).
+  auto label_column = [](uint32_t i) {
+    return (kDitherLeft + i * kDitherBlockPitch + kDitherBlockSize / 2 - 10 - 20 + 5) / 10;
+  };
+
   pb_printat(0, 0, "%s", name.c_str());
   pb_printat(1, 0, "Stored words decoded 1:1, 5 bit = v<<3, 6 bit = v<<2");
-  pb_printat(2, 0, "Opaque, blend off");
-  pb_printat(7, 0, "Blended SRC_ALPHA a=0x80 over 0");
-  pb_printat(12, 0, "Rows: R 0-127, R 128-255, G.., B.., grey..");
-  pb_printat(13, 0, "Each value fills a 4x8 block");
+  pb_printat(2, 0, "Opaque grey, blend off");
+  pb_printat(3, 0, "Raw");
+  pb_printat(5, 0, "LSB");
+  pb_printat(7, 0, "Grey blended SRC_ALPHA a=0x80 over 0");
+  pb_printat(8, 0, "Raw");
+  pb_printat(10, 0, "LSB");
+  for (uint32_t i = 0; i < kDitherNumBlocks; ++i) {
+    pb_printat(6, label_column(i), "%02X", kDitherOpaqueBase + i);
+    pb_printat(11, label_column(i), "%02X", kDitherBlendedBase + i * 2);
+  }
+  pb_printat(14, 0, "LSB: lowest bit of each stored field, 1 = 0xFF");
   pb_draw_text_screen();
 
   FinishDraw(name);
@@ -463,7 +512,6 @@ void SurfaceFormatTests::TestDestinationExpansion(const std::string &name, TestH
   auto shader = std::make_shared<PassthroughVertexShader>();
   host_.SetVertexShaderProgram(shader);
   host_.PrepareDraw(0xFF000000);
-  DisableDepthAndStencil();
 
   const uint16_t *dst_words = color_format == TestHost::SCF_R5G6B5 ? kDstExpandR5G6B5Words : kDstExpandX1R5G5B5Words;
   static constexpr uint32_t kNumRows = sizeof(kDstExpandRows) / sizeof(kDstExpandRows[0]);
