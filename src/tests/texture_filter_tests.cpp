@@ -35,6 +35,19 @@ static constexpr int kFirstBarCol = 18;
 static constexpr int kBarColStep = 10;
 static constexpr float kBarWidth = 90.f;
 static constexpr float kBarHeight = 20.f;
+//! Name and white texel position of each Convolution2DKernel test.
+struct ConvolutionKernelTest {
+  const char *name;
+  uint32_t texel_x;
+  uint32_t texel_y;
+};
+static constexpr ConvolutionKernelTest kConvolutionKernelTests[] = {
+    {"Convolution2DKernel", 8, 8},
+    {"Convolution2DKernel_X9Y8", 9, 8},
+    {"Convolution2DKernel_X8Y9", 8, 9},
+    {"Convolution2DKernel_X9Y9", 9, 9},
+};
+
 static constexpr int kHeaderRow = 2;
 static constexpr int kFirstPairRow = kHeaderRow + 1;
 
@@ -173,24 +186,24 @@ static constexpr FormatTest kTests[] = {
  * @brief Constructs the TextureFilterTests test suite and creates test cases.
  *
  * Every test uses a passthrough vertex shader with only texture stage 0 enabled, using the 2D projective shader stage
- * program. Stage 0 uses MIN_TENT_LOD0/MAG_TENT_LOD0 filtering with no signed channels, anisotropy 1, CLAMP_TO_EDGE
- * addressing on U, V, and P, and alpha kill and color key disabled. Blending, alpha test, depth test, and stencil test
- * are disabled, all general combiners are cleared, and the final combiner outputs either the texture RGB or the
- * texture alpha replicated to RGB, with output alpha forced to 1.
+ * program. Stage 0 uses no signed channels, anisotropy 1, CLAMP_TO_EDGE addressing on U, V, and P, and alpha kill and
+ * color key disabled. Blending, alpha test, depth test, and stencil test are disabled, all general combiners are
+ * cleared, and the final combiner outputs either the texture RGB or the texture alpha replicated to RGB, with output
+ * alpha forced to 1.
  *
- * Each test's texture is 64x32 texels and holds up to eight texel pairs. Each pair occupies a band of four rows; within
- * a band the left 32 columns hold the left texel and the right 32 columns hold the right texel. Each pair is drawn as
- * a row of four 90x20 pixel bars whose texture coordinates run horizontally from the center of the last left texel
- * (u = 31.5 texels) to the center of the first right texel (u = 32.5 texels), at the vertical center of the pair's
- * band. Swizzled textures use the equivalent normalized coordinates. The raw texel values of each pair (left|right)
- * are printed at the start of the row. From left to right the columns are:
- *   Fmt rgb: the texture in the format under test, final combiner outputs texture RGB.
- *   Fmt a: the texture in the format under test, final combiner outputs texture alpha as grey.
- *   Ref rgb and Ref a: the same, but sampling a reference texture of the same size and layout in A8R8G8B8 (swizzled
- *   SZ_A8R8G8B8 for swizzled formats, LU_IMAGE_A8R8G8B8 for linear formats) holding, for each texel, the
- *   channel values described in that test's entry. Unless the entry says otherwise, each field of the texel is
- *   placed in the channel it names, fields narrower than 8 bits are expanded by replicating their high bits into the
- *   low bits, a 1-bit alpha of 1 becomes 0xFF, and channels the format lacks are 0xFF.
+ * The Filter_ tests use MIN_TENT_LOD0/MAG_TENT_LOD0 filtering. Each Filter_ test's texture is 64x32 texels and holds up
+ * to eight texel pairs. Each pair occupies a band of four rows; within a band the left 32 columns hold the left texel
+ * and the right 32 columns hold the right texel. Each pair is drawn as a row of four 90x20 pixel bars whose texture
+ * coordinates run horizontally from the center of the last left texel (u = 31.5 texels) to the center of the first
+ * right texel (u = 32.5 texels), at the vertical center of the pair's band. Swizzled textures use the equivalent
+ * normalized coordinates. The raw texel values of each pair (left|right) are printed at the start of the row. From left
+ * to right the columns are: Fmt rgb: the texture in the format under test, final combiner outputs texture RGB. Fmt a:
+ * the texture in the format under test, final combiner outputs texture alpha as grey. Ref rgb and Ref a: the same, but
+ * sampling a reference texture of the same size and layout in A8R8G8B8 (swizzled SZ_A8R8G8B8 for swizzled formats,
+ * LU_IMAGE_A8R8G8B8 for linear formats) holding, for each texel, the channel values described in that test's entry.
+ * Unless the entry says otherwise, each field of the texel is placed in the channel it names, fields narrower than 8
+ * bits are expanded by replicating their high bits into the low bits, a 1-bit alpha of 1 becomes 0xFF, and channels the
+ * format lacks are 0xFF.
  *
  * @tc Filter_A8B8G8R8
  *  SZ_A8B8G8R8 (0x3A). Pairs: 00000000|FFFFFFFF, 00FF00FF|01000100, FF00FF00|00FF00FF, 10305070|70503010,
@@ -328,15 +341,83 @@ static constexpr FormatTest kTests[] = {
  * @tc Filter_A8_L
  *  As Filter_A8, using LU_IMAGE_A8 (0x1F).
  *  On hardware the Fmt bars match the Ref bars on every row.
+ *
+ * @tc Convolution2DKernel
+ *  Tests the footprint and weights of MIN_CONVOLUTION_2D_LOD0 / MAG_CONVOLUTION_2D_LOD0 at sample points other than a
+ *  texel corner. A 16x16 swizzled A8B8G8R8 texture is black except for a single white texel at (8, 8). Each 20x20
+ *  pixel quad samples one constant texture coordinate, offset from the center of that texel by (dx, dy) texels with dx
+ *  and dy in {-1.5, -1, -0.5, -0.25, 0, 0.25, 0.5, 1, 1.5} (columns: dx, rows: dy, increasing to the right and
+ *  downwards). The labels above the columns and left of the rows give the offsets in quarter texels. The left grid
+ *  uses K_QUINCUNX, the right grid K_GAUSSIAN_3. The final combiner outputs texture RGB.
+ *  On hardware every quad is a flat grey and neither kernel's footprint moves with the fractional part of the
+ *  coordinate. Each sample is centered on the texel that contains the sample point: offsets -0.5 through 0.25 select
+ *  texel 8 and 0.5 through 1 select texel 9, so a coordinate exactly on a texel edge selects the texel to its right
+ *  or below. With (x, y) the position of the white texel relative to the selected texel (+x right, +y down), the
+ *  quads read:
+ *  K_QUINCUNX: 128 at (0, 0); 32 at (-1, 0), (1, 0), (-1, 1), and (1, 1); 0 everywhere else, including (0, 1) and
+ *  the whole row y = -1.
+ *  K_GAUSSIAN_3: 64 at (0, 0); 32 at (-1, 0), (1, 0), (0, -1), and (0, 1); 16 at the four diagonal neighbors; 0
+ *  outside that 3x3 block.
+ *
+ * @tc Convolution2DKernel_X9Y8
+ *  As Convolution2DKernel, with the white texel at (9, 8). The offsets are measured from the center of that texel.
+ *  On hardware both grids read exactly as in Convolution2DKernel.
+ *
+ * @tc Convolution2DKernel_X8Y9
+ *  As Convolution2DKernel, with the white texel at (8, 9). The offsets are measured from the center of that texel.
+ *  On hardware both grids read exactly as in Convolution2DKernel.
+ *
+ * @tc Convolution2DKernel_X9Y9
+ *  As Convolution2DKernel, with the white texel at (9, 9). The offsets are measured from the center of that texel.
+ *  On hardware both grids read exactly as in Convolution2DKernel.
  */
 TextureFilterTests::TextureFilterTests(TestHost &host, std::string output_dir, const Config &config)
     : TestSuite(host, std::move(output_dir), "Texture filter", config) {
   for (const auto &test : kTests) {
     tests_[test.name] = [this, &test]() { Test(test); };
   }
+  for (const auto &test : kConvolutionKernelTests) {
+    tests_[test.name] = [this, &test]() { TestConvolution2DKernel(test.name, test.texel_x, test.texel_y); };
+  }
 }
 
 void TextureFilterTests::Initialize() { TestSuite::Initialize(); }
+
+void TextureFilterTests::SetCommonState() {
+  host_.SetVertexShaderProgram(std::make_shared<PassthroughVertexShader>());
+
+  host_.SetTextureStageEnabled(0, true);
+  host_.SetTextureStageEnabled(1, false);
+  host_.SetTextureStageEnabled(2, false);
+  host_.SetTextureStageEnabled(3, false);
+  host_.SetShaderStageProgram(TestHost::STAGE_2D_PROJECTIVE);
+
+  host_.SetDefaultTextureParams(0);
+  auto &stage = host_.GetTextureStage(0);
+  stage.SetAnisotropy(1);
+  stage.SetUWrap(TextureStage::WRAP_CLAMP_TO_EDGE);
+  stage.SetVWrap(TextureStage::WRAP_CLAMP_TO_EDGE);
+  stage.SetPWrap(TextureStage::WRAP_CLAMP_TO_EDGE);
+  stage.SetAlphaKillEnable(false);
+  stage.SetColorKeyMode(TextureStage::CKM_DISABLE);
+
+  host_.ClearInputColorCombiners();
+  host_.ClearInputAlphaCombiners();
+  host_.ClearOutputColorCombiners();
+  host_.ClearOutputAlphaCombiners();
+  host_.SetCombinerControl(1);
+  host_.SetFinalCombiner0Just(TestHost::SRC_TEX0);
+  host_.SetFinalCombiner1Just(TestHost::SRC_ZERO, true, true);
+
+  host_.SetBlend(false);
+  host_.SetAlphaFunc(false, NV097_SET_ALPHA_FUNC_V_ALWAYS);
+  host_.SetColorMask();
+
+  Pushbuffer::Begin();
+  Pushbuffer::Push(NV097_SET_DEPTH_TEST_ENABLE, false);
+  Pushbuffer::Push(NV097_SET_STENCIL_TEST_ENABLE, false);
+  Pushbuffer::End();
+}
 
 void TextureFilterTests::WriteTexture(const TextureFormatInfo &format, const TexelPair *pairs, uint32_t num_pairs,
                                       uint32_t (*transform)(uint32_t)) {
@@ -412,43 +493,13 @@ void TextureFilterTests::Test(const FormatTest &test) {
       GetTextureFormatInfo(texture_format.xbox_swizzled ? NV097_SET_TEXTURE_FORMAT_COLOR_SZ_A8R8G8B8
                                                         : NV097_SET_TEXTURE_FORMAT_COLOR_LU_IMAGE_A8R8G8B8);
 
-  host_.SetVertexShaderProgram(std::make_shared<PassthroughVertexShader>());
+  SetCommonState();
 
-  host_.SetTextureStageEnabled(0, true);
-  host_.SetTextureStageEnabled(1, false);
-  host_.SetTextureStageEnabled(2, false);
-  host_.SetTextureStageEnabled(3, false);
-  host_.SetShaderStageProgram(TestHost::STAGE_2D_PROJECTIVE);
-
-  host_.SetDefaultTextureParams(0);
   auto &stage = host_.GetTextureStage(0);
   stage.SetFormat(texture_format);
   stage.SetTextureDimensions(kTextureWidth, kTextureHeight);
   stage.SetImageDimensions(kTextureWidth, kTextureHeight);
   stage.SetFilter(0, TextureStage::K_QUINCUNX, TextureStage::MIN_TENT_LOD0, TextureStage::MAG_TENT_LOD0);
-  stage.SetAnisotropy(1);
-  stage.SetUWrap(TextureStage::WRAP_CLAMP_TO_EDGE);
-  stage.SetVWrap(TextureStage::WRAP_CLAMP_TO_EDGE);
-  stage.SetPWrap(TextureStage::WRAP_CLAMP_TO_EDGE);
-  stage.SetAlphaKillEnable(false);
-  stage.SetColorKeyMode(TextureStage::CKM_DISABLE);
-
-  host_.ClearInputColorCombiners();
-  host_.ClearInputAlphaCombiners();
-  host_.ClearOutputColorCombiners();
-  host_.ClearOutputAlphaCombiners();
-  host_.SetCombinerControl(1);
-  host_.SetFinalCombiner0Just(TestHost::SRC_TEX0);
-  host_.SetFinalCombiner1Just(TestHost::SRC_ZERO, true, true);
-
-  host_.SetBlend(false);
-  host_.SetAlphaFunc(false, NV097_SET_ALPHA_FUNC_V_ALWAYS);
-  host_.SetColorMask();
-
-  Pushbuffer::Begin();
-  Pushbuffer::Push(NV097_SET_DEPTH_TEST_ENABLE, false);
-  Pushbuffer::Push(NV097_SET_STENCIL_TEST_ENABLE, false);
-  Pushbuffer::End();
 
   WriteTexture(texture_format, test.pairs, test.num_pairs, Identity);
   host_.PrepareDraw(0xFF202020);
@@ -491,4 +542,81 @@ void TextureFilterTests::Test(const FormatTest &test) {
   pb_draw_text_screen();
 
   FinishDraw(test.name);
+}
+
+void TextureFilterTests::TestConvolution2DKernel(const char *name, uint32_t texel_x, uint32_t texel_y) {
+  static constexpr uint32_t kSize = 16;
+  // Sample offsets from the center of the impulse texel, in quarter texels.
+  static constexpr int kOffsets[] = {-6, -4, -2, -1, 0, 1, 2, 4, 6};
+  static constexpr float kQuadSize = 20.f;
+  // Each grid column spans three text columns so that its label sits directly above it.
+  static constexpr int kTextColumnsPerQuad = 3;
+  static constexpr int kGridFirstTextRow = 3;
+  static constexpr int kGridTextColumns[] = {4, 34};
+  static constexpr int kRowLabelTextColumns[] = {0, 31};
+  static constexpr const char *kKernelLabels[] = {"K_QUINCUNX", "K_GAUSSIAN_3"};
+  static constexpr TextureStage::ConvolutionKernel kKernels[] = {TextureStage::K_QUINCUNX, TextureStage::K_GAUSSIAN_3};
+  static constexpr float kZ = 0.f;
+
+  SetCommonState();
+
+  auto &stage = host_.GetTextureStage(0);
+  stage.SetFormat(GetTextureFormatInfo(NV097_SET_TEXTURE_FORMAT_COLOR_SZ_A8B8G8R8));
+  stage.SetTextureDimensions(kSize, kSize);
+  stage.SetImageDimensions(kSize, kSize);
+
+  {
+    static uint32_t texels[kSize * kSize];
+    for (auto &texel : texels) {
+      texel = 0xFF000000;
+    }
+    texels[texel_y * kSize + texel_x] = 0xFFFFFFFF;
+
+    // Wait for any pending draws that may reference the current texture contents.
+    host_.PBKitBusyWait();
+    swizzle_rect(reinterpret_cast<const uint8_t *>(texels), kSize, kSize, host_.GetTextureMemoryForStage(0), kSize * 4,
+                 4);
+  }
+
+  host_.PrepareDraw(0xFE303030);
+
+  auto texel_coordinate = [](uint32_t texel, int offset) {
+    return (static_cast<float>(texel) + 0.5f + static_cast<float>(offset) / 4.f) / static_cast<float>(kSize);
+  };
+
+  for (uint32_t k = 0; k < std::size(kKernels); ++k) {
+    stage.SetFilter(0, kKernels[k], TextureStage::MIN_CONVOLUTION_2D_LOD0, TextureStage::MAG_CONVOLUTION_2D_LOD0);
+    host_.SetupTextureStages();
+
+    for (uint32_t row = 0; row < std::size(kOffsets); ++row) {
+      const float t = texel_coordinate(texel_y, kOffsets[row]);
+      const float top = TextRowY(kGridFirstTextRow + static_cast<int>(row));
+      for (uint32_t col = 0; col < std::size(kOffsets); ++col) {
+        const float s = texel_coordinate(texel_x, kOffsets[col]);
+        const float left = TextColX(kGridTextColumns[k] + kTextColumnsPerQuad * static_cast<int>(col));
+        host_.Begin(TestHost::PRIMITIVE_QUADS);
+        host_.SetTexCoord0(s, t);
+        host_.SetVertex(left, top, kZ);
+        host_.SetVertex(left + kQuadSize, top, kZ);
+        host_.SetVertex(left + kQuadSize, top + kQuadSize, kZ);
+        host_.SetVertex(left, top + kQuadSize, kZ);
+        host_.End();
+      }
+    }
+  }
+
+  pb_printat(0, 0, (char *)"%s", name);
+  for (uint32_t k = 0; k < std::size(kKernels); ++k) {
+    pb_printat(1, kGridTextColumns[k], (char *)"%s", kKernelLabels[k]);
+    for (uint32_t i = 0; i < std::size(kOffsets); ++i) {
+      pb_printat(2, kGridTextColumns[k] + kTextColumnsPerQuad * static_cast<int>(i), (char *)"%2d", kOffsets[i]);
+      pb_printat(kGridFirstTextRow + static_cast<int>(i), kRowLabelTextColumns[k], (char *)"%2d", kOffsets[i]);
+    }
+  }
+  pb_printat(13, 0, (char *)"One white texel; quad = its weight at offset dx,dy");
+  pb_printat(14, 0, (char *)"dx (columns), dy (rows) from the texel center");
+  pb_printat(15, 0, (char *)"Offsets in 1/4 texels");
+  pb_draw_text_screen();
+
+  FinishDraw(name);
 }

@@ -10,12 +10,15 @@
 using namespace PBKitPlusPlus;
 
 /**
- * @brief Tests which value the texture filter interpolates for each texture format.
+ * @brief Tests texture filtering behavior.
  *
- * Each test magnifies pairs of adjacent texels of one texture format with bilinear (tent) filtering and draws the
- * ramp between the two texel centers next to the same ramp sampled from an A8R8G8B8 reference texture. The reference
- * holds the 8-bit channel values that each texel decodes to when point sampled. The comparison shows whether the
- * filter interpolates the decoded per-channel values or the raw fields stored in the texel.
+ * The Filter_ tests check which value the texture filter interpolates for each texture format. Each one magnifies pairs
+ * of adjacent texels of one texture format with bilinear (tent) filtering and draws the ramp between the two texel
+ * centers next to the same ramp sampled from an A8R8G8B8 reference texture. The reference holds the 8-bit channel
+ * values that each texel decodes to when point sampled. The comparison shows whether the filter interpolates the
+ * decoded per-channel values or the raw fields stored in the texel.
+ *
+ * The Convolution2DKernel tests map the texel footprint and weights of the 2D convolution filter kernels.
  */
 class TextureFilterTests : public TestSuite {
  public:
@@ -42,6 +45,12 @@ class TextureFilterTests : public TestSuite {
 
  private:
   void Test(const FormatTest &test);
+  //! Draws the convolution kernel grids around a single white texel at (texel_x, texel_y).
+  void TestConvolution2DKernel(const char *name, uint32_t texel_x, uint32_t texel_y);
+
+  //! Sets all state shared by every test: shaders, texture stage enables, stage 0 addressing, combiners, blending, and
+  //! depth/stencil tests.
+  void SetCommonState();
 
   //! Fills texture stage 0 memory with the given texel pairs using the given format's texel size and layout.
   void WriteTexture(const TextureFormatInfo &format, const TexelPair *pairs, uint32_t num_pairs,

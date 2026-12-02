@@ -37,7 +37,6 @@ class TextureCubemapTests : public TestSuite {
   void TestCubemapZeroVectorMipmap(const std::string &name, bool linear_filter, bool wrap);
   void TestCubemapZeroVectorFilters();
   void TestCubemapZeroVectorConvolution();
-  void TestConvolution2DKernel();
   void TestCubemapZeroVectorAddressModes();
   void TestDotCubeZeroVector(const std::string &name, DotCubeMode mode);
   void TestDotSTR3D(const std::string &name, uint32_t dot_rgb_mapping);
