@@ -65,32 +65,6 @@ static std::string MakeRccZeroInfWTestName(float w_multiplier) {
   return std::string(kTestRccZeroInfW) + "_z" + format_float(w_multiplier);
 }
 
-//! How the far corner of the CornerW triangles is specified.
-enum class CornerWMode {
-  //! Fixed function, clip (x, y) = (100, 100) * w, so x / w is always (100, 100).
-  FF_SCALED,
-  //! Fixed function, clip (x, y) = (100, 100) regardless of w, so x / w grows as w shrinks.
-  FF_FIXED,
-  //! Passthrough program, screen position (420, 340) regardless of w.
-  PROG,
-};
-
-static const char *CornerWModeName(CornerWMode mode) {
-  switch (mode) {
-    case CornerWMode::FF_SCALED:
-      return "ff_scaled";
-    case CornerWMode::FF_FIXED:
-      return "ff_fixed";
-    case CornerWMode::PROG:
-      return "prog";
-  }
-  return "?";
-}
-
-static std::string MakeCornerWTestName(int mode, float w) {
-  return std::string(kTestCornerW) + CornerWModeName(static_cast<CornerWMode>(mode)) + "_w" + format_float(w);
-}
-
 static bool IsNegative(float value) { return *(int32_t *)&value < 0; }
 
 // pb_print doesn't print the sign for negative zero floats
@@ -108,69 +82,532 @@ static void print_precision_warning() {
 /**
  * Initializes the test suite and creates test cases.
  *
- * @tc corner_w_ff_scaled_w1.00
- *   Control for the corner_w_* tests. A fixed function triangle (identity matrices, viewport offset 320, 240, texture
- *   perspective enabled) with two corners at w = 1, screen (120, 100) and (520, 100), and a third corner whose clip
- *   position is (100 * w, 100 * w, 0, w), so it lands at screen (420, 340) for any valid w. The corners are red, green
- *   and blue, modulated by a 4x4 checkerboard texture (white / grey) spanning the triangle.
+ * @tc w_gaps
+ *   Passthrough vertex program with texture perspective disabled. A triangle strip across the upper half of the
+ *   screen alternates seven visible quads, whose corners all have w = inf, with six gap quads whose corners have
+ *   w = (0, 0), (0.9, 0), (10.9, 0), (-0.9, 0), (-10.9, 10) and (inf, inf); the labels give each gap's pair. The
+ *   strip is drawn filled with per-vertex colour and then as a white wireframe. The same geometry is drawn below
+ *   as a triangle list, filled and then as a wireframe. The seven visible quads are filled in both rows and none
+ *   of the gap quads are filled. The wireframe draws the gap edges as diagonal lines between the quads, and in
+ *   the lower row some gap edges continue below the quads to the bottom of the screen.
  *
- * @tc corner_w_ff_scaled_w0.95e-06
- *   As corner_w_ff_scaled_w1.00 with the third corner's w = 2^-20. Comparing the colour and checker run towards the
- *   third corner with the control shows how perspective-correct interpolation treats a very small w.
+ * @tc w_gaps_tex_persp
+ *   As w_gaps with texture perspective enabled. The result is identical to w_gaps.
  *
- * @tc corner_w_ff_scaled_w9.09e-13
- *   As corner_w_ff_scaled_w1.00 with the third corner's w = 2^-40.
+ * @tc w_pos_strip
+ *   Passthrough vertex program with texture perspective disabled. A triangle strip of four triangles covers a
+ *   rectangle in the middle of the screen. Its vertices are grey at the bottom left (w = 0), green at the top
+ *   left (w = inf), red at the bottom middle (w = 0.1), blue at the top middle (w = 0.5), teal at the bottom
+ *   right (w = 1.5) and yellow-green at the top right (w = 10.5). The whole rectangle is filled with colours
+ *   blended smoothly between the vertices.
  *
- * @tc corner_w_ff_scaled_w5.42e-20
- *   As corner_w_ff_scaled_w1.00 with the third corner's w = 2^-64, the smallest magnitude w the hardware is thought to
- *   keep without clamping.
+ * @tc w_pos_strip_tex_persp
+ *   As w_pos_strip with texture perspective enabled. The lower left of the first triangle is flat grey, red
+ *   fills a diagonal band from the top left to the bottom middle, blue fills most of the right half and yellow-
+ *   green appears only as a thin strip along the right edge.
  *
- * @tc corner_w_ff_scaled_w-0.95e-06
- *   As corner_w_ff_scaled_w1.00 with the third corner's w = -2^-20. x / w is still (100, 100), so a triangle drawn
- *   through screen (420, 340) means the corner is set up from x / w; no triangle, or one reaching the screen edge,
- *   means w <= 0 is clipped or handled by a separate path.
+ * @tc w_neg_strip
+ *   Passthrough vertex program with texture perspective disabled. A triangle strip over a rectangle in the
+ *   middle of the screen with vertices grey at the bottom left, white at the top left, grey at the bottom middle
+ *   and green at the top middle, all with w = 1, then a red vertex at the top middle with w = -0.1 and a teal
+ *   vertex at the bottom right with w = 1. The strip is drawn filled and then as a white wireframe. The left
+ *   half is filled with a gradient from white through grey to green. Nothing is filled in the right half. In the
+ *   wireframe, the vertical edge at the middle and the edge from the top middle to the bottom right continue
+ *   past the bottom of the rectangle to the bottom of the screen.
  *
- * @tc corner_w_ff_scaled_w-1.00
- *   As corner_w_ff_scaled_w-0.95e-06 with the third corner's w = -1.
+ * @tc w_neg_strip_tex_persp
+ *   As w_neg_strip with texture perspective enabled. The result is identical to w_neg_strip.
  *
- * @tc corner_w_ff_fixed_w1.00
- *   As corner_w_ff_scaled_w1.00, but the third corner's clip position is (100, 100, 0, w) for every w, so x / w grows
- *   as w shrinks (2^64 * 100 for w = 2^-64). Where the long edges leave the screen shows whether the screen position
- *   is clamped, wrapped or set up some other way.
+ * @tc ff_w_zero__bitri
+ *   Fixed function with the XDK default viewport and matrices, texture perspective disabled and a 256x256 cyan
+ *   and black checkerboard texture. Two triangles form a quad with corners at (-1.75, 1.75) to (1.75, -1.75);
+ *   the top-left corner has w = 0 and the others w = 1. The triangle with the w = 0 corner is solid black and
+ *   reaches the top and left edges of the screen. The other triangle shows a fine checkerboard.
  *
- * @tc corner_w_ff_fixed_w0.95e-06
- *   As corner_w_ff_fixed_w1.00 with w = 2^-20.
+ * @tc ff_w_zero__bitri_tex_persp
+ *   As ff_w_zero__bitri with texture perspective enabled. Both triangles show the checkerboard. In the triangle
+ *   with the w = 0 corner the cells grow into large diamonds towards the top left, reaching the top and left
+ *   edges of the screen.
  *
- * @tc corner_w_ff_fixed_w9.09e-13
- *   As corner_w_ff_fixed_w1.00 with w = 2^-40.
+ * @tc ff_w_zero__quad
+ *   As ff_w_zero__bitri, drawn as a single quad. The quad is drawn as cyan and black diagonal stripes running
+ *   from the upper left to the lower right, reaching the top and left edges of the screen.
  *
- * @tc corner_w_ff_fixed_w5.42e-20
- *   As corner_w_ff_fixed_w1.00 with w = 2^-64.
+ * @tc ff_w_zero__quad_tex_persp
+ *   As ff_w_zero__quad with texture perspective enabled. The quad shows the checkerboard as diamonds that grow
+ *   towards the upper left and reach the top and left edges of the screen.
  *
- * @tc corner_w_ff_fixed_w-0.95e-06
- *   As corner_w_ff_fixed_w1.00 with w = -2^-20 (x / w points up and to the left).
+ * @tc ff_w_zero_inf__bitri_w0.00
+ *   As ff_w_zero_inf__bitri_w1.00 with m = 0. No cyan is drawn. A red band runs from the middle of the screen
+ *   down and to the right off the screen.
  *
- * @tc corner_w_ff_fixed_w-1.00
- *   As corner_w_ff_fixed_w1.00 with w = -1 (x / w = (-100, -100), screen (220, 140)).
+ * @tc ff_w_zero_inf__bitri_w0.25
+ *   As ff_w_zero_inf__bitri_w1.00 with m = 0.25. A small cyan triangle at the upper left meets a red triangle
+ *   that stretches down and to the right to the bottom edge of the screen.
  *
- * @tc corner_w_prog_w1.00
- *   As corner_w_ff_scaled_w1.00, drawn with a passthrough vertex program that outputs the screen positions directly:
- *   the third corner is always at screen (420, 340) with the given w.
+ * @tc ff_w_zero_inf__bitri_w0.50
+ *   As ff_w_zero_inf__bitri_w1.00 with m = 0.5. As ff_w_zero_inf__bitri_w0.25, but the red triangle ends above
+ *   the bottom of the screen, near (470, 395).
  *
- * @tc corner_w_prog_w0.95e-06
- *   As corner_w_prog_w1.00 with w = 2^-20.
+ * @tc ff_w_zero_inf__bitri_w1.00
+ *   Fixed function with identity model view and projection matrices, viewport offset (320, 240), texture
+ *   perspective enabled, additive (ONE, ONE) blending and a 256x256 cyan and red checkerboard texture. Two
+ *   triangles form a quad with corners at clip top-left (-80 * kMinW, -80 * kMinW, 0, kMinW / m), top-right (80,
+ *   -80, 0, 1), bottom-right (80 * kMaxW, 80 * kMaxW, 0, kMaxW * m) and bottom-left (-80, 80, 0, 1), where kMinW
+ *   = 5.421011e-20, kMaxW = 1.8446744e19 and the multiplier m is 1. The first triangle holds the top-left corner
+ *   and the second the bottom-right corner. Texture coordinates run from 0 to 256 across the quad, and the w
+ *   values are printed on screen. A square from (240, 160) to (400, 320) is split along its top-right to bottom-
+ *   left diagonal: the upper-left triangle is cyan and the lower-right triangle is red.
  *
- * @tc corner_w_prog_w9.09e-13
- *   As corner_w_prog_w1.00 with w = 2^-40.
+ * @tc ff_w_zero_inf__bitri_w2.00
+ *   As ff_w_zero_inf__bitri_w1.00 with m = 2. A square from (240, 160) to (400, 320) is split along its top-
+ *   right to bottom-left diagonal: the upper-left triangle is cyan and the lower-right triangle is red.
  *
- * @tc corner_w_prog_w5.42e-20
- *   As corner_w_prog_w1.00 with w = 2^-64.
+ * @tc ff_w_zero_inf__bitri_w4.00
+ *   As ff_w_zero_inf__bitri_w1.00 with m = 4. A square from (240, 160) to (400, 320) is split along its top-
+ *   right to bottom-left diagonal: the upper-left triangle is cyan and the lower-right triangle is red.
  *
- * @tc corner_w_prog_w-0.95e-06
- *   As corner_w_prog_w1.00 with w = -2^-20.
+ * @tc ff_w_zero_inf__bitri_winf
+ *   As ff_w_zero_inf__bitri_w1.00 with m = inf. A square from (240, 160) to (400, 320) is split along its top-
+ *   right to bottom-left diagonal: the upper-left triangle is cyan and the lower-right triangle is red.
  *
- * @tc corner_w_prog_w-1.00
- *   As corner_w_prog_w1.00 with w = -1.
+ * @tc ff_w_zero_inf__bitri_w-inf
+ *   As ff_w_zero_inf__bitri_w1.00 with m = -inf. Cyan fills the upper-left half of the square from (240, 160) to
+ *   (400, 320), and red fills the rest of the screen right of x = 240 and below y = 160, reaching the right and
+ *   bottom edges.
+ *
+ * @tc ff_w_zero_inf__bitri_w-4.00
+ *   As ff_w_zero_inf__bitri_w1.00 with m = -4. Cyan fills the upper left of the screen and red the lower right.
+ *   The background shows in the top-right corner (right of x = 400, above y = 160) and the bottom-left corner
+ *   (left of x = 240, below y = 320).
+ *
+ * @tc ff_w_zero_inf__bitri_w-2.00
+ *   As ff_w_zero_inf__bitri_w1.00 with m = -2. Cyan fills the upper left of the screen and red the lower right.
+ *   The background shows in the top-right corner (right of x = 400, above y = 160) and the bottom-left corner
+ *   (left of x = 240, below y = 320).
+ *
+ * @tc ff_w_zero_inf__bitri_w-1.00
+ *   As ff_w_zero_inf__bitri_w1.00 with m = -1. Cyan fills the upper left of the screen and red the lower right.
+ *   The background shows in the top-right corner (right of x = 400, above y = 160) and the bottom-left corner
+ *   (left of x = 240, below y = 320).
+ *
+ * @tc ff_w_zero_inf__bitri_w-0.50
+ *   As ff_w_zero_inf__bitri_w1.00 with m = -0.5. As ff_w_zero_inf__bitri_w-1.00, but the outer edges are
+ *   slanted, so the cyan and red regions are wedge shaped.
+ *
+ * @tc ff_w_zero_inf__bitri_w-0.25
+ *   As ff_w_zero_inf__bitri_w1.00 with m = -0.25. As ff_w_zero_inf__bitri_w-1.00, but the outer edges are
+ *   slanted, so the cyan and red regions are wedge shaped.
+ *
+ * @tc ff_w_zero_inf__bitri_w-0.00
+ *   As ff_w_zero_inf__bitri_w1.00 with m = -0. The result matches ff_w_zero_inf__bitri_w0.00.
+ *
+ * @tc ff_w_zero_inf__bitri_w-3.08e-33
+ *   As ff_w_zero_inf__bitri_w1.00 with m = -kMinW * 2^20 * kMinW. The result matches ff_w_zero_inf__bitri_w0.00.
+ *
+ * @tc ff_w_zero_inf__bitri_w-0.96e-34
+ *   As ff_w_zero_inf__bitri_w1.00 with m = -kMinW * 2^15 * kMinW. The result matches ff_w_zero_inf__bitri_w0.00.
+ *
+ * @tc ff_w_zero_inf__bitri_w-1.50e-36
+ *   As ff_w_zero_inf__bitri_w1.00 with m = -kMinW * 2^9 * kMinW. The result matches ff_w_zero_inf__bitri_w0.00.
+ *
+ * @tc ff_w_zero_inf__bitri_w-7.52e-37
+ *   As ff_w_zero_inf__bitri_w1.00 with m = -kMinW * 2^8 * kMinW. The result matches ff_w_zero_inf__bitri_w0.00.
+ *
+ * @tc ff_w_zero_inf__bitri_w-3.76e-37
+ *   As ff_w_zero_inf__bitri_w1.00 with m = -kMinW * 2^7 * kMinW. The result matches ff_w_zero_inf__bitri_w0.00.
+ *
+ * @tc ff_w_zero_inf__bitri_w-1.88e-37
+ *   As ff_w_zero_inf__bitri_w1.00 with m = -kMinW * 2^6 * kMinW. The result matches ff_w_zero_inf__bitri_w0.00.
+ *
+ * @tc ff_w_zero_inf__quad_w0.00
+ *   As ff_w_zero_inf__quad_w1.00 with m = 0. A red band with a thin line along its centre runs from the middle
+ *   of the screen down and to the right off the screen.
+ *
+ * @tc ff_w_zero_inf__quad_w0.25
+ *   As ff_w_zero_inf__quad_w1.00 with m = 0.25. A cyan quadrilateral runs from the upper middle of the screen
+ *   down and to the right to the bottom edge.
+ *
+ * @tc ff_w_zero_inf__quad_w0.50
+ *   As ff_w_zero_inf__quad_w1.00 with m = 0.5. As ff_w_zero_inf__quad_w0.25, but the quadrilateral ends above
+ *   the bottom of the screen, near (440, 400).
+ *
+ * @tc ff_w_zero_inf__quad_w1.00
+ *   As ff_w_zero_inf__bitri_w1.00, drawn as a single quad. A cyan square is drawn from (240, 160) to (400, 320).
+ *
+ * @tc ff_w_zero_inf__quad_w2.00
+ *   As ff_w_zero_inf__quad_w1.00 with m = 2. A cyan square is drawn from (240, 160) to (400, 320).
+ *
+ * @tc ff_w_zero_inf__quad_w4.00
+ *   As ff_w_zero_inf__quad_w1.00 with m = 4. A cyan square is drawn from (240, 160) to (400, 320).
+ *
+ * @tc ff_w_zero_inf__quad_winf
+ *   As ff_w_zero_inf__quad_w1.00 with m = inf. A cyan square is drawn from (240, 160) to (400, 320).
+ *
+ * @tc ff_w_zero_inf__quad_w-inf
+ *   As ff_w_zero_inf__quad_w1.00 with m = -inf. Nothing is drawn.
+ *
+ * @tc ff_w_zero_inf__quad_w-4.00
+ *   As ff_w_zero_inf__quad_w1.00 with m = -4. Two cyan rectangles are drawn, from (400, 0) to (640, 160) and
+ *   from (0, 320) to (240, 480).
+ *
+ * @tc ff_w_zero_inf__quad_w-2.00
+ *   As ff_w_zero_inf__quad_w1.00 with m = -2. Two cyan rectangles are drawn, from (400, 0) to (640, 160) and
+ *   from (0, 320) to (240, 480).
+ *
+ * @tc ff_w_zero_inf__quad_w-1.00
+ *   As ff_w_zero_inf__quad_w1.00 with m = -1. Two cyan rectangles are drawn, from (400, 0) to (640, 160) and
+ *   from (0, 320) to (240, 480).
+ *
+ * @tc ff_w_zero_inf__quad_w-0.50
+ *   As ff_w_zero_inf__quad_w1.00 with m = -0.5. Two cyan quadrilaterals are drawn at the top right and bottom
+ *   left of the screen, with slanted inner edges.
+ *
+ * @tc ff_w_zero_inf__quad_w-0.25
+ *   As ff_w_zero_inf__quad_w1.00 with m = -0.25. Two cyan quadrilaterals are drawn at the top right and bottom
+ *   left of the screen, with slanted inner edges.
+ *
+ * @tc ff_w_zero_inf__quad_w-0.00
+ *   As ff_w_zero_inf__quad_w1.00 with m = -0. Two red triangles are drawn: one with its tip at (400, 160)
+ *   widening to the right edge of the screen, and one with its tip at (240, 320) widening to the bottom edge.
+ *
+ * @tc ff_w_zero_inf__quad_w-3.08e-33
+ *   As ff_w_zero_inf__quad_w1.00 with m = -kMinW * 2^20 * kMinW. Two red triangles are drawn: one with its tip
+ *   at (400, 160) widening to the right edge of the screen, and one with its tip at (240, 320) widening to the
+ *   bottom edge.
+ *
+ * @tc ff_w_zero_inf__quad_w-0.96e-34
+ *   As ff_w_zero_inf__quad_w1.00 with m = -kMinW * 2^15 * kMinW. Two red triangles are drawn: one with its tip
+ *   at (400, 160) widening to the right edge of the screen, and one with its tip at (240, 320) widening to the
+ *   bottom edge.
+ *
+ * @tc ff_w_zero_inf__quad_w-1.50e-36
+ *   As ff_w_zero_inf__quad_w1.00 with m = -kMinW * 2^9 * kMinW. Two red triangles are drawn: one with its tip at
+ *   (400, 160) widening to the right edge of the screen, and one with its tip at (240, 320) widening to the
+ *   bottom edge.
+ *
+ * @tc ff_w_zero_inf__quad_w-7.52e-37
+ *   As ff_w_zero_inf__quad_w1.00 with m = -kMinW * 2^8 * kMinW. Two red triangles are drawn: one with its tip at
+ *   (400, 160) widening to the right edge of the screen, and one with its tip at (240, 320) widening to the
+ *   bottom edge.
+ *
+ * @tc ff_w_zero_inf__quad_w-3.76e-37
+ *   As ff_w_zero_inf__quad_w1.00 with m = -kMinW * 2^7 * kMinW. Two red triangles are drawn: one with its tip at
+ *   (400, 160) widening to the right edge of the screen, and one with its tip at (240, 320) widening to the
+ *   bottom edge.
+ *
+ * @tc ff_w_zero_inf__quad_w-1.88e-37
+ *   As ff_w_zero_inf__quad_w1.00 with m = -kMinW * 2^6 * kMinW. Two red triangles are drawn: one with its tip at
+ *   (400, 160) widening to the right edge of the screen, and one with its tip at (240, 320) widening to the
+ *   bottom edge.
+ *
+ * @tc prog_w_zero_inf__bitri_w0.00
+ *   As prog_w_zero_inf__bitri_w1.00 with m = 0. The upper-left triangle is solid red and the lower-right
+ *   triangle is solid cyan.
+ *
+ * @tc prog_w_zero_inf__bitri_w0.25
+ *   As prog_w_zero_inf__bitri_w1.00 with m = 0.25. The checkerboard fills the square, heavily distorted into
+ *   thin diamonds that fan out across it.
+ *
+ * @tc prog_w_zero_inf__bitri_w0.50
+ *   As prog_w_zero_inf__bitri_w1.00 with m = 0.5. As prog_w_zero_inf__bitri_w0.25 with less distortion.
+ *
+ * @tc prog_w_zero_inf__bitri_w1.00
+ *   Passthrough vertex program with texture perspective enabled, additive (ONE, ONE) blending and a 256x256 cyan
+ *   and red checkerboard texture. Two triangles cover the screen square from (160, 70) to (480, 390). The first
+ *   triangle's top-left corner has w = kMinW / m and its other corners w = kMinW; the second triangle's bottom-
+ *   right corner has w = kMaxW * m and its other corners w = kMaxW, where kMinW = 5.421011e-20, kMaxW =
+ *   1.8446744e19 and the multiplier m is 1. A corner whose w is negative is placed at the opposite corner of the
+ *   square. Texture coordinates run from 0 to 256 across the square, and the w values are printed on screen. A
+ *   regular checkerboard fills the square.
+ *
+ * @tc prog_w_zero_inf__bitri_w2.00
+ *   As prog_w_zero_inf__bitri_w1.00 with m = 2. A regular checkerboard fills the square.
+ *
+ * @tc prog_w_zero_inf__bitri_w4.00
+ *   As prog_w_zero_inf__bitri_w1.00 with m = 4. A regular checkerboard fills the square.
+ *
+ * @tc prog_w_zero_inf__bitri_winf
+ *   As prog_w_zero_inf__bitri_w1.00 with m = inf. A regular checkerboard fills the square.
+ *
+ * @tc prog_w_zero_inf__bitri_w-inf
+ *   As prog_w_zero_inf__bitri_w1.00 with m = -inf. A distorted checkerboard covers the screen except the top-
+ *   right corner (right of x = 480, above y = 70) and the bottom-left corner (left of x = 160, below y = 390),
+ *   where the background shows.
+ *
+ * @tc prog_w_zero_inf__bitri_w-4.00
+ *   As prog_w_zero_inf__bitri_w1.00 with m = -4. A distorted checkerboard covers the screen except the top-right
+ *   corner (right of x = 480, above y = 70) and the bottom-left corner (left of x = 160, below y = 390), where
+ *   the background shows.
+ *
+ * @tc prog_w_zero_inf__bitri_w-2.00
+ *   As prog_w_zero_inf__bitri_w1.00 with m = -2. A distorted checkerboard covers the screen except the top-right
+ *   corner (right of x = 480, above y = 70) and the bottom-left corner (left of x = 160, below y = 390), where
+ *   the background shows.
+ *
+ * @tc prog_w_zero_inf__bitri_w-1.00
+ *   As prog_w_zero_inf__bitri_w1.00 with m = -1. A distorted checkerboard covers the screen except the top-right
+ *   corner (right of x = 480, above y = 70) and the bottom-left corner (left of x = 160, below y = 390), where
+ *   the background shows.
+ *
+ * @tc prog_w_zero_inf__bitri_w-0.50
+ *   As prog_w_zero_inf__bitri_w1.00 with m = -0.5. As prog_w_zero_inf__bitri_w-1.00 with a differently distorted
+ *   checkerboard.
+ *
+ * @tc prog_w_zero_inf__bitri_w-0.25
+ *   As prog_w_zero_inf__bitri_w1.00 with m = -0.25. As prog_w_zero_inf__bitri_w-1.00 with a differently
+ *   distorted checkerboard.
+ *
+ * @tc prog_w_zero_inf__bitri_w-0.00
+ *   As prog_w_zero_inf__bitri_w1.00 with m = -0. Red fills the upper left of the screen and cyan the lower
+ *   right, meeting along a diagonal from (160, 390) to (480, 70). The background shows in the top-right corner
+ *   (right of x = 480, above y = 70) and the bottom-left corner (left of x = 160, below y = 390).
+ *
+ * @tc prog_w_zero_inf__bitri_w-3.08e-33
+ *   As prog_w_zero_inf__bitri_w1.00 with m = -kMinW * 2^20 * kMinW. Red fills the upper left of the screen and
+ *   cyan the lower right, meeting along a diagonal from (160, 390) to (480, 70). The background shows in the
+ *   top-right corner (right of x = 480, above y = 70) and the bottom-left corner (left of x = 160, below y =
+ *   390).
+ *
+ * @tc prog_w_zero_inf__bitri_w-0.96e-34
+ *   As prog_w_zero_inf__bitri_w1.00 with m = -kMinW * 2^15 * kMinW. Red fills the upper left of the screen and
+ *   cyan the lower right, meeting along a diagonal from (160, 390) to (480, 70). The background shows in the
+ *   top-right corner (right of x = 480, above y = 70) and the bottom-left corner (left of x = 160, below y =
+ *   390).
+ *
+ * @tc prog_w_zero_inf__bitri_w-1.50e-36
+ *   As prog_w_zero_inf__bitri_w1.00 with m = -kMinW * 2^9 * kMinW. Red fills the upper left of the screen and
+ *   cyan the lower right, meeting along a diagonal from (160, 390) to (480, 70). The background shows in the
+ *   top-right corner (right of x = 480, above y = 70) and the bottom-left corner (left of x = 160, below y =
+ *   390).
+ *
+ * @tc prog_w_zero_inf__bitri_w-7.52e-37
+ *   As prog_w_zero_inf__bitri_w1.00 with m = -kMinW * 2^8 * kMinW. Red fills the upper left of the screen and
+ *   cyan the lower right, meeting along a diagonal from (160, 390) to (480, 70). The background shows in the
+ *   top-right corner (right of x = 480, above y = 70) and the bottom-left corner (left of x = 160, below y =
+ *   390).
+ *
+ * @tc prog_w_zero_inf__bitri_w-3.76e-37
+ *   As prog_w_zero_inf__bitri_w1.00 with m = -kMinW * 2^7 * kMinW. Red fills the upper left of the screen and
+ *   cyan the lower right, meeting along a diagonal from (160, 390) to (480, 70). The background shows in the
+ *   top-right corner (right of x = 480, above y = 70) and the bottom-left corner (left of x = 160, below y =
+ *   390).
+ *
+ * @tc prog_w_zero_inf__bitri_w-1.88e-37
+ *   As prog_w_zero_inf__bitri_w1.00 with m = -kMinW * 2^6 * kMinW. Red fills the upper left of the screen and
+ *   cyan the lower right, meeting along a diagonal from (160, 390) to (480, 70). The background shows in the
+ *   top-right corner (right of x = 480, above y = 70) and the bottom-left corner (left of x = 160, below y =
+ *   390).
+ *
+ * @tc prog_w_zero_inf__quad_w0.00
+ *   As prog_w_zero_inf__quad_w1.00 with m = 0. A solid cyan square is drawn from (160, 70) to (480, 390).
+ *
+ * @tc prog_w_zero_inf__quad_w0.25
+ *   As prog_w_zero_inf__quad_w1.00 with m = 0.25. A solid cyan square is drawn from (160, 70) to (480, 390).
+ *
+ * @tc prog_w_zero_inf__quad_w0.50
+ *   As prog_w_zero_inf__quad_w1.00 with m = 0.5. A solid cyan square is drawn from (160, 70) to (480, 390).
+ *
+ * @tc prog_w_zero_inf__quad_w1.00
+ *   As prog_w_zero_inf__bitri_w1.00, drawn as a single quad whose top-right and bottom-left corners have w = 1.
+ *   A solid cyan square is drawn from (160, 70) to (480, 390).
+ *
+ * @tc prog_w_zero_inf__quad_w2.00
+ *   As prog_w_zero_inf__quad_w1.00 with m = 2. A solid cyan square is drawn from (160, 70) to (480, 390).
+ *
+ * @tc prog_w_zero_inf__quad_w4.00
+ *   As prog_w_zero_inf__quad_w1.00 with m = 4. A solid cyan square is drawn from (160, 70) to (480, 390).
+ *
+ * @tc prog_w_zero_inf__quad_winf
+ *   As prog_w_zero_inf__quad_w1.00 with m = inf. A solid cyan square is drawn from (160, 70) to (480, 390).
+ *
+ * @tc prog_w_zero_inf__quad_w-inf
+ *   As prog_w_zero_inf__quad_w1.00 with m = -inf. Two cyan rectangles fill the top-right corner (right of x =
+ *   480, above y = 70) and the bottom-left corner (left of x = 160, below y = 390).
+ *
+ * @tc prog_w_zero_inf__quad_w-4.00
+ *   As prog_w_zero_inf__quad_w1.00 with m = -4. Two cyan rectangles fill the top-right corner (right of x = 480,
+ *   above y = 70) and the bottom-left corner (left of x = 160, below y = 390).
+ *
+ * @tc prog_w_zero_inf__quad_w-2.00
+ *   As prog_w_zero_inf__quad_w1.00 with m = -2. Two cyan rectangles fill the top-right corner (right of x = 480,
+ *   above y = 70) and the bottom-left corner (left of x = 160, below y = 390).
+ *
+ * @tc prog_w_zero_inf__quad_w-1.00
+ *   As prog_w_zero_inf__quad_w1.00 with m = -1. Two cyan rectangles fill the top-right corner (right of x = 480,
+ *   above y = 70) and the bottom-left corner (left of x = 160, below y = 390).
+ *
+ * @tc prog_w_zero_inf__quad_w-0.50
+ *   As prog_w_zero_inf__quad_w1.00 with m = -0.5. Two cyan rectangles fill the top-right corner (right of x =
+ *   480, above y = 70) and the bottom-left corner (left of x = 160, below y = 390).
+ *
+ * @tc prog_w_zero_inf__quad_w-0.25
+ *   As prog_w_zero_inf__quad_w1.00 with m = -0.25. Two cyan rectangles fill the top-right corner (right of x =
+ *   480, above y = 70) and the bottom-left corner (left of x = 160, below y = 390).
+ *
+ * @tc prog_w_zero_inf__quad_w-0.00
+ *   As prog_w_zero_inf__quad_w1.00 with m = -0. Two cyan rectangles fill the top-right corner (right of x = 480,
+ *   above y = 70) and the bottom-left corner (left of x = 160, below y = 390).
+ *
+ * @tc prog_w_zero_inf__quad_w-3.08e-33
+ *   As prog_w_zero_inf__quad_w1.00 with m = -kMinW * 2^20 * kMinW. Two cyan rectangles fill the top-right corner
+ *   (right of x = 480, above y = 70) and the bottom-left corner (left of x = 160, below y = 390).
+ *
+ * @tc prog_w_zero_inf__quad_w-0.96e-34
+ *   As prog_w_zero_inf__quad_w1.00 with m = -kMinW * 2^15 * kMinW. Two cyan rectangles fill the top-right corner
+ *   (right of x = 480, above y = 70) and the bottom-left corner (left of x = 160, below y = 390).
+ *
+ * @tc prog_w_zero_inf__quad_w-1.50e-36
+ *   As prog_w_zero_inf__quad_w1.00 with m = -kMinW * 2^9 * kMinW. Two cyan rectangles fill the top-right corner
+ *   (right of x = 480, above y = 70) and the bottom-left corner (left of x = 160, below y = 390).
+ *
+ * @tc prog_w_zero_inf__quad_w-7.52e-37
+ *   As prog_w_zero_inf__quad_w1.00 with m = -kMinW * 2^8 * kMinW. Two cyan rectangles fill the top-right corner
+ *   (right of x = 480, above y = 70) and the bottom-left corner (left of x = 160, below y = 390).
+ *
+ * @tc prog_w_zero_inf__quad_w-3.76e-37
+ *   As prog_w_zero_inf__quad_w1.00 with m = -kMinW * 2^7 * kMinW. Two cyan rectangles fill the top-right corner
+ *   (right of x = 480, above y = 70) and the bottom-left corner (left of x = 160, below y = 390).
+ *
+ * @tc prog_w_zero_inf__quad_w-1.88e-37
+ *   As prog_w_zero_inf__quad_w1.00 with m = -kMinW * 2^6 * kMinW. Two cyan rectangles fill the top-right corner
+ *   (right of x = 480, above y = 70) and the bottom-left corner (left of x = 160, below y = 390).
+ *
+ * @tc rcc_w_zero_inf__z0.00
+ *   As rcc_w_zero_inf__z1.00 with m = 0. The red corner sits at the top-left corner of the screen and the
+ *   gradient fills a large shape that reaches the right and bottom edges of the screen.
+ *
+ * @tc rcc_w_zero_inf__z0.25
+ *   As rcc_w_zero_inf__z1.00 with m = 0.25. As rcc_w_zero_inf__z0.00, a large gradient reaching from near the
+ *   top left of the screen to its right and bottom edges.
+ *
+ * @tc rcc_w_zero_inf__z0.50
+ *   As rcc_w_zero_inf__z1.00 with m = 0.5. As rcc_w_zero_inf__z0.00, a large gradient reaching from near the top
+ *   left of the screen to its right and bottom edges.
+ *
+ * @tc rcc_w_zero_inf__z1.00
+ *   A vertex program that replaces z with RCC(z) and multiplies x and y by it, with texture perspective enabled,
+ *   additive (ONE, ONE) blending and no texture. Two triangles cover the screen square from (160, 70) to (480,
+ *   390). The first triangle has red, yellow and cyan corners with x and y prescaled by kMinW, z = kMinW / m at
+ *   the red top-left corner and z = kMinW elsewhere. The second has green, cyan and yellow corners with x and y
+ *   prescaled by kMaxW, z = kMaxW * m at the green bottom-right corner and z = kMaxW elsewhere. kMinW =
+ *   5.421011e-20, kMaxW = 1.8446744e19 and the multiplier m is 1. A corner whose z is negative has its x and y
+ *   negated. All w = 1, and the z values are printed on screen. A square from (160, 70) to (480, 390) is shaded
+ *   red at the top left, yellow at the top right, green at the bottom right and cyan at the bottom left.
+ *
+ * @tc rcc_w_zero_inf__z2.00
+ *   As rcc_w_zero_inf__z1.00 with m = 2. A square from (160, 70) to (480, 390) is shaded red at the top left,
+ *   yellow at the top right, green at the bottom right and cyan at the bottom left.
+ *
+ * @tc rcc_w_zero_inf__z4.00
+ *   As rcc_w_zero_inf__z1.00 with m = 4. A square from (160, 70) to (480, 390) is shaded red at the top left,
+ *   yellow at the top right, green at the bottom right and cyan at the bottom left.
+ *
+ * @tc rcc_w_zero_inf__zinf
+ *   As rcc_w_zero_inf__z1.00 with m = inf. A square from (160, 70) to (480, 390) is shaded red at the top left,
+ *   yellow at the top right, green at the bottom right and cyan at the bottom left.
+ *
+ * @tc rcc_w_zero_inf__z-inf
+ *   As rcc_w_zero_inf__z1.00 with m = -inf. A square from (160, 70) to (480, 390) is shaded red at the top left,
+ *   yellow at the top right, green at the bottom right and cyan at the bottom left.
+ *
+ * @tc rcc_w_zero_inf__z-4.00
+ *   As rcc_w_zero_inf__z1.00 with m = -4. A square from (160, 70) to (480, 390) is shaded red at the top left,
+ *   yellow at the top right, green at the bottom right and cyan at the bottom left.
+ *
+ * @tc rcc_w_zero_inf__z-2.00
+ *   As rcc_w_zero_inf__z1.00 with m = -2. A square from (160, 70) to (480, 390) is shaded red at the top left,
+ *   yellow at the top right, green at the bottom right and cyan at the bottom left.
+ *
+ * @tc rcc_w_zero_inf__z-1.00
+ *   As rcc_w_zero_inf__z1.00 with m = -1. A square from (160, 70) to (480, 390) is shaded red at the top left,
+ *   yellow at the top right, green at the bottom right and cyan at the bottom left.
+ *
+ * @tc rcc_w_zero_inf__z-0.50
+ *   As rcc_w_zero_inf__z1.00 with m = -0.5. As rcc_w_zero_inf__z0.00, a large gradient reaching from near the
+ *   top left of the screen to its right and bottom edges.
+ *
+ * @tc rcc_w_zero_inf__z-0.25
+ *   As rcc_w_zero_inf__z1.00 with m = -0.25. As rcc_w_zero_inf__z0.00, a large gradient reaching from near the
+ *   top left of the screen to its right and bottom edges.
+ *
+ * @tc rcc_w_zero_inf__z-0.00
+ *   As rcc_w_zero_inf__z1.00 with m = -0. As rcc_w_zero_inf__z0.00, a large gradient reaching from near the top
+ *   left of the screen to its right and bottom edges.
+ *
+ * @tc rcc_w_zero_inf__z-3.08e-33
+ *   As rcc_w_zero_inf__z1.00 with m = -kMinW * 2^20 * kMinW. As rcc_w_zero_inf__z0.00, a large gradient reaching
+ *   from near the top left of the screen to its right and bottom edges.
+ *
+ * @tc rcc_w_zero_inf__z-0.96e-34
+ *   As rcc_w_zero_inf__z1.00 with m = -kMinW * 2^15 * kMinW. As rcc_w_zero_inf__z0.00, a large gradient reaching
+ *   from near the top left of the screen to its right and bottom edges.
+ *
+ * @tc rcc_w_zero_inf__z-1.50e-36
+ *   As rcc_w_zero_inf__z1.00 with m = -kMinW * 2^9 * kMinW. As rcc_w_zero_inf__z0.00, a large gradient reaching
+ *   from near the top left of the screen to its right and bottom edges.
+ *
+ * @tc rcc_w_zero_inf__z-7.52e-37
+ *   As rcc_w_zero_inf__z1.00 with m = -kMinW * 2^8 * kMinW. As rcc_w_zero_inf__z0.00, a large gradient reaching
+ *   from near the top left of the screen to its right and bottom edges.
+ *
+ * @tc rcc_w_zero_inf__z-3.76e-37
+ *   As rcc_w_zero_inf__z1.00 with m = -kMinW * 2^7 * kMinW. As rcc_w_zero_inf__z0.00, a large gradient reaching
+ *   from near the top left of the screen to its right and bottom edges.
+ *
+ * @tc rcc_w_zero_inf__z-1.88e-37
+ *   As rcc_w_zero_inf__z1.00 with m = -kMinW * 2^6 * kMinW. As rcc_w_zero_inf__z0.00, a large gradient reaching
+ *   from near the top left of the screen to its right and bottom edges.
+ *
+ * @tc corner_w_ff_fixed_w1
+ *   Control for the corner_w tests. Fixed function with identity model view and projection matrices, viewport offset
+ *   (320, 240), texture perspective enabled and blending disabled. One triangle with clip positions (-200, -140, 0, 1),
+ *   (200, -140, 0, 1) and (100, 100, 0, 1), which land at screen (120, 100), (520, 100) and (420, 340). The corners are
+ *   red, green and blue, modulated by a 4x4 white and grey checkerboard texture that spans the triangle. The triangle
+ *   is drawn between the three screen positions with the colours and the checkerboard interpolated across it.
+ *
+ * @tc corner_w_ff_fixed_w2^-20
+ *   As corner_w_ff_fixed_w1 with the third corner at clip (100, 100, 0, 2^-20), so its x / w and y / w are 100 * 2^20.
+ *   The edges from the red and green corners run parallel, down and to the right at 45 degrees, and leave the screen.
+ *   The checkerboard rows grow taller away from the red-green edge and the colour fades to blue along the band.
+ *
+ * @tc corner_w_ff_fixed_w2^-40
+ *   As corner_w_ff_fixed_w1 with the third corner at clip (100, 100, 0, 2^-40), so its x / w and y / w are 100 * 2^40.
+ *   The result matches corner_w_ff_fixed_w2^-20.
+ *
+ * @tc corner_w_ff_fixed_w2^-64
+ *   As corner_w_ff_fixed_w1 with the third corner at clip (100, 100, 0, 2^-64), so its x / w and y / w are 100 * 2^64.
+ *   The result is identical to corner_w_ff_fixed_w2^-40.
+ *
+ * @tc corner_w_ff_fixed_w-2^-20
+ *   As corner_w_ff_fixed_w1 with the third corner at clip (100, 100, 0, -2^-20), so its x / w and y / w are
+ *   -100 * 2^20. The triangle is drawn the same as corner_w_ff_fixed_w2^-20, as a band running down and to the right
+ *   from the red and green corners.
+ *
+ * @tc corner_w_ff_fixed_w-1
+ *   As corner_w_ff_fixed_w1 with the third corner at clip (100, 100, 0, -1), so its x / w and y / w are -100. Nothing
+ *   is drawn below the edge between the red and green corners. Above it, the triangle's edges run outward along the
+ *   lines from screen (220, 140) through the red and green corners, reaching the left of the screen at y = 52 and the
+ *   right at y = 84, and the triangle fills to the top of the screen.
+ *
+ * @tc corner_w_ff_scaled_w2^-20
+ *   As corner_w_ff_fixed_w1 with the third corner at clip (100 * 2^-20, 100 * 2^-20, 0, 2^-20), so its x / w and
+ *   y / w stay 100. No red, green or checkerboard is visible. The triangle is bright blue (0, 1, 254) on the left and
+ *   dark blue (0, 1, 127) on the right, with a jagged boundary near x = 320.
+ *
+ * @tc corner_w_ff_scaled_w2^-40
+ *   As corner_w_ff_fixed_w1 with the third corner at clip (100 * 2^-40, 100 * 2^-40, 0, 2^-40), so its x / w and
+ *   y / w stay 100. Every pixel in the triangle is dark blue (0, 0, 128).
+ *
+ * @tc corner_w_prog_w1
+ *   As corner_w_ff_fixed_w1, drawn with a passthrough vertex program whose output positions are screen (120, 100),
+ *   (520, 100) and (420, 340), all with w = 1. The result is identical to corner_w_ff_fixed_w1.
+ *
+ * @tc corner_w_prog_w2^-20
+ *   As corner_w_prog_w1 with the third corner's w = 2^-20. The result is identical to corner_w_ff_scaled_w2^-20.
+ *
+ * @tc corner_w_prog_w2^-40
+ *   As corner_w_prog_w1 with the third corner's w = 2^-40. The result is identical to corner_w_ff_scaled_w2^-40.
  */
 WParamTests::WParamTests(TestHost &host, std::string output_dir, const Config &config)
     : TestSuite(host, std::move(output_dir), "W param", config) {
@@ -227,11 +664,24 @@ WParamTests::WParamTests(TestHost &host, std::string output_dir, const Config &c
     }
   }
 
-  for (auto mode : {CornerWMode::FF_SCALED, CornerWMode::FF_FIXED, CornerWMode::PROG}) {
-    for (auto w : {1.0f, 0x1p-20f, 0x1p-40f, 0x1p-64f, -0x1p-20f, -1.0f}) {
-      const auto mode_int = static_cast<int>(mode);
-      tests_[MakeCornerWTestName(mode_int, w)] = [this, mode_int, w]() { this->TestCornerW(mode_int, w); };
-    }
+  static constexpr CornerW kW1{1.0f, "1"};
+  static constexpr CornerW kW2PowNeg20{0x1p-20f, "2^-20"};
+  static constexpr CornerW kW2PowNeg40{0x1p-40f, "2^-40"};
+  static constexpr CornerW kW2PowNeg64{0x1p-64f, "2^-64"};
+  static constexpr CornerW kWNeg2PowNeg20{-0x1p-20f, "-2^-20"};
+  static constexpr CornerW kWNeg1{-1.0f, "-1"};
+
+  auto add_corner_w_test = [this](CornerWMode mode, const CornerW &corner) {
+    tests_[MakeCornerWTestName(mode, corner)] = [this, mode, corner]() { this->TestCornerW(mode, corner); };
+  };
+  for (const auto &corner : {kW1, kW2PowNeg20, kW2PowNeg40, kW2PowNeg64, kWNeg2PowNeg20, kWNeg1}) {
+    add_corner_w_test(CornerWMode::FF_FIXED, corner);
+  }
+  for (const auto &corner : {kW2PowNeg20, kW2PowNeg40}) {
+    add_corner_w_test(CornerWMode::FF_SCALED, corner);
+  }
+  for (const auto &corner : {kW1, kW2PowNeg20, kW2PowNeg40}) {
+    add_corner_w_test(CornerWMode::PROG, corner);
   }
 }
 
@@ -932,9 +1382,25 @@ void WParamTests::TestRccZeroInfW(float w_multiplier) {
   host_.SetFinalCombiner1Just(TestHost::SRC_DIFFUSE, true);
 }
 
-void WParamTests::TestCornerW(int mode_int, float w) {
-  const auto mode = static_cast<CornerWMode>(mode_int);
+std::string WParamTests::MakeCornerWTestName(CornerWMode mode, const CornerW &corner) {
+  const char *mode_name = "?";
+  switch (mode) {
+    case CornerWMode::FF_SCALED:
+      mode_name = "ff_scaled";
+      break;
+    case CornerWMode::FF_FIXED:
+      mode_name = "ff_fixed";
+      break;
+    case CornerWMode::PROG:
+      mode_name = "prog";
+      break;
+  }
+  return std::string(kTestCornerW) + mode_name + "_w" + corner.label;
+}
+
+void WParamTests::TestCornerW(CornerWMode mode, const CornerW &corner) {
   const bool fixed_function = mode != CornerWMode::PROG;
+  const float w = corner.w;
 
   if (fixed_function) {
     host_.SetVertexShaderProgram(nullptr);
@@ -950,15 +1416,8 @@ void WParamTests::TestCornerW(int mode_int, float w) {
     host_.SetVertexShaderProgram(shader);
   }
   host_.SetWindowClip(host_.GetFramebufferWidth(), host_.GetFramebufferHeight());
+  host_.SetBlend(false);
   host_.PrepareDraw(0xFE251135);
-
-  {
-    Pushbuffer::Begin();
-    Pushbuffer::Push(NV097_SET_CONTROL0, 0x100001);
-    Pushbuffer::Push(NV097_SET_ZMIN_MAX_CONTROL, NV097_SET_ZMIN_MAX_CONTROL_ZCLAMP_EN_CLAMP);
-    Pushbuffer::Push(NV097_SET_CULL_FACE_ENABLE, false);
-    Pushbuffer::End();
-  }
 
   // A 4x4 checkerboard over the whole triangle.
   static constexpr uint32_t kTextureSize = 32;
@@ -977,6 +1436,14 @@ void WParamTests::TestCornerW(int mode_int, float w) {
 
     host_.SetFinalCombiner0(TestHost::SRC_TEX0, false, false, TestHost::SRC_DIFFUSE);
     host_.SetFinalCombiner1Just(TestHost::SRC_ZERO, true, true);
+  }
+
+  host_.SetupControl0(true, false, true);
+  {
+    Pushbuffer::Begin();
+    Pushbuffer::Push(NV097_SET_ZMIN_MAX_CONTROL, NV097_SET_ZMIN_MAX_CONTROL_ZCLAMP_EN_CLAMP);
+    Pushbuffer::Push(NV097_SET_CULL_FACE_ENABLE, false);
+    Pushbuffer::End();
   }
 
   {
@@ -1016,26 +1483,38 @@ void WParamTests::TestCornerW(int mode_int, float w) {
     host_.End();
   }
 
-  host_.SetTextureStageEnabled(0, false);
-  host_.SetShaderStageProgram(TestHost::STAGE_NONE);
-
-  const auto name = MakeCornerWTestName(mode_int, w);
-  pb_print("%s\n", name.c_str());
+  // The bottom left corner of the screen stays clear of the triangle in every mode.
+  const auto name = MakeCornerWTestName(mode, corner);
+  pb_printat(13, 0, "%s", name.c_str());
   switch (mode) {
     case CornerWMode::FF_SCALED:
-      pb_print("FF, far corner clip xy = (100, 100) * w\n");
+      pb_printat(14, 0, "FF clip xy = (100, 100) * w");
       break;
     case CornerWMode::FF_FIXED:
-      pb_print("FF, far corner clip xy = (100, 100)\n");
+      pb_printat(14, 0, "FF clip xy = (100, 100)");
       break;
     case CornerWMode::PROG:
-      pb_print("Prog, far corner screen xy = (420, 340)\n");
+      pb_printat(14, 0, "Prog screen xy = (420, 340)");
       break;
   }
-  pb_print("far corner w = %e\n", w);
+  pb_printat(15, 0, "far corner w = ");
+  pb_print("%e", w);
   pb_draw_text_screen();
 
   FinishDraw(name);
+
+  // Restore the suite's default state so later tests are unaffected.
+  host_.SetTextureStageEnabled(0, false);
+  host_.SetShaderStageProgram(TestHost::STAGE_NONE);
+  host_.SetBlend();
+  {
+    Pushbuffer::Begin();
+    Pushbuffer::Push(NV097_SET_ZMIN_MAX_CONTROL, NV097_SET_ZMIN_MAX_CONTROL_CULL_NEAR_FAR_EN_TRUE |
+                                                     NV097_SET_ZMIN_MAX_CONTROL_ZCLAMP_EN_CULL |
+                                                     NV097_SET_ZMIN_MAX_CONTROL_CULL_IGNORE_W_FALSE);
+    Pushbuffer::Push(NV097_SET_CULL_FACE_ENABLE, true);
+    Pushbuffer::End();
+  }
 
   auto shader = std::make_shared<PassthroughVertexShader>();
   host_.SetVertexShaderProgram(shader);
