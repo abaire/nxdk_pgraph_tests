@@ -370,7 +370,7 @@ void SurfaceFormatTests::CopyRaw16BitSurfaceToFramebuffer(TestHost::SurfaceColor
   const uint32_t surface_pitch = TestHost::GetSurfaceColorPitch(color_format, host_.GetFramebufferWidth());
   const uint32_t framebuffer_pitch = host_.GetFramebufferWidth() * 4;
   const auto *surface = host_.GetTextureMemoryForStage(0);
-  auto *framebuffer = pb_back_buffer();
+  auto *framebuffer = reinterpret_cast<uint8_t *>(pb_back_buffer());
 
   for (uint32_t y = top; y < bottom; ++y) {
     auto src = reinterpret_cast<const uint16_t *>(surface + y * surface_pitch);
