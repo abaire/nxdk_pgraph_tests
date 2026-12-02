@@ -32,8 +32,17 @@ class LightingAccumulationTests : public TestSuite {
   //! Tests the behavior of multiple lights on a mesh.
   void Test(const std::string& name, std::vector<std::shared_ptr<Light>> light);
 
-  //! Tests the precision of the lit diffuse color as it enters the rasterizer.
-  void TestColorPrecision(const std::string& name, uint32_t base);
+  //! One column of a color precision test.
+  struct ColorPrecisionColumn {
+    //! Amount added to the base color to form the scene ambient color, in [0, 1] units.
+    float offset;
+    //! Text printed above the column.
+    const char* label;
+  };
+
+  //! Tests the precision of the lit diffuse color as seen by the combiners.
+  void TestColorPrecision(const std::string& name, uint32_t base, const std::vector<ColorPrecisionColumn>& columns,
+                          const char* offset_description);
 
   void CreateGeometry();
 
