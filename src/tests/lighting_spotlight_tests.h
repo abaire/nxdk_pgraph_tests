@@ -12,6 +12,7 @@ class TestHost;
 namespace PBKitPlusPlus {
 class VertexBuffer;
 }
+struct SpotScaleStrip;
 
 using namespace PBKitPlusPlus;
 
@@ -73,12 +74,17 @@ class LightingSpotlightTests : public TestSuite {
  private:
   void Test(const std::string& name, const Spotlight& light);
   void TestFixed(const std::string& name, const Spotlight& light);
+  void TestAttenuationSpotEdge(const std::string& name);
+  void TestAttenuationSpotScale(const std::string& name, const char* description, const SpotScaleStrip* strips,
+                                uint32_t num_strips);
 
   void CreateGeometry();
 
  private:
   std::shared_ptr<VertexBuffer> vertex_buffer_plane_;
   std::shared_ptr<VertexBuffer> vertex_buffer_cylinder_;
+  std::shared_ptr<VertexBuffer> vertex_buffer_spot_edge_strips_[4];
+  std::shared_ptr<VertexBuffer> vertex_buffer_spot_scale_strips_[5];
 };
 
 #endif  // NXDK_PGRAPH_TESTS_LIGHTING_SPOTLIGHT_TESTS_H
