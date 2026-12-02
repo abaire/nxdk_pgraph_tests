@@ -61,6 +61,20 @@ static constexpr LabeledValue kZeroWs[] = {
     {1.f, "w 1"}, {0.f, "w 0"}, {-0.f, "w -0"}, {1e-6f, "w 1e-6"}, {-1e-6f, "w -1e-6"}, {0.f, "w 0 xyz 0", true},
 };
 
+static constexpr char kConstantEyePositionTestName[] = "ConstEyePos-lin";
+
+struct EyePosition {
+  float z;
+  float w;
+  const char *label;
+};
+
+static constexpr EyePosition kConstantEyePositions[] = {
+    {10.f, 1.f, "z 10 w 1"},
+    {-10.f, 1.f, "z -10 w 1"},
+    {10.f, -1.f, "z 10 w -1"},
+};
+
 static std::string VariantName(FogEyeSpaceWTests::Variant variant) {
   switch (variant) {
     case FogEyeSpaceWTests::Variant::MV_SCALE:
@@ -245,13 +259,14 @@ static std::string FogModeName(uint32_t fog_mode) {
  *  Linear absolute planar fog. The model view w column is replaced with (0, 0, 0, w) so eye xyz are unchanged and eye w
  * is 1 (reference), +0, -0, 1e-6, or -1e-6. The final strip zeroes the entire matrix so eye position is (0, 0, 0, 0).
  * The w 1e-6 strip is entirely fogged. The w 0, w -0, w -1e-6, and w 0 xyz 0 strips are entirely unfogged (w 0 behaves
- * like a large negative distance). Despite the absolute value gen mode, the sign of w is not discarded.
+ * like a large negative distance). Despite the absolute value gen mode, the sign of the distance is not discarded.
  *
  * @tc MVZeroW-abs_planar-exp
  *  Exponential absolute planar fog. The model view w column is replaced with (0, 0, 0, w) so eye xyz are unchanged and
  * eye w is 1 (reference), +0, -0, 1e-6, or -1e-6. The final strip zeroes the entire matrix so eye position is (0, 0, 0,
  * 0). The w 1e-6 strip is entirely fogged. The w 0, w -0, w -1e-6, and w 0 xyz 0 strips are entirely unfogged (w 0
- * behaves like a large negative distance). Despite the absolute value gen mode, the sign of w is not discarded.
+ * behaves like a large negative distance). Despite the absolute value gen mode, the sign of the distance is not
+ * discarded.
  *
  * @tc MVZeroW-abs_planar-exp2
  *  Exponential squared absolute planar fog. The model view w column is replaced with (0, 0, 0, w) so eye xyz are
@@ -276,6 +291,14 @@ static std::string FogModeName(uint32_t fog_mode) {
  * eye w is 1 (reference), +0, -0, 1e-6, or -1e-6. The final strip zeroes the entire matrix so eye position is (0, 0, 0,
  * 0). The w 0, w -0, and w 0 xyz 0 strips are entirely unfogged. The w 1e-6 and w -1e-6 strips are entirely fogged (the
  * radial distance is positive regardless of the sign of w).
+ *
+ * @tc ConstEyePos-lin
+ *  The model view matrix is replaced by one that maps every vertex to the constant eye position (0, 0, z, w) (all
+ *  columns zero except the translation row), leaving the composite matrix and thus the screen position unchanged. The
+ *  rows use (z, w) = (10, 1), (-10, 1) and (10, -1). The left quad uses planar and the right quad absolute planar fog
+ *  generation, both with plane (0, 0, 1, 0) and linear fog with bias 1.5 and multiplier -1/60. Fog color is white and
+ *  diffuse black. The red channel read back from the center of each quad is printed to its right. Planar and absolute
+ *  planar read back the same value in every row: 170, 85 and 85.
  */
 FogEyeSpaceWTests::FogEyeSpaceWTests(TestHost &host, std::string output_dir, const Config &config)
     : TestSuite(host, std::move(output_dir), "Fog eye space W", config) {
@@ -287,6 +310,8 @@ FogEyeSpaceWTests::FogEyeSpaceWTests(TestHost &host, std::string output_dir, con
       }
     }
   }
+
+  tests_[kConstantEyePositionTestName] = [this]() { TestConstantEyePosition(kConstantEyePositionTestName); };
 }
 
 void FogEyeSpaceWTests::Initialize() {
@@ -449,4 +474,89 @@ void FogEyeSpaceWTests::Test(const std::string &name, Variant variant, uint32_t 
   pb_draw_text_screen();
 
   FinishDraw(name);
+}
+
+void FogEyeSpaceWTests::TestConstantEyePosition(const std::string &name) {
+  host_.SetXDKDefaultViewportAndFixedFunctionMatrices();
+
+  Pushbuffer::Begin();
+  Pushbuffer::Push(NV097_SET_FOG_MODE, NV097_SET_FOG_MODE_V_LINEAR);
+  Pushbuffer::PushF(NV097_SET_FOG_PARAMS, 1.5f, -1.f / 60.f, 0.f);
+  // Fog color is ABGR.
+  Pushbuffer::Push(NV097_SET_FOG_COLOR, 0xFFFFFFFF);
+  Pushbuffer::End();
+
+  host_.PrepareDraw(0xFF402020);
+
+  // Each quad occupies one text row, starting at text row 2. Values are printed to the right of each quad.
+  static constexpr uint32_t kFirstTextRow = 2;
+  static constexpr float kQuadHeight = 20.f;
+  static constexpr float kQuadWidth = 120.f;
+  static constexpr uint32_t kPlanarCol = 14;
+  static constexpr uint32_t kAbsPlanarCol = 32;
+  static constexpr uint32_t kGenModes[] = {NV097_SET_FOG_GEN_MODE_V_PLANAR, NV097_SET_FOG_GEN_MODE_V_ABS_PLANAR};
+  static constexpr uint32_t kQuadCols[] = {kPlanarCol, kAbsPlanarCol};
+  static constexpr uint32_t kNumPositions = sizeof(kConstantEyePositions) / sizeof(kConstantEyePositions[0]);
+
+  auto quad_left = [](uint32_t col) { return static_cast<float>(20 + 10 * col); };
+  auto quad_top = [](uint32_t row) { return static_cast<float>(25 + 25 * (kFirstTextRow + row)); };
+
+  for (uint32_t mode = 0; mode < 2; ++mode) {
+    Pushbuffer::Begin();
+    Pushbuffer::Push(NV097_SET_FOG_GEN_MODE, kGenModes[mode]);
+    Pushbuffer::End();
+
+    for (uint32_t i = 0; i < kNumPositions; ++i) {
+      const auto &entry = kConstantEyePositions[i];
+
+      // Every vertex maps to eye position (0, 0, z, w). The composite matrix is left at the default so the screen
+      // position is unaffected.
+      matrix4_t model_view;
+      MatrixSetIdentity(model_view);
+      for (auto &row : model_view) {
+        row[0] = row[1] = row[2] = row[3] = 0.f;
+      }
+      model_view[3][2] = entry.z;
+      model_view[3][3] = entry.w;
+      Pushbuffer::Begin();
+      Pushbuffer::PushTransposedMatrix(NV097_SET_MODEL_VIEW_MATRIX, model_view[0]);
+      Pushbuffer::End();
+
+      const float left = quad_left(kQuadCols[mode]);
+      const float top = quad_top(i);
+      host_.Begin(TestHost::PRIMITIVE_QUADS);
+      host_.SetDiffuse(0.f, 0.f, 0.f, 1.f);
+      host_.SetScreenVertex(left, top, 0.f);
+      host_.SetScreenVertex(left + kQuadWidth, top, 0.f);
+      host_.SetScreenVertex(left + kQuadWidth, top + kQuadHeight, 0.f);
+      host_.SetScreenVertex(left, top + kQuadHeight, 0.f);
+      host_.End();
+    }
+  }
+
+  host_.PBKitBusyWait();
+
+  auto fb = static_cast<const uint32_t *>(pb_agp_access(pb_back_buffer()));
+  const uint32_t pitch_pixels = pb_back_buffer_pitch() / 4;
+  for (uint32_t i = 0; i < kNumPositions; ++i) {
+    const uint32_t text_row = kFirstTextRow + i;
+    pb_printat(text_row, 0, "%s", kConstantEyePositions[i].label);
+    for (uint32_t mode = 0; mode < 2; ++mode) {
+      const auto x = static_cast<uint32_t>(quad_left(kQuadCols[mode]) + kQuadWidth * 0.5f);
+      const auto y = static_cast<uint32_t>(quad_top(i) + kQuadHeight * 0.5f);
+      const uint32_t red = (fb[y * pitch_pixels + x] >> 16) & 0xFF;
+      pb_printat(text_row, kQuadCols[mode] + 13, "%d", red);
+    }
+  }
+
+  pb_printat(0, 0, "%s", name.c_str());
+  pb_printat(1, kPlanarCol, "planar");
+  pb_printat(1, kAbsPlanarCol, "abs_planar");
+  pb_draw_text_screen();
+
+  FinishDraw(name);
+
+  Pushbuffer::Begin();
+  Pushbuffer::Push(NV097_SET_FOG_COLOR, kFogColor);
+  Pushbuffer::End();
 }

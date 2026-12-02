@@ -52,6 +52,7 @@ class FogEyeSpaceWTests : public TestSuite {
 
  private:
   void Test(const std::string& name, Variant variant, uint32_t fog_gen_mode, uint32_t fog_mode);
+  void TestConstantEyePosition(const std::string& name);
 };
 
 #endif  // NXDK_PGRAPH_TESTS_FOG_EYE_SPACE_W_TESTS_H
