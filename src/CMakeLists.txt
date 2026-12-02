@@ -446,9 +446,10 @@ add_executable(
         tests/vertex_shader_independence_tests.cpp
         tests/vertex_shader_independence_tests.h
         tests/vertex_shader_exceptional_value_tests.cpp
-        tests/vertex_shader_ilu_precision_tests.cpp
         tests/vertex_shader_exceptional_value_tests_generated.cpp
         tests/vertex_shader_exceptional_value_tests.h
+        tests/vertex_shader_ilu_precision_tests.cpp
+        tests/vertex_shader_ilu_precision_tests.h
         tests/vertex_shader_rounding_tests.cpp
         tests/vertex_shader_rounding_tests.h
         tests/vertex_shader_swizzle_tests.cpp

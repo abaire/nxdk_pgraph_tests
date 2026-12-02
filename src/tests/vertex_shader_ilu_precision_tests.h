@@ -19,12 +19,13 @@
  * small non-negative values):
  *  - Left cell: RGB = the three bytes of the 23-bit mantissa (R = bits 22..16, G = 15..8, B = 7..0).
  *  - Right cell: R = biased exponent (exponent + 128), G = 255 if the value is zero, B = 255 if it is negative.
+ * Nonzero magnitudes from 2^-127 up to (but not including) 2^128 are encoded.
  * The float is therefore sign << 31 | (R_right - 1) << 23 | R_left << 16 | G_left << 8 | B_left, or zero. Colors are
  * emitted as (byte + 0.25) / 255 so that either rounding or truncation to 8 bits yields the byte.
  *
  * Sweep pages lay out up to 512 inputs as 16 rows of 32 values, left to right then top to bottom, in the order given
- * by each test's description. The Known page draws inputs whose results were measured on hardware by register
- * readback, and prints the decoded bits next to them, validating the encoding.
+ * by each test's description. The Known page draws single inputs and prints the bits decoded from their cells next to
+ * them, so the image can be checked against the printed values.
  */
 class VertexShaderILUPrecisionTests : public TestSuite {
  public:
