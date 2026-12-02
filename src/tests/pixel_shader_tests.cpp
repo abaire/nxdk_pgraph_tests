@@ -150,42 +150,53 @@ static const std::vector<PixelShaderTests::DotZWCase> kDotZWHiLoCases = {
  *   See https://learn.microsoft.com/en-us/windows/win32/direct3dhlsl/texm3x2depth---ps
  *
  * @tc DotZW_Z16
- *   Answers which units the PS_TEXTUREMODES_DOT_ZW quotient is in on a 16-bit fixed point zeta surface. Stage 0 is a
- *   texture whose every texel is (1, 0, 0) under dotmap_zero_to_one, so z = tex1.s and w = tex2.s exactly. One small
- *   quad is drawn per listed z/w (vertex z = 0, depth test ALWAYS) and the stored depth word at its center is printed.
- *   A quotient taken in 0..0xFFFF units stores 256/1 as 0x0100; a quotient in 24-bit units shifted down stores it as
- *   0x0001, and 65536/1 shows where clamping starts.
+ *   Stage 0 is a 4x4 A8R8G8B8 texture whose every texel is 0xFFFF0000; with dotmap_zero_to_one, z = tex1.s and
+ *   w = tex2.s. One 16x16 PS_TEXTUREMODES_DOT_ZW quad is drawn per listed z/w on a 16-bit fixed point zeta surface
+ *   (vertex z = 0, depth test ALWAYS, depth clip 0..16777216) and the zeta word at each quad's center is printed.
+ *   The stored value is the quotient in zeta units with the fraction truncated: 0/1, 0.25/1, 0.5/1 and 1/4 store
+ *   0x0000, 1/1 and 1.5/1 store 0x0001, 255/1 stores 0x00FF, 256/1 stores 0x0100, 4096/1 stores 0x1000, and 65535/1
+ *   and larger store 0xFFFF.
  *
  * @tc DotZW_Z16F
- *   As DotZW_Z16 on a 16-bit floating point zeta surface (NV097_SET_CONTROL0_Z_FORMAT_FLOAT). Answers whether the
- *   quotient is stored as a float zeta value of the quotient itself; the printed words are the raw stored bits.
+ *   As DotZW_Z16 on a 16-bit floating point zeta surface. The printed words are the raw stored bits: 0/1 stores
+ *   0x0000, 0.25/1 and 1/4 store 0x5000, 0.5/1 stores 0x6000, 1/1 stores 0x7000, 1.5/1 stores 0x7800, 255/1 stores
+ *   0xEFE0, 256/1 stores 0xF000, and 4096/1 and larger store 0xFFFF.
  *
  * @tc DotZW_Z24
- *   As DotZW_Z16 on a 24-bit fixed point zeta surface; the printed value is the 24-bit depth (stencil removed). This is
- *   the reference layout for the other DotZW_Z* pages.
+ *   As DotZW_Z16 on a 24-bit fixed point zeta surface; the printed value is the 24-bit depth with stencil removed.
+ *   The stored value is the quotient in zeta units with the fraction truncated: 0/1, 0.25/1, 0.5/1 and 1/4 store
+ *   0x000000, 1/1 and 1.5/1 store 0x000001, 255/1 stores 0x0000FF, 256/1 stores 0x000100, 4096/1 stores 0x001000,
+ *   65535/1 stores 0x00FFFF, 65536/1 stores 0x010000, and 16777215/1 and 16777216/1 store 0xFFFFFF.
  *
  * @tc DotZW_Z24F
- *   As DotZW_Z16F on a 24-bit floating point zeta surface.
+ *   As DotZW_Z24 on a 24-bit floating point zeta surface; the printed value is the raw 24-bit depth. 0/1 stores
+ *   0x000000, 0.25/1 and 1/4 store 0x7D0000, 0.5/1 stores 0x7E0000, 1/1 stores 0x7F0000, 1.5/1 stores 0x7F8000,
+ *   255/1 stores 0x86FE00, 256/1 stores 0x870000, 4096/1 stores 0x8B0000, 65535/1 stores 0x8EFFFE, 65536/1 stores
+ *   0x8F0000, 16777215/1 stores 0x96FFFF and 16777216/1 stores 0x970000.
  *
  * @tc DotZW_HILO_A8R8G8B8
- *   Answers which 16-bit halves of a 32-bit texel the dotmap_hilo_1 mapping (NV097_SET_DOT_RGBMAPPING 0x044 for
- *   stages 1 and 2) uses with PS_TEXTUREMODES_DOT_ZW. Every texel of the swizzled stage 0 texture is the 32-bit word
- *   0x12345678 in the listed format. With the texel taken as (HI, LO, 1), the rows print the depth (Z24 fixed) for
- *   z = 65535 * HI, z = 65535 * LO, z = 4660 * 1 and z / w = 65535 * HI / (256 * LO). A HILO lookup from the word's
- *   halves prints 0x001234 and 0x005678 (or one less if the halves are normalized by 65536), while a lookup from
- *   other bytes prints other values.
+ *   NV097_SET_DOT_RGBMAPPING is 0x044 (dotmap_hilo_1 for stages 1 and 2). Every texel of the 4x4 swizzled stage 0
+ *   texture is the 32-bit word 0x12345678 in the listed format. One PS_TEXTUREMODES_DOT_ZW quad is drawn per row on a
+ *   24-bit fixed point zeta surface, with tex1/tex2 chosen so the rows compute z = 65535 * HI, z = 65535 * LO,
+ *   z = 4660 (independent of the texel) and z / w = 65535 * HI / (256 * LO); the 24-bit depth at each quad's center
+ *   is printed. HI is formed from the texel's alpha and red bytes and LO from its green and blue bytes. The rows
+ *   print 0x001233, 0x005677, 0x001234 and 0x000035.
  *
  * @tc DotZW_HILO_X8R8G8B8
- *   As DotZW_HILO_A8R8G8B8 with an X8R8G8B8 texture. Shows whether the X byte (0x12) takes part in HI or is replaced.
+ *   As DotZW_HILO_A8R8G8B8 with an X8R8G8B8 texture. The X byte is read as 0xFF: the rows print 0x00FF33, 0x005677,
+ *   0x001234 and 0x0002F3.
  *
  * @tc DotZW_HILO_A8B8G8R8
- *   As DotZW_HILO_A8R8G8B8 with an A8B8G8R8 texture.
+ *   As DotZW_HILO_A8R8G8B8 with an A8B8G8R8 texture (alpha 0x12, red 0x78, green 0x56, blue 0x34). The rows print
+ *   0x001277, 0x005633, 0x001234 and 0x000036.
  *
  * @tc DotZW_HILO_B8G8R8A8
- *   As DotZW_HILO_A8R8G8B8 with a B8G8R8A8 texture.
+ *   As DotZW_HILO_A8R8G8B8 with a B8G8R8A8 texture (alpha 0x78, red 0x56, green 0x34, blue 0x12). The rows print
+ *   0x007855, 0x003411, 0x001234 and 0x00024F.
  *
  * @tc DotZW_HILO_R8G8B8A8
- *   As DotZW_HILO_A8R8G8B8 with an R8G8B8A8 texture.
+ *   As DotZW_HILO_A8R8G8B8 with an R8G8B8A8 texture (alpha 0x78, red 0x12, green 0x34, blue 0x56). The rows print
+ *   0x007811, 0x003455, 0x001234 and 0x00024B.
  *
  * @tc StageDependentAlphaRed
  *   Renders a quad using PS_TEXTUREMODES_DPNDNT_AR. Texture stage 0 is set to a gradient textured. The sampled alpha
