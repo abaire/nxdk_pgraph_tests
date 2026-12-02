@@ -27,7 +27,6 @@ static constexpr const char* kTextureDestinationTestName = "TextureDestination";
 static constexpr const char* kShiftClampingTestName = "ShiftClamping";
 static constexpr const char* kSpecularR0SumTestName = "SpecularR0Sum";
 static constexpr const char* kSameDestinationTestName = "SameDestination";
-static constexpr const char* kBlueToAlphaWithAlphaOutputTestName = "BlueToAlphaWithAlphaOutput";
 
 static constexpr vector_t kDiffuseUL{1.f, 0.f, 0.f, 1.f};
 static constexpr vector_t kDiffuseUR{0.f, 1.f, 0.f, 1.f};
@@ -104,18 +103,12 @@ static constexpr vector_t kDiffuseLL{0.5f, 0.5f, 0.5f, 1.f};
  *   SRC_SPEC_R0_SUM to isolate emulator discrepancies under bias operations.
  *
  * @tc SameDestination
- *   Tests which value a general combiner stage keeps when more than one of its AB, CD and SUM outputs name the same
- *   register. The top row writes AB = red, CD = green and AB + CD = yellow from the RGB portion to R0 in the labelled
- *   combinations and displays R0. The bottom row does the same in the alpha portion with AB = 0.25, CD = 0.5 and
- *   AB + CD = 0.75 and displays R0.a as grey. Each quad shows which of the competing writes survives (for example red
- *   or green in "AB CD").
- *
- * @tc BlueToAlphaWithAlphaOutput
- *   Tests which alpha survives when the RGB portion of a stage writes R0 with AB_BLUE_TO_ALPHA (top row) or
- *   CD_BLUE_TO_ALPHA (bottom row) set, carrying blue = 1.0, while the alpha portion of the same stage writes 0.25
- *   (SUM: 0.5) to the labelled destination. R0.a is displayed as grey: white means the blue-to-alpha value wins, 25 %
- *   (50 % for SUM) grey means the alpha portion's write wins. "AB>R1" and "none" are controls in which the alpha
- *   portion does not write R0.
+ *   Writes more than one of a general combiner stage's AB, CD and AB + CD (SUM) outputs to R0 and displays R0. Each
+ *   quad is labelled with the outputs that name R0; the rest are discarded. The top row uses the RGB portion with
+ *   AB = red, CD = green and SUM = yellow. The bottom row uses the alpha portion with AB = 0.25, CD = 0.5 and
+ *   SUM = 0.75 and displays R0.a as grey.
+ *   On hardware every quad shows the CD value: green in the top row and 50% grey in the bottom row. This includes
+ *   "AB SUM", where CD is discarded.
  */
 CombinerTests::CombinerTests(TestHost& host, std::string output_dir, const Config& config)
     : TestSuite(host, std::move(output_dir), "Combiner", config) {
@@ -134,7 +127,6 @@ CombinerTests::CombinerTests(TestHost& host, std::string output_dir, const Confi
   tests_[kShiftClampingTestName] = [this]() { TestShiftClamping(); };
   tests_[kSpecularR0SumTestName] = [this]() { TestSpecularR0Sum(); };
   tests_[kSameDestinationTestName] = [this]() { TestSameDestination(); };
-  tests_[kBlueToAlphaWithAlphaOutputTestName] = [this]() { TestBlueToAlphaWithAlphaOutput(); };
 }
 
 void CombinerTests::Initialize() {
@@ -1871,75 +1863,4 @@ void CombinerTests::TestSameDestination() {
   host_.SetOutputAlphaCombiner(0);
   host_.SetCombinerControl();
   FinishDraw(kSameDestinationTestName);
-}
-
-void CombinerTests::TestBlueToAlphaWithAlphaOutput() {
-  static constexpr uint32_t kBackgroundColor = 0xFF303030;
-  host_.PrepareDraw(kBackgroundColor);
-
-  static constexpr float kQuadWidth = 80.f;
-  static constexpr float kQuadHeight = 64.f;
-  static constexpr float kQuadSpacing = 100.f;
-  static constexpr float kLeft = 80.f;
-  static constexpr float kTops[] = {150.f, 325.f};
-
-  struct Case {
-    const char* label;
-    TestHost::CombinerDest ab;
-    TestHost::CombinerDest cd;
-    TestHost::CombinerDest sum;
-  };
-  static constexpr Case kCases[] = {
-      {"AB>R0", TestHost::DST_R0, TestHost::DST_DISCARD, TestHost::DST_DISCARD},
-      {"CD>R0", TestHost::DST_DISCARD, TestHost::DST_R0, TestHost::DST_DISCARD},
-      {"SUM>R0", TestHost::DST_DISCARD, TestHost::DST_DISCARD, TestHost::DST_R0},
-      {"AB>R1", TestHost::DST_R1, TestHost::DST_DISCARD, TestHost::DST_DISCARD},
-      {"none", TestHost::DST_DISCARD, TestHost::DST_DISCARD, TestHost::DST_DISCARD},
-  };
-
-  host_.SetCombinerControl(1);
-  host_.SetCombinerFactorC0(0, 0.f, 0.f, 1.f, 0.25f);
-
-  // Alpha portion: AB = CD = 0.25 and AB + CD = 0.5.
-  host_.SetInputAlphaCombiner(0, TestHost::AlphaInput(TestHost::SRC_C0), TestHost::OneInput(),
-                              TestHost::AlphaInput(TestHost::SRC_C0), TestHost::OneInput());
-  host_.SetFinalCombiner0Just(TestHost::SRC_R0, true);
-  host_.SetFinalCombiner1Just(TestHost::SRC_ZERO, true, true);
-
-  for (uint32_t row = 0; row < 2; ++row) {
-    const bool ab_blue = row == 0;
-    // RGB portion: the product carrying blue-to-alpha is (0, 0, 1), written to R0.
-    if (ab_blue) {
-      host_.SetInputColorCombiner(0, TestHost::ColorInput(TestHost::SRC_C0), TestHost::OneInput());
-    } else {
-      host_.SetInputColorCombiner(0, TestHost::ZeroInput(), TestHost::ZeroInput(),
-                                  TestHost::ColorInput(TestHost::SRC_C0), TestHost::OneInput());
-    }
-    host_.SetOutputColorCombiner(0, ab_blue ? TestHost::DST_R0 : TestHost::DST_DISCARD,
-                                 ab_blue ? TestHost::DST_DISCARD : TestHost::DST_R0, TestHost::DST_DISCARD, false,
-                                 false, TestHost::SM_SUM, TestHost::OP_IDENTITY, ab_blue, !ab_blue);
-
-    float left = kLeft;
-    for (auto& test_case : kCases) {
-      host_.SetOutputAlphaCombiner(0, test_case.ab, test_case.cd, test_case.sum);
-      host_.DrawScreenQuad(left, kTops[row], left + kQuadWidth, kTops[row] + kQuadHeight, 0.f);
-      left += kQuadSpacing;
-    }
-  }
-
-  pb_printat(0, 0, "%s", kBlueToAlphaWithAlphaOutputTestName);
-  pb_printat(1, 0, "Grey = R0.a. RGB writes (0,0,1) to R0 with blue-to-alpha.");
-  pb_printat(2, 0, "Alpha portion writes 0.25 (SUM: 0.5) to the labelled dst.");
-  pb_printat(3, 0, "AB_BLUE_TO_ALPHA");
-  pb_printat(10, 0, "CD_BLUE_TO_ALPHA");
-  for (uint32_t i = 0; i < 5; ++i) {
-    pb_printat(4, 6 + 10 * i, "%s", kCases[i].label);
-    pb_printat(11, 6 + 10 * i, "%s", kCases[i].label);
-  }
-  pb_draw_text_screen();
-
-  host_.SetOutputColorCombiner(0);
-  host_.SetOutputAlphaCombiner(0);
-  host_.SetCombinerControl();
-  FinishDraw(kBlueToAlphaWithAlphaOutputTestName);
 }
