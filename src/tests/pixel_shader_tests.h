@@ -1,6 +1,9 @@
 #ifndef NXDK_PGRAPH_TESTS_PIXEL_SHADER_TESTS_H
 #define NXDK_PGRAPH_TESTS_PIXEL_SHADER_TESTS_H
 
+#include <string>
+#include <vector>
+
 #include "image_resource.h"
 #include "test_suite.h"
 
@@ -13,6 +16,13 @@
  */
 class PixelShaderTests : public TestSuite {
  public:
+  //! One PS_TEXTUREMODES_DOT_ZW draw whose depth is read back and printed.
+  struct DotZWCase {
+    const char *label;
+    float tex1[3];
+    float tex2[3];
+  };
+
   PixelShaderTests(TestHost &host, std::string output_dir, const Config &config);
 
   void Initialize() override;
@@ -57,6 +67,12 @@ class PixelShaderTests : public TestSuite {
 
   //! Tests PS_TEXTUREMODES_DOT_ZW.
   void TestDotZW();
+
+  //! Draws one small PS_TEXTUREMODES_DOT_ZW quad per case with a single-texel-value stage 0 texture and prints the
+  //! depth value read back from the center of each quad.
+  void TestDotZWReadback(const std::string &name, const char *description, TestHost::SurfaceZetaFormat zeta_format,
+                         bool float_depth, uint32_t texture_format, uint32_t texel, uint32_t dot_rgb_mapping,
+                         const std::vector<DotZWCase> &cases);
 
   //! Tests PS_TEXTUREMODES_DPNDNT_AR and PS_TEXTUREMODES_DPNDNT_GB.
   void TestDependentColorChannel(bool use_green_blue = false);

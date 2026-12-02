@@ -32,6 +32,61 @@ static constexpr char kDotZW[] = "DotZW";
 static constexpr char kStageDependentAR[] = "StageDependentAlphaRed";
 static constexpr char kStageDependentGB[] = "StageDependentGreenBlue";
 
+// Texel value used by the DotZW_HILO_* tests. Its 16-bit halves (0x1234, 0x5678) differ from every byte pair the
+// HILO lookup could otherwise be built from.
+static constexpr uint32_t kDotZWHiLoTexel = 0x12345678;
+
+struct NamedDotZWDepthFormat {
+  const char *name;
+  TestHost::SurfaceZetaFormat format;
+  bool float_depth;
+};
+
+static constexpr NamedDotZWDepthFormat kDotZWDepthFormats[] = {
+    {"DotZW_Z16", TestHost::SZF_Z16, false},
+    {"DotZW_Z16F", TestHost::SZF_Z16, true},
+    {"DotZW_Z24", TestHost::SZF_Z24S8, false},
+    {"DotZW_Z24F", TestHost::SZF_Z24S8, true},
+};
+
+struct NamedTextureFormat {
+  const char *name;
+  uint32_t format;
+};
+
+static constexpr NamedTextureFormat kDotZWHiLoFormats[] = {
+    {"DotZW_HILO_A8R8G8B8", NV097_SET_TEXTURE_FORMAT_COLOR_SZ_A8R8G8B8},
+    {"DotZW_HILO_X8R8G8B8", NV097_SET_TEXTURE_FORMAT_COLOR_SZ_X8R8G8B8},
+    {"DotZW_HILO_A8B8G8R8", NV097_SET_TEXTURE_FORMAT_COLOR_SZ_A8B8G8R8},
+    {"DotZW_HILO_B8G8R8A8", NV097_SET_TEXTURE_FORMAT_COLOR_SZ_B8G8R8A8},
+    {"DotZW_HILO_R8G8B8A8", NV097_SET_TEXTURE_FORMAT_COLOR_SZ_R8G8B8A8},
+};
+
+// With a stage 0 texel of (1, 0, 0) (dotmap_zero_to_one), z = tex1.s and w = tex2.s.
+static const std::vector<PixelShaderTests::DotZWCase> kDotZWDepthCases = {
+    {"z/w = 0/1", {0.f, 0.f, 0.f}, {1.f, 0.f, 0.f}},
+    {"z/w = 0.25/1", {0.25f, 0.f, 0.f}, {1.f, 0.f, 0.f}},
+    {"z/w = 0.5/1", {0.5f, 0.f, 0.f}, {1.f, 0.f, 0.f}},
+    {"z/w = 1/1", {1.f, 0.f, 0.f}, {1.f, 0.f, 0.f}},
+    {"z/w = 1.5/1", {1.5f, 0.f, 0.f}, {1.f, 0.f, 0.f}},
+    {"z/w = 255/1", {255.f, 0.f, 0.f}, {1.f, 0.f, 0.f}},
+    {"z/w = 256/1", {256.f, 0.f, 0.f}, {1.f, 0.f, 0.f}},
+    {"z/w = 4096/1", {4096.f, 0.f, 0.f}, {1.f, 0.f, 0.f}},
+    {"z/w = 65535/1", {65535.f, 0.f, 0.f}, {1.f, 0.f, 0.f}},
+    {"z/w = 65536/1", {65536.f, 0.f, 0.f}, {1.f, 0.f, 0.f}},
+    {"z/w = 16777215/1", {16777215.f, 0.f, 0.f}, {1.f, 0.f, 0.f}},
+    {"z/w = 16777216/1", {16777216.f, 0.f, 0.f}, {1.f, 0.f, 0.f}},
+    {"z/w = 1/4", {1.f, 0.f, 0.f}, {4.f, 0.f, 0.f}},
+};
+
+// With dotmap_hilo_1 the stage 0 texel is (HI, LO, 1).
+static const std::vector<PixelShaderTests::DotZWCase> kDotZWHiLoCases = {
+    {"z = 65535 * HI, w = 1", {65535.f, 0.f, 0.f}, {0.f, 0.f, 1.f}},
+    {"z = 65535 * LO, w = 1", {0.f, 65535.f, 0.f}, {0.f, 0.f, 1.f}},
+    {"z = 4660 * 1, w = 1", {0.f, 0.f, 4660.f}, {0.f, 0.f, 1.f}},
+    {"z = 65535 * HI, w = 256 * LO", {65535.f, 0.f, 0.f}, {0.f, 256.f, 0.f}},
+};
+
 /**
  * Initializes the test suite and creates test cases.
  *
@@ -94,6 +149,55 @@ static constexpr char kStageDependentGB[] = "StageDependentGreenBlue";
  *   depth (z = tex1.uvw * tex0.rgb, w = tex2.uvw * tex0.rgb, final depth = z/w).
  *   See https://learn.microsoft.com/en-us/windows/win32/direct3dhlsl/texm3x2depth---ps
  *
+ * @tc DotZW_Z16
+ *   Stage 0 is a 4x4 A8R8G8B8 texture whose every texel is 0xFFFF0000; with dotmap_zero_to_one, z = tex1.s and
+ *   w = tex2.s. One 16x16 PS_TEXTUREMODES_DOT_ZW quad is drawn per listed z/w on a 16-bit fixed point zeta surface
+ *   (vertex z = 0, depth test ALWAYS, depth clip 0..16777216) and the zeta word at each quad's center is printed.
+ *   The stored value is the quotient in zeta units with the fraction truncated: 0/1, 0.25/1, 0.5/1 and 1/4 store
+ *   0x0000, 1/1 and 1.5/1 store 0x0001, 255/1 stores 0x00FF, 256/1 stores 0x0100, 4096/1 stores 0x1000, and 65535/1
+ *   and larger store 0xFFFF.
+ *
+ * @tc DotZW_Z16F
+ *   As DotZW_Z16 on a 16-bit floating point zeta surface. The printed words are the raw stored bits: 0/1 stores
+ *   0x0000, 0.25/1 and 1/4 store 0x5000, 0.5/1 stores 0x6000, 1/1 stores 0x7000, 1.5/1 stores 0x7800, 255/1 stores
+ *   0xEFE0, 256/1 stores 0xF000, and 4096/1 and larger store 0xFFFF.
+ *
+ * @tc DotZW_Z24
+ *   As DotZW_Z16 on a 24-bit fixed point zeta surface; the printed value is the 24-bit depth with stencil removed.
+ *   The stored value is the quotient in zeta units with the fraction truncated: 0/1, 0.25/1, 0.5/1 and 1/4 store
+ *   0x000000, 1/1 and 1.5/1 store 0x000001, 255/1 stores 0x0000FF, 256/1 stores 0x000100, 4096/1 stores 0x001000,
+ *   65535/1 stores 0x00FFFF, 65536/1 stores 0x010000, and 16777215/1 and 16777216/1 store 0xFFFFFF.
+ *
+ * @tc DotZW_Z24F
+ *   As DotZW_Z24 on a 24-bit floating point zeta surface; the printed value is the raw 24-bit depth. 0/1 stores
+ *   0x000000, 0.25/1 and 1/4 store 0x7D0000, 0.5/1 stores 0x7E0000, 1/1 stores 0x7F0000, 1.5/1 stores 0x7F8000,
+ *   255/1 stores 0x86FE00, 256/1 stores 0x870000, 4096/1 stores 0x8B0000, 65535/1 stores 0x8EFFFE, 65536/1 stores
+ *   0x8F0000, 16777215/1 stores 0x96FFFF and 16777216/1 stores 0x970000.
+ *
+ * @tc DotZW_HILO_A8R8G8B8
+ *   NV097_SET_DOT_RGBMAPPING is 0x044 (dotmap_hilo_1 for stages 1 and 2). Every texel of the 4x4 swizzled stage 0
+ *   texture is the 32-bit word 0x12345678 in the listed format. One PS_TEXTUREMODES_DOT_ZW quad is drawn per row on a
+ *   24-bit fixed point zeta surface, with tex1/tex2 chosen so the rows compute z = 65535 * HI, z = 65535 * LO,
+ *   z = 4660 (independent of the texel) and z / w = 65535 * HI / (256 * LO); the 24-bit depth at each quad's center
+ *   is printed. HI is formed from the texel's alpha and red bytes and LO from its green and blue bytes. The rows
+ *   print 0x001233, 0x005677, 0x001234 and 0x000035.
+ *
+ * @tc DotZW_HILO_X8R8G8B8
+ *   As DotZW_HILO_A8R8G8B8 with an X8R8G8B8 texture. The X byte is read as 0xFF: the rows print 0x00FF33, 0x005677,
+ *   0x001234 and 0x0002F3.
+ *
+ * @tc DotZW_HILO_A8B8G8R8
+ *   As DotZW_HILO_A8R8G8B8 with an A8B8G8R8 texture (alpha 0x12, red 0x78, green 0x56, blue 0x34). The rows print
+ *   0x001277, 0x005633, 0x001234 and 0x000036.
+ *
+ * @tc DotZW_HILO_B8G8R8A8
+ *   As DotZW_HILO_A8R8G8B8 with a B8G8R8A8 texture (alpha 0x78, red 0x56, green 0x34, blue 0x12). The rows print
+ *   0x007855, 0x003411, 0x001234 and 0x00024F.
+ *
+ * @tc DotZW_HILO_R8G8B8A8
+ *   As DotZW_HILO_A8R8G8B8 with an R8G8B8A8 texture (alpha 0x78, red 0x12, green 0x34, blue 0x56). The rows print
+ *   0x007811, 0x003455, 0x001234 and 0x00024B.
+ *
  * @tc StageDependentAlphaRed
  *   Renders a quad using PS_TEXTUREMODES_DPNDNT_AR. Texture stage 0 is set to a gradient textured. The sampled alpha
  *   and red channels from this texture are used as UV coordinates into the texture at stage 2.
@@ -114,6 +218,21 @@ PixelShaderTests::PixelShaderTests(TestHost &host, std::string output_dir, const
 
   tests_[kDotST] = [this]() { TestDotST(); };
   tests_[kDotZW] = [this]() { TestDotZW(); };
+
+  for (auto &format : kDotZWDepthFormats) {
+    std::string name = format.name;
+    tests_[name] = [this, name, &format]() {
+      TestDotZWReadback(name, "Depth of DOT_ZW quads, texel (1, 0, 0)", format.format, format.float_depth,
+                        NV097_SET_TEXTURE_FORMAT_COLOR_SZ_A8R8G8B8, 0xFFFF0000, 0, kDotZWDepthCases);
+    };
+  }
+  for (auto &format : kDotZWHiLoFormats) {
+    std::string name = format.name;
+    tests_[name] = [this, name, &format]() {
+      TestDotZWReadback(name, "HILO_1 texel word 0x12345678, Z24 depth", TestHost::SZF_Z24S8, false, format.format,
+                        kDotZWHiLoTexel, 0x044, kDotZWHiLoCases);
+    };
+  }
 
   tests_[kStageDependentAR] = [this]() { TestDependentColorChannel(); };
   tests_[kStageDependentGB] = [this]() { TestDependentColorChannel(true); };
@@ -895,6 +1014,122 @@ void PixelShaderTests::TestDotZW() {
   pb_draw_text_screen();
 
   FinishDraw(kDotZW);
+}
+
+void PixelShaderTests::TestDotZWReadback(const std::string &name, const char *description,
+                                         TestHost::SurfaceZetaFormat zeta_format, bool float_depth,
+                                         uint32_t texture_format, uint32_t texel, uint32_t dot_rgb_mapping,
+                                         const std::vector<DotZWCase> &cases) {
+  static constexpr uint32_t kFirstRow = 2;
+  static constexpr float kQuadLeft = 520.f;
+  static constexpr float kQuadSize = 16.f;
+  static constexpr uint32_t kTextureSize = 4;
+
+  host_.SetSurfaceFormat(TestHost::SCF_A8R8G8B8, zeta_format, host_.GetFramebufferWidth(),
+                         host_.GetFramebufferHeight());
+  host_.SetDepthBufferFloatMode(float_depth);
+  host_.SetVertexShaderProgram(std::make_shared<PassthroughVertexShader>());
+  host_.PrepareDraw(0xFF222222);
+  host_.SetupControl0();
+
+  Pushbuffer::Begin();
+  Pushbuffer::Push(NV097_SET_DEPTH_MASK, true);
+  Pushbuffer::Push(NV097_SET_DEPTH_TEST_ENABLE, true);
+  Pushbuffer::Push(NV097_SET_DEPTH_FUNC, NV097_SET_DEPTH_FUNC_V_ALWAYS);
+  Pushbuffer::Push(NV097_SET_COMPRESS_ZBUFFER_EN, false);
+  Pushbuffer::Push(NV097_SET_STENCIL_TEST_ENABLE, false);
+  Pushbuffer::Push(NV097_SET_STENCIL_MASK, false);
+  Pushbuffer::Push(NV097_SET_DOT_RGBMAPPING, dot_rgb_mapping);
+  Pushbuffer::End();
+  host_.SetDepthClip(0.0f, 16777216);
+
+  {
+    auto texels = reinterpret_cast<uint32_t *>(host_.GetTextureMemoryForStage(0));
+    for (uint32_t i = 0; i < kTextureSize * kTextureSize; ++i) {
+      texels[i] = texel;
+    }
+    auto &texture_stage = host_.GetTextureStage(0);
+    texture_stage.SetFormat(GetTextureFormatInfo(texture_format));
+    texture_stage.SetTextureDimensions(kTextureSize, kTextureSize);
+  }
+  host_.SetTextureStageEnabled(0, true);
+  host_.SetTextureStageEnabled(1, true);
+  host_.SetTextureStageEnabled(2, true);
+  host_.SetShaderStageProgram(TestHost::STAGE_2D_PROJECTIVE, TestHost::STAGE_DOT_PRODUCT, TestHost::STAGE_DOT_ZW);
+  host_.SetShaderStageInput(0);
+  host_.SetupTextureStages();
+
+  host_.SetFinalCombiner0Just(TestHost::SRC_DIFFUSE);
+  host_.SetFinalCombiner1Just(TestHost::SRC_ZERO, true, true);
+
+  auto quad_top = [](uint32_t index) { return static_cast<float>(25 + 25 * (kFirstRow + index)); };
+
+  for (uint32_t i = 0; i < cases.size(); ++i) {
+    const auto &c = cases[i];
+    const float top = quad_top(i);
+    auto set_vertex = [this, &c](float x, float y, float u, float v) {
+      host_.SetTexCoord0(u, v);
+      host_.SetTexCoord1(c.tex1[0], c.tex1[1], c.tex1[2], 1.f);
+      host_.SetTexCoord2(c.tex2[0], c.tex2[1], c.tex2[2], 1.f);
+      host_.SetVertex(x, y, 0.f, 1.f);
+    };
+    host_.SetDiffuse(0xFFFFFFFF);
+    host_.Begin(TestHost::PRIMITIVE_QUADS);
+    set_vertex(kQuadLeft, top, 0.f, 0.f);
+    set_vertex(kQuadLeft + kQuadSize, top, 1.f, 0.f);
+    set_vertex(kQuadLeft + kQuadSize, top + kQuadSize, 1.f, 1.f);
+    set_vertex(kQuadLeft, top + kQuadSize, 0.f, 1.f);
+    host_.End();
+  }
+
+  host_.PBKitBusyWait();
+
+  const bool is_z16 = zeta_format == TestHost::SZF_Z16;
+  {
+    const uint32_t depth_pitch = pb_depth_stencil_pitch();
+    const uint32_t depth_size = depth_pitch * host_.GetFramebufferHeight();
+    auto depth_buf = static_cast<uint8_t *>(MmAllocateContiguousMemoryEx(depth_size, 0, MAXRAM, 0, PAGE_READWRITE));
+    ASSERT(depth_buf && "Failed to allocate contiguous buffer for depth readback");
+    ASSERT(gpum_copy(depth_buf, pb_depth_stencil_buffer(), depth_size) && "Failed to copy depth buffer with M2M");
+
+    const uint32_t x = static_cast<uint32_t>(kQuadLeft + kQuadSize * 0.5f);
+    for (uint32_t i = 0; i < cases.size(); ++i) {
+      const uint32_t y = static_cast<uint32_t>(quad_top(i) + kQuadSize * 0.5f);
+      if (is_z16) {
+        const uint16_t value = *reinterpret_cast<const uint16_t *>(depth_buf + y * depth_pitch + x * 2);
+        pb_printat(kFirstRow + i, 0, "%s", cases[i].label);
+        pb_printat(kFirstRow + i, 38, "Z=0x%04X", value);
+      } else {
+        const uint32_t value = *reinterpret_cast<const uint32_t *>(depth_buf + y * depth_pitch + x * 4);
+        pb_printat(kFirstRow + i, 0, "%s", cases[i].label);
+        pb_printat(kFirstRow + i, 38, "Z=0x%06X", value >> 8);
+      }
+    }
+    MmFreeContiguousMemory(depth_buf);
+  }
+
+  host_.SetTextureStageEnabled(0, false);
+  host_.SetTextureStageEnabled(1, false);
+  host_.SetTextureStageEnabled(2, false);
+  host_.SetShaderStageProgram(TestHost::STAGE_NONE);
+
+  Pushbuffer::Begin();
+  Pushbuffer::Push(NV097_SET_DOT_RGBMAPPING, 0);
+  Pushbuffer::Push(NV097_SET_DEPTH_TEST_ENABLE, false);
+  Pushbuffer::End();
+
+  pb_printat(0, 0, "%s", name.c_str());
+  pb_printat(1, 0, "%s", description);
+  pb_draw_text_screen();
+
+  FinishDraw(name, true);
+
+  host_.SetDepthBufferFloatMode(false);
+  host_.SetSurfaceFormat(TestHost::SCF_A8R8G8B8, TestHost::SZF_Z16, host_.GetFramebufferWidth(),
+                         host_.GetFramebufferHeight());
+  host_.SetupControl0();
+  host_.SetVertexShaderProgram(nullptr);
+  host_.SetXDKDefaultViewportAndFixedFunctionMatrices();
 }
 
 void PixelShaderTests::TestDependentColorChannel(bool use_blue_green) {
