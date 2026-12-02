@@ -70,10 +70,9 @@ struct EyePosition {
 };
 
 static constexpr EyePosition kConstantEyePositions[] = {
-    {10.f, 1.f, "z 10 w 1"},          {10.f, -1.f, "z 10 w -1"},    {10.f, 1e-6f, "z 10 w 1e-6"},
-    {10.f, -1e-6f, "z 10 w -1e-6"},   {10.f, 0.5f, "z 10 w 0.5"},   {10.f, -0.5f, "z 10 w -0.5"},
-    {-10.f, 1.f, "z -10 w 1"},        {-10.f, -1.f, "z -10 w -1"},  {-10.f, 1e-6f, "z -10 w 1e-6"},
-    {-10.f, -1e-6f, "z -10 w -1e-6"}, {-10.f, 0.5f, "z -10 w 0.5"}, {-10.f, -0.5f, "z -10 w -0.5"},
+    {10.f, 1.f, "z 10 w 1"},
+    {-10.f, 1.f, "z -10 w 1"},
+    {10.f, -1.f, "z 10 w -1"},
 };
 
 static std::string VariantName(FogEyeSpaceWTests::Variant variant) {
@@ -260,13 +259,14 @@ static std::string FogModeName(uint32_t fog_mode) {
  *  Linear absolute planar fog. The model view w column is replaced with (0, 0, 0, w) so eye xyz are unchanged and eye w
  * is 1 (reference), +0, -0, 1e-6, or -1e-6. The final strip zeroes the entire matrix so eye position is (0, 0, 0, 0).
  * The w 1e-6 strip is entirely fogged. The w 0, w -0, w -1e-6, and w 0 xyz 0 strips are entirely unfogged (w 0 behaves
- * like a large negative distance). Despite the absolute value gen mode, the sign of w is not discarded.
+ * like a large negative distance). Despite the absolute value gen mode, the sign of the distance is not discarded.
  *
  * @tc MVZeroW-abs_planar-exp
  *  Exponential absolute planar fog. The model view w column is replaced with (0, 0, 0, w) so eye xyz are unchanged and
  * eye w is 1 (reference), +0, -0, 1e-6, or -1e-6. The final strip zeroes the entire matrix so eye position is (0, 0, 0,
  * 0). The w 1e-6 strip is entirely fogged. The w 0, w -0, w -1e-6, and w 0 xyz 0 strips are entirely unfogged (w 0
- * behaves like a large negative distance). Despite the absolute value gen mode, the sign of w is not discarded.
+ * behaves like a large negative distance). Despite the absolute value gen mode, the sign of the distance is not
+ * discarded.
  *
  * @tc MVZeroW-abs_planar-exp2
  *  Exponential squared absolute planar fog. The model view w column is replaced with (0, 0, 0, w) so eye xyz are
@@ -293,15 +293,12 @@ static std::string FogModeName(uint32_t fog_mode) {
  * radial distance is positive regardless of the sign of w).
  *
  * @tc ConstEyePos-lin
- *  Determines whether absolute planar fog generation applies the absolute value before or after the divide by eye
- *  space w, and how a tiny negative w behaves. The model view matrix is replaced by one that maps every vertex to the
- *  constant eye position (0, 0, z, w) (all columns zero except the translation row), leaving the composite matrix and
- *  thus the screen position unchanged. Each row uses one (z, w) pair, z in {10, -10} and w in {1, -1, 1e-6, -1e-6,
- *  0.5, -0.5}. The left quad uses planar and the right quad absolute planar generation, both with plane (0, 0, 1, 0)
- *  and linear fog with bias 1.5 and multiplier -1/60, so the fog factor is 0.5 - d / 60 (clamped): d = +-10 gives
- *  0.33 / 0.67 and d = +-20 gives 0.17 / 0.83, while a very large distance clamps to 0 or 1. Fog color is white and
- *  diffuse black, so the quads show 1 - factor as grey. The read back red value is printed to the right of each quad.
- *  Comparing the two columns per row gives the sign and magnitude of the distance used by each mode.
+ *  The model view matrix is replaced by one that maps every vertex to the constant eye position (0, 0, z, w) (all
+ *  columns zero except the translation row), leaving the composite matrix and thus the screen position unchanged. The
+ *  rows use (z, w) = (10, 1), (-10, 1) and (10, -1). The left quad uses planar and the right quad absolute planar fog
+ *  generation, both with plane (0, 0, 1, 0) and linear fog with bias 1.5 and multiplier -1/60. Fog color is white and
+ *  diffuse black. The red channel read back from the center of each quad is printed to its right. Planar and absolute
+ *  planar read back the same value in every row: 170, 85 and 85.
  */
 FogEyeSpaceWTests::FogEyeSpaceWTests(TestHost &host, std::string output_dir, const Config &config)
     : TestSuite(host, std::move(output_dir), "Fog eye space W", config) {

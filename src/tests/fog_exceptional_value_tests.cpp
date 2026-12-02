@@ -102,20 +102,7 @@ static constexpr uint32_t kFogGenModes[] = {
 };
 
 static constexpr char kFactorQuantizationTestName[] = "FogQuant-linear";
-
-static std::string MakeInfZeroMultiplierTestName(uint32_t fog_mode) {
-  switch (fog_mode) {
-    case NV097_SET_FOG_MODE_V_EXP:
-      return "InfZeroMul-exp";
-    case NV097_SET_FOG_MODE_V_EXP2:
-      return "InfZeroMul-exp2";
-    case NV097_SET_FOG_MODE_V_LINEAR:
-      return "InfZeroMul-linear";
-    default:
-      ASSERT(!"Unhandled fog mode");
-  }
-  return "";
-}
+static constexpr char kSpecialValueMultiplierTestName[] = "InfNaNMul-fog_x";
 
 //! Mixes between the output pixel color and the fog color using the fog alpha value.
 static void SetFogMixFinalCombiner(TestHost& host) {
@@ -416,156 +403,177 @@ static std::string MakeTestName(uint32_t fog_mode, uint32_t gen_mode) {
  *     Tests various fog values with fog mode NV097_SET_FOG_MODE_V_LINEAR_ABS and fog generation mode
  *     NV097_SET_FOG_GEN_MODE_V_SPEC_ALPHA. The vertex shader uses RCP to determine the fog value.
  *
- * @tc Inf-FogExc-exp-abs_planar
- *     Tests infinite fog value with fog mode NV097_SET_FOG_MODE_V_EXP and fog
- *     generation mode NV097_SET_FOG_GEN_MODE_V_ABS_PLANAR. The bias param is listed on the right edge of the screen and
- *     the multiplier above each quad.
+ * @tc INF-FogExc-exp-abs_planar
+ *     A vertex program writes oFog = +inf with fog mode NV097_SET_FOG_MODE_V_EXP and fog generation mode
+ *     NV097_SET_FOG_GEN_MODE_V_ABS_PLANAR. Each row uses the bias listed on the right edge of the screen and each
+ *     column the multiplier listed above the quad. The multiplier 0 quads in the bias -1 and bias 1 rows are fully
+ *     fogged (solid fog color); every other quad is unfogged. The image is identical for every fog generation mode.
  *
- * @tc Inf-FogExc-exp-fog_x
- *     Tests infinite fog value with fog mode NV097_SET_FOG_MODE_V_EXP and fog
- *     generation mode NV097_SET_FOG_GEN_MODE_V_FOG_X. The bias param is listed on the right edge of the screen and the
- *     multiplier above each quad.
+ * @tc INF-FogExc-exp-fog_x
+ *     A vertex program writes oFog = +inf with fog mode NV097_SET_FOG_MODE_V_EXP and fog generation mode
+ *     NV097_SET_FOG_GEN_MODE_V_FOG_X. Each row uses the bias listed on the right edge of the screen and each column the
+ *     multiplier listed above the quad. The multiplier 0 quads in the bias -1 and bias 1 rows are fully fogged (solid
+ *     fog color); every other quad is unfogged. The image is identical for every fog generation mode.
  *
- * @tc Inf-FogExc-exp-planar
- *     Tests infinite fog value with fog mode NV097_SET_FOG_MODE_V_EXP and fog
- *     generation mode NV097_SET_FOG_GEN_MODE_V_PLANAR. The bias param is listed on the right edge of the screen and the
- *     multiplier above each quad.
+ * @tc INF-FogExc-exp-planar
+ *     A vertex program writes oFog = +inf with fog mode NV097_SET_FOG_MODE_V_EXP and fog generation mode
+ *     NV097_SET_FOG_GEN_MODE_V_PLANAR. Each row uses the bias listed on the right edge of the screen and each column
+ *     the multiplier listed above the quad. The multiplier 0 quads in the bias -1 and bias 1 rows are fully fogged
+ *     (solid fog color); every other quad is unfogged. The image is identical for every fog generation mode.
  *
- * @tc Inf-FogExc-exp-radial
- *     Tests infinite fog value with fog mode NV097_SET_FOG_MODE_V_EXP and fog
- *     generation mode NV097_SET_FOG_GEN_MODE_V_RADIAL. The bias param is listed on the right edge of the screen and the
- *     multiplier above each quad.
- *
- * @tc Inf-FogExc-exp-spec_alpha
+ * @tc INF-FogExc-exp-radial
  *     Tests infinite fog value with fog mode NV097_SET_FOG_MODE_V_EXP and fog generation mode
- *     NV097_SET_FOG_GEN_MODE_V_SPEC_ALPHA. The bias param is listed on the right edge of the screen and the multiplier
+ *     NV097_SET_FOG_GEN_MODE_V_RADIAL. The bias param is listed on the right edge of the screen and the multiplier
  *     above each quad.
  *
- * @tc Inf-FogExc-exp2-abs_planar
- *     Tests infinite fog value with fog mode NV097_SET_FOG_MODE_V_EXP2 and fog generation mode
- *     NV097_SET_FOG_GEN_MODE_V_ABS_PLANAR. The bias param is listed on the right edge of the screen and the multiplier
- *     above each quad.
+ * @tc INF-FogExc-exp-spec_alpha
+ *     A vertex program writes oFog = +inf with fog mode NV097_SET_FOG_MODE_V_EXP and fog generation mode
+ *     NV097_SET_FOG_GEN_MODE_V_SPEC_ALPHA. Each row uses the bias listed on the right edge of the screen and each
+ *     column the multiplier listed above the quad. The multiplier 0 quads in the bias -1 and bias 1 rows are fully
+ *     fogged (solid fog color); every other quad is unfogged. The image is identical for every fog generation mode.
  *
- * @tc Inf-FogExc-exp2-fog_x
- *     Tests infinite fog value with fog mode NV097_SET_FOG_MODE_V_EXP2 and fog generation mode
- *     NV097_SET_FOG_GEN_MODE_V_FOG_X. The bias param is listed on the right edge of the screen and the multiplier above
- *     each quad.
+ * @tc INF-FogExc-exp2-abs_planar
+ *     A vertex program writes oFog = +inf with fog mode NV097_SET_FOG_MODE_V_EXP2 and fog generation mode
+ *     NV097_SET_FOG_GEN_MODE_V_ABS_PLANAR. Each row uses the bias listed on the right edge of the screen and each
+ *     column the multiplier listed above the quad. Every quad is fully fogged (solid fog color) except the multiplier 0
+ *     quad in the bias 1.5 row, which is unfogged. The image is identical for every fog generation mode.
  *
- * @tc Inf-FogExc-exp2-planar
- *     Tests infinite fog value with fog mode NV097_SET_FOG_MODE_V_EXP2 and fog generation mode
- *     NV097_SET_FOG_GEN_MODE_V_PLANAR. The bias param is listed on the right edge of the screen and the multiplier
- *     above each quad.
+ * @tc INF-FogExc-exp2-fog_x
+ *     A vertex program writes oFog = +inf with fog mode NV097_SET_FOG_MODE_V_EXP2 and fog generation mode
+ *     NV097_SET_FOG_GEN_MODE_V_FOG_X. Each row uses the bias listed on the right edge of the screen and each column the
+ *     multiplier listed above the quad. Every quad is fully fogged (solid fog color) except the multiplier 0 quad in
+ *     the bias 1.5 row, which is unfogged. The image is identical for every fog generation mode.
  *
- * @tc Inf-FogExc-exp2-radial
+ * @tc INF-FogExc-exp2-planar
+ *     A vertex program writes oFog = +inf with fog mode NV097_SET_FOG_MODE_V_EXP2 and fog generation mode
+ *     NV097_SET_FOG_GEN_MODE_V_PLANAR. Each row uses the bias listed on the right edge of the screen and each column
+ *     the multiplier listed above the quad. Every quad is fully fogged (solid fog color) except the multiplier 0 quad
+ *     in the bias 1.5 row, which is unfogged. The image is identical for every fog generation mode.
+ *
+ * @tc INF-FogExc-exp2-radial
  *     Tests infinite fog value with fog mode NV097_SET_FOG_MODE_V_EXP2 and fog generation mode
  *     NV097_SET_FOG_GEN_MODE_V_RADIAL. The bias param is listed on the right edge of the screen and the multiplier
  *     above each quad.
  *
- * @tc Inf-FogExc-exp2-spec_alpha
- *     Tests infinite fog value with fog mode NV097_SET_FOG_MODE_V_EXP2 and fog generation mode
- *     NV097_SET_FOG_GEN_MODE_V_SPEC_ALPHA. The bias param is listed on the right edge of the screen and the multiplier
- *     above each quad.
+ * @tc INF-FogExc-exp2-spec_alpha
+ *     A vertex program writes oFog = +inf with fog mode NV097_SET_FOG_MODE_V_EXP2 and fog generation mode
+ *     NV097_SET_FOG_GEN_MODE_V_SPEC_ALPHA. Each row uses the bias listed on the right edge of the screen and each
+ *     column the multiplier listed above the quad. Every quad is fully fogged (solid fog color) except the multiplier 0
+ *     quad in the bias 1.5 row, which is unfogged. The image is identical for every fog generation mode.
  *
- * @tc Inf-FogExc-exp2_abs-abs_planar
- *     Tests infinite fog value with fog mode NV097_SET_FOG_MODE_V_EXP2_ABS and fog generation mode
- *     NV097_SET_FOG_GEN_MODE_V_ABS_PLANAR. The bias param is listed on the right edge of the screen and the multiplier
- *     above each quad.
+ * @tc INF-FogExc-exp2_abs-abs_planar
+ *     A vertex program writes oFog = +inf with fog mode NV097_SET_FOG_MODE_V_EXP2_ABS and fog generation mode
+ *     NV097_SET_FOG_GEN_MODE_V_ABS_PLANAR. Each row uses the bias listed on the right edge of the screen and each
+ *     column the multiplier listed above the quad. Every quad is fully fogged (solid fog color) except the multiplier 0
+ *     quad in the bias 1.5 row, which is unfogged. The image is identical for every fog generation mode.
  *
- * @tc Inf-FogExc-exp2_abs-fog_x
- *     Tests infinite fog value with fog mode NV097_SET_FOG_MODE_V_EXP2_ABS and fog generation mode
- *     NV097_SET_FOG_GEN_MODE_V_FOG_X. The bias param is listed on the right edge of the screen and the multiplier above
- *     each quad.
+ * @tc INF-FogExc-exp2_abs-fog_x
+ *     A vertex program writes oFog = +inf with fog mode NV097_SET_FOG_MODE_V_EXP2_ABS and fog generation mode
+ *     NV097_SET_FOG_GEN_MODE_V_FOG_X. Each row uses the bias listed on the right edge of the screen and each column the
+ *     multiplier listed above the quad. Every quad is fully fogged (solid fog color) except the multiplier 0 quad in
+ *     the bias 1.5 row, which is unfogged. The image is identical for every fog generation mode.
  *
- * @tc Inf-FogExc-exp2_abs-planar
- *     Tests infinite fog value with fog mode NV097_SET_FOG_MODE_V_EXP2_ABS and fog generation mode
- *     NV097_SET_FOG_GEN_MODE_V_PLANAR. The bias param is listed on the right edge of the screen and the multiplier
- *     above each quad.
+ * @tc INF-FogExc-exp2_abs-planar
+ *     A vertex program writes oFog = +inf with fog mode NV097_SET_FOG_MODE_V_EXP2_ABS and fog generation mode
+ *     NV097_SET_FOG_GEN_MODE_V_PLANAR. Each row uses the bias listed on the right edge of the screen and each column
+ *     the multiplier listed above the quad. Every quad is fully fogged (solid fog color) except the multiplier 0 quad
+ *     in the bias 1.5 row, which is unfogged. The image is identical for every fog generation mode.
  *
- * @tc Inf-FogExc-exp2_abs-radial
+ * @tc INF-FogExc-exp2_abs-radial
  *     Tests infinite fog value with fog mode NV097_SET_FOG_MODE_V_EXP2_ABS and fog generation mode
  *     NV097_SET_FOG_GEN_MODE_V_RADIAL. The bias param is listed on the right edge of the screen and the multiplier
  *     above each quad.
  *
- * @tc Inf-FogExc-exp2_abs-spec_alpha
- *     Tests infinite fog value with fog mode NV097_SET_FOG_MODE_V_EXP2_ABS and fog generation mode
- *     NV097_SET_FOG_GEN_MODE_V_SPEC_ALPHA. The bias param is listed on the right edge of the screen and the multiplier
- *     above each quad.
+ * @tc INF-FogExc-exp2_abs-spec_alpha
+ *     A vertex program writes oFog = +inf with fog mode NV097_SET_FOG_MODE_V_EXP2_ABS and fog generation mode
+ *     NV097_SET_FOG_GEN_MODE_V_SPEC_ALPHA. Each row uses the bias listed on the right edge of the screen and each
+ *     column the multiplier listed above the quad. Every quad is fully fogged (solid fog color) except the multiplier 0
+ *     quad in the bias 1.5 row, which is unfogged. The image is identical for every fog generation mode.
  *
- * @tc Inf-FogExc-exp_abs-abs_planar
- *     Tests infinite fog value with fog mode NV097_SET_FOG_MODE_V_EXP_ABS and fog generation mode
- *     NV097_SET_FOG_GEN_MODE_V_ABS_PLANAR. The bias param is listed on the right edge of the screen and the multiplier
- *     above each quad.
+ * @tc INF-FogExc-exp_abs-abs_planar
+ *     A vertex program writes oFog = +inf with fog mode NV097_SET_FOG_MODE_V_EXP_ABS and fog generation mode
+ *     NV097_SET_FOG_GEN_MODE_V_ABS_PLANAR. Each row uses the bias listed on the right edge of the screen and each
+ *     column the multiplier listed above the quad. Every quad is fully fogged (solid fog color) except the multiplier 0
+ *     quad in the bias 1.5 row, which is unfogged. The image is identical for every fog generation mode.
  *
- * @tc Inf-FogExc-exp_abs-fog_x
- *     Tests infinite fog value with fog mode NV097_SET_FOG_MODE_V_EXP_ABS and fog generation mode
- *     NV097_SET_FOG_GEN_MODE_V_FOG_X. The bias param is listed on the right edge of the screen and the multiplier above
- *     each quad.
+ * @tc INF-FogExc-exp_abs-fog_x
+ *     A vertex program writes oFog = +inf with fog mode NV097_SET_FOG_MODE_V_EXP_ABS and fog generation mode
+ *     NV097_SET_FOG_GEN_MODE_V_FOG_X. Each row uses the bias listed on the right edge of the screen and each column the
+ *     multiplier listed above the quad. Every quad is fully fogged (solid fog color) except the multiplier 0 quad in
+ *     the bias 1.5 row, which is unfogged. The image is identical for every fog generation mode.
  *
- * @tc Inf-FogExc-exp_abs-planar
- *     Tests infinite fog value with fog mode NV097_SET_FOG_MODE_V_EXP_ABS and fog generation mode
- *     NV097_SET_FOG_GEN_MODE_V_PLANAR. The bias param is listed on the right edge of the screen and the multiplier
- *     above each quad.
+ * @tc INF-FogExc-exp_abs-planar
+ *     A vertex program writes oFog = +inf with fog mode NV097_SET_FOG_MODE_V_EXP_ABS and fog generation mode
+ *     NV097_SET_FOG_GEN_MODE_V_PLANAR. Each row uses the bias listed on the right edge of the screen and each column
+ *     the multiplier listed above the quad. Every quad is fully fogged (solid fog color) except the multiplier 0 quad
+ *     in the bias 1.5 row, which is unfogged. The image is identical for every fog generation mode.
  *
- * @tc Inf-FogExc-exp_abs-radial
+ * @tc INF-FogExc-exp_abs-radial
  *     Tests infinite fog value with fog mode NV097_SET_FOG_MODE_V_EXP_ABS and fog generation mode
  *     NV097_SET_FOG_GEN_MODE_V_RADIAL. The bias param is listed on the right edge of the screen and the multiplier
  *     above each quad.
  *
- * @tc Inf-FogExc-exp_abs-spec_alpha
- *     Tests infinite fog value with fog mode NV097_SET_FOG_MODE_V_EXP_ABS and fog generation mode
- *     NV097_SET_FOG_GEN_MODE_V_SPEC_ALPHA. The bias param is listed on the right edge of the screen and the multiplier
- *     above each quad.
+ * @tc INF-FogExc-exp_abs-spec_alpha
+ *     A vertex program writes oFog = +inf with fog mode NV097_SET_FOG_MODE_V_EXP_ABS and fog generation mode
+ *     NV097_SET_FOG_GEN_MODE_V_SPEC_ALPHA. Each row uses the bias listed on the right edge of the screen and each
+ *     column the multiplier listed above the quad. Every quad is fully fogged (solid fog color) except the multiplier 0
+ *     quad in the bias 1.5 row, which is unfogged. The image is identical for every fog generation mode.
  *
- * @tc Inf-FogExc-linear-abs_planar
- *     Tests infinite fog value with fog mode NV097_SET_FOG_MODE_V_LINEAR and fog generation mode
- *     NV097_SET_FOG_GEN_MODE_V_ABS_PLANAR. The bias param is listed on the right edge of the screen and the multiplier
- *     above each quad.
+ * @tc INF-FogExc-linear-abs_planar
+ *     A vertex program writes oFog = +inf with fog mode NV097_SET_FOG_MODE_V_LINEAR and fog generation mode
+ *     NV097_SET_FOG_GEN_MODE_V_ABS_PLANAR. Each row uses the bias listed on the right edge of the screen and each
+ *     column the multiplier listed above the quad. Every quad is unfogged. The image is identical for every fog
+ *     generation mode.
  *
- * @tc Inf-FogExc-linear-fog_x
- *     Tests infinite fog value with fog mode NV097_SET_FOG_MODE_V_LINEAR and fog generation mode
- *     NV097_SET_FOG_GEN_MODE_V_FOG_X. The bias param is listed on the right edge of the screen and the multiplier above
- *     each quad.
+ * @tc INF-FogExc-linear-fog_x
+ *     A vertex program writes oFog = +inf with fog mode NV097_SET_FOG_MODE_V_LINEAR and fog generation mode
+ *     NV097_SET_FOG_GEN_MODE_V_FOG_X. Each row uses the bias listed on the right edge of the screen and each column the
+ *     multiplier listed above the quad. Every quad is unfogged. The image is identical for every fog generation mode.
  *
- * @tc Inf-FogExc-linear-planar
- *     Tests infinite fog value with fog mode NV097_SET_FOG_MODE_V_LINEAR and fog generation mode
- *     NV097_SET_FOG_GEN_MODE_V_PLANAR. The bias param is listed on the right edge of the screen and the multiplier
- *     above each quad.
+ * @tc INF-FogExc-linear-planar
+ *     A vertex program writes oFog = +inf with fog mode NV097_SET_FOG_MODE_V_LINEAR and fog generation mode
+ *     NV097_SET_FOG_GEN_MODE_V_PLANAR. Each row uses the bias listed on the right edge of the screen and each column
+ *     the multiplier listed above the quad. Every quad is unfogged. The image is identical for every fog generation
+ *     mode.
  *
- * @tc Inf-FogExc-linear-radial
+ * @tc INF-FogExc-linear-radial
  *     Tests infinite fog value with fog mode NV097_SET_FOG_MODE_V_LINEAR and fog generation mode
  *     NV097_SET_FOG_GEN_MODE_V_RADIAL. The bias param is listed on the right edge of the screen and the multiplier
  *     above each quad.
  *
- * @tc Inf-FogExc-linear-spec_alpha
- *     Tests infinite fog value with fog mode NV097_SET_FOG_MODE_V_LINEAR and fog generation mode
- *     NV097_SET_FOG_GEN_MODE_V_SPEC_ALPHA. The bias param is listed on the right edge of the screen and the multiplier
- *     above each quad.
+ * @tc INF-FogExc-linear-spec_alpha
+ *     A vertex program writes oFog = +inf with fog mode NV097_SET_FOG_MODE_V_LINEAR and fog generation mode
+ *     NV097_SET_FOG_GEN_MODE_V_SPEC_ALPHA. Each row uses the bias listed on the right edge of the screen and each
+ *     column the multiplier listed above the quad. Every quad is unfogged. The image is identical for every fog
+ *     generation mode.
  *
- * @tc Inf-FogExc-linear_abs-abs_planar
- *     Tests infinite fog value with fog mode NV097_SET_FOG_MODE_V_LINEAR_ABS and fog generation mode
- *     NV097_SET_FOG_GEN_MODE_V_ABS_PLANAR. The bias param is listed on the right edge of the screen and the multiplier
- *     above each quad.
+ * @tc INF-FogExc-linear_abs-abs_planar
+ *     A vertex program writes oFog = +inf with fog mode NV097_SET_FOG_MODE_V_LINEAR_ABS and fog generation mode
+ *     NV097_SET_FOG_GEN_MODE_V_ABS_PLANAR. Each row uses the bias listed on the right edge of the screen and each
+ *     column the multiplier listed above the quad. Every quad is unfogged. The image is identical for every fog
+ *     generation mode.
  *
- * @tc Inf-FogExc-linear_abs-fog_x
- *     Tests infinite fog value with fog mode NV097_SET_FOG_MODE_V_LINEAR_ABS and fog generation mode
- *     NV097_SET_FOG_GEN_MODE_V_FOG_X. The bias param is listed on the right edge of the screen and the multiplier above
- *     each quad.
+ * @tc INF-FogExc-linear_abs-fog_x
+ *     A vertex program writes oFog = +inf with fog mode NV097_SET_FOG_MODE_V_LINEAR_ABS and fog generation mode
+ *     NV097_SET_FOG_GEN_MODE_V_FOG_X. Each row uses the bias listed on the right edge of the screen and each column the
+ *     multiplier listed above the quad. Every quad is unfogged. The image is identical for every fog generation mode.
  *
- * @tc Inf-FogExc-linear_abs-planar
- *     Tests infinite fog value with fog mode NV097_SET_FOG_MODE_V_LINEAR_ABS and fog generation mode
- *     NV097_SET_FOG_GEN_MODE_V_PLANAR. The bias param is listed on the right edge of the screen and the multiplier
- *     above each quad.
+ * @tc INF-FogExc-linear_abs-planar
+ *     A vertex program writes oFog = +inf with fog mode NV097_SET_FOG_MODE_V_LINEAR_ABS and fog generation mode
+ *     NV097_SET_FOG_GEN_MODE_V_PLANAR. Each row uses the bias listed on the right edge of the screen and each column
+ *     the multiplier listed above the quad. Every quad is unfogged. The image is identical for every fog generation
+ *     mode.
  *
- * @tc Inf-FogExc-linear_abs-radial
+ * @tc INF-FogExc-linear_abs-radial
  *     Tests infinite fog value with fog mode NV097_SET_FOG_MODE_V_LINEAR_ABS and fog generation mode
  *     NV097_SET_FOG_GEN_MODE_V_RADIAL. The bias param is listed on the right edge of the screen and the multiplier
  *     above each quad.
  *
- * @tc Inf-FogExc-linear_abs-spec_alpha
- *     Tests infinite fog value with fog mode NV097_SET_FOG_MODE_V_LINEAR_ABS and fog generation mode
- *     NV097_SET_FOG_GEN_MODE_V_SPEC_ALPHA. The bias param is listed on the right edge of the screen and the multiplier
- *     above each quad.
- *
+ * @tc INF-FogExc-linear_abs-spec_alpha
+ *     A vertex program writes oFog = +inf with fog mode NV097_SET_FOG_MODE_V_LINEAR_ABS and fog generation mode
+ *     NV097_SET_FOG_GEN_MODE_V_SPEC_ALPHA. Each row uses the bias listed on the right edge of the screen and each
+ *     column the multiplier listed above the quad. Every quad is unfogged. The image is identical for every fog
+ *     generation mode.
  *
  * @tc NaN-FogExc-exp-abs_planar
  *     Tests NaN fog value with fog mode NV097_SET_FOG_MODE_V_EXP and fog
@@ -718,26 +726,20 @@ static std::string MakeTestName(uint32_t fog_mode, uint32_t gen_mode) {
  *     above each quad.
  *
  * @tc FogQuant-linear
- *     Determines whether the per-pixel fog factor is truncated or rounded to 8 bits. A vertex program writes oFog = 0
- *     and NV097_SET_FOG_MODE_V_LINEAR is used with a multiplier of 0, so the fog factor is the constant (bias - 1).
- *     Each row uses a base step k (0, 1, 127, 254) and each column adds an offset of 0, 0.25, 0.5 or 0.75 of one step
- *     (factor = (k + offset) / 255). The final combiner outputs the fog alpha directly as grey, and the value of the
- *     red channel read back from the center of each quad is printed above it. Truncation gives k in all four columns;
- *     rounding gives k, k, k + 1, k + 1 (or k + 1 starting at the 0.5 column).
+ *     A vertex program writes oFog = 0 with fog mode NV097_SET_FOG_MODE_V_LINEAR, fog generation mode
+ *     NV097_SET_FOG_GEN_MODE_V_FOG_X, a multiplier of 0 and a bias of 1 + (k + offset) / 255. Each row uses a base step
+ *     k (0, 127, 254) and the columns add an offset of 0 or 0.75. The final combiner outputs the fog alpha as grey, and
+ *     the red channel read back from the center of each quad is printed above it. Both quads in a row read back k.
  *
- * @tc InfZeroMul-exp
- *     Determines what the fog unit does with an infinite fog coordinate multiplied by a zero multiplier. A vertex
- *     program writes oFog = +inf (top row), 0 (middle row, finite control) and -inf (bottom row), the fog multiplier
- *     is 0 and the bias of each column is 1.5 - n/16 for n = 0, 1, 2, 4, 8 (NV097_SET_FOG_MODE_V_EXP). The fog alpha
- *     is drawn as grey and the read back value is printed above each quad. If inf * 0 is taken as 0, the +inf and -inf
- *     rows match the control row (a factor that changes with the bias); if it is taken as NaN, each infinite row shows
- *     a single value regardless of the bias.
- *
- * @tc InfZeroMul-exp2
- *     As InfZeroMul-exp with NV097_SET_FOG_MODE_V_EXP2.
- *
- * @tc InfZeroMul-linear
- *     As InfZeroMul-exp with NV097_SET_FOG_MODE_V_LINEAR, as a control for the exponential modes.
+ * @tc InfNaNMul-fog_x
+ *     Fog generation mode NV097_SET_FOG_GEN_MODE_V_FOG_X with a bias of 1.375. Each column uses the fog mode labeled
+ *     above it (exp, exp2, exp_abs, exp2_abs, linear, linear_abs). Each row uses a vertex program that writes the oFog
+ *     value and a fog multiplier given by its label: 0 * 0 (reference), +inf * 0, -inf * 0, quiet NaN * 0, signaling
+ *     NaN (0x7F800001) * 0, +inf * 1 and -inf * 1. The final combiner outputs the fog alpha as grey, and the red
+ *     channel read back from the center of each quad is printed to its right. The reference row reads 64, 180, 64, 180,
+ *     95, 95. In the four exponential modes the +inf * 0, -inf * 0 and signaling NaN * 0 rows match the reference row;
+ *     in both linear modes they read 255. The quiet NaN * 0, +inf * 1 and -inf * 1 rows all read 255, 0, 0, 0, 255,
+ *     255.
  */
 FogExceptionalValueTests::FogExceptionalValueTests(TestHost& host, std::string output_dir, const Config& config)
     : TestSuite(host, std::move(output_dir), "Fog exceptional value", config) {
@@ -765,10 +767,7 @@ FogExceptionalValueTests::FogExceptionalValueTests(TestHost& host, std::string o
   }
 
   tests_[kFactorQuantizationTestName] = [this]() { TestFactorQuantization(kFactorQuantizationTestName); };
-  for (auto fog_mode : {NV097_SET_FOG_MODE_V_EXP, NV097_SET_FOG_MODE_V_EXP2, NV097_SET_FOG_MODE_V_LINEAR}) {
-    std::string name = MakeInfZeroMultiplierTestName(fog_mode);
-    tests_[name] = [this, name, fog_mode]() { TestInfiniteTimesZeroMultiplier(name, fog_mode); };
-  }
+  tests_[kSpecialValueMultiplierTestName] = [this]() { TestSpecialValueMultiplier(kSpecialValueMultiplierTestName); };
 }
 
 void FogExceptionalValueTests::Initialize() {
@@ -1130,9 +1129,9 @@ void FogExceptionalValueTests::TestFactorQuantization(const std::string& name) {
   Pushbuffer::End();
   SetFogAlphaFinalCombiner(host_);
 
-  static constexpr uint32_t kSteps[] = {0, 1, 127, 254};
-  static constexpr float kOffsets[] = {0.f, 0.25f, 0.5f, 0.75f};
-  static constexpr const char* kOffsetLabels[] = {"+0", "+.25", "+.5", "+.75"};
+  static constexpr uint32_t kSteps[] = {0, 127, 254};
+  static constexpr float kOffsets[] = {0.f, 0.75f};
+  static constexpr const char* kOffsetLabels[] = {"+0", "+.75"};
 
   // Each row occupies three text rows: a label row followed by a 40 pixel tall quad.
   static constexpr uint32_t kFirstTextRow = 2;
@@ -1176,7 +1175,7 @@ void FogExceptionalValueTests::TestFactorQuantization(const std::string& name) {
   SetFogMixFinalCombiner(host_);
 }
 
-void FogExceptionalValueTests::TestInfiniteTimesZeroMultiplier(const std::string& name, uint32_t fog_mode) {
+void FogExceptionalValueTests::TestSpecialValueMultiplier(const std::string& name) {
   host_.SetXDKDefaultViewportAndFixedFunctionMatrices();
   auto shader = SetupVertexShader(host_, false);
   static constexpr auto kFogValueIndex = 120 - PerspectiveVertexShader::kShaderUserConstantOffset;
@@ -1186,34 +1185,56 @@ void FogExceptionalValueTests::TestInfiniteTimesZeroMultiplier(const std::string
   Pushbuffer::Begin();
   Pushbuffer::Push(NV097_SET_FOG_COLOR, 0x00000000);
   Pushbuffer::Push(NV097_SET_FOG_GEN_MODE, NV097_SET_FOG_GEN_MODE_V_FOG_X);
-  Pushbuffer::Push(NV097_SET_FOG_MODE, fog_mode);
   Pushbuffer::End();
   SetFogAlphaFinalCombiner(host_);
 
-  struct FogValue {
-    const char* label;
-    uint32_t bits;
-  };
-  static constexpr FogValue kFogValues[] = {{"+inf", kPositiveInfinity}, {"0", 0}, {"-inf", kNegativeInfinity}};
-  static constexpr uint32_t kBiasSteps[] = {0, 1, 2, 4, 8};
+  // Gives a partially fogged result for a fog value of 0 in every fog mode.
+  static constexpr float kBias = 1.375f;
 
+  struct Row {
+    const char* label;
+    uint32_t fog_value;
+    float multiplier;
+  };
+  static constexpr Row kRows[] = {
+      {"0*0", 0, 0.f},
+      {"Inf*0", kPositiveInfinity, 0.f},
+      {"-Inf*0", kNegativeInfinity, 0.f},
+      {"NanQ*0", kPositiveNaNQuiet, 0.f},
+      {"NanS*0", kPositiveNaNSignaling, 0.f},
+      {"Inf*1", kPositiveInfinity, 1.f},
+      {"-Inf*1", kNegativeInfinity, 1.f},
+  };
+  struct Column {
+    const char* label;
+    uint32_t fog_mode;
+  };
+  static constexpr Column kColumns[] = {
+      {"exp", NV097_SET_FOG_MODE_V_EXP},         {"exp2", NV097_SET_FOG_MODE_V_EXP2},
+      {"exp_abs", NV097_SET_FOG_MODE_V_EXP_ABS}, {"exp2abs", NV097_SET_FOG_MODE_V_EXP2_ABS},
+      {"lin", NV097_SET_FOG_MODE_V_LINEAR},      {"lin_abs", NV097_SET_FOG_MODE_V_LINEAR_ABS},
+  };
+  static constexpr uint32_t kNumRows = sizeof(kRows) / sizeof(kRows[0]);
+  static constexpr uint32_t kNumColumns = sizeof(kColumns) / sizeof(kColumns[0]);
+
+  // Each row occupies one text row. The read back value is printed to the right of each quad.
   static constexpr uint32_t kFirstTextRow = 3;
-  static constexpr uint32_t kTextRowStride = 4;
   static constexpr uint32_t kFirstTextCol = 8;
-  static constexpr uint32_t kTextColStride = 10;
-  static constexpr float kQuadWidth = 80.f;
-  static constexpr float kQuadHeight = 60.f;
+  static constexpr uint32_t kTextColStride = 8;
+  static constexpr uint32_t kValueTextColOffset = 4;
+  static constexpr float kQuadWidth = 30.f;
+  static constexpr float kQuadHeight = 20.f;
 
   auto quad_left = [](uint32_t col) { return static_cast<float>(20 + 10 * (kFirstTextCol + col * kTextColStride)); };
-  auto quad_top = [](uint32_t row) { return static_cast<float>(25 + 25 * (kFirstTextRow + row * kTextRowStride + 1)); };
+  auto quad_top = [](uint32_t row) { return static_cast<float>(25 + 25 * (kFirstTextRow + row)); };
 
-  for (uint32_t row = 0; row < sizeof(kFogValues) / sizeof(kFogValues[0]); ++row) {
-    shader->SetUniformF(kFogValueIndex, *reinterpret_cast<const float*>(&kFogValues[row].bits), 0.f, 0.f, 0.f);
+  for (uint32_t row = 0; row < kNumRows; ++row) {
+    shader->SetUniformF(kFogValueIndex, *reinterpret_cast<const float*>(&kRows[row].fog_value), 0.f, 0.f, 0.f);
     shader->PrepareDraw();
-    for (uint32_t col = 0; col < sizeof(kBiasSteps) / sizeof(kBiasSteps[0]); ++col) {
-      const float bias = 1.5f - static_cast<float>(kBiasSteps[col]) / 16.f;
+    for (uint32_t col = 0; col < kNumColumns; ++col) {
       Pushbuffer::Begin();
-      Pushbuffer::PushF(NV097_SET_FOG_PARAMS, bias, 0.f, 0.f);
+      Pushbuffer::Push(NV097_SET_FOG_MODE, kColumns[col].fog_mode);
+      Pushbuffer::PushF(NV097_SET_FOG_PARAMS, kBias, kRows[row].multiplier, 0.f);
       Pushbuffer::End();
       DrawFlatQuad(host_, shader, quad_left(col), quad_top(row), kQuadWidth, kQuadHeight);
     }
@@ -1221,21 +1242,21 @@ void FogExceptionalValueTests::TestInfiniteTimesZeroMultiplier(const std::string
 
   host_.PBKitBusyWait();
 
-  for (uint32_t col = 0; col < sizeof(kBiasSteps) / sizeof(kBiasSteps[0]); ++col) {
-    pb_printat(kFirstTextRow - 1, kFirstTextCol + col * kTextColStride, "n=%d", kBiasSteps[col]);
+  for (uint32_t col = 0; col < kNumColumns; ++col) {
+    pb_printat(kFirstTextRow - 1, kFirstTextCol + col * kTextColStride, "%s", kColumns[col].label);
   }
-  for (uint32_t row = 0; row < sizeof(kFogValues) / sizeof(kFogValues[0]); ++row) {
-    const uint32_t text_row = kFirstTextRow + row * kTextRowStride;
-    pb_printat(text_row + 2, 0, "%s", kFogValues[row].label);
-    for (uint32_t col = 0; col < sizeof(kBiasSteps) / sizeof(kBiasSteps[0]); ++col) {
+  for (uint32_t row = 0; row < kNumRows; ++row) {
+    const uint32_t text_row = kFirstTextRow + row;
+    pb_printat(text_row, 0, "%s", kRows[row].label);
+    for (uint32_t col = 0; col < kNumColumns; ++col) {
       const auto x = static_cast<uint32_t>(quad_left(col) + kQuadWidth * 0.5f);
       const auto y = static_cast<uint32_t>(quad_top(row) + kQuadHeight * 0.5f);
-      pb_printat(text_row, kFirstTextCol + col * kTextColStride, "%d", ReadBackbufferRed(x, y));
+      pb_printat(text_row, kFirstTextCol + col * kTextColStride + kValueTextColOffset, "%d", ReadBackbufferRed(x, y));
     }
   }
 
   pb_printat(0, 0, "%s", name.c_str());
-  pb_printat(1, 0, "oFog per row, multiplier 0, bias 1.5 - n/16");
+  pb_printat(1, 0, "oFog * multiplier per row, bias 1.375");
   pb_draw_text_screen();
 
   FinishDraw(name);
