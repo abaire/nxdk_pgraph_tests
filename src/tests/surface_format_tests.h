@@ -39,6 +39,11 @@ class SurfaceFormatTests : public TestSuite {
   //! from the output image.
   void CopyRaw16BitSurfaceToFramebuffer(TestHost::SurfaceColorFormat color_format, uint32_t left, uint32_t top,
                                         uint32_t right, uint32_t bottom) const;
+  //! Reads the same region of the 16-bit render target and writes it to the framebuffer starting at row
+  //! `framebuffer_top`, setting each output channel to 0xFF where the lowest bit of the matching stored field is set
+  //! and to 0 otherwise.
+  void CopyLowBits16BitSurfaceToFramebuffer(TestHost::SurfaceColorFormat color_format, uint32_t left, uint32_t top,
+                                            uint32_t right, uint32_t bottom, uint32_t framebuffer_top) const;
 
   void RenderToTextureStart(TestHost::SurfaceColorFormat color_format) const;
   void RenderToTextureEnd() const;
