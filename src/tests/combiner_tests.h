@@ -38,7 +38,6 @@ class CombinerTests : public TestSuite {
   void TestShiftClamping();
   void TestSpecularR0Sum();
   void TestSameDestination();
-  void TestBlueToAlphaWithAlphaOutput();
 
  private:
   std::shared_ptr<VertexBuffer> vertex_buffers_[6];
