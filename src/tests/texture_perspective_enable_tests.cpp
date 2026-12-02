@@ -23,8 +23,17 @@ static constexpr uint32_t kTieTexelOrigin = 16;
 // Width and height of each tie quad, in both pixels and texels.
 static constexpr uint32_t kTieQuadSize = 32;
 
-static std::string MakeTieTestName(bool texture_perspective_enable) {
-  return std::string("TexelTies_") + (texture_perspective_enable ? "PerspOn" : "PerspOff");
+// W values for the tie quads. 3 is not a power of two, so 1/w is not exactly representable.
+static constexpr float kTieWValues[] = {1.f, 3.f};
+
+static std::string MakeTieTestName(bool texture_perspective_enable, float w) {
+  std::string ret = std::string("TexelTies_") + (texture_perspective_enable ? "PerspOn" : "PerspOff");
+  if (w != 1.f) {
+    char buf[16];
+    snprintf(buf, sizeof(buf), "_W%d", static_cast<int>(w));
+    ret += buf;
+  }
+  return ret;
 }
 
 //! Fills a swizzled A8R8G8B8 texture in which each texel encodes its own position: red = 4 * s + 2,
@@ -68,23 +77,30 @@ static std::string MakeTestName(bool texture_enabled) {
  *   The left quads have bit 20 unset. The right have it set.
  *
  * @tc TexelTies_PerspOff
- *   Asks which texel is sampled when an interpolated texture coordinate falls exactly on a texel boundary at a pixel
- *   centre, and what decides it. NV097_SET_CONTROL0 bit 20 is cleared. A passthrough program draws 32x32 pixel quads
- *   whose vertices are at pixel centres (integer + 0.5), point sampling a 64x64 swizzled texture mapped 1:1 (texels 16
- *   to 48 in s and t, w = 1), so every pixel centre sits exactly on a texel boundary in both s and t. Each texel
- * encodes its position: red = 4 * s + 2, green = 4 * t + 2, blue a 1 texel checkerboard. Reading red and green of each
- * pixel gives the texel chosen; a pixel k pixels right of the quad's left vertex shows either texel 16 + k (the larger)
- * or 16 + k - 1 (the smaller). Top row: each quad as two triangles (v0, v1, v2) and (v0, v2, v3), starting at the upper
- * left (UL), upper right (UR), lower right (LR) or lower left (LL) vertex, in clockwise ("cw") or counterclockwise
- * ("cc") screen order. The diagonal is v0-v2, so UL/LR quads split along one diagonal and UR/LL quads along the other.
- * A choice that changes at the diagonal, or with the rotation or winding, means the tie is decided per triangle or per
- * vertex order. Bottom row: texture coordinates mirrored: s decreasing to the right ("s-"), t decreasing downwards
- * ("t-"), or both
- *   ("st-"), each split along both diagonals ("/" = split along UR-LL, backslash = split along UL-LR). This tells
- * whether the larger texel or the texel in the direction of the gradient wins.
+ *   NV097_SET_CONTROL0 bit 20 (texture perspective) is cleared. A passthrough program draws 32x32 pixel quads with
+ *   w = 1 whose vertices are at pixel centres (integer + 0.5), point sampling a 64x64 swizzled A8R8G8B8 texture
+ *   mapped 1:1 (texels 16 to 48 in s and t), so every pixel centre falls exactly on a texel boundary in s and t. Each
+ *   texel encodes its position: red = 4 * s + 2, green = 4 * t + 2, blue a 1 texel checkerboard.
+ *   Top row: each quad is drawn as triangles (v0, v1, v2) and (v0, v2, v3), starting at the upper left (UL), upper
+ *   right (UR), lower right (LR) or lower left (LL) vertex, in clockwise ("cw") or counterclockwise ("cc") order, so
+ *   UL/LR quads split along one diagonal and UR/LL quads along the other. Bottom row: s decreasing to the right
+ *   ("s-"), t decreasing downwards ("t-"), or both ("st-"), each split along the UR-LL ("/") and UL-LR ("\") diagonal.
+ *   On hardware every pixel of every quad samples the higher-indexed of the two texels meeting at its centre, in both
+ *   s and t, regardless of diagonal, starting vertex, winding or coordinate direction. Each quad covers exactly 32x32
+ *   pixels: the row and column through the top and left vertices are drawn, those through the bottom and right
+ *   vertices are not.
  *
  * @tc TexelTies_PerspOn
  *   As TexelTies_PerspOff with NV097_SET_CONTROL0 bit 20 (texture perspective) set.
+ *   On hardware the result is identical to TexelTies_PerspOff.
+ *
+ * @tc TexelTies_PerspOff_W3
+ *   As TexelTies_PerspOff with w = 3 at every vertex.
+ *   On hardware the result is identical to TexelTies_PerspOff.
+ *
+ * @tc TexelTies_PerspOn_W3
+ *   As TexelTies_PerspOff with NV097_SET_CONTROL0 bit 20 (texture perspective) set and w = 3 at every vertex.
+ *   On hardware the result is identical to TexelTies_PerspOff.
  */
 TexturePerspectiveEnableTests::TexturePerspectiveEnableTests(TestHost& host, std::string output_dir,
                                                              const Config& config)
@@ -94,9 +110,11 @@ TexturePerspectiveEnableTests::TexturePerspectiveEnableTests(TestHost& host, std
     tests_[name] = [this, name, texture_enabled]() { Test(name, texture_enabled); };
   }
 
-  for (auto texture_perspective_enable : {false, true}) {
-    auto name = MakeTieTestName(texture_perspective_enable);
-    tests_[name] = [this, name, texture_perspective_enable]() { TestTies(name, texture_perspective_enable); };
+  for (auto w : kTieWValues) {
+    for (auto texture_perspective_enable : {false, true}) {
+      auto name = MakeTieTestName(texture_perspective_enable, w);
+      tests_[name] = [this, name, texture_perspective_enable, w]() { TestTies(name, texture_perspective_enable, w); };
+    }
   }
 }
 
@@ -219,7 +237,7 @@ void TexturePerspectiveEnableTests::Test(const std::string& name, bool texture_e
   FinishDraw(name);
 }
 
-void TexturePerspectiveEnableTests::TestTies(const std::string& name, bool texture_perspective_enable) {
+void TexturePerspectiveEnableTests::TestTies(const std::string& name, bool texture_perspective_enable, float w) {
   host_.PrepareDraw(0xFE202020);
 
   {
@@ -256,7 +274,7 @@ void TexturePerspectiveEnableTests::TestTies(const std::string& name, bool textu
   // Draws a quad whose upper left vertex is at the center of pixel (left, top). Corners are listed clockwise from the
   // upper left; the quad is drawn as (v0, v1, v2), (v0, v2, v3) starting at corner `first`, in clockwise order or in
   // counterclockwise order.
-  auto draw_quad = [this](int left, int top, uint32_t first, bool clockwise, bool mirror_s, bool mirror_t) {
+  auto draw_quad = [this, w](int left, int top, uint32_t first, bool clockwise, bool mirror_s, bool mirror_t) {
     const auto l = static_cast<float>(left) + 0.5f;
     const auto t = static_cast<float>(top) + 0.5f;
     const auto r = l + static_cast<float>(kTieQuadSize);
@@ -276,7 +294,7 @@ void TexturePerspectiveEnableTests::TestTies(const std::string& name, bool textu
     for (auto index : {order[0], order[1], order[2], order[0], order[2], order[3]}) {
       const auto& corner = corners[index];
       host_.SetTexCoord0(corner.s, corner.t);
-      host_.SetVertex(corner.x, corner.y, 1.0f, 1.0f);
+      host_.SetVertex(corner.x, corner.y, 1.0f, w);
     }
     host_.End();
   };

@@ -16,7 +16,7 @@ class TexturePerspectiveEnableTests : public TestSuite {
 
  private:
   void Test(const std::string& name, bool texture_enabled);
-  void TestTies(const std::string& name, bool texture_perspective_enable);
+  void TestTies(const std::string& name, bool texture_perspective_enable, float w);
 };
 
 #endif  // NXDK_PGRAPH_TESTS_TEXTURE_PERSPECTIVE_ENABLE_TESTS_H
