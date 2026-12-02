@@ -404,6 +404,8 @@ add_executable(
         tests/texture_cpu_update_tests.h
         tests/texture_cubemap_tests.cpp
         tests/texture_cubemap_tests.h
+        tests/texture_filter_tests.cpp
+        tests/texture_filter_tests.h
         tests/texture_format_dxt_tests.cpp
         tests/texture_format_dxt_tests.h
         tests/texture_format_tests.cpp

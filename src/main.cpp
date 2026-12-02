@@ -113,6 +113,7 @@
 #include "tests/texture_brdf_tests.h"
 #include "tests/texture_cpu_update_tests.h"
 #include "tests/texture_cubemap_tests.h"
+#include "tests/texture_filter_tests.h"
 #include "tests/texture_format_dxt_tests.h"
 #include "tests/texture_format_tests.h"
 #include "tests/texture_framebuffer_blit_tests.h"
@@ -561,6 +562,7 @@ static void RegisterSuites(TestHost& host, RuntimeConfig& runtime_config,
   REG_TEST(TextureCPUUpdateTests)
   REG_TEST(TextureCubemapTests)
   REG_TEST(TextureFormatDXTTests)
+  REG_TEST(TextureFilterTests)
   REG_TEST(TextureFormatTests)
   REG_TEST(TextureFramebufferBlitTests)
   REG_TEST(TextureLodBiasTests)
