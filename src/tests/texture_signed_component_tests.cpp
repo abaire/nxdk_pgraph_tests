@@ -47,6 +47,7 @@ static constexpr char kBumpEnvFilteredTest[] = "BumpEnvFiltered";
 static constexpr char kBumpEnvLuminanceTest[] = "BumpEnvLuminance";
 static constexpr char kBumpEnvLuminanceYB16YA16Test[] = "BumpEnvLuminanceYB16YA16";
 static constexpr char kFormatTestPrefix[] = "Fmt_";
+static constexpr char kSigned16FilterTestPrefix[] = "SignedFilter_";
 
 //! Formats exercised by TestFormat.
 static constexpr uint32_t kSignedFormatTests[] = {
@@ -57,6 +58,12 @@ static constexpr uint32_t kSignedFormatTests[] = {
     NV097_SET_TEXTURE_FORMAT_COLOR_SZ_A1R5G5B5,     NV097_SET_TEXTURE_FORMAT_COLOR_SZ_A4R4G4B4,
     NV097_SET_TEXTURE_FORMAT_COLOR_L_DXT1_A1R5G5B5, NV097_SET_TEXTURE_FORMAT_COLOR_SZ_Y16,
     NV097_SET_TEXTURE_FORMAT_COLOR_SZ_YB_16_YA_16,
+};
+
+//! Linear 16-bit-field formats exercised by TestSigned16Filter.
+static constexpr uint32_t kSigned16FilterTests[] = {
+    NV097_SET_TEXTURE_FORMAT_COLOR_LU_IMAGE_Y16,
+    NV097_SET_TEXTURE_FORMAT_COLOR_LU_IMAGE_YB16YA16,
 };
 
 //! Width and height of the textures created by SetSolidTexture.
@@ -232,6 +239,38 @@ static void SetStageFilter(TextureStage &stage, const SignFlags &flags,
  *   Unsigned, red and blue read the low byte and green and alpha read the high byte (e.g. P reads 255,192,255 with
  *   alpha 192). Each flag changes only its own channel and treats that channel as a signed byte: with ARGB signed, P
  *   reads 127,255,127 with alpha 255, N reads 128,0,128 with alpha 0, and Q reads 128,64,128 with alpha 64.
+ *
+ * @tc SignedFilter_Y16
+ *   Renders horizontal bars that magnify two adjacent texels using MIN_TENT_LOD0/MAG_TENT_LOD0 filtering, as in
+ *   FilterDomain, with a 32x4 LU_IMAGE_Y16 (0x35) texture. The left 16 columns hold the left 16-bit value of the pair
+ *   and the right 16 columns hold the right value. Each bar spans u = 15.5 (center of the last left texel) at its left
+ *   edge to u = 16.5 (center of the first right texel) at its right edge with v = 2.0. Five 16-bit value pairs are
+ *   drawn (0000|0100, 0000|FFFF, 7FFF|8000, C000|4000, 5A3C|5A3C), each with three bars:
+ *   U: no channels signed, RGB "h" readout.
+ *   S: R, G, and B signed, RGB "h" readout.
+ *   A: only alpha signed, alpha "h" readout.
+ *   Green shows the high byte and blue the low byte. Red and alpha are constant: 255 in the U bars, 127 when signed.
+ *   The U bars filter the unsigned 16-bit value, as in the Texture filter suite's Filter_Y16: in 0000|0100 blue ramps
+ *   from 128 to 255 while green stays 128, and in C000|4000 green ramps from 224 to 161 while blue alternates between
+ *   128 and 192.
+ *   The S bars filter the 16-bit value as a signed 16-bit integer, then read each of its bytes as a signed byte:
+ *   0000|0100: green stays 128; blue ramps from 129 to 255 over the left half, drops to 1 at the middle, and ramps to
+ *   126.
+ *   0000|FFFF (0 to -1): green and blue are 128 on the left half and 127 on the right half.
+ *   7FFF|8000 (32767 to -32768): green ramps smoothly from 254 to 2 through 128 at the middle; blue is 127 on the left
+ *   half and 128 on the right half.
+ *   C000|4000 (-16384 to 16384): green ramps smoothly from 64 to 191 through 127-128 at the middle; blue alternates
+ *   between 0 and 128 along the bar.
+ *   5A3C|5A3C: constant 127, 218, 188.
+ *   The A bars are constant 127.
+ *
+ * @tc SignedFilter_R16B16
+ *   As SignedFilter_Y16, with a 32x4 LU_IMAGE_YB16YA16 (0x36) texture in which every texel holds the 16-bit value in
+ *   both YA (bits 0-15) and YB (bits 16-31).
+ *   Red and blue show the low byte and green and alpha the high byte. The U and S bars match the green and blue
+ *   channels of SignedFilter_Y16 in every channel, with red equal to blue. The A bars, with only alpha signed, match
+ *   the S bars' green channel: YB is filtered as a signed 16-bit integer with only its high byte's flag set (e.g.
+ *   0000|FFFF is 128 then 127, and 7FFF|8000 ramps smoothly from 254 to 2).
  *
  * @tc AlphaKillFiltered
  *   Renders horizontal bars on a green background with texture alpha kill enabled and MIN_TENT_LOD0/MAG_TENT_LOD0
@@ -451,6 +490,13 @@ TextureSignedComponentTests::TextureSignedComponentTests(TestHost &host, std::st
     std::string name = kFormatTestPrefix;
     name += texture_format_info.name;
     tests_[name] = [this, name, texture_format_info]() { TestFormat(name, texture_format_info); };
+  }
+
+  for (auto format : kSigned16FilterTests) {
+    const TextureFormatInfo &texture_format_info = GetTextureFormatInfo(format);
+    std::string name = kSigned16FilterTestPrefix;
+    name += texture_format_info.name;
+    tests_[name] = [this, name, texture_format_info]() { TestSigned16Filter(name, texture_format_info); };
   }
 }
 
@@ -893,6 +939,96 @@ void TextureSignedComponentTests::TestFilterDomain(const std::string &name) {
   pb_printat(12, 0, "Bars: left texel center to right texel center, TENT");
   pb_printat(13, 0, "U:no sign S:RGB signed A:A signed (alpha as grey)");
   pb_printat(14, 0, "Color: (t+1)/2");
+  pb_draw_text_screen();
+
+  FinishDraw(name);
+}
+
+void TextureSignedComponentTests::TestSigned16Filter(const std::string &name, const TextureFormatInfo &texture_format) {
+  ConfigurePatchTestState();
+
+  struct Pair {
+    uint16_t left;
+    uint16_t right;
+  };
+  static constexpr Pair kPairs[] = {
+      {0x0000, 0x0100}, {0x0000, 0xFFFF}, {0x7FFF, 0x8000}, {0xC000, 0x4000}, {0x5A3C, 0x5A3C},
+  };
+  static constexpr uint32_t kNumPairs = sizeof(kPairs) / sizeof(kPairs[0]);
+  static constexpr uint32_t kPairsPerColumn = 3;
+
+  struct Row {
+    const char *label;
+    SignFlags flags;
+    bool alpha_readout;
+  };
+  static constexpr Row kRows[] = {
+      {"U", kNoSignFlags, false},
+      {"S", kRGBSignFlags, false},
+      {"A", kAlphaSignFlags, true},
+  };
+
+  // 32 texels keeps the linear pitch of the 16-bit format at 64 bytes.
+  static constexpr uint32_t kTextureWidth = 32;
+  static constexpr uint32_t kTextureHeight = 4;
+  static constexpr float kBarWidth = 250.f;
+  static constexpr float kBarHeight = 20.f;
+  // Texel-space coordinates of the centers of the last left texel and the first right texel.
+  static constexpr float kLeftU = 15.5f;
+  static constexpr float kRightU = 16.5f;
+  static constexpr float kV = 2.f;
+
+  const bool two_fields = texture_format.xbox_bpp == 32;
+  auto &stage = host_.GetTextureStage(0);
+
+  host_.PrepareDraw(0xFF202020);
+
+  for (uint32_t pair_index = 0; pair_index < kNumPairs; ++pair_index) {
+    const auto &pair = kPairs[pair_index];
+
+    // Wait for any pending draws that may reference the current texture contents.
+    host_.PBKitBusyWait();
+    auto texture_memory = host_.GetTextureMemoryForStage(0);
+    for (uint32_t y = 0; y < kTextureHeight; ++y) {
+      for (uint32_t x = 0; x < kTextureWidth; ++x) {
+        const uint16_t value = x < kTextureWidth / 2 ? pair.left : pair.right;
+        if (two_fields) {
+          const uint32_t texel = (static_cast<uint32_t>(value) << 16) | value;
+          memcpy(texture_memory, &texel, sizeof(texel));
+          texture_memory += sizeof(texel);
+        } else {
+          memcpy(texture_memory, &value, sizeof(value));
+          texture_memory += sizeof(value);
+        }
+      }
+    }
+    stage.SetFormat(texture_format);
+    stage.SetTextureDimensions(kTextureWidth, kTextureHeight);
+    stage.SetImageDimensions(kTextureWidth, kTextureHeight);
+
+    const int label_col = pair_index < kPairsPerColumn ? 0 : 31;
+    const int title_row = 1 + 4 * static_cast<int>(pair_index % kPairsPerColumn);
+    const float left = TextColX(label_col + 3);
+
+    pb_printat(title_row, label_col, "%04X|%04X", pair.left, pair.right);
+
+    int text_row = title_row + 1;
+    for (const auto &row : kRows) {
+      SetStageFilter(stage, row.flags, TextureStage::MIN_TENT_LOD0, TextureStage::MAG_TENT_LOD0);
+      host_.SetupTextureStages();
+      SetReadoutCombiner(TestHost::SRC_TEX0, row.alpha_readout, Readout::kHalfBias);
+
+      const float top = TextRowY(text_row);
+      DrawQuad(left, top, left + kBarWidth, top + kBarHeight, kLeftU, kV, kRightU, kV);
+      pb_printat(text_row, label_col, "%s", row.label);
+      ++text_row;
+    }
+  }
+
+  pb_printat(0, 0, "%s", name.c_str());
+  pb_printat(13, 0, "0x%02X %s. Bars: texel center to center, TENT", texture_format.xbox_format, texture_format.name);
+  pb_printat(14, 0, "U:no sign S:RGB signed A:A signed (alpha as grey)");
+  pb_printat(15, 0, "Color: (t+1)/2");
   pb_draw_text_screen();
 
   FinishDraw(name);

@@ -55,6 +55,7 @@ class TextureSignedComponentTests : public TestSuite {
   void TestBumpEnvFiltered(const std::string &name);
   void TestBumpEnvLuminance(const std::string &name);
   void TestBumpEnvLuminanceYB16YA16(const std::string &name);
+  void TestSigned16Filter(const std::string &name, const TextureFormatInfo &texture_format);
 
   //! Prepares state shared by the tests that render screen-space patches with a passthrough vertex shader.
   void ConfigurePatchTestState();

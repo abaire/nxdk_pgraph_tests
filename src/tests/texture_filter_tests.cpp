@@ -1,0 +1,494 @@
+#include "texture_filter_tests.h"
+
+#include <pbkit/pbkit.h>
+
+#include <cstring>
+#include <iterator>
+#include <memory>
+#include <utility>
+
+#include "debug_output.h"
+#include "shaders/passthrough_vertex_shader.h"
+#include "test_host.h"
+#include "texture_format.h"
+#include "xbox-swizzle/swizzle.h"
+
+using TexelPair = TextureFilterTests::TexelPair;
+using FormatTest = TextureFilterTests::FormatTest;
+
+// Every texture is kTextureWidth x kTextureHeight texels. Each texel pair occupies a band of kBandHeight rows in which
+// the left half of every row holds the left texel and the right half holds the right texel. The width keeps the
+// linear pitch a multiple of 64 bytes for every texel size.
+static constexpr uint32_t kTextureWidth = 64;
+static constexpr uint32_t kBandHeight = 4;
+static constexpr uint32_t kMaxPairs = 8;
+static constexpr uint32_t kTextureHeight = kMaxPairs * kBandHeight;
+
+// Texel-space coordinates of the centers of the last left texel and the first right texel.
+static constexpr float kLeftU = 31.5f;
+static constexpr float kRightU = 32.5f;
+// Offset of the sampled row within a band, chosen so that vertical filtering only mixes rows within the band.
+static constexpr float kBandV = 2.f;
+
+static constexpr int kLabelCol = 0;
+static constexpr int kFirstBarCol = 18;
+static constexpr int kBarColStep = 10;
+static constexpr float kBarWidth = 90.f;
+static constexpr float kBarHeight = 20.f;
+static constexpr int kHeaderRow = 2;
+static constexpr int kFirstPairRow = kHeaderRow + 1;
+
+static constexpr float TextRowY(int row) { return 25.f + 25.f * static_cast<float>(row); }
+static constexpr float TextColX(int col) { return 20.f + 10.f * static_cast<float>(col); }
+
+static constexpr uint32_t PackARGB(uint32_t a, uint32_t r, uint32_t g, uint32_t b) {
+  return (a << 24) | (r << 16) | (g << 8) | b;
+}
+
+// Expands an n-bit field to 8 bits by replicating its high bits into the low bits.
+static constexpr uint32_t Expand4(uint32_t v) { return (v << 4) | v; }
+static constexpr uint32_t Expand5(uint32_t v) { return (v << 3) | (v >> 2); }
+static constexpr uint32_t Expand6(uint32_t v) { return (v << 2) | (v >> 4); }
+
+static uint32_t Identity(uint32_t texel) { return texel; }
+
+static uint32_t DecodeA8B8G8R8(uint32_t t) { return PackARGB(t >> 24, t & 0xFF, (t >> 8) & 0xFF, (t >> 16) & 0xFF); }
+static uint32_t DecodeR8G8B8A8(uint32_t t) { return PackARGB(t & 0xFF, t >> 24, (t >> 16) & 0xFF, (t >> 8) & 0xFF); }
+static uint32_t DecodeB8G8R8A8(uint32_t t) { return PackARGB(t & 0xFF, (t >> 8) & 0xFF, (t >> 16) & 0xFF, t >> 24); }
+static uint32_t DecodeX8R8G8B8(uint32_t t) { return 0xFF000000 | (t & 0x00FFFFFF); }
+
+static uint32_t DecodeR5G6B5(uint32_t t) {
+  return PackARGB(0xFF, Expand5((t >> 11) & 0x1F), Expand6((t >> 5) & 0x3F), Expand5(t & 0x1F));
+}
+static uint32_t DecodeA1R5G5B5(uint32_t t) {
+  return PackARGB((t & 0x8000) ? 0xFF : 0x00, Expand5((t >> 10) & 0x1F), Expand5((t >> 5) & 0x1F), Expand5(t & 0x1F));
+}
+static uint32_t DecodeX1R5G5B5(uint32_t t) { return 0xFF000000 | (DecodeA1R5G5B5(t) & 0x00FFFFFF); }
+static uint32_t DecodeA4R4G4B4(uint32_t t) {
+  return PackARGB(Expand4((t >> 12) & 0xF), Expand4((t >> 8) & 0xF), Expand4((t >> 4) & 0xF), Expand4(t & 0xF));
+}
+static uint32_t DecodeR6G5B5(uint32_t t) {
+  return PackARGB(0xFF, Expand6((t >> 10) & 0x3F), Expand5((t >> 5) & 0x1F), Expand5(t & 0x1F));
+}
+static uint32_t DecodeG8B8(uint32_t t) {
+  const uint32_t lo = t & 0xFF;
+  const uint32_t hi = (t >> 8) & 0xFF;
+  return PackARGB(hi, lo, hi, lo);
+}
+static uint32_t DecodeR8B8(uint32_t t) {
+  const uint32_t lo = t & 0xFF;
+  const uint32_t hi = (t >> 8) & 0xFF;
+  return PackARGB(hi, hi, lo, lo);
+}
+static uint32_t DecodeA8Y8(uint32_t t) {
+  const uint32_t lo = t & 0xFF;
+  const uint32_t hi = (t >> 8) & 0xFF;
+  return PackARGB(hi, lo, lo, lo);
+}
+static uint32_t DecodeY16(uint32_t t) {
+  const uint32_t lo = t & 0xFF;
+  const uint32_t hi = (t >> 8) & 0xFF;
+  return PackARGB(0xFF, 0xFF, hi, lo);
+}
+static uint32_t DecodeY8(uint32_t t) {
+  const uint32_t v = t & 0xFF;
+  return PackARGB(0xFF, v, v, v);
+}
+static uint32_t DecodeAY8(uint32_t t) {
+  const uint32_t v = t & 0xFF;
+  return PackARGB(v, v, v, v);
+}
+static uint32_t DecodeA8(uint32_t t) { return PackARGB(t & 0xFF, 0xFF, 0xFF, 0xFF); }
+
+static constexpr TexelPair k32BitPairs[] = {
+    {0x00000000, 0xFFFFFFFF}, {0x00FF00FF, 0x01000100}, {0xFF00FF00, 0x00FF00FF},
+    {0x10305070, 0x70503010}, {0x5A3C96C3, 0x5A3C96C3},
+};
+
+static constexpr TexelPair kYB16YA16Pairs[] = {
+    {0x00FF00FF, 0x01000100}, {0x01000100, 0x00FF00FF}, {0x80FF80FF, 0x81008100}, {0x00000000, 0xFFFFFFFF},
+    {0xFF00FF00, 0x00FF00FF}, {0x00000000, 0x01000100}, {0x7FFF7FFF, 0x80008000}, {0x5A3C5A3C, 0x5A3C5A3C},
+};
+
+static constexpr TexelPair kR5G6B5Pairs[] = {
+    {0x0000, 0xFFFF}, {0x7BEF, 0x8410}, {0x0000, 0x0821}, {0xF800, 0x07FF}, {0x8C51, 0x8C51},
+};
+
+static constexpr TexelPair kX1R5G5B5Pairs[] = {
+    {0x0000, 0xFFFF}, {0x7FFF, 0x8000}, {0x001F, 0x801F}, {0x3DEF, 0x4210}, {0x0000, 0x0421}, {0xC631, 0xC631},
+};
+
+static constexpr TexelPair kA4R4G4B4Pairs[] = {
+    {0x0000, 0xFFFF}, {0x7777, 0x8888}, {0x0000, 0x1111}, {0xF0F0, 0x0F0F}, {0x5A3C, 0x5A3C},
+};
+
+static constexpr TexelPair kR6G5B5Pairs[] = {
+    {0x0000, 0xFFFF}, {0x7DEF, 0x8210}, {0x0000, 0x0421}, {0xFC00, 0x03FF}, {0x8C51, 0x8C51},
+};
+
+static constexpr TexelPair k16BitBytePairs[] = {
+    {0x00FF, 0x0100}, {0x0100, 0x00FF}, {0x80FF, 0x8100}, {0x0000, 0xFFFF},
+    {0xFF00, 0x00FF}, {0x0000, 0x0100}, {0x7FFF, 0x8000}, {0x5A3C, 0x5A3C},
+};
+
+static constexpr TexelPair k8BitPairs[] = {
+    {0x00, 0xFF}, {0x7F, 0x80}, {0x00, 0x01}, {0x40, 0xC0}, {0x5A, 0x5A},
+};
+
+#define PAIRS(p) p, std::size(p)
+
+static constexpr FormatTest kTests[] = {
+    {"Filter_A8B8G8R8", NV097_SET_TEXTURE_FORMAT_COLOR_SZ_A8B8G8R8, PAIRS(k32BitPairs), DecodeA8B8G8R8},
+    {"Filter_R8G8B8A8", NV097_SET_TEXTURE_FORMAT_COLOR_SZ_R8G8B8A8, PAIRS(k32BitPairs), DecodeR8G8B8A8},
+    {"Filter_B8G8R8A8", NV097_SET_TEXTURE_FORMAT_COLOR_SZ_B8G8R8A8, PAIRS(k32BitPairs), DecodeB8G8R8A8},
+    {"Filter_X8R8G8B8", NV097_SET_TEXTURE_FORMAT_COLOR_SZ_X8R8G8B8, PAIRS(k32BitPairs), DecodeX8R8G8B8},
+    {"Filter_YB16YA16", NV097_SET_TEXTURE_FORMAT_COLOR_SZ_YB_16_YA_16, PAIRS(kYB16YA16Pairs), Identity},
+    {"Filter_YB16YA16_L", NV097_SET_TEXTURE_FORMAT_COLOR_LU_IMAGE_YB16YA16, PAIRS(kYB16YA16Pairs), Identity},
+    {"Filter_R5G6B5", NV097_SET_TEXTURE_FORMAT_COLOR_SZ_R5G6B5, PAIRS(kR5G6B5Pairs), DecodeR5G6B5},
+    {"Filter_R5G6B5_L", NV097_SET_TEXTURE_FORMAT_COLOR_LU_IMAGE_R5G6B5, PAIRS(kR5G6B5Pairs), DecodeR5G6B5},
+    {"Filter_A1R5G5B5", NV097_SET_TEXTURE_FORMAT_COLOR_SZ_A1R5G5B5, PAIRS(kX1R5G5B5Pairs), DecodeA1R5G5B5},
+    {"Filter_A1R5G5B5_L", NV097_SET_TEXTURE_FORMAT_COLOR_LU_IMAGE_A1R5G5B5, PAIRS(kX1R5G5B5Pairs), DecodeA1R5G5B5},
+    {"Filter_X1R5G5B5", NV097_SET_TEXTURE_FORMAT_COLOR_SZ_X1R5G5B5, PAIRS(kX1R5G5B5Pairs), DecodeX1R5G5B5},
+    {"Filter_X1R5G5B5_L", NV097_SET_TEXTURE_FORMAT_COLOR_LU_IMAGE_X1R5G5B5, PAIRS(kX1R5G5B5Pairs), DecodeX1R5G5B5},
+    {"Filter_A4R4G4B4", NV097_SET_TEXTURE_FORMAT_COLOR_SZ_A4R4G4B4, PAIRS(kA4R4G4B4Pairs), DecodeA4R4G4B4},
+    {"Filter_A4R4G4B4_L", NV097_SET_TEXTURE_FORMAT_COLOR_LU_IMAGE_A4R4G4B4, PAIRS(kA4R4G4B4Pairs), DecodeA4R4G4B4},
+    {"Filter_R6G5B5", NV097_SET_TEXTURE_FORMAT_COLOR_SZ_R6G5B5, PAIRS(kR6G5B5Pairs), DecodeR6G5B5},
+    {"Filter_G8B8", NV097_SET_TEXTURE_FORMAT_COLOR_SZ_G8B8, PAIRS(k16BitBytePairs), DecodeG8B8},
+    {"Filter_G8B8_L", NV097_SET_TEXTURE_FORMAT_COLOR_LU_IMAGE_G8B8, PAIRS(k16BitBytePairs), DecodeG8B8},
+    {"Filter_R8B8", NV097_SET_TEXTURE_FORMAT_COLOR_SZ_R8B8, PAIRS(k16BitBytePairs), DecodeR8B8},
+    {"Filter_A8Y8", NV097_SET_TEXTURE_FORMAT_COLOR_SZ_A8Y8, PAIRS(k16BitBytePairs), DecodeA8Y8},
+    {"Filter_Y16", NV097_SET_TEXTURE_FORMAT_COLOR_SZ_Y16, PAIRS(k16BitBytePairs), DecodeY16},
+    {"Filter_Y16_L", NV097_SET_TEXTURE_FORMAT_COLOR_LU_IMAGE_Y16, PAIRS(k16BitBytePairs), DecodeY16},
+    {"Filter_Y8", NV097_SET_TEXTURE_FORMAT_COLOR_SZ_Y8, PAIRS(k8BitPairs), DecodeY8},
+    {"Filter_Y8_L", NV097_SET_TEXTURE_FORMAT_COLOR_LU_IMAGE_Y8, PAIRS(k8BitPairs), DecodeY8},
+    {"Filter_AY8", NV097_SET_TEXTURE_FORMAT_COLOR_SZ_AY8, PAIRS(k8BitPairs), DecodeAY8},
+    {"Filter_AY8_L", NV097_SET_TEXTURE_FORMAT_COLOR_LU_IMAGE_AY8, PAIRS(k8BitPairs), DecodeAY8},
+    {"Filter_A8", NV097_SET_TEXTURE_FORMAT_COLOR_SZ_A8, PAIRS(k8BitPairs), DecodeA8},
+    {"Filter_A8_L", NV097_SET_TEXTURE_FORMAT_COLOR_LU_IMAGE_A8, PAIRS(k8BitPairs), DecodeA8},
+};
+
+#undef PAIRS
+
+/**
+ * @brief Constructs the TextureFilterTests test suite and creates test cases.
+ *
+ * Every test uses a passthrough vertex shader with only texture stage 0 enabled, using the 2D projective shader stage
+ * program. Stage 0 uses MIN_TENT_LOD0/MAG_TENT_LOD0 filtering with no signed channels, anisotropy 1, CLAMP_TO_EDGE
+ * addressing on U, V, and P, and alpha kill and color key disabled. Blending, alpha test, depth test, and stencil test
+ * are disabled, all general combiners are cleared, and the final combiner outputs either the texture RGB or the
+ * texture alpha replicated to RGB, with output alpha forced to 1.
+ *
+ * Each test's texture is 64x32 texels and holds up to eight texel pairs. Each pair occupies a band of four rows; within
+ * a band the left 32 columns hold the left texel and the right 32 columns hold the right texel. Each pair is drawn as
+ * a row of four 90x20 pixel bars whose texture coordinates run horizontally from the center of the last left texel
+ * (u = 31.5 texels) to the center of the first right texel (u = 32.5 texels), at the vertical center of the pair's
+ * band. Swizzled textures use the equivalent normalized coordinates. The raw texel values of each pair (left|right)
+ * are printed at the start of the row. From left to right the columns are:
+ *   Fmt rgb: the texture in the format under test, final combiner outputs texture RGB.
+ *   Fmt a: the texture in the format under test, final combiner outputs texture alpha as grey.
+ *   Ref rgb and Ref a: the same, but sampling a reference texture of the same size and layout in A8R8G8B8 (swizzled
+ *   SZ_A8R8G8B8 for swizzled formats, LU_IMAGE_A8R8G8B8 for linear formats) holding, for each texel, the
+ *   channel values described in that test's entry. Unless the entry says otherwise, each field of the texel is
+ *   placed in the channel it names, fields narrower than 8 bits are expanded by replicating their high bits into the
+ *   low bits, a 1-bit alpha of 1 becomes 0xFF, and channels the format lacks are 0xFF.
+ *
+ * @tc Filter_A8B8G8R8
+ *  SZ_A8B8G8R8 (0x3A). Pairs: 00000000|FFFFFFFF, 00FF00FF|01000100, FF00FF00|00FF00FF, 10305070|70503010,
+ *  5A3C96C3|5A3C96C3. The reference holds each texel's bytes reordered to A8R8G8B8.
+ *  On hardware the Fmt bars match the Ref bars on every row.
+ *
+ * @tc Filter_R8G8B8A8
+ *  SZ_R8G8B8A8 (0x3C). Pairs as in Filter_A8B8G8R8. The reference holds each texel's bytes reordered to A8R8G8B8.
+ *  On hardware the Fmt bars match the Ref bars on every row.
+ *
+ * @tc Filter_B8G8R8A8
+ *  SZ_B8G8R8A8 (0x3B). Pairs as in Filter_A8B8G8R8. The reference holds each texel's bytes reordered to A8R8G8B8.
+ *  On hardware the Fmt bars match the Ref bars on every row.
+ *
+ * @tc Filter_X8R8G8B8
+ *  SZ_X8R8G8B8 (0x07). Pairs as in Filter_A8B8G8R8. The reference holds each texel with its top byte set to 0xFF.
+ *  On hardware the Fmt bars match the Ref bars on every row.
+ *
+ * @tc Filter_YB16YA16
+ *  SZ_YB_16_YA_16 (0x33). Every texel word holds the same 16-bit value in YA (bits 0-15) and YB (bits 16-31). Pairs
+ *  of 16-bit values: 00FF|0100, 0100|00FF, 80FF|8100, 0000|FFFF, FF00|00FF, 0000|0100, 7FFF|8000, 5A3C|5A3C; the row
+ *  labels print the full 32-bit words. The reference holds the identical texel words, so it reads the same memory
+ *  contents as SZ_A8R8G8B8.
+ *  On hardware the Fmt bars do not match the Ref bars: each 16-bit value is filtered as a whole and its bytes are
+ *  then shown in the channels. The Ref bars ramp each byte independently. In the Fmt bars:
+ *  00FF|0100, 0100|00FF, 80FF|8100, and 7FFF|8000 show no ramp in any channel: B and R hold the left value's low
+ *  byte and G and A its high byte up to the middle of the bar, then all four step to the right value's bytes.
+ *  0000|FFFF: G and A ramp from 00 to FF as in the Ref bars, while B and R are 00 on the left half and FF on the
+ *  right half.
+ *  FF00|00FF: G and A ramp from F8 to 05 as in the Ref bars, while B and R ramp from about 0E to C4 over the left
+ *  half, wrap to about 01 at the middle, and ramp to about F5.
+ *  0000|0100: B and R ramp from 07 to FB across the bar while G and A stay 00. In the Ref bars B and R stay 00 and
+ *  G and A step from 00 to 01 at the middle.
+ *  The 5A3C|5A3C row matches the Ref bars.
+ *
+ * @tc Filter_YB16YA16_L
+ *  As Filter_YB16YA16, using LU_IMAGE_YB16YA16 (0x36) and an LU_IMAGE_A8R8G8B8 reference.
+ *  On hardware the result is identical to Filter_YB16YA16.
+ *
+ * @tc Filter_R5G6B5
+ *  SZ_R5G6B5 (0x05). Pairs: 0000|FFFF (all fields minimum to maximum), 7BEF|8410 (R and B 15 to 16, G 31 to 32),
+ *  0000|0821 (all fields 0 to 1), F800|07FF (R maximum to 0 while G and B go 0 to maximum), 8C51|8C51.
+ *  On hardware the Fmt bars match the Ref bars on every row.
+ *  The 7BEF|8410 row ramps smoothly from 7B to 84 in R and B and from 7D to 82 in G, and the 0000|0821 row ramps
+ *  smoothly from 00 to 08 in R and B and from 00 to 04 in G.
+ *
+ * @tc Filter_R5G6B5_L
+ *  As Filter_R5G6B5, using LU_IMAGE_R5G6B5 (0x11).
+ *  On hardware the Fmt bars match the Ref bars on every row.
+ *
+ * @tc Filter_A1R5G5B5
+ *  SZ_A1R5G5B5 (0x02). Pairs: 0000|FFFF (all fields minimum to maximum), 7FFF|8000 (A 0 to 1 while R, G, and B go 31
+ *  to 0), 001F|801F (only A changes, 0 to 1, with B 31), 3DEF|4210 (R, G, and B 15 to 16), 0000|0421 (R, G, and B 0
+ *  to 1), C631|C631.
+ *  On hardware the Fmt bars match the Ref bars on every row.
+ *  The 1-bit alpha ramps smoothly from 00 to FF across the 0000|FFFF, 7FFF|8000, and 001F|801F rows, and the
+ *  3DEF|4210 row ramps smoothly from 7B to 84 in R, G, and B.
+ *
+ * @tc Filter_A1R5G5B5_L
+ *  As Filter_A1R5G5B5, using LU_IMAGE_A1R5G5B5 (0x10).
+ *  On hardware the Fmt bars match the Ref bars on every row.
+ *
+ * @tc Filter_X1R5G5B5
+ *  SZ_X1R5G5B5 (0x03). Pairs as in Filter_A1R5G5B5. The reference alpha is 0xFF for every texel.
+ *  On hardware the Fmt bars match the Ref bars on every row.
+ *
+ * @tc Filter_X1R5G5B5_L
+ *  As Filter_X1R5G5B5, using LU_IMAGE_X1R5G5B5 (0x1C).
+ *  On hardware the Fmt bars match the Ref bars on every row.
+ *
+ * @tc Filter_A4R4G4B4
+ *  SZ_A4R4G4B4 (0x04). Pairs: 0000|FFFF, 7777|8888, 0000|1111, F0F0|0F0F, 5A3C|5A3C.
+ *  On hardware the Fmt bars match the Ref bars on every row.
+ *
+ * @tc Filter_A4R4G4B4_L
+ *  As Filter_A4R4G4B4, using LU_IMAGE_A4R4G4B4 (0x1D).
+ *  On hardware the Fmt bars match the Ref bars on every row.
+ *
+ * @tc Filter_R6G5B5
+ *  SZ_R6G5B5 (0x27), with R in bits 10-15, G in bits 5-9, and B in bits 0-4. Pairs: 0000|FFFF, 7DEF|8210 (R 31 to
+ *  32, G and B 15 to 16), 0000|0421 (all fields 0 to 1), FC00|03FF, 8C51|8C51. The reference alpha is 0xFF.
+ *  On hardware the Fmt bars match the Ref bars on every row.
+ *
+ * @tc Filter_G8B8
+ *  SZ_G8B8 (0x28). Pairs of 16-bit texels: 00FF|0100, 0100|00FF, 80FF|8100, 0000|FFFF, FF00|00FF, 0000|0100,
+ *  7FFF|8000, 5A3C|5A3C. The reference places the low byte in R and B and the high byte in G and A.
+ *  On hardware the Fmt bars match the Ref bars on every row.
+ *
+ * @tc Filter_G8B8_L
+ *  As Filter_G8B8, using LU_IMAGE_G8B8 (0x17).
+ *  On hardware the Fmt bars match the Ref bars on every row.
+ *
+ * @tc Filter_R8B8
+ *  SZ_R8B8 (0x29). Pairs as in Filter_G8B8. The reference places the high byte in R and A and the low byte in G and
+ *  B.
+ *  On hardware the Fmt bars match the Ref bars on every row.
+ *
+ * @tc Filter_A8Y8
+ *  SZ_A8Y8 (0x1A). Pairs as in Filter_G8B8. The reference places the low byte in R, G, and B and the high byte in A.
+ *  On hardware the Fmt bars match the Ref bars on every row.
+ *
+ * @tc Filter_Y16
+ *  SZ_Y16 (0x32). Pairs as in Filter_G8B8. The reference holds 0xFF in R and A, the high byte in G, and the low byte
+ *  in B.
+ *  On hardware the Fmt bars do not match the Ref bars: the 16-bit texel is filtered as a whole and its bytes are
+ *  then shown in G (high byte) and B (low byte), with R and A 0xFF. The rows behave as the G and B channels of
+ *  Filter_YB16YA16: 00FF|0100, 0100|00FF, 80FF|8100, and 7FFF|8000 step at the middle of the bar with no ramp;
+ *  0000|FFFF ramps G while B is 00 then FF; FF00|00FF ramps G while B ramps, wraps at the middle, and ramps again;
+ *  0000|0100 ramps B from 07 to FB while G stays 00. The 5A3C|5A3C row matches the Ref bars.
+ *
+ * @tc Filter_Y16_L
+ *  As Filter_Y16, using LU_IMAGE_Y16 (0x35).
+ *  On hardware the result is identical to Filter_Y16.
+ *
+ * @tc Filter_Y8
+ *  SZ_Y8 (0x00). Pairs: 00|FF, 7F|80, 00|01, 40|C0, 5A|5A. The reference holds the texel in R, G, and B and 0xFF in A.
+ *  On hardware the Fmt bars match the Ref bars on every row.
+ *
+ * @tc Filter_Y8_L
+ *  As Filter_Y8, using LU_IMAGE_Y8 (0x13).
+ *  On hardware the Fmt bars match the Ref bars on every row.
+ *
+ * @tc Filter_AY8
+ *  SZ_AY8 (0x01). Pairs as in Filter_Y8. The reference holds the texel in R, G, B, and A.
+ *  On hardware the Fmt bars match the Ref bars on every row.
+ *
+ * @tc Filter_AY8_L
+ *  As Filter_AY8, using LU_IMAGE_AY8 (0x1B).
+ *  On hardware the Fmt bars match the Ref bars on every row.
+ *
+ * @tc Filter_A8
+ *  SZ_A8 (0x19). Pairs as in Filter_Y8. The reference holds 0xFF in R, G, and B and the texel in A.
+ *  On hardware the Fmt bars match the Ref bars on every row.
+ *
+ * @tc Filter_A8_L
+ *  As Filter_A8, using LU_IMAGE_A8 (0x1F).
+ *  On hardware the Fmt bars match the Ref bars on every row.
+ */
+TextureFilterTests::TextureFilterTests(TestHost &host, std::string output_dir, const Config &config)
+    : TestSuite(host, std::move(output_dir), "Texture filter", config) {
+  for (const auto &test : kTests) {
+    tests_[test.name] = [this, &test]() { Test(test); };
+  }
+}
+
+void TextureFilterTests::Initialize() { TestSuite::Initialize(); }
+
+void TextureFilterTests::WriteTexture(const TextureFormatInfo &format, const TexelPair *pairs, uint32_t num_pairs,
+                                      uint32_t (*transform)(uint32_t)) {
+  const uint32_t bytes_per_texel = format.xbox_bpp / 8;
+  const uint32_t pitch = kTextureWidth * bytes_per_texel;
+
+  static uint8_t texels[kTextureWidth * kTextureHeight * 4];
+  memset(texels, 0, sizeof(texels));
+
+  for (uint32_t pair_index = 0; pair_index < num_pairs; ++pair_index) {
+    const uint32_t left = transform(pairs[pair_index].left);
+    const uint32_t right = transform(pairs[pair_index].right);
+    for (uint32_t y = pair_index * kBandHeight; y < (pair_index + 1) * kBandHeight; ++y) {
+      uint8_t *row = texels + y * pitch;
+      for (uint32_t x = 0; x < kTextureWidth; ++x) {
+        const uint32_t value = x < kTextureWidth / 2 ? left : right;
+        memcpy(row + x * bytes_per_texel, &value, bytes_per_texel);
+      }
+    }
+  }
+
+  // Wait for any pending draws that may reference the current texture contents.
+  host_.PBKitBusyWait();
+
+  uint8_t *texture_memory = host_.GetTextureMemoryForStage(0);
+  if (format.xbox_swizzled) {
+    swizzle_rect(texels, kTextureWidth, kTextureHeight, texture_memory, pitch, bytes_per_texel);
+  } else {
+    memcpy(texture_memory, texels, pitch * kTextureHeight);
+  }
+}
+
+void TextureFilterTests::DrawColumn(const TextureFormatInfo &format, uint32_t num_pairs, int column_index, bool alpha) {
+  static constexpr float kZ = 0.f;
+
+  auto &stage = host_.GetTextureStage(0);
+  stage.SetFormat(format);
+  host_.SetupTextureStages();
+  host_.SetFinalCombiner0Just(TestHost::SRC_TEX0, alpha);
+
+  // Linear textures are addressed in texels, swizzled textures in normalized coordinates.
+  const float u_scale = format.xbox_linear ? 1.f : 1.f / static_cast<float>(kTextureWidth);
+  const float v_scale = format.xbox_linear ? 1.f : 1.f / static_cast<float>(kTextureHeight);
+  const float u0 = kLeftU * u_scale;
+  const float u1 = kRightU * u_scale;
+
+  const float left = TextColX(kFirstBarCol + kBarColStep * column_index);
+  const float right = left + kBarWidth;
+
+  for (uint32_t pair_index = 0; pair_index < num_pairs; ++pair_index) {
+    const float top = TextRowY(kFirstPairRow + static_cast<int>(pair_index));
+    const float bottom = top + kBarHeight;
+    const float v = (static_cast<float>(pair_index * kBandHeight) + kBandV) * v_scale;
+
+    host_.Begin(TestHost::PRIMITIVE_QUADS);
+    host_.SetTexCoord0(u0, v);
+    host_.SetVertex(left, top, kZ);
+    host_.SetTexCoord0(u1, v);
+    host_.SetVertex(right, top, kZ);
+    host_.SetTexCoord0(u1, v);
+    host_.SetVertex(right, bottom, kZ);
+    host_.SetTexCoord0(u0, v);
+    host_.SetVertex(left, bottom, kZ);
+    host_.End();
+  }
+}
+
+void TextureFilterTests::Test(const FormatTest &test) {
+  ASSERT(test.num_pairs <= kMaxPairs && "Too many texel pairs");
+
+  const TextureFormatInfo &texture_format = GetTextureFormatInfo(test.format);
+  const TextureFormatInfo &reference_format =
+      GetTextureFormatInfo(texture_format.xbox_swizzled ? NV097_SET_TEXTURE_FORMAT_COLOR_SZ_A8R8G8B8
+                                                        : NV097_SET_TEXTURE_FORMAT_COLOR_LU_IMAGE_A8R8G8B8);
+
+  host_.SetVertexShaderProgram(std::make_shared<PassthroughVertexShader>());
+
+  host_.SetTextureStageEnabled(0, true);
+  host_.SetTextureStageEnabled(1, false);
+  host_.SetTextureStageEnabled(2, false);
+  host_.SetTextureStageEnabled(3, false);
+  host_.SetShaderStageProgram(TestHost::STAGE_2D_PROJECTIVE);
+
+  host_.SetDefaultTextureParams(0);
+  auto &stage = host_.GetTextureStage(0);
+  stage.SetFormat(texture_format);
+  stage.SetTextureDimensions(kTextureWidth, kTextureHeight);
+  stage.SetImageDimensions(kTextureWidth, kTextureHeight);
+  stage.SetFilter(0, TextureStage::K_QUINCUNX, TextureStage::MIN_TENT_LOD0, TextureStage::MAG_TENT_LOD0);
+  stage.SetAnisotropy(1);
+  stage.SetUWrap(TextureStage::WRAP_CLAMP_TO_EDGE);
+  stage.SetVWrap(TextureStage::WRAP_CLAMP_TO_EDGE);
+  stage.SetPWrap(TextureStage::WRAP_CLAMP_TO_EDGE);
+  stage.SetAlphaKillEnable(false);
+  stage.SetColorKeyMode(TextureStage::CKM_DISABLE);
+
+  host_.ClearInputColorCombiners();
+  host_.ClearInputAlphaCombiners();
+  host_.ClearOutputColorCombiners();
+  host_.ClearOutputAlphaCombiners();
+  host_.SetCombinerControl(1);
+  host_.SetFinalCombiner0Just(TestHost::SRC_TEX0);
+  host_.SetFinalCombiner1Just(TestHost::SRC_ZERO, true, true);
+
+  host_.SetBlend(false);
+  host_.SetAlphaFunc(false, NV097_SET_ALPHA_FUNC_V_ALWAYS);
+  host_.SetColorMask();
+
+  Pushbuffer::Begin();
+  Pushbuffer::Push(NV097_SET_DEPTH_TEST_ENABLE, false);
+  Pushbuffer::Push(NV097_SET_STENCIL_TEST_ENABLE, false);
+  Pushbuffer::End();
+
+  WriteTexture(texture_format, test.pairs, test.num_pairs, Identity);
+  host_.PrepareDraw(0xFF202020);
+
+  DrawColumn(texture_format, test.num_pairs, 0, false);
+  DrawColumn(texture_format, test.num_pairs, 1, true);
+
+  WriteTexture(reference_format, test.pairs, test.num_pairs, test.decode);
+  DrawColumn(reference_format, test.num_pairs, 2, false);
+  DrawColumn(reference_format, test.num_pairs, 3, true);
+
+  static constexpr const char *kColumnLabels[] = {"Fmt rgb", "Fmt a", "Ref rgb", "Ref a"};
+  for (int i = 0; i < static_cast<int>(std::size(kColumnLabels)); ++i) {
+    pb_printat(kHeaderRow, kFirstBarCol + kBarColStep * i, (char *)"%s", kColumnLabels[i]);
+  }
+
+  pb_printat(0, 0, (char *)"%s", test.name);
+  pb_printat(1, 0, (char *)"TENT, CLAMP_TO_EDGE. Bar: u from texel 31.5 to 32.5");
+  pb_printat(kHeaderRow, kLabelCol, (char *)"Texels L|R");
+  for (uint32_t pair_index = 0; pair_index < test.num_pairs; ++pair_index) {
+    const auto &pair = test.pairs[pair_index];
+    const int row = kFirstPairRow + static_cast<int>(pair_index);
+    switch (texture_format.xbox_bpp) {
+      case 8:
+        pb_printat(row, kLabelCol, (char *)"%02X|%02X", pair.left, pair.right);
+        break;
+      case 16:
+        pb_printat(row, kLabelCol, (char *)"%04X|%04X", pair.left, pair.right);
+        break;
+      default:
+        pb_printat(row, kLabelCol, (char *)"%08X|%08X", pair.left, pair.right);
+        break;
+    }
+  }
+  pb_printat(12, 0, (char *)"Fmt: 0x%02X %s (%s)", texture_format.xbox_format, texture_format.name,
+             texture_format.xbox_linear ? "Linear" : "Swizzled");
+  pb_printat(13, 0, (char *)"Ref: 0x%02X A8R8G8B8 (%s), decoded texels", reference_format.xbox_format,
+             reference_format.xbox_linear ? "Linear" : "Swizzled");
+  pb_printat(14, 0, (char *)"rgb: tex.rgb  a: tex.a as grey  out alpha: 1");
+  pb_draw_text_screen();
+
+  FinishDraw(test.name);
+}
