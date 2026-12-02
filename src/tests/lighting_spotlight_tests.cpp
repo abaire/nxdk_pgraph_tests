@@ -17,9 +17,9 @@ static constexpr uint32_t kCheckerboardB = 0xFF000000;
 static constexpr float PI_OVER_180 = (float)M_PI / 180.0f;
 #define DEG2RAD(c) ((float)(c) * PI_OVER_180)
 
-// Settings for the AttenSpotEdge tests, which look at the edge of the lit region of a spotlight whose attenuation is
-// infinite (constant attenuation factor 0) or very large.
-static constexpr char kAttenuationSpotEdgeName[] = "AttenSpotEdge";
+// Settings for the AttenSpotEdge test, which looks at the edge of the lit region of a spotlight whose constant
+// attenuation factor is 0.
+static constexpr char kAttenuationSpotEdgeName[] = "AttenSpotEdge_C0";
 // Raw nv2a falloff coefficients: {0, 1, 0} and the values D3D generates for falloff 0.5, 1.0 and 2.0.
 static constexpr float kSpotEdgeFalloffs[4][3] = {
     {0.f, 1.f, 0.f},
@@ -36,6 +36,40 @@ static constexpr float kSpotEdgeStripHalfHeight = 8.f;
 // World space horizontal extent and tessellation of each strip.
 static constexpr float kSpotEdgeStripHalfWidth = 2.f;
 static constexpr uint32_t kSpotEdgeStripCells = 800;
+
+// Settings for the AttenSpotScale tests, which use the falloff coefficients {0, 0, 2^k} so that the spot factor
+// ramps linearly from 0 at the outer cone to 2^-k at the inner cone.
+static constexpr char kAttenuationSpotScaleFiniteName[] = "AttenSpotScale_Finite";
+static constexpr char kAttenuationSpotScaleInfiniteName[] = "AttenSpotScale_Inf";
+// The light diffuse color. Every channel is nonzero, so no channel multiplies 0 by the attenuation.
+static constexpr float kSpotScaleLightDiffuse[3] = {1.f, 1.f, 1.f};
+// Text row of each strip's label. Each strip is vertically centered on its label.
+static constexpr uint32_t kSpotScaleStripRows[5] = {3, 6, 9, 12, 15};
+static constexpr uint32_t kSpotScaleMaxStrips = sizeof(kSpotScaleStripRows) / sizeof(kSpotScaleStripRows[0]);
+
+struct SpotScaleStrip {
+  const char* label;
+  // The constant term of NV097_SET_LIGHT_LOCAL_ATTENUATION.
+  float attenuation_constant;
+  // The third falloff coefficient. The first two are 0.
+  float falloff_constant;
+};
+
+// Attenuation constant 2^-k (attenuation 2^k) with falloff {0, 0, 2^k}, so attenuation times spot factor is the same
+// linear ramp in every strip.
+static constexpr SpotScaleStrip kSpotScaleFiniteStrips[] = {
+    {"k=0", 1.f, 1.f},
+    {"k=24", 0x1p-24f, 0x1p24f},
+    {"k=64", 0x1p-64f, 0x1p64f},
+    {"k=120", 0x1p-120f, 0x1p120f},
+    {"k=126", 0x1p-126f, 0x1p126f},
+};
+
+// Attenuation constant 0 with falloff {0, 0, 2^k}.
+static constexpr SpotScaleStrip kSpotScaleInfiniteStrips[] = {
+    {"k=0", 0.f, 1.f},        {"k=104", 0.f, 0x1p104f}, {"k=110", 0.f, 0x1p110f},
+    {"k=116", 0.f, 0x1p116f}, {"k=122", 0.f, 0x1p122f},
+};
 
 // static constexpr char kFalloffName[] = "Fo";
 static constexpr char kFalloffFixedName[] = "FoFixed";
@@ -115,25 +149,29 @@ static std::string MakeAttenuationTestName(const char* prefix, const LightingSpo
  * Initializes the test suite and creates test cases.
  *
  * @tc AttenSpotEdge_C0
- *  Looks at the edge of the lit region of a spotlight with NV097_SET_LIGHT_LOCAL_ATTENUATION {0, 0, 0}, i.e., an
- *  attenuation of 1 / 0. Four horizontal strips, each a plane at z = 0 tessellated into 800 cells (0.005 world units
- *  wide, sub-pixel), are lit by their own spotlight placed 7 units in front of the strip's center, pointing into the
- *  screen (penumbra 30 degrees, umbra 10 degrees). The strips differ only in the raw falloff coefficients: {0, 1, 0}
- *  and the values D3D generates for falloff 0.5, 1.0 and 2.0 (labeled). The light diffuse color is {1/256, 1, 0},
- *  ambient and specular are 0 and the scene ambient is 0, so the strip shows the lit diffuse color only and is black
- *  where the light contributes nothing.
- *  Question: how far towards the cone edge (where the spot factor approaches 0) does the light saturate? If 1 / 0
- *  times any positive spot factor is infinite, red and green saturate over the same width and that width is the full
- *  cone. A large but finite attenuation saturates green over a wider span than red. A quantized spot factor or a gate
- *  on the spot term shortens both spans by the same amount for every falloff, independent of the light color.
+ *  Four horizontal strips, each a plane at z = 0 tessellated into 800 sub-pixel cells, are each lit by their own
+ *  spotlight placed 7 units in front of the strip's center, pointing into the screen (penumbra 30 degrees, umbra 10
+ *  degrees), with NV097_SET_LIGHT_LOCAL_ATTENUATION {0, 0, 0}. The strips differ only in the raw falloff
+ *  coefficients: {0, 1, 0} and the values D3D generates for falloff 0.5, 1.0 and 2.0 (labeled). The light diffuse
+ *  color is {1/256, 1, 0}; ambient, specular and scene ambient are 0.
+ *  Every lit pixel is saturated yellow: red and green are equal everywhere, including at the edges. The {0, 1, 0},
+ *  D3D 0.5 and D3D 1.0 strips are lit out to the edge of the outer cone and are black beyond it. The D3D 2.0 strip
+ *  is narrower: it is black where the normalized cone factor is at or below 0.17 (the negation of its first falloff
+ *  coefficient). There is no gradient at any edge.
  *
- * @tc AttenSpotEdge_C2m20
- *  As AttenSpotEdge_C0, with NV097_SET_LIGHT_LOCAL_ATTENUATION {2^-20, 0, 0} (an attenuation of 2^20). Red (1/256)
- *  saturates where the spot factor times N.L exceeds 2^-12, green where it exceeds 2^-20. Comparing the red and green
- *  widths with those in AttenSpotEdge_C0 shows whether 1 / 0 behaves like a finite attenuation.
+ * @tc AttenSpotScale_Finite
+ *  Strips laid out as in AttenSpotEdge_C0, each vertically centered on its label, with light diffuse color {1, 1, 1}.
+ *  Each strip labeled k uses NV097_SET_LIGHT_LOCAL_ATTENUATION {2^-k, 0, 0} and falloff coefficients {0, 0, 2^k}, so
+ *  the spot factor is the normalized cone factor (0 at the outer cone, 1 at the inner cone) divided by 2^k and the
+ *  attenuation is 2^k.
+ *  The k=0, 24, 64 and 120 strips are pixel-identical: a smooth ramp from black at the outer cone to white inside the
+ *  inner cone. The k=126 strip is entirely black, including inside the inner cone.
  *
- * @tc AttenSpotEdge_C2m60
- *  As AttenSpotEdge_C0, with NV097_SET_LIGHT_LOCAL_ATTENUATION {2^-60, 0, 0} (an attenuation of 2^60).
+ * @tc AttenSpotScale_Inf
+ *  As AttenSpotScale_Finite, but every strip uses NV097_SET_LIGHT_LOCAL_ATTENUATION {0, 0, 0}, with falloff
+ *  coefficients {0, 0, 2^k}.
+ *  Every strip (k=0, 104, 110, 116 and 122) is saturated white out to the edge of the outer cone, with no gradient,
+ *  and is black beyond it. All five strips have the same width.
  */
 LightingSpotlightTests::LightingSpotlightTests(TestHost& host, std::string output_dir, const Config& config)
     : TestSuite(host, std::move(output_dir), "Lighting spotlight", config) {
@@ -170,23 +208,17 @@ LightingSpotlightTests::LightingSpotlightTests(TestHost& host, std::string outpu
     }
   }
 
-  static constexpr struct {
-    const char* suffix;
-    const char* label;
-    float attenuation_constant;
-  } kSpotEdgeAttenuations[] = {
-      {"C0", "0 0 0", 0.f},
-      {"C2m20", "2^-20 0 0", 9.5367431640625e-07f},
-      {"C2m60", "2^-60 0 0", 8.673617379884035e-19f},
+  tests_[kAttenuationSpotEdgeName] = [this]() { TestAttenuationSpotEdge(kAttenuationSpotEdgeName); };
+  tests_[kAttenuationSpotScaleFiniteName] = [this]() {
+    TestAttenuationSpotScale(kAttenuationSpotScaleFiniteName, "Attenuation {2^-k,0,0} Falloff {0,0,2^k}",
+                             kSpotScaleFiniteStrips,
+                             sizeof(kSpotScaleFiniteStrips) / sizeof(kSpotScaleFiniteStrips[0]));
   };
-  for (auto& entry : kSpotEdgeAttenuations) {
-    std::string name = std::string(kAttenuationSpotEdgeName) + "_" + entry.suffix;
-    std::string label = entry.label;
-    float attenuation_constant = entry.attenuation_constant;
-    tests_[name] = [this, name, label, attenuation_constant]() {
-      TestAttenuationSpotEdge(name, label, attenuation_constant);
-    };
-  }
+  tests_[kAttenuationSpotScaleInfiniteName] = [this]() {
+    TestAttenuationSpotScale(kAttenuationSpotScaleInfiniteName, "Attenuation {0,0,0} Falloff {0,0,2^k}",
+                             kSpotScaleInfiniteStrips,
+                             sizeof(kSpotScaleInfiniteStrips) / sizeof(kSpotScaleInfiniteStrips[0]));
+  };
 }
 
 void LightingSpotlightTests::Initialize() {
@@ -230,6 +262,9 @@ void LightingSpotlightTests::Deinitialize() {
   vertex_buffer_plane_.reset();
   vertex_buffer_cylinder_.reset();
   for (auto& vb : vertex_buffer_spot_edge_strips_) {
+    vb.reset();
+  }
+  for (auto& vb : vertex_buffer_spot_scale_strips_) {
     vb.reset();
   }
   TestSuite::Deinitialize();
@@ -409,87 +444,127 @@ void LightingSpotlightTests::TestFixed(const std::string& name, const Spotlight&
   FinishDraw(name);
 }
 
-void LightingSpotlightTests::CreateSpotEdgeStrips() {
-  for (uint32_t i = 0; i < 4; ++i) {
-    auto& vb = vertex_buffer_spot_edge_strips_[i];
-    if (vb) {
-      continue;
-    }
+//! Creates a horizontal strip at z = 0, vertically centered on the given screen space Y, tessellated into sub-pixel
+//! cells and facing the camera.
+static std::shared_ptr<VertexBuffer> CreateSpotEdgeStrip(TestHost& host, float center_y) {
+  vector_t top_point;
+  vector_t bottom_point;
+  vector_t screen_point{host.GetFramebufferWidthF() * 0.5f, center_y - kSpotEdgeStripHalfHeight, 0.f, 1.f};
+  host.UnprojectPoint(top_point, screen_point, 0.f);
+  screen_point[1] = center_y + kSpotEdgeStripHalfHeight;
+  host.UnprojectPoint(bottom_point, screen_point, 0.f);
 
-    vector_t top_point;
-    vector_t bottom_point;
-    vector_t screen_point{host_.GetFramebufferWidthF() * 0.5f, kSpotEdgeStripCenterY[i] - kSpotEdgeStripHalfHeight, 0.f,
-                          1.f};
-    host_.UnprojectPoint(top_point, screen_point, 0.f);
-    screen_point[1] = kSpotEdgeStripCenterY[i] + kSpotEdgeStripHalfHeight;
-    host_.UnprojectPoint(bottom_point, screen_point, 0.f);
-
-    vb = host_.AllocateVertexBuffer(kSpotEdgeStripCells * 6);
-    const float cell_width = (2.f * kSpotEdgeStripHalfWidth) / static_cast<float>(kSpotEdgeStripCells);
-    for (uint32_t cell = 0; cell < kSpotEdgeStripCells; ++cell) {
-      const float left = -kSpotEdgeStripHalfWidth + cell_width * static_cast<float>(cell);
-      vb->DefineBiTri(cell, left, top_point[1], left + cell_width, bottom_point[1], 0.f);
-    }
-
-    auto vertex = vb->Lock();
-    for (uint32_t v = 0; v < vb->GetNumVertices(); ++v, ++vertex) {
-      vertex->SetNormal(0.f, 0.f, -1.f);
-    }
-    vb->Unlock();
+  auto vb = host.AllocateVertexBuffer(kSpotEdgeStripCells * 6);
+  const float cell_width = (2.f * kSpotEdgeStripHalfWidth) / static_cast<float>(kSpotEdgeStripCells);
+  for (uint32_t cell = 0; cell < kSpotEdgeStripCells; ++cell) {
+    const float left = -kSpotEdgeStripHalfWidth + cell_width * static_cast<float>(cell);
+    vb->DefineBiTri(cell, left, top_point[1], left + cell_width, bottom_point[1], 0.f);
   }
+
+  auto vertex = vb->Lock();
+  for (uint32_t v = 0; v < vb->GetNumVertices(); ++v, ++vertex) {
+    vertex->SetNormal(0.f, 0.f, -1.f);
+  }
+  vb->Unlock();
+
+  return vb;
 }
 
-void LightingSpotlightTests::TestAttenuationSpotEdge(const std::string& name, const std::string& label,
-                                                     float attenuation_constant) {
-  CreateSpotEdgeStrips();
-
+//! Clears the framebuffer and sets up light 0 as the only light, with no ambient contribution.
+static void BeginSpotEdgeDraw(TestHost& host) {
   static constexpr uint32_t kBackgroundColor = 0xFF404040;
-  host_.PrepareDraw(kBackgroundColor);
+  host.PrepareDraw(kBackgroundColor);
 
-  {
-    Pushbuffer::Begin();
-    Pushbuffer::PushF(NV097_SET_SCENE_AMBIENT_COLOR, 0.f, 0.f, 0.f);
-    Pushbuffer::PushF(NV097_SET_MATERIAL_ALPHA, 1.f);
-    Pushbuffer::End();
-  }
+  Pushbuffer::Begin();
+  Pushbuffer::PushF(NV097_SET_SCENE_AMBIENT_COLOR, 0.f, 0.f, 0.f);
+  Pushbuffer::PushF(NV097_SET_MATERIAL_ALPHA, 1.f);
+  Pushbuffer::End();
 
-  const auto light_mode_bitvector = LIGHT_MODE(0, NV097_SET_LIGHT_ENABLE_MASK_LIGHT0_SPOT);
-  SetupLighting(host_, light_mode_bitvector);
+  SetupLighting(host, LIGHT_MODE(0, NV097_SET_LIGHT_ENABLE_MASK_LIGHT0_SPOT));
+}
 
+//! Lights the given strip with a spotlight 7 units in front of its center, pointing into the screen.
+static void DrawSpotEdgeStrip(TestHost& host, const std::shared_ptr<VertexBuffer>& strip, float center_y,
+                              float attenuation_constant, const float (&falloff)[3], const float (&diffuse)[3]) {
+  vector_t strip_center;
+  vector_t screen_point{host.GetFramebufferWidthF() * 0.5f, center_y, 0.f, 1.f};
+  host.UnprojectPoint(strip_center, screen_point, 0.f);
+
+  const vector_t light_position{0.f, strip_center[1], kSpotlightPosition[2], 1.f};
+  LightingSpotlightTests::Spotlight light(light_position, kSpotlightDirection, kFalloffPenumbraDegrees,
+                                          kFalloffUmbraDegrees, attenuation_constant, 0.f, 0.f, falloff[0], falloff[1],
+                                          falloff[2]);
+  light.Commit(0, host.GetFixedFunctionModelViewMatrix());
+
+  Pushbuffer::Begin();
+  Pushbuffer::Push(SET_LIGHT(0, NV097_SET_LIGHT_AMBIENT_COLOR), 0, 0, 0);
+  Pushbuffer::PushF(SET_LIGHT(0, NV097_SET_LIGHT_DIFFUSE_COLOR), diffuse[0], diffuse[1], diffuse[2]);
+  Pushbuffer::Push(SET_LIGHT(0, NV097_SET_LIGHT_SPECULAR_COLOR), 0, 0, 0);
+  Pushbuffer::End();
+
+  host.SetVertexBuffer(strip);
+  host.DrawArrays(host.POSITION | host.NORMAL | host.DIFFUSE | host.SPECULAR);
+}
+
+//! Restores the scene ambient color and material alpha set by the suite's Initialize.
+static void EndSpotEdgeDraw() {
+  Pushbuffer::Begin();
+  Pushbuffer::PushF(NV097_SET_SCENE_AMBIENT_COLOR, 0.01f, 0.01f, 0.01f);
+  Pushbuffer::PushF(NV097_SET_MATERIAL_ALPHA, 0.40f);
+  Pushbuffer::End();
+}
+
+void LightingSpotlightTests::TestAttenuationSpotEdge(const std::string& name) {
   for (uint32_t i = 0; i < 4; ++i) {
-    vector_t strip_center;
-    vector_t screen_point{host_.GetFramebufferWidthF() * 0.5f, kSpotEdgeStripCenterY[i], 0.f, 1.f};
-    host_.UnprojectPoint(strip_center, screen_point, 0.f);
-
-    const vector_t light_position{0.f, strip_center[1], kSpotlightPosition[2], 1.f};
-    Spotlight light(light_position, kSpotlightDirection, kFalloffPenumbraDegrees, kFalloffUmbraDegrees,
-                    attenuation_constant, 0.f, 0.f, kSpotEdgeFalloffs[i][0], kSpotEdgeFalloffs[i][1],
-                    kSpotEdgeFalloffs[i][2]);
-    light.Commit(0, host_.GetFixedFunctionModelViewMatrix());
-
-    Pushbuffer::Begin();
-    Pushbuffer::Push(SET_LIGHT(0, NV097_SET_LIGHT_AMBIENT_COLOR), 0, 0, 0);
-    Pushbuffer::PushF(SET_LIGHT(0, NV097_SET_LIGHT_DIFFUSE_COLOR), kSpotEdgeLightDiffuse[0], kSpotEdgeLightDiffuse[1],
-                      kSpotEdgeLightDiffuse[2]);
-    Pushbuffer::Push(SET_LIGHT(0, NV097_SET_LIGHT_SPECULAR_COLOR), 0, 0, 0);
-    Pushbuffer::End();
-
-    host_.SetVertexBuffer(vertex_buffer_spot_edge_strips_[i]);
-    host_.DrawArrays(host_.POSITION | host_.NORMAL | host_.DIFFUSE | host_.SPECULAR);
+    if (!vertex_buffer_spot_edge_strips_[i]) {
+      vertex_buffer_spot_edge_strips_[i] = CreateSpotEdgeStrip(host_, kSpotEdgeStripCenterY[i]);
+    }
   }
 
-  {
-    Pushbuffer::Begin();
-    Pushbuffer::PushF(NV097_SET_SCENE_AMBIENT_COLOR, 0.01f, 0.01f, 0.01f);
-    Pushbuffer::PushF(NV097_SET_MATERIAL_ALPHA, 0.40f);
-    Pushbuffer::End();
+  BeginSpotEdgeDraw(host_);
+  for (uint32_t i = 0; i < 4; ++i) {
+    DrawSpotEdgeStrip(host_, vertex_buffer_spot_edge_strips_[i], kSpotEdgeStripCenterY[i], 0.f, kSpotEdgeFalloffs[i],
+                      kSpotEdgeLightDiffuse);
   }
+  EndSpotEdgeDraw();
 
   pb_printat(0, 0, "%s", name.c_str());
-  pb_printat(0, 30, "Attenuation %s", label.c_str());
+  pb_printat(0, 30, "Attenuation 0 0 0");
   pb_printat(1, 0, "Light diffuse R=1/256 G=1 B=0");
   for (uint32_t i = 0; i < 4; ++i) {
     pb_printat(2 + 4 * i, 0, "%s", kSpotEdgeFalloffLabels[i]);
+  }
+  pb_draw_text_screen();
+
+  FinishDraw(name);
+}
+
+void LightingSpotlightTests::TestAttenuationSpotScale(const std::string& name, const char* description,
+                                                      const SpotScaleStrip* strips, uint32_t num_strips) {
+  ASSERT(num_strips <= kSpotScaleMaxStrips && "Too many strips");
+
+  // Text rows are 25 pixels apart starting at 25 and glyphs are 16 pixels high.
+  auto center_y = [](uint32_t index) { return 25.f + 25.f * static_cast<float>(kSpotScaleStripRows[index]) + 8.f; };
+
+  for (uint32_t i = 0; i < num_strips; ++i) {
+    if (!vertex_buffer_spot_scale_strips_[i]) {
+      vertex_buffer_spot_scale_strips_[i] = CreateSpotEdgeStrip(host_, center_y(i));
+    }
+  }
+
+  BeginSpotEdgeDraw(host_);
+  for (uint32_t i = 0; i < num_strips; ++i) {
+    const float falloff[3] = {0.f, 0.f, strips[i].falloff_constant};
+    DrawSpotEdgeStrip(host_, vertex_buffer_spot_scale_strips_[i], center_y(i), strips[i].attenuation_constant, falloff,
+                      kSpotScaleLightDiffuse);
+  }
+  EndSpotEdgeDraw();
+
+  pb_printat(0, 0, "%s", name.c_str());
+  pb_printat(1, 0, "%s", description);
+  pb_printat(2, 0, "Light diffuse R=1 G=1 B=1");
+  for (uint32_t i = 0; i < num_strips; ++i) {
+    pb_printat(kSpotScaleStripRows[i], 0, "%s", strips[i].label);
   }
   pb_draw_text_screen();
 
