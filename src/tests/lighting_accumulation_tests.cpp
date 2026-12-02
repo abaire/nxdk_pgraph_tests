@@ -52,20 +52,27 @@ static std::string MakeTestName(const std::string& prefix, uint32_t num_lights) 
  * Initializes the test suite and creates test cases.
  *
  * @tc ColorPrecision-Base00
- *  Asks at what precision the fixed function's lit diffuse color reaches the rasterizer. Lighting is enabled with one
- *  directional light whose ambient, diffuse and specular colors are 0, so the lit diffuse color is the scene ambient
- *  color, which is set to k/1024 (k = 0..8, one column each) in all channels. Each column is a quad of constant color
- *  (identical vertices, so interpolation does not change it). Rows: "x1" shows the diffuse color as is; "x4" and
- *  "x16" show 4 * (diffuse - base) and 16 * (diffuse - base) using combiner OP_SHIFT_LEFT_2 stages, with base
- *  (combiner C0) = 0 on this page.
- *  If the lit color is rounded to 8 bits, the x1 row steps from 0 to 1/255 at k = 3 and to 2/255 at k = 7. If it is
- *  truncated to 8 bits, the steps are at k = 5 (1/255) and none within k <= 8 reaches 2/255. If more than 8 bits reach
- *  the combiners, the x4 / x16 rows show intermediate steps (multiples of less than 4 / 16 LSBs) between columns.
+ *  Lighting is enabled with one directional light whose ambient, diffuse and specular colors are 0, so the lit diffuse
+ *  color is the scene ambient color. The scene ambient color is set to k/1024 (k = 0..8, one column each) in all
+ *  channels. Each column is a quad of constant color. Rows: "x1" shows the diffuse color as is; "x4" and "x16" show
+ *  4 * (diffuse - base) and 16 * (diffuse - base) using combiner OP_SHIFT_LEFT_2 stages, with base (combiner C0) = 0.
+ *  On hardware the x1 row is 0x00 for k = 0..2, 0x01 for k = 3..6 and 0x02 for k = 7..8. The x4 row is 0x00, 0x04 and
+ *  0x08, and the x16 row is 0x00, 0x10 and 0x20, over the same columns. The lit color is rounded to the nearest 1/255
+ *  and no finer steps appear in the scaled rows.
  *
  * @tc ColorPrecision-Base80
- *  As ColorPrecision-Base00, but the scene ambient color is 128/255 + k/1024 and base = 128/255 (C0 = 0x80), so the
- *  x4 and x16 rows show the fraction above 0x80. Tells whether the quantization of the lit color is the same away from
- *  zero.
+ *  As ColorPrecision-Base00, but the scene ambient color is 128/255 + k/1024 and base (C0) = 0x80, so the x4 and x16
+ *  rows show the amount above 0x80.
+ *  On hardware the x1 row is 0x80 for k = 0..2, 0x81 for k = 3..6 and 0x82 for k = 7..8. The x4 and x16 rows match
+ *  ColorPrecision-Base00.
+ *
+ * @tc ColorPrecision-HalfStep
+ *  As ColorPrecision-Base00, but the scene ambient color is c/255 with c = 0.4375, 0.5, 0.5625, 1.4375, 1.5, 1.5625,
+ *  2.4375, 2.5 and 2.5625 (one column each): exactly half an 8-bit step past 0, 1 and 2, each with 1/16 of a step
+ *  below and above.
+ *  On hardware the x1 row is 0x00, 0x00, 0x01, 0x01, 0x01, 0x02, 0x02, 0x02 and 0x03 across the columns: each exact
+ *  half step gives the lower value and 1/16 of a step above it gives the upper one. The x4 and x16 rows are the same
+ *  steps times 4 and 16 (up to 0x0C and 0x30), with no finer steps.
  */
 LightingAccumulationTests::LightingAccumulationTests(TestHost& host, std::string output_dir, const Config& config)
     : TestSuite(host, std::move(output_dir), "Lighting accumulation", config) {
@@ -139,11 +146,31 @@ LightingAccumulationTests::LightingAccumulationTests(TestHost& host, std::string
     Test(kMixed, lights);
   };
 
+  // Steps of 1/1024, about a quarter of an 8-bit step.
+  static const std::vector<ColorPrecisionColumn> kQuarterStepColumns = {
+      {0.f / 1024.f, "0"}, {1.f / 1024.f, "1"}, {2.f / 1024.f, "2"}, {3.f / 1024.f, "3"}, {4.f / 1024.f, "4"},
+      {5.f / 1024.f, "5"}, {6.f / 1024.f, "6"}, {7.f / 1024.f, "7"}, {8.f / 1024.f, "8"},
+  };
+  static constexpr char kQuarterStepDescription[] = "ambient = base + k/1024";
+
+  // Exactly half of an 8-bit step past 0, 1 and 2, each with 1/16 of a step below and above.
+  static const std::vector<ColorPrecisionColumn> kHalfStepColumns = {
+      {0.4375f / 255.f, "0.44"}, {0.5f / 255.f, "0.5"}, {0.5625f / 255.f, "0.56"},
+      {1.4375f / 255.f, "1.44"}, {1.5f / 255.f, "1.5"}, {1.5625f / 255.f, "1.56"},
+      {2.4375f / 255.f, "2.44"}, {2.5f / 255.f, "2.5"}, {2.5625f / 255.f, "2.56"},
+  };
+  static constexpr char kHalfStepDescription[] = "ambient = base + c/255";
+
   tests_[std::string(kColorPrecisionName) + "-Base00"] = [this]() {
-    TestColorPrecision(std::string(kColorPrecisionName) + "-Base00", 0x00);
+    TestColorPrecision(std::string(kColorPrecisionName) + "-Base00", 0x00, kQuarterStepColumns,
+                       kQuarterStepDescription);
   };
   tests_[std::string(kColorPrecisionName) + "-Base80"] = [this]() {
-    TestColorPrecision(std::string(kColorPrecisionName) + "-Base80", 0x80);
+    TestColorPrecision(std::string(kColorPrecisionName) + "-Base80", 0x80, kQuarterStepColumns,
+                       kQuarterStepDescription);
+  };
+  tests_[std::string(kColorPrecisionName) + "-HalfStep"] = [this]() {
+    TestColorPrecision(std::string(kColorPrecisionName) + "-HalfStep", 0x00, kHalfStepColumns, kHalfStepDescription);
   };
 }
 
@@ -208,6 +235,13 @@ void LightingAccumulationTests::Test(const std::string& name, std::vector<std::s
   static constexpr uint32_t kBackgroundColor = 0xFF232623;
   host_.PrepareDraw(kBackgroundColor);
 
+  SetDefaultCombiners(host_);
+  {
+    Pushbuffer::Begin();
+    Pushbuffer::Push3F(NV097_SET_SCENE_AMBIENT_COLOR, kSceneAmbientColor);
+    Pushbuffer::End();
+  }
+
   host_.DrawCheckerboardUnproject(kCheckerboardA, kCheckerboardB, 24);
 
   vector_t eye{0.0f, 0.0f, -7.0f, 1.0f};
@@ -244,11 +278,13 @@ void LightingAccumulationTests::Test(const std::string& name, std::vector<std::s
   FinishDraw(name);
 }
 
-void LightingAccumulationTests::TestColorPrecision(const std::string& name, uint32_t base) {
+void LightingAccumulationTests::TestColorPrecision(const std::string& name, uint32_t base,
+                                                   const std::vector<ColorPrecisionColumn>& columns,
+                                                   const char* offset_description) {
   host_.SetXDKDefaultViewportAndFixedFunctionMatrices();
   host_.SetVertexShaderProgram(nullptr);
 
-  static constexpr uint32_t kBackgroundColor = 0xFF232623;
+  static constexpr uint32_t kBackgroundColor = 0xFF2A1060;  // Deep purple, unlike any gray the quads show.
   host_.PrepareDraw(kBackgroundColor);
 
   vector_t eye{0.0f, 0.0f, -7.0f, 1.0f};
@@ -283,7 +319,6 @@ void LightingAccumulationTests::TestColorPrecision(const std::string& name, uint
   host_.SetFinalCombiner0Just(TestHost::SRC_R0);
   host_.SetFinalCombiner1Just(TestHost::SRC_ZERO, true, true);
 
-  static constexpr uint32_t kNumColumns = 9;
   static constexpr float kQuadLeft = 40.f;
   static constexpr float kQuadWidth = 56.f;
   static constexpr float kQuadSpacing = 8.f;
@@ -305,8 +340,8 @@ void LightingAccumulationTests::TestColorPrecision(const std::string& name, uint
     host_.SetOutputColorCombiner(1, TestHost::DST_R0, TestHost::DST_DISCARD, TestHost::DST_DISCARD, false, false,
                                  TestHost::SM_SUM, row == 2 ? TestHost::OP_SHIFT_LEFT_2 : TestHost::OP_IDENTITY);
 
-    for (uint32_t k = 0; k < kNumColumns; ++k) {
-      const float ambient = base_value + static_cast<float>(k) / 1024.f;
+    for (uint32_t k = 0; k < columns.size(); ++k) {
+      const float ambient = base_value + columns[k].offset;
       Pushbuffer::Begin();
       Pushbuffer::PushF(NV097_SET_SCENE_AMBIENT_COLOR, ambient, ambient, ambient);
       Pushbuffer::End();
@@ -328,19 +363,12 @@ void LightingAccumulationTests::TestColorPrecision(const std::string& name, uint
     }
   }
 
-  SetDefaultCombiners(host_);
-  {
-    Pushbuffer::Begin();
-    Pushbuffer::Push3F(NV097_SET_SCENE_AMBIENT_COLOR, kSceneAmbientColor);
-    Pushbuffer::End();
-  }
-
   pb_printat(0, 0, "%s", name.c_str());
-  pb_printat(0, 25, "ambient = base + k/1024, base %02X", base);
-  for (uint32_t k = 0; k < kNumColumns; ++k) {
+  pb_printat(0, 25, "%s, base %02X", offset_description, base);
+  for (uint32_t k = 0; k < columns.size(); ++k) {
     const auto center =
         static_cast<uint32_t>(kQuadLeft + static_cast<float>(k) * (kQuadWidth + kQuadSpacing) + kQuadWidth * 0.5f);
-    pb_printat(1, (center - 20) / 10, "%d", k);
+    pb_printat(1, (center - 20) / 10, "%s", columns[k].label);
   }
   for (uint32_t row = 0; row < 3; ++row) {
     pb_printat(2 + 4 * row, 0, "%s", kRowLabels[row]);
