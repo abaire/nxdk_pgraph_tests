@@ -14,6 +14,10 @@
 
 - Testing this repository requires access to a physical Microsoft Xbox. This will not be available to agents. Ensure
   that changes build and allow the user to perform final testing.
+- When running the tests in xemu (e.g. via `nxdk-pgraph-test-runner`, which collects results over the network), **never
+  boot a debug BIOS** (e.g. `Complex_4627Debug.bin`). Always use a retail BIOS image and check the `flashrom_path` of the
+  xemu config being used before launching; pass a separate config via `xemu -config_path <file>` if the default one
+  points at a debug BIOS.
 
 ## Code style
 

@@ -36,7 +36,19 @@ class WParamTests : public TestSuite {
     const char* label;
   };
 
+  //! Primitive topology used by the negative-w degenerate join tests.
+  enum class NegJoinPrimitive {
+    TSTRIP,
+    TLIST,
+    TFAN,
+  };
+  enum class NegJoinMode {
+    ALL_NEGATIVE,
+    MIXED_SIGN,
+  };
+
   static std::string MakeCornerWTestName(CornerWMode mode, const CornerW& corner);
+  static std::string MakeNegJoinTestName(NegJoinPrimitive prim, NegJoinMode mode);
 
   void CreateGeometryWGaps();
   void TestWGaps(bool texture_perspective_enable);
@@ -52,6 +64,7 @@ class WParamTests : public TestSuite {
   void TestProgZeroInfW(bool draw_quad, float w_multiplier);
   void TestRccZeroInfW(float w_multiplier);
   void TestCornerW(CornerWMode mode, const CornerW& corner);
+  void TestNegativeWJoin(NegJoinPrimitive prim, NegJoinMode mode);
 
  private:
   std::shared_ptr<PBKitPlusPlus::VertexBuffer> triangle_strip_;
