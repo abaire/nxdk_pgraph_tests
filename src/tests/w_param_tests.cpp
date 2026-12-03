@@ -22,6 +22,9 @@ static constexpr const char kTestRccZeroInfW[] = "rcc_w_zero_inf_";
 static constexpr const char kTestCornerW[] = "corner_w_";
 static constexpr const char kTestWAllNegJoin[] = "w_all_neg_join_";
 static constexpr const char kTestWMixedJoin[] = "w_mixed_join_";
+static constexpr const char kTestWZeroLenLineList[] = "w_zero_len_line_list";
+static constexpr const char kTestWZeroLenPolyLine[] = "w_zero_len_poly_line";
+static constexpr const char kTestWZeroLenLineStrip[] = "w_zero_len_line_strip";
 static constexpr float kMinW = 5.421011e-20f;
 static constexpr float kMaxW = 1.8446744e19f;
 static constexpr float kNegW2Pow127 = -0x1p127f;
@@ -645,6 +648,31 @@ static void print_precision_warning() {
  *   the negative-w shapes or joins appear on it, so triangles whose vertices all have negative w are not rasterized
  *   even though their screen positions are valid. An emulator that flips the sign of w on degenerate joins to avoid
  *   xemu #665 must keep this result.
+ *
+ * @tc w_zero_len_line_list
+ *   Passthrough vertex program drawing eight isolated zero-length PRIMITIVE_LINES segments in a 4x2 grid (X = 137,
+ *   251, 389, 503; Row A Y = 131, Row B Y = 263), each inside a dim-grey corner bracket. Row A (red) uses the four
+ *   CTSF opposite-sign w pairs (-8.24472, 0.980577), (16.2343, -0.579905), (-7.37773, 0x00100B80 denormal) with a
+ *   +1/64-pixel offset, and (0.601793, -7.44445) at (503.25, 131.75). Row B tests (1, -1) yellow, (+inf, -1) magenta,
+ *   (1, 1) cyan and (-1, -8.24472) blue. Only the eight brackets are drawn; all eight zero-length lines produce zero
+ *   pixels.
+ *
+ * @tc w_zero_len_poly_line
+ *   Passthrough vertex program drawing PRIMITIVE_TRIANGLES with front and back polygon modes set to
+ *   NV097_SET_FRONT_POLYGON_MODE_V_LINE. Row A (Y = 131, red) draws four collapsed triangles inside dim-grey brackets
+ *   using the four CTSF w pairs from w_zero_len_line_list with w2 = 1 at (x0, y0). Row B draws a triangle from
+ *   (137, 300, w = 1) green to coincident (217, 220) vertices with w = 1 green and w = -0.579905 red, and an
+ *   all-negative blue control from (389, 300, w = -1) to (469, 220) with w = -1 and -8.24472, both bracketed at their
+ *   coincident vertices. Only the six brackets and the two non-zero edges of the left Row B triangle are drawn: a green
+ *   diagonal from (137, 300) to (216, 220) and a green-to-olive ray from (136, 300) to (0, 436).
+ *
+ * @tc w_zero_len_line_strip
+ *   Passthrough vertex program drawing a seven-vertex PRIMITIVE_LINE_STRIP along Y = 160 with dim-grey vertical tick
+ *   brackets at X = 220 and X = 420: (100, 160, w = 1) green, (220, 160, w = 1) green, (220, 160, w = -8.24472) red,
+ *   (420, 160, w = 0.980577) red, (420, 160, w = -0.579905) red, (420, 160, w = 1) cyan and (540, 160, w = 1) cyan.
+ *   Along Y = 159, draws green across X = 100..219, cyan across X = 420..539 and a red ray across X = 540..639 from
+ *   the opposite-sign bridge v2 -> v3 extending rightward from X = 420 (overdrawn across X = 420..539 by the cyan
+ *   segment). The zero-length opposite-sign steps at X = 220 and X = 420 produce no stray pixels.
  */
 WParamTests::WParamTests(TestHost &host, std::string output_dir, const Config &config)
     : TestSuite(host, std::move(output_dir), "W param", config) {
@@ -729,6 +757,10 @@ WParamTests::WParamTests(TestHost &host, std::string output_dir, const Config &c
   tests_[MakeNegJoinTestName(NegJoinPrimitive::TSTRIP, NegJoinMode::ALL_NEGATIVE)] = [this]() {
     this->TestNegativeWJoin(NegJoinPrimitive::TSTRIP, NegJoinMode::ALL_NEGATIVE);
   };
+
+  tests_[kTestWZeroLenLineList] = [this]() { this->TestZeroLenLineList(); };
+  tests_[kTestWZeroLenPolyLine] = [this]() { this->TestZeroLenPolyLine(); };
+  tests_[kTestWZeroLenLineStrip] = [this]() { this->TestZeroLenLineStrip(); };
 }
 
 void WParamTests::Initialize() {
@@ -1773,4 +1805,221 @@ void WParamTests::TestNegativeWJoin(NegJoinPrimitive prim, NegJoinMode mode) {
 
   host_.SetFinalCombiner0Just(TestHost::SRC_DIFFUSE);
   host_.SetFinalCombiner1Just(TestHost::SRC_DIFFUSE, true);
+}
+
+static void SetupZeroLenLineState(TestHost &host) {
+  host.SetVertexShaderProgram(std::make_shared<PassthroughVertexShader>());
+  host.SetWindowClip(host.GetFramebufferWidth(), host.GetFramebufferHeight());
+  host.SetBlend(false);
+  host.SetTextureStageEnabled(0, false);
+  host.SetShaderStageProgram(TestHost::STAGE_NONE);
+  host.SetFinalCombiner0Just(TestHost::SRC_DIFFUSE);
+  host.SetFinalCombiner1Just(TestHost::SRC_DIFFUSE, true);
+  host.PrepareDraw(0xFE251135);
+
+  host.SetupControl0(true, false, true);
+  Pushbuffer::Begin();
+  Pushbuffer::Push(NV097_SET_ZMIN_MAX_CONTROL, NV097_SET_ZMIN_MAX_CONTROL_ZCLAMP_EN_CLAMP);
+  Pushbuffer::Push(NV097_SET_CULL_FACE_ENABLE, false);
+  Pushbuffer::End();
+}
+
+static void RestoreZeroLenLineState(TestHost &host) {
+  host.SetBlend();
+  Pushbuffer::Begin();
+  Pushbuffer::Push(NV097_SET_FRONT_POLYGON_MODE, NV097_SET_FRONT_POLYGON_MODE_V_FILL);
+  Pushbuffer::Push(NV097_SET_BACK_POLYGON_MODE, NV097_SET_FRONT_POLYGON_MODE_V_FILL);
+  Pushbuffer::Push(NV097_SET_ZMIN_MAX_CONTROL, NV097_SET_ZMIN_MAX_CONTROL_CULL_NEAR_FAR_EN_TRUE |
+                                                   NV097_SET_ZMIN_MAX_CONTROL_ZCLAMP_EN_CULL |
+                                                   NV097_SET_ZMIN_MAX_CONTROL_CULL_IGNORE_W_FALSE);
+  Pushbuffer::Push(NV097_SET_CULL_FACE_ENABLE, true);
+  Pushbuffer::End();
+
+  host.SetVertexShaderProgram(std::make_shared<PassthroughVertexShader>());
+  host.SetDefaultViewportAndFixedFunctionMatrices();
+
+  host.SetFinalCombiner0Just(TestHost::SRC_DIFFUSE);
+  host.SetFinalCombiner1Just(TestHost::SRC_DIFFUSE, true);
+}
+
+static void DrawProbeBracket(TestHost &host, float px, float py) {
+  static constexpr float kOuter = 12.0f;
+  static constexpr float kInner = 8.0f;
+  static constexpr float kTickOffsets[4][4] = {
+      {-kOuter, -kOuter, -kInner, -kInner},
+      {kOuter, -kOuter, kInner, -kInner},
+      {-kOuter, kOuter, -kInner, kInner},
+      {kOuter, kOuter, kInner, kInner},
+  };
+
+  host.Begin(TestHost::PRIMITIVE_LINES);
+  host.SetDiffuse(0.35f, 0.35f, 0.35f);
+  for (const auto &t : kTickOffsets) {
+    host.SetVertex(px + t[0], py + t[1], 0.0f, 1.0f);
+    host.SetVertex(px + t[2], py + t[3], 0.0f, 1.0f);
+  }
+  host.End();
+}
+
+static void DrawVerticalTickBracket(TestHost &host, float px, float py) {
+  host.Begin(TestHost::PRIMITIVE_LINES);
+  host.SetDiffuse(0.35f, 0.35f, 0.35f);
+  host.SetVertex(px, py - 12.0f, 0.0f, 1.0f);
+  host.SetVertex(px, py - 6.0f, 0.0f, 1.0f);
+  host.SetVertex(px, py + 6.0f, 0.0f, 1.0f);
+  host.SetVertex(px, py + 12.0f, 0.0f, 1.0f);
+  host.End();
+}
+
+void WParamTests::TestZeroLenLineList() {
+  SetupZeroLenLineState(host_);
+
+  struct LineProbe {
+    float x0;
+    float y0;
+    float x1;
+    float y1;
+    float w0;
+    float w1;
+    float r;
+    float g;
+    float b;
+  };
+
+  static constexpr float kSubpixelEps = 0.015625f;
+  static constexpr LineProbe kProbes[] = {
+      {137.0f, 131.0f, 137.0f, 131.0f, -8.24472f, 0.980577f, 1.0f, 0.0f, 0.0f},
+      {251.0f, 131.0f, 251.0f, 131.0f, 16.2343f, -0.579905f, 1.0f, 0.0f, 0.0f},
+      {389.0f, 131.0f, 389.0f + kSubpixelEps, 131.0f + kSubpixelEps, -7.37773f, 0x100B80p-149f, 1.0f, 0.0f, 0.0f},
+      {503.25f, 131.75f, 503.25f, 131.75f, 0.601793f, -7.44445f, 1.0f, 0.0f, 0.0f},
+      {137.0f, 263.0f, 137.0f, 263.0f, 1.0f, -1.0f, 1.0f, 1.0f, 0.0f},
+      {251.0f, 263.0f, 251.0f, 263.0f, INFINITY, -1.0f, 1.0f, 0.0f, 1.0f},
+      {389.0f, 263.0f, 389.0f, 263.0f, 1.0f, 1.0f, 0.0f, 1.0f, 1.0f},
+      {503.0f, 263.0f, 503.0f, 263.0f, -1.0f, -8.24472f, 0.2f, 0.4f, 1.0f},
+  };
+
+  for (const auto &p : kProbes) {
+    DrawProbeBracket(host_, p.x0, p.y0);
+  }
+
+  host_.Begin(TestHost::PRIMITIVE_LINES);
+  for (const auto &p : kProbes) {
+    host_.SetDiffuse(p.r, p.g, p.b);
+    host_.SetVertex(p.x0, p.y0, 0.0f, p.w0);
+    host_.SetVertex(p.x1, p.y1, 0.0f, p.w1);
+  }
+  host_.End();
+
+  pb_printat(0, 0, "%s", kTestWZeroLenLineList);
+  pb_printat(14, 0, "Row A (red): -8.2,.98 | 16,-.58 | -7.4,dnrm+e | .6,-7.4");
+  pb_printat(15, 0, "Row B: +1,-1(Y) | +inf,-1(M) | +1,+1(C) | -1,-8.2(B)");
+  pb_draw_text_screen();
+
+  FinishDraw(kTestWZeroLenLineList);
+  RestoreZeroLenLineState(host_);
+}
+
+void WParamTests::TestZeroLenPolyLine() {
+  SetupZeroLenLineState(host_);
+
+  struct CollapsedTri {
+    float x0;
+    float y0;
+    float x1;
+    float y1;
+    float w0;
+    float w1;
+  };
+
+  static constexpr float kSubpixelEps = 0.015625f;
+  static constexpr CollapsedTri kRowATris[] = {
+      {137.0f, 131.0f, 137.0f, 131.0f, -8.24472f, 0.980577f},
+      {251.0f, 131.0f, 251.0f, 131.0f, 16.2343f, -0.579905f},
+      {389.0f, 131.0f, 389.0f + kSubpixelEps, 131.0f + kSubpixelEps, -7.37773f, 0x100B80p-149f},
+      {503.25f, 131.75f, 503.25f, 131.75f, 0.601793f, -7.44445f},
+  };
+
+  for (const auto &t : kRowATris) {
+    DrawProbeBracket(host_, t.x0, t.y0);
+  }
+  DrawProbeBracket(host_, 217.0f, 220.0f);
+  DrawProbeBracket(host_, 469.0f, 220.0f);
+
+  Pushbuffer::Begin();
+  Pushbuffer::Push(NV097_SET_FRONT_POLYGON_MODE, NV097_SET_FRONT_POLYGON_MODE_V_LINE);
+  Pushbuffer::Push(NV097_SET_BACK_POLYGON_MODE, NV097_SET_FRONT_POLYGON_MODE_V_LINE);
+  Pushbuffer::End();
+
+  host_.Begin(TestHost::PRIMITIVE_TRIANGLES);
+  host_.SetDiffuse(1.0f, 0.0f, 0.0f);
+  for (const auto &t : kRowATris) {
+    host_.SetVertex(t.x0, t.y0, 0.0f, t.w0);
+    host_.SetVertex(t.x1, t.y1, 0.0f, t.w1);
+    host_.SetVertex(t.x0, t.y0, 0.0f, 1.0f);
+  }
+
+  // Row B left: distinct v0 -> coincident (v1, v2) with opposite-sign w.
+  host_.SetDiffuse(0.0f, 1.0f, 0.0f);
+  host_.SetVertex(137.0f, 300.0f, 0.0f, 1.0f);
+  host_.SetDiffuse(0.0f, 1.0f, 0.0f);
+  host_.SetVertex(217.0f, 220.0f, 0.0f, 1.0f);
+  host_.SetDiffuse(1.0f, 0.0f, 0.0f);
+  host_.SetVertex(217.0f, 220.0f, 0.0f, -0.579905f);
+
+  // Row B right: all-negative control.
+  host_.SetDiffuse(0.2f, 0.4f, 1.0f);
+  host_.SetVertex(389.0f, 300.0f, 0.0f, -1.0f);
+  host_.SetVertex(469.0f, 220.0f, 0.0f, -1.0f);
+  host_.SetVertex(469.0f, 220.0f, 0.0f, -8.24472f);
+  host_.End();
+
+  Pushbuffer::Begin();
+  Pushbuffer::Push(NV097_SET_FRONT_POLYGON_MODE, NV097_SET_FRONT_POLYGON_MODE_V_FILL);
+  Pushbuffer::Push(NV097_SET_BACK_POLYGON_MODE, NV097_SET_FRONT_POLYGON_MODE_V_FILL);
+  Pushbuffer::End();
+
+  pb_printat(0, 0, "%s", kTestWZeroLenPolyLine);
+  pb_printat(14, 14, "Row A: collapsed tris (CTSF w + w2=1)");
+  pb_printat(15, 14, "Row B: L(1,1,-.58) G/R | R(-1,-1,-8.2) B");
+  pb_draw_text_screen();
+
+  FinishDraw(kTestWZeroLenPolyLine);
+  RestoreZeroLenLineState(host_);
+}
+
+void WParamTests::TestZeroLenLineStrip() {
+  SetupZeroLenLineState(host_);
+
+  DrawVerticalTickBracket(host_, 220.0f, 160.0f);
+  DrawVerticalTickBracket(host_, 420.0f, 160.0f);
+
+  struct StripVertex {
+    float x;
+    float y;
+    float w;
+    float r;
+    float g;
+    float b;
+  };
+  static constexpr StripVertex kStrip[] = {
+      {100.0f, 160.0f, 1.0f, 0.0f, 1.0f, 0.0f},       {220.0f, 160.0f, 1.0f, 0.0f, 1.0f, 0.0f},
+      {220.0f, 160.0f, -8.24472f, 1.0f, 0.0f, 0.0f},  {420.0f, 160.0f, 0.980577f, 1.0f, 0.0f, 0.0f},
+      {420.0f, 160.0f, -0.579905f, 1.0f, 0.0f, 0.0f}, {420.0f, 160.0f, 1.0f, 0.0f, 1.0f, 1.0f},
+      {540.0f, 160.0f, 1.0f, 0.0f, 1.0f, 1.0f},
+  };
+
+  host_.Begin(TestHost::PRIMITIVE_LINE_STRIP);
+  for (const auto &v : kStrip) {
+    host_.SetDiffuse(v.r, v.g, v.b);
+    host_.SetVertex(v.x, v.y, 0.0f, v.w);
+  }
+  host_.End();
+
+  pb_printat(0, 0, "%s", kTestWZeroLenLineStrip);
+  pb_printat(14, 0, "Y=160: G(100..220 w=1) | R(bridge) | C(420..540 w=1)");
+  pb_printat(15, 0, "w: 1, 1, -8.24, 0.98, -0.58, 1, 1 (ticks x=220,420)");
+  pb_draw_text_screen();
+
+  FinishDraw(kTestWZeroLenLineStrip);
+  RestoreZeroLenLineState(host_);
 }

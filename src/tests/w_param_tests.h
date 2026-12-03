@@ -65,6 +65,9 @@ class WParamTests : public TestSuite {
   void TestRccZeroInfW(float w_multiplier);
   void TestCornerW(CornerWMode mode, const CornerW& corner);
   void TestNegativeWJoin(NegJoinPrimitive prim, NegJoinMode mode);
+  void TestZeroLenLineList();
+  void TestZeroLenPolyLine();
+  void TestZeroLenLineStrip();
 
  private:
   std::shared_ptr<PBKitPlusPlus::VertexBuffer> triangle_strip_;
