@@ -2,6 +2,8 @@
 
 #include <pbkit/pbkit.h>
 
+#include <vector>
+
 #include "debug_output.h"
 #include "shaders/passthrough_vertex_shader.h"
 #include "test_host.h"
@@ -18,8 +20,11 @@ static constexpr const char kTestFixedFunctionZeroInfW[] = "ff_w_zero_inf_";
 static constexpr const char kTestProgZeroInfW[] = "prog_w_zero_inf_";
 static constexpr const char kTestRccZeroInfW[] = "rcc_w_zero_inf_";
 static constexpr const char kTestCornerW[] = "corner_w_";
+static constexpr const char kTestWAllNegJoin[] = "w_all_neg_join_";
+static constexpr const char kTestWMixedJoin[] = "w_mixed_join_";
 static constexpr float kMinW = 5.421011e-20f;
 static constexpr float kMaxW = 1.8446744e19f;
+static constexpr float kNegW2Pow127 = -0x1p127f;
 
 static const uint32_t kRccTestVsh[] = {
 #include "rcc_clamp_test.vshinc"
@@ -608,6 +613,38 @@ static void print_precision_warning() {
  *
  * @tc corner_w_prog_w2^-40
  *   As corner_w_prog_w1 with the third corner's w = 2^-40. The result is identical to corner_w_ff_scaled_w2^-40.
+ *
+ * @tc w_mixed_join_tstrip
+ *   Passthrough vertex program, filled-only with face culling disabled. A triangle strip draws five separated
+ *   coloured rectangles across Y = 120..300 (cyan, yellow, green, blue, magenta) whose vertices have w = +inf,
+ *   +inf, +inf, 1 and 1, joined by four zero-area degenerate joins coloured red. Each join vertex shares its screen
+ *   position with its neighbour in the rectangle it is attached to, but the two vertices of a join carry w values of
+ *   opposite sign: (-8.24472, 0.980577), (16.2343, -0.579905), (-7.37773, 0x00100B80 denormal) with a +1/64-pixel
+ *   sub-pixel offset, and (0.601793, -7.44445). These are leftover values found in the joins of the Counter-Terrorist
+ *   Special Forces loading spinner (xemu #665). Only the five coloured rectangles are drawn; no red wedges or lines
+ *   extend from the joins.
+ *
+ * @tc w_mixed_join_tlist
+ *   As w_mixed_join_tstrip, emitting every triangle of the strip explicitly as PRIMITIVE_TRIANGLES. Only the five
+ *   coloured rectangles are drawn; no red wedges or lines extend from the degenerate join triangles.
+ *
+ * @tc w_mixed_join_tfan
+ *   As w_mixed_join_tstrip, drawn as PRIMITIVE_TRIANGLE_FAN from a shared light grey hub at (320, 300) with
+ *   w = +inf to five separated top edges along Y = 120, connected by zero-area degenerate join triangles using
+ *   the same join values. Five triangular wedges converge on the hub. The cyan, yellow and green wedges (all
+ *   w = +inf) shade linearly from their top colour to light grey at the hub. The blue and magenta wedges (rim w = 1)
+ *   are solid all the way to the hub, which receives no weight in the perspective-correct interpolation. No red
+ *   wedges or lines extend from the joins.
+ *
+ * @tc w_all_neg_join_tstrip
+ *   As w_mixed_join_tstrip, but all vertices have negative w: the five rectangles use w = -1, -1, -1, -2^127 and
+ *   -2^127 and the joins use (-2^127, -2^127), (-8.24472, -0.579905), (-2^127, -2^127) with a +1/64-pixel offset,
+ *   and (-1, -2^127). The second join, between w = -1 rectangles, uses ordinary finite values as found in geometry
+ *   behind the eye, while the others saturate. A dark grey w = 1 control panel is drawn first behind the shapes,
+ *   spanning X = 50..590 and Y = 110..310, to show that the draw path runs. Only the grey panel is drawn; none of
+ *   the negative-w shapes or joins appear on it, so triangles whose vertices all have negative w are not rasterized
+ *   even though their screen positions are valid. An emulator that flips the sign of w on degenerate joins to avoid
+ *   xemu #665 must keep this result.
  */
 WParamTests::WParamTests(TestHost &host, std::string output_dir, const Config &config)
     : TestSuite(host, std::move(output_dir), "W param", config) {
@@ -683,6 +720,15 @@ WParamTests::WParamTests(TestHost &host, std::string output_dir, const Config &c
   for (const auto &corner : {kW1, kW2PowNeg20, kW2PowNeg40}) {
     add_corner_w_test(CornerWMode::PROG, corner);
   }
+
+  for (auto prim : {NegJoinPrimitive::TSTRIP, NegJoinPrimitive::TLIST, NegJoinPrimitive::TFAN}) {
+    tests_[MakeNegJoinTestName(prim, NegJoinMode::MIXED_SIGN)] = [this, prim]() {
+      this->TestNegativeWJoin(prim, NegJoinMode::MIXED_SIGN);
+    };
+  }
+  tests_[MakeNegJoinTestName(NegJoinPrimitive::TSTRIP, NegJoinMode::ALL_NEGATIVE)] = [this]() {
+    this->TestNegativeWJoin(NegJoinPrimitive::TSTRIP, NegJoinMode::ALL_NEGATIVE);
+  };
 }
 
 void WParamTests::Initialize() {
@@ -1506,6 +1552,211 @@ void WParamTests::TestCornerW(CornerWMode mode, const CornerW &corner) {
   // Restore the suite's default state so later tests are unaffected.
   host_.SetTextureStageEnabled(0, false);
   host_.SetShaderStageProgram(TestHost::STAGE_NONE);
+  host_.SetBlend();
+  {
+    Pushbuffer::Begin();
+    Pushbuffer::Push(NV097_SET_ZMIN_MAX_CONTROL, NV097_SET_ZMIN_MAX_CONTROL_CULL_NEAR_FAR_EN_TRUE |
+                                                     NV097_SET_ZMIN_MAX_CONTROL_ZCLAMP_EN_CULL |
+                                                     NV097_SET_ZMIN_MAX_CONTROL_CULL_IGNORE_W_FALSE);
+    Pushbuffer::Push(NV097_SET_CULL_FACE_ENABLE, true);
+    Pushbuffer::End();
+  }
+
+  auto shader = std::make_shared<PassthroughVertexShader>();
+  host_.SetVertexShaderProgram(shader);
+  host_.SetDefaultViewportAndFixedFunctionMatrices();
+
+  host_.SetFinalCombiner0Just(TestHost::SRC_DIFFUSE);
+  host_.SetFinalCombiner1Just(TestHost::SRC_DIFFUSE, true);
+}
+
+std::string WParamTests::MakeNegJoinTestName(NegJoinPrimitive prim, NegJoinMode mode) {
+  const char *prim_name = "?";
+  switch (prim) {
+    case NegJoinPrimitive::TSTRIP:
+      prim_name = "tstrip";
+      break;
+    case NegJoinPrimitive::TLIST:
+      prim_name = "tlist";
+      break;
+    case NegJoinPrimitive::TFAN:
+      prim_name = "tfan";
+      break;
+  }
+  return std::string(mode == NegJoinMode::ALL_NEGATIVE ? kTestWAllNegJoin : kTestWMixedJoin) + prim_name;
+}
+
+void WParamTests::TestNegativeWJoin(NegJoinPrimitive prim, NegJoinMode mode) {
+  const bool all_negative = mode == NegJoinMode::ALL_NEGATIVE;
+  {
+    auto shader = std::make_shared<PassthroughVertexShader>();
+    host_.SetVertexShaderProgram(shader);
+  }
+  host_.SetWindowClip(host_.GetFramebufferWidth(), host_.GetFramebufferHeight());
+  host_.SetBlend(false);
+  host_.SetTextureStageEnabled(0, false);
+  host_.SetShaderStageProgram(TestHost::STAGE_NONE);
+  host_.SetFinalCombiner0Just(TestHost::SRC_DIFFUSE);
+  host_.SetFinalCombiner1Just(TestHost::SRC_DIFFUSE, true);
+  host_.PrepareDraw(0xFE251135);
+
+  host_.SetupControl0(true, false, true);
+  {
+    Pushbuffer::Begin();
+    Pushbuffer::Push(NV097_SET_ZMIN_MAX_CONTROL, NV097_SET_ZMIN_MAX_CONTROL_ZCLAMP_EN_CLAMP);
+    Pushbuffer::Push(NV097_SET_CULL_FACE_ENABLE, false);
+    Pushbuffer::End();
+  }
+
+  struct JoinVertex {
+    float x;
+    float y;
+    float w;
+    float r;
+    float g;
+    float b;
+  };
+  struct JoinSpec {
+    float w0;
+    float w1;
+    float eps;
+  };
+  struct ColorRGB {
+    float r;
+    float g;
+    float b;
+  };
+
+  static constexpr int kNumShapes = 5;
+  static constexpr float kLeftMargin = 60.0f;
+  static constexpr float kShapeWidth = 72.0f;
+  static constexpr float kGapWidth = 40.0f;
+  static constexpr float kTop = 120.0f;
+  static constexpr float kBottom = 300.0f;
+  static constexpr float kSubpixelEps = 0.015625f;
+
+  static constexpr ColorRGB kShapeColors[kNumShapes] = {
+      {0.0f, 0.9f, 0.9f}, {0.9f, 0.9f, 0.1f}, {0.1f, 0.9f, 0.2f}, {0.2f, 0.4f, 1.0f}, {0.9f, 0.2f, 0.9f},
+  };
+  static constexpr ColorRGB kJoinColor = {1.0f, 0.0f, 0.0f};
+
+  const float shape_w[kNumShapes] = {
+      all_negative ? -1.0f : INFINITY,    all_negative ? -1.0f : INFINITY,    all_negative ? -1.0f : INFINITY,
+      all_negative ? kNegW2Pow127 : 1.0f, all_negative ? kNegW2Pow127 : 1.0f,
+  };
+  static constexpr JoinSpec kAllNegativeJoins[kNumShapes - 1] = {
+      {kNegW2Pow127, kNegW2Pow127, 0.0f},
+      {-8.24472f, -0.579905f, 0.0f},
+      {kNegW2Pow127, kNegW2Pow127, kSubpixelEps},
+      {-1.0f, kNegW2Pow127, 0.0f},
+  };
+  // Leftover w values found in the degenerate joins of a Counter-Terrorist Special Forces loading spinner strip.
+  static constexpr JoinSpec kMixedSignJoins[kNumShapes - 1] = {
+      {-8.24472f, 0.980577f, 0.0f},
+      {16.2343f, -0.579905f, 0.0f},
+      {-7.37773f, 0x100B80p-149f, kSubpixelEps},
+      {0.601793f, -7.44445f, 0.0f},
+  };
+  const JoinSpec *joins = all_negative ? kAllNegativeJoins : kMixedSignJoins;
+
+  std::vector<JoinVertex> verts;
+  auto push_vertex = [&verts](float x, float y, float w, const ColorRGB &c, float eps = 0.0f) {
+    verts.push_back({x + eps, y + eps, w, c.r, c.g, c.b});
+  };
+  auto shape_left = [](int i) { return kLeftMargin + static_cast<float>(i) * (kShapeWidth + kGapWidth); };
+
+  if (prim == NegJoinPrimitive::TSTRIP || prim == NegJoinPrimitive::TLIST) {
+    for (int i = 0; i < kNumShapes; ++i) {
+      const float lx = shape_left(i);
+      const float rx = lx + kShapeWidth;
+      push_vertex(lx, kBottom, shape_w[i], kShapeColors[i]);
+      push_vertex(lx, kTop, shape_w[i], kShapeColors[i]);
+      push_vertex(rx, kBottom, shape_w[i], kShapeColors[i]);
+      push_vertex(rx, kTop, shape_w[i], kShapeColors[i]);
+      if (i + 1 < kNumShapes) {
+        const float next_lx = shape_left(i + 1);
+        const auto &j = joins[i];
+        push_vertex(rx, kTop, j.w0, kJoinColor, j.eps);
+        push_vertex(next_lx, kBottom, j.w1, kJoinColor, j.eps);
+      }
+    }
+  } else {
+    const float hub_x = 320.0f;
+    const float hub_y = kBottom;
+    const float hub_w = all_negative ? -1.0f : INFINITY;
+    push_vertex(hub_x, hub_y, hub_w, {0.8f, 0.8f, 0.8f});
+    for (int i = 0; i < kNumShapes; ++i) {
+      const float lx = shape_left(i);
+      const float rx = lx + kShapeWidth;
+      push_vertex(lx, kTop, shape_w[i], kShapeColors[i]);
+      push_vertex(rx, kTop, shape_w[i], kShapeColors[i]);
+      if (i + 1 < kNumShapes) {
+        const auto &j = joins[i];
+        push_vertex(rx, kTop, j.w0, kJoinColor, j.eps);
+        push_vertex(hub_x, hub_y, j.w1, kJoinColor, j.eps);
+      }
+    }
+  }
+
+  auto emit_vertex = [this](const JoinVertex &v) {
+    host_.SetDiffuse(v.r, v.g, v.b);
+    host_.SetVertex(v.x, v.y, 0.0f, v.w);
+  };
+
+  if (all_negative) {
+    // Positive-w control panel behind the shapes so that a blank result cannot pass by drawing nothing at all.
+    static constexpr float kPanelMargin = 10.0f;
+    const float left = kLeftMargin - kPanelMargin;
+    const float right = shape_left(kNumShapes - 1) + kShapeWidth + kPanelMargin;
+    const float top = kTop - kPanelMargin;
+    const float bottom = kBottom + kPanelMargin;
+    host_.Begin(TestHost::PRIMITIVE_TRIANGLE_STRIP);
+    emit_vertex({left, bottom, 1.0f, 0.3f, 0.3f, 0.3f});
+    emit_vertex({left, top, 1.0f, 0.3f, 0.3f, 0.3f});
+    emit_vertex({right, bottom, 1.0f, 0.3f, 0.3f, 0.3f});
+    emit_vertex({right, top, 1.0f, 0.3f, 0.3f, 0.3f});
+    host_.End();
+  }
+
+  if (prim == NegJoinPrimitive::TLIST) {
+    host_.Begin(TestHost::PRIMITIVE_TRIANGLES);
+    for (size_t i = 0; i + 2 < verts.size(); ++i) {
+      if ((i & 1) == 0) {
+        emit_vertex(verts[i]);
+        emit_vertex(verts[i + 1]);
+        emit_vertex(verts[i + 2]);
+      } else {
+        emit_vertex(verts[i + 1]);
+        emit_vertex(verts[i]);
+        emit_vertex(verts[i + 2]);
+      }
+    }
+    host_.End();
+  } else {
+    TestHost::DrawPrimitive draw_prim = TestHost::PRIMITIVE_TRIANGLE_STRIP;
+    if (prim == NegJoinPrimitive::TFAN) {
+      draw_prim = TestHost::PRIMITIVE_TRIANGLE_FAN;
+    }
+    host_.Begin(draw_prim);
+    for (const auto &v : verts) {
+      emit_vertex(v);
+    }
+    host_.End();
+  }
+
+  const auto name = MakeNegJoinTestName(prim, mode);
+  pb_printat(0, 0, "%s", name.c_str());
+  if (all_negative) {
+    pb_printat(14, 0, "Shapes w: -1, -1, -1, -2^127, -2^127");
+    pb_printat(15, 0, "Joins w: -2^127 | -8.2,-.58 | -2^127(+1/64px) | -1,-2^127");
+  } else {
+    pb_printat(14, 0, "Shapes w: +inf, +inf, +inf, 1, 1");
+    pb_printat(15, 0, "Joins w: -8.2,.98 | 16,-.58 | -7.4,dnrm(+1/64) | .6,-7.4");
+  }
+  pb_draw_text_screen();
+
+  FinishDraw(name);
+
   host_.SetBlend();
   {
     Pushbuffer::Begin();
