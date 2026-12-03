@@ -50,6 +50,7 @@
 #include "tests/clipping_precision_tests.h"
 #include "tests/color_key_tests.h"
 #include "tests/color_mask_blend_tests.h"
+#include "tests/color_space_convert_tests.h"
 #include "tests/color_zeta_disable_tests.h"
 #include "tests/color_zeta_overlap_tests.h"
 #include "tests/combiner_tests.h"
@@ -496,6 +497,7 @@ static void RegisterSuites(TestHost& host, RuntimeConfig& runtime_config,
   REG_TEST(ClippingPrecisionTests)
   REG_TEST(ColorKeyTests)
   REG_TEST(ColorMaskBlendTests)
+  REG_TEST(ColorSpaceConvertTests)
   REG_TEST(ColorZetaDisableTests)
   REG_TEST(ColorZetaOverlapTests)
   REG_TEST(CombinerTests)
