@@ -281,6 +281,8 @@ add_executable(
         tests/color_key_tests.h
         tests/color_mask_blend_tests.cpp
         tests/color_mask_blend_tests.h
+        tests/color_space_convert_tests.cpp
+        tests/color_space_convert_tests.h
         tests/color_zeta_disable_tests.cpp
         tests/color_zeta_disable_tests.h
         tests/color_zeta_overlap_tests.cpp
