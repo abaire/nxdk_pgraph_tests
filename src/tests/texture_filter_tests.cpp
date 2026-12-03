@@ -48,6 +48,20 @@ static constexpr ConvolutionKernelTest kConvolutionKernelTests[] = {
     {"Convolution2DKernel_X9Y9", 9, 9},
 };
 
+// Each FilterTie_ patch samples u = kTieU + k / kTieOffsetDivisor texels for k in kTieOffsets.
+static constexpr float kTieU = 32.f;
+static constexpr int kTieOffsets[] = {-2, -1, 0, 1, 2};
+static constexpr float kTieOffsetDivisor = 256.f;
+// Row offsets sampled within a band: on the boundary between its two middle rows, and on the center of the upper one.
+static constexpr float kTieBandVEdge = kBandV;
+static constexpr float kTieBandVCenter = 1.5f;
+static constexpr int kTieGroupCols[] = {18, 40};
+static constexpr int kTiePatchColStep = 4;
+static constexpr float kTiePatchWidth = 30.f;
+static constexpr float kTiePatchHeight = 20.f;
+static constexpr int kTieOffsetRow = 3;
+static constexpr int kTieFirstPairRow = kTieOffsetRow + 1;
+
 static constexpr int kHeaderRow = 2;
 static constexpr int kFirstPairRow = kHeaderRow + 1;
 
@@ -178,6 +192,43 @@ static constexpr FormatTest kTests[] = {
     {"Filter_AY8_L", NV097_SET_TEXTURE_FORMAT_COLOR_LU_IMAGE_AY8, PAIRS(k8BitPairs), DecodeAY8},
     {"Filter_A8", NV097_SET_TEXTURE_FORMAT_COLOR_SZ_A8, PAIRS(k8BitPairs), DecodeA8},
     {"Filter_A8_L", NV097_SET_TEXTURE_FORMAT_COLOR_LU_IMAGE_A8, PAIRS(k8BitPairs), DecodeA8},
+};
+
+// Pairs whose exact equally weighted blend lies halfway between two representable values in every channel.
+static constexpr TexelPair kA8R8G8B8TiePairs[] = {
+    {0xFF007FFE, 0xFF0180FF}, {0xFF0180FF, 0xFF007FFE}, {0xFF01803F, 0xFF028140},
+    {0xFF028140, 0xFF01803F}, {0xFF7FFE00, 0xFF80FF01}, {0xFF80FF01, 0xFF7FFE00},
+};
+
+static constexpr TexelPair kA8R8G8B8SignedTiePairs[] = {
+    {0xFF80FEFF, 0xFF81FF00}, {0xFF81FF00, 0xFF80FEFF}, {0xFF007F01, 0xFF018002},
+    {0xFF018002, 0xFF007F01}, {0xFFC0813F, 0xFFC18240}, {0xFFC18240, 0xFFC0813F},
+};
+
+static constexpr TexelPair kY16TiePairs[] = {
+    {0x0000, 0x0001}, {0x0001, 0x0002}, {0x00FF, 0x0100}, {0x7FFF, 0x8000},
+    {0xFFFE, 0xFFFF}, {0x0001, 0x0000}, {0x0100, 0x00FF}, {0x8000, 0x7FFF},
+};
+
+static constexpr TexelPair kYB16YA16TiePairs[] = {
+    {0x00000000, 0x00010001}, {0x00010001, 0x00020002}, {0x00FF00FF, 0x01000100}, {0x7FFF7FFF, 0x80008000},
+    {0xFFFEFFFE, 0xFFFFFFFF}, {0x00010001, 0x00000000}, {0x01000100, 0x00FF00FF}, {0x80008000, 0x7FFF7FFF},
+};
+
+static constexpr TexelPair kYB16YA16SignedTiePairs[] = {
+    {0x00000000, 0x00010001}, {0x80008000, 0x80018001}, {0xFFFEFFFE, 0xFFFFFFFF}, {0xFFFFFFFF, 0x00000000},
+    {0x7FFF7FFF, 0x80008000}, {0x00010001, 0x00000000}, {0x80018001, 0x80008000}, {0x00000000, 0xFFFFFFFF},
+};
+
+static constexpr TextureFilterTests::TieTest kTieTests[] = {
+    {"FilterTie_A8R8G8B8", NV097_SET_TEXTURE_FORMAT_COLOR_SZ_A8R8G8B8, PAIRS(kA8R8G8B8TiePairs), false},
+    {"FilterTie_A8R8G8B8_L", NV097_SET_TEXTURE_FORMAT_COLOR_LU_IMAGE_A8R8G8B8, PAIRS(kA8R8G8B8TiePairs), false},
+    {"FilterTie_YB16YA16", NV097_SET_TEXTURE_FORMAT_COLOR_SZ_YB_16_YA_16, PAIRS(kYB16YA16TiePairs), false},
+    {"FilterTie_YB16YA16_L", NV097_SET_TEXTURE_FORMAT_COLOR_LU_IMAGE_YB16YA16, PAIRS(kYB16YA16TiePairs), false},
+    {"FilterTie_Y16", NV097_SET_TEXTURE_FORMAT_COLOR_SZ_Y16, PAIRS(kY16TiePairs), false},
+    {"FilterTie_Y16_L", NV097_SET_TEXTURE_FORMAT_COLOR_LU_IMAGE_Y16, PAIRS(kY16TiePairs), false},
+    {"FilterTie_A8R8G8B8_Signed", NV097_SET_TEXTURE_FORMAT_COLOR_SZ_A8R8G8B8, PAIRS(kA8R8G8B8SignedTiePairs), true},
+    {"FilterTie_YB16YA16_Signed", NV097_SET_TEXTURE_FORMAT_COLOR_SZ_YB_16_YA_16, PAIRS(kYB16YA16SignedTiePairs), true},
 };
 
 #undef PAIRS
@@ -342,6 +393,80 @@ static constexpr FormatTest kTests[] = {
  *  As Filter_A8, using LU_IMAGE_A8 (0x1F).
  *  On hardware the Fmt bars match the Ref bars on every row.
  *
+ * The FilterTie_ tests use the Filter_ texture layout and MIN_TENT_LOD0/MAG_TENT_LOD0 filtering, but draw each pair as
+ * two groups of five 30x20 pixel patches instead of bars. Every patch samples a single constant texture coordinate.
+ * Within a group the patches sample u = 32 + k/256 texels for k = -2, -1, 0, +1, +2 (labeled above each patch), so
+ * k = 0 lies exactly on the boundary between the last left texel and the first right texel and weights both equally;
+ * each step of k moves the weight of the right texel by 1/256. The left group samples v = 4n + 2.0 texels (the
+ * boundary between the two middle rows of pair n's band, as in the Filter_ tests) and the right group v = 4n + 1.5
+ * texels (the center of the upper middle row). Swizzled textures use the equivalent normalized coordinates, which are
+ * exactly representable. The raw texel values of each pair (left|right) are printed at the start of the row. Every
+ * pair's two values differ by an odd amount in each channel shown, so the exact blend at k = 0 is halfway between two
+ * representable values. Unless the test says otherwise, no channel is signed and the final combiner outputs texture
+ * RGB with output alpha forced to 1.
+ *
+ * @tc FilterTie_A8R8G8B8
+ *  SZ_A8R8G8B8 (0x06). Every texel's alpha is FF. Pairs, as R G B: 00|01 7F|80 FE|FF; 01|00 80|7F FF|FE;
+ *  01|02 80|81 3F|40; 02|01 81|80 40|3F; 7F|80 FE|FF 00|01; 80|7F FF|FE 01|00.
+ *  On hardware every patch is a single flat color and the two groups are identical. At k = -2 and -1 every channel
+ *  reads the left texel and at k = +1 and +2 the right texel. At k = 0 every channel reads the larger of its two
+ *  values regardless of which texel holds it: 00|01 and 01|00 both read 01, 7F|80 and 80|7F both read 80, and FE|FF
+ *  and FF|FE both read FF, so an exact halfway blend rounds up.
+ *
+ * @tc FilterTie_A8R8G8B8_L
+ *  As FilterTie_A8R8G8B8, using LU_IMAGE_A8R8G8B8 (0x12).
+ *  On hardware the result is identical to FilterTie_A8R8G8B8.
+ *
+ * @tc FilterTie_YB16YA16
+ *  SZ_YB_16_YA_16 (0x33). Every texel word holds the same 16-bit value in YA (bits 0-15) and YB (bits 16-31). Pairs of
+ *  16-bit values: 0000|0001, 0001|0002, 00FF|0100, 7FFF|8000, FFFE|FFFF, 0001|0000, 0100|00FF, 8000|7FFF; the row
+ *  labels print the full 32-bit words.
+ *  On hardware every patch is a single flat color and the two groups are identical. B and R show the low byte and G
+ *  the high byte of one 16-bit value. At k = -2 and -1 every patch reads the left value and at k = +1 and +2 the right
+ *  value. At k = 0 every patch reads the larger 16-bit value regardless of which texel holds it: 0000|0001 and
+ *  0001|0000 both read 0001, 00FF|0100 and 0100|00FF both read 0100, 7FFF|8000 and 8000|7FFF both read 8000, 0001|0002
+ *  reads 0002, and FFFE|FFFF reads FFFF, so an exact halfway blend of the 16-bit values rounds up.
+ *
+ * @tc FilterTie_YB16YA16_L
+ *  As FilterTie_YB16YA16, using LU_IMAGE_YB16YA16 (0x36).
+ *  On hardware the result is identical to FilterTie_YB16YA16.
+ *
+ * @tc FilterTie_Y16
+ *  SZ_Y16 (0x32). Pairs of 16-bit texels as in FilterTie_YB16YA16.
+ *  On hardware R is FF and G and B show the high and low bytes of the filtered 16-bit value, which reads the same as
+ *  in FilterTie_YB16YA16 for every patch: the left value at k = -2 and -1, the right value at k = +1 and +2, and the
+ *  larger value at k = 0.
+ *
+ * @tc FilterTie_Y16_L
+ *  As FilterTie_Y16, using LU_IMAGE_Y16 (0x35).
+ *  On hardware the result is identical to FilterTie_Y16.
+ *
+ * @tc FilterTie_A8R8G8B8_Signed
+ *  SZ_A8R8G8B8 (0x06) with the A, R, G, and B channels marked signed. Every texel's alpha is FF. Pairs, as R G B
+ *  (two's complement bytes): 80|81 FE|FF FF|00; 81|80 FF|FE 00|FF; 00|01 7F|80 01|02; 01|00 80|7F 02|01;
+ *  C0|C1 81|82 3F|40; C1|C0 82|81 40|3F. Combiner stage 0 computes (t + 1) / 2 from the texture RGB t as
+ *  t * 0.5 + 0.5, using SIGNED_IDENTITY for t and ZERO with HALFBIAS_NEGATE for both 0.5 constants, and writes R0.
+ *  The final combiner outputs R0 with output alpha forced to 1.
+ *  On hardware every patch is a single flat color and the two groups are identical. Each channel is filtered as a
+ *  signed byte s and shown as (s + 1) / 2, so 80, 81, FE, FF, 00, 01, 7F show as 00, 01, 7E, 7F, 80, 81, FF. At k = 0
+ *  every channel reads the larger signed value regardless of which texel holds it: 80|81 reads 81 (shown 01), FE|FF
+ *  reads FF (7F), FF|00 reads 00 (80), C0|C1 reads C1 (41), 81|82 reads 82 (02), and 3F|40 reads 40 (C0), with the
+ *  same results for the reversed pairs. The 7F|80 channel (+127 to -128) ramps through zero: for k = -2 to +2 it reads
+ *  01, 00, 00, FF, FE (shown 81, 80, 80, 7F, 7E), so the exact blend of -0.5 at k = 0 reads 00; 80|7F reads the same
+ *  values in reverse order. An exact halfway blend of signed values rounds toward positive.
+ *
+ * @tc FilterTie_YB16YA16_Signed
+ *  SZ_YB_16_YA_16 (0x33) with the A, R, G, and B channels marked signed. Every texel word holds the same 16-bit value
+ *  in YA and YB. Pairs of 16-bit values: 0000|0001, 8000|8001, FFFE|FFFF, FFFF|0000, 7FFF|8000, 0001|0000,
+ *  8001|8000, 0000|FFFF. The combiners are set up as in FilterTie_A8R8G8B8_Signed.
+ *  On hardware every patch is a single flat color and the two groups are identical. B and R show the low byte and G
+ *  the high byte of the filtered 16-bit value, each through the (s + 1) / 2 readout of FilterTie_A8R8G8B8_Signed.
+ *  Each 16-bit value is filtered as a whole, as a signed number: at k = 0 every pair reads the larger signed value
+ *  regardless of which texel holds it: 0000|0001 reads 0001, 8000|8001 reads 8001, FFFE|FFFF reads FFFF, and
+ *  FFFF|0000 and 0000|FFFF read 0000 (FFFF at k = -2 and -1, 0000 at k = +1 and +2 for FFFF|0000). The 7FFF|8000
+ *  pair (+32767 to -32768) reads 01FF, 00FF, 0000, FF00, FE00 for k = -2 to +2: the exact blends of -0.5 at k = 0 and
+ *  -256.5 at k = +1 read 0000 and FF00, so an exact halfway blend of signed 16-bit values rounds toward positive.
+ *
  * @tc Convolution2DKernel
  *  Tests the footprint and weights of MIN_CONVOLUTION_2D_LOD0 / MAG_CONVOLUTION_2D_LOD0 at sample points other than a
  *  texel corner. A 16x16 swizzled A8B8G8R8 texture is black except for a single white texel at (8, 8). Each 20x20
@@ -375,6 +500,9 @@ TextureFilterTests::TextureFilterTests(TestHost &host, std::string output_dir, c
     : TestSuite(host, std::move(output_dir), "Texture filter", config) {
   for (const auto &test : kTests) {
     tests_[test.name] = [this, &test]() { Test(test); };
+  }
+  for (const auto &test : kTieTests) {
+    tests_[test.name] = [this, &test]() { TestTie(test); };
   }
   for (const auto &test : kConvolutionKernelTests) {
     tests_[test.name] = [this, &test]() { TestConvolution2DKernel(test.name, test.texel_x, test.texel_y); };
@@ -539,6 +667,103 @@ void TextureFilterTests::Test(const FormatTest &test) {
   pb_printat(13, 0, (char *)"Ref: 0x%02X A8R8G8B8 (%s), decoded texels", reference_format.xbox_format,
              reference_format.xbox_linear ? "Linear" : "Swizzled");
   pb_printat(14, 0, (char *)"rgb: tex.rgb  a: tex.a as grey  out alpha: 1");
+  pb_draw_text_screen();
+
+  FinishDraw(test.name);
+}
+
+void TextureFilterTests::DrawTieGroup(const TextureFormatInfo &format, uint32_t num_pairs, int first_text_col,
+                                      float band_v) {
+  static constexpr float kZ = 0.f;
+
+  // Linear textures are addressed in texels, swizzled textures in normalized coordinates.
+  const float u_scale = format.xbox_linear ? 1.f : 1.f / static_cast<float>(kTextureWidth);
+  const float v_scale = format.xbox_linear ? 1.f : 1.f / static_cast<float>(kTextureHeight);
+
+  for (uint32_t pair_index = 0; pair_index < num_pairs; ++pair_index) {
+    const float top = TextRowY(kTieFirstPairRow + static_cast<int>(pair_index));
+    const float bottom = top + kTiePatchHeight;
+    const float v = (static_cast<float>(pair_index * kBandHeight) + band_v) * v_scale;
+
+    for (uint32_t i = 0; i < std::size(kTieOffsets); ++i) {
+      const float u = (kTieU + static_cast<float>(kTieOffsets[i]) / kTieOffsetDivisor) * u_scale;
+      const float left = TextColX(first_text_col + kTiePatchColStep * static_cast<int>(i));
+      const float right = left + kTiePatchWidth;
+
+      host_.Begin(TestHost::PRIMITIVE_QUADS);
+      host_.SetTexCoord0(u, v);
+      host_.SetVertex(left, top, kZ);
+      host_.SetVertex(right, top, kZ);
+      host_.SetVertex(right, bottom, kZ);
+      host_.SetVertex(left, bottom, kZ);
+      host_.End();
+    }
+  }
+}
+
+void TextureFilterTests::TestTie(const TieTest &test) {
+  ASSERT(test.num_pairs <= kMaxPairs && "Too many texel pairs");
+
+  const TextureFormatInfo &texture_format = GetTextureFormatInfo(test.format);
+
+  SetCommonState();
+
+  auto &stage = host_.GetTextureStage(0);
+  stage.SetFormat(texture_format);
+  stage.SetTextureDimensions(kTextureWidth, kTextureHeight);
+  stage.SetImageDimensions(kTextureWidth, kTextureHeight);
+  stage.SetFilter(0, TextureStage::K_QUINCUNX, TextureStage::MIN_TENT_LOD0, TextureStage::MAG_TENT_LOD0, test.is_signed,
+                  test.is_signed, test.is_signed, test.is_signed);
+  host_.SetupTextureStages();
+
+  if (test.is_signed) {
+    // Output (t + 1) / 2 so that the full signed range of each channel is visible.
+    const TestHost::ColorInput half(TestHost::SRC_ZERO, TestHost::MAP_HALFBIAS_NEGATE);
+    host_.SetInputColorCombiner(0, TestHost::ColorInput(TestHost::SRC_TEX0, TestHost::MAP_SIGNED_IDENTITY), half, half,
+                                TestHost::OneInput());
+    host_.SetOutputColorCombiner(0, TestHost::DST_DISCARD, TestHost::DST_DISCARD, TestHost::DST_R0);
+    host_.SetInputAlphaCombiner(0, TestHost::ZeroInput());
+    host_.SetOutputAlphaCombiner(0, TestHost::DST_DISCARD, TestHost::DST_DISCARD, TestHost::DST_DISCARD);
+    host_.SetFinalCombiner0Just(TestHost::SRC_R0);
+    host_.SetFinalCombiner1Just(TestHost::SRC_ZERO, true, true);
+  }
+
+  WriteTexture(texture_format, test.pairs, test.num_pairs, Identity);
+  host_.PrepareDraw(0xFF202020);
+
+  DrawTieGroup(texture_format, test.num_pairs, kTieGroupCols[0], kTieBandVEdge);
+  DrawTieGroup(texture_format, test.num_pairs, kTieGroupCols[1], kTieBandVCenter);
+
+  pb_printat(0, 0, (char *)"%s", test.name);
+  pb_printat(1, 0, (char *)"TENT, CLAMP_TO_EDGE. Patch: u = 32 + k/256 texels");
+  pb_printat(2, kTieGroupCols[0], (char *)"v=4n+2.0 (edge)");
+  pb_printat(2, kTieGroupCols[1], (char *)"v=4n+1.5 (center)");
+  pb_printat(kTieOffsetRow, kLabelCol, (char *)"Texels L|R   k:");
+  for (int col : kTieGroupCols) {
+    for (uint32_t i = 0; i < std::size(kTieOffsets); ++i) {
+      const int offset = kTieOffsets[i];
+      pb_printat(kTieOffsetRow, col + kTiePatchColStep * static_cast<int>(i), (char *)"%c%d",
+                 offset < 0 ? '-' : (offset > 0 ? '+' : ' '), offset < 0 ? -offset : offset);
+    }
+  }
+  for (uint32_t pair_index = 0; pair_index < test.num_pairs; ++pair_index) {
+    const auto &pair = test.pairs[pair_index];
+    const int row = kTieFirstPairRow + static_cast<int>(pair_index);
+    if (texture_format.xbox_bpp == 16) {
+      pb_printat(row, kLabelCol, (char *)"%04X|%04X", pair.left, pair.right);
+    } else {
+      pb_printat(row, kLabelCol, (char *)"%08X|%08X", pair.left, pair.right);
+    }
+  }
+  pb_printat(12, 0, (char *)"Fmt: 0x%02X %s (%s)", texture_format.xbox_format, texture_format.name,
+             texture_format.xbox_linear ? "Linear" : "Swizzled");
+  pb_printat(13, 0, (char *)"Signed channels: %s", test.is_signed ? "A R G B" : "none");
+  if (test.is_signed) {
+    pb_printat(14, 0, (char *)"rgb: (tex.rgb + 1) / 2  out alpha: 1");
+  } else {
+    pb_printat(14, 0, (char *)"rgb: tex.rgb  out alpha: 1");
+  }
+  pb_printat(15, 0, (char *)"n: pair index. k=0: both texels weighted 1/2");
   pb_draw_text_screen();
 
   FinishDraw(test.name);
