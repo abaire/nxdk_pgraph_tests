@@ -25,6 +25,8 @@ static constexpr const char kTestWMixedJoin[] = "w_mixed_join_";
 static constexpr const char kTestWZeroLenLineList[] = "w_zero_len_line_list";
 static constexpr const char kTestWZeroLenPolyLine[] = "w_zero_len_poly_line";
 static constexpr const char kTestWZeroLenLineStrip[] = "w_zero_len_line_strip";
+static constexpr const char kTestWFarVertexFirstFF[] = "w_far_vertex_first_ff";
+static constexpr const char kTestWFarVertexFirstProg[] = "w_far_vertex_first_prog";
 static constexpr float kMinW = 5.421011e-20f;
 static constexpr float kMaxW = 1.8446744e19f;
 static constexpr float kNegW2Pow127 = -0x1p127f;
@@ -673,6 +675,19 @@ static void print_precision_warning() {
  *   Along Y = 159, draws green across X = 100..219, cyan across X = 420..539 and a red ray across X = 540..639 from
  *   the opposite-sign bridge v2 -> v3 extending rightward from X = 420 (overdrawn across X = 420..539 by the cyan
  *   segment). The zero-length opposite-sign steps at X = 220 and X = 420 produce no stray pixels.
+ *
+ * @tc w_far_vertex_first_ff
+ *   As corner_w_ff_fixed_w2^-40, emitting the far w = 2^-40 corner first as a cyclic permutation (v2, v0, v1) so
+ *   float32 edge vectors e1 = p1 - p0 and e2 = p2 - p0 round identically. The result matches corner_w_ff_fixed_w2^-40:
+ *   the checkerboard band runs down and to the right at 45 degrees from the red and green corners and leaves the right
+ *   and bottom edges of the screen, fading to blue.
+ *
+ * @tc w_far_vertex_first_prog
+ *   Passthrough vertex program drawing two all-w = 1 triangles whose first vertex is far off-screen so float32 edge
+ *   subtraction rounds e1 and e2 identically: a yellow triangle with vertices (2^27, 2^27), (96, 96) and (98, 96), and
+ *   a cyan triangle with vertices (2^34, 2^34), (240, 100) and (440, 100). Both bands are drawn at 45 degrees down and
+ *   to the right: a thin yellow band from (96, 96) to (481, 479) and a 200-pixel-wide cyan band from (240, 100) to
+ *   (440, 100) leaving the right and bottom edges of the screen.
  */
 WParamTests::WParamTests(TestHost &host, std::string output_dir, const Config &config)
     : TestSuite(host, std::move(output_dir), "W param", config) {
@@ -761,6 +776,8 @@ WParamTests::WParamTests(TestHost &host, std::string output_dir, const Config &c
   tests_[kTestWZeroLenLineList] = [this]() { this->TestZeroLenLineList(); };
   tests_[kTestWZeroLenPolyLine] = [this]() { this->TestZeroLenPolyLine(); };
   tests_[kTestWZeroLenLineStrip] = [this]() { this->TestZeroLenLineStrip(); };
+  tests_[kTestWFarVertexFirstFF] = [this]() { this->TestCornerW(CornerWMode::FF_FIXED, kW2PowNeg40, true); };
+  tests_[kTestWFarVertexFirstProg] = [this]() { this->TestFarVertexFirstProg(); };
 }
 
 void WParamTests::Initialize() {
@@ -1476,7 +1493,7 @@ std::string WParamTests::MakeCornerWTestName(CornerWMode mode, const CornerW &co
   return std::string(kTestCornerW) + mode_name + "_w" + corner.label;
 }
 
-void WParamTests::TestCornerW(CornerWMode mode, const CornerW &corner) {
+void WParamTests::TestCornerW(CornerWMode mode, const CornerW &corner, bool far_vertex_first) {
   const bool fixed_function = mode != CornerWMode::PROG;
   const float w = corner.w;
 
@@ -1526,43 +1543,55 @@ void WParamTests::TestCornerW(CornerWMode mode, const CornerW &corner) {
 
   {
     const auto depth = 0.0f;
+    auto emit_red = [this, fixed_function, depth]() {
+      host_.SetDiffuse(1.0f, 0.0f, 0.0f);
+      host_.SetTexCoord0(0.0f, 0.0f);
+      if (fixed_function) {
+        host_.SetVertex(-200.0f, -140.0f, depth, 1.0f);
+      } else {
+        host_.SetVertex(120.0f, 100.0f, depth, 1.0f);
+      }
+    };
+    auto emit_green = [this, fixed_function, depth]() {
+      host_.SetDiffuse(0.0f, 1.0f, 0.0f);
+      host_.SetTexCoord0(kTextureSize, 0.0f);
+      if (fixed_function) {
+        host_.SetVertex(200.0f, -140.0f, depth, 1.0f);
+      } else {
+        host_.SetVertex(520.0f, 100.0f, depth, 1.0f);
+      }
+    };
+    auto emit_blue = [this, mode, w, depth]() {
+      host_.SetDiffuse(0.0f, 0.0f, 1.0f);
+      host_.SetTexCoord0(kTextureSize * 0.5f, kTextureSize);
+      switch (mode) {
+        case CornerWMode::FF_SCALED:
+          host_.SetVertex(100.0f * w, 100.0f * w, depth, w);
+          break;
+        case CornerWMode::FF_FIXED:
+          host_.SetVertex(100.0f, 100.0f, depth, w);
+          break;
+        case CornerWMode::PROG:
+          host_.SetVertex(420.0f, 340.0f, depth, w);
+          break;
+      }
+    };
+
     host_.Begin(TestHost::PRIMITIVE_TRIANGLES);
-
-    host_.SetDiffuse(1.0f, 0.0f, 0.0f);
-    host_.SetTexCoord0(0.0f, 0.0f);
-    if (fixed_function) {
-      host_.SetVertex(-200.0f, -140.0f, depth, 1.0f);
+    if (far_vertex_first) {
+      emit_blue();
+      emit_red();
+      emit_green();
     } else {
-      host_.SetVertex(120.0f, 100.0f, depth, 1.0f);
+      emit_red();
+      emit_green();
+      emit_blue();
     }
-
-    host_.SetDiffuse(0.0f, 1.0f, 0.0f);
-    host_.SetTexCoord0(kTextureSize, 0.0f);
-    if (fixed_function) {
-      host_.SetVertex(200.0f, -140.0f, depth, 1.0f);
-    } else {
-      host_.SetVertex(520.0f, 100.0f, depth, 1.0f);
-    }
-
-    host_.SetDiffuse(0.0f, 0.0f, 1.0f);
-    host_.SetTexCoord0(kTextureSize * 0.5f, kTextureSize);
-    switch (mode) {
-      case CornerWMode::FF_SCALED:
-        host_.SetVertex(100.0f * w, 100.0f * w, depth, w);
-        break;
-      case CornerWMode::FF_FIXED:
-        host_.SetVertex(100.0f, 100.0f, depth, w);
-        break;
-      case CornerWMode::PROG:
-        host_.SetVertex(420.0f, 340.0f, depth, w);
-        break;
-    }
-
     host_.End();
   }
 
   // The bottom left corner of the screen stays clear of the triangle in every mode.
-  const auto name = MakeCornerWTestName(mode, corner);
+  const auto name = far_vertex_first ? std::string(kTestWFarVertexFirstFF) : MakeCornerWTestName(mode, corner);
   pb_printat(13, 0, "%s", name.c_str());
   switch (mode) {
     case CornerWMode::FF_SCALED:
@@ -2021,5 +2050,31 @@ void WParamTests::TestZeroLenLineStrip() {
   pb_draw_text_screen();
 
   FinishDraw(kTestWZeroLenLineStrip);
+  RestoreZeroLenLineState(host_);
+}
+
+void WParamTests::TestFarVertexFirstProg() {
+  SetupZeroLenLineState(host_);
+
+  host_.Begin(TestHost::PRIMITIVE_TRIANGLES);
+  // 2 px yellow diagonal band: 96 - 2^27 and 98 - 2^27 both round to -134217632.0f.
+  host_.SetDiffuse(1.0f, 1.0f, 0.0f);
+  host_.SetVertex(134217728.0f, 134217728.0f, 0.0f, 1.0f);
+  host_.SetVertex(96.0f, 96.0f, 0.0f, 1.0f);
+  host_.SetVertex(98.0f, 96.0f, 0.0f, 1.0f);
+
+  // 200 px cyan diagonal band: 240 - 2^34 and 440 - 2^34 both round to -2^34.
+  host_.SetDiffuse(0.0f, 0.9f, 0.9f);
+  host_.SetVertex(0x1p34f, 0x1p34f, 0.0f, 1.0f);
+  host_.SetVertex(240.0f, 100.0f, 0.0f, 1.0f);
+  host_.SetVertex(440.0f, 100.0f, 0.0f, 1.0f);
+  host_.End();
+
+  pb_printat(0, 0, "%s", kTestWFarVertexFirstProg);
+  pb_printat(14, 0, "Y: (2^27,2^27),(96,96),(98,96) w=1");
+  pb_printat(15, 0, "C: (2^34,2^34),(240,100),(440,100)");
+  pb_draw_text_screen();
+
+  FinishDraw(kTestWFarVertexFirstProg);
   RestoreZeroLenLineState(host_);
 }

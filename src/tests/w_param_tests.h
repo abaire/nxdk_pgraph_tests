@@ -63,11 +63,12 @@ class WParamTests : public TestSuite {
   void TestFixedFunctionZeroInfW(bool draw_quad, float w_multiplier);
   void TestProgZeroInfW(bool draw_quad, float w_multiplier);
   void TestRccZeroInfW(float w_multiplier);
-  void TestCornerW(CornerWMode mode, const CornerW& corner);
+  void TestCornerW(CornerWMode mode, const CornerW& corner, bool far_vertex_first = false);
   void TestNegativeWJoin(NegJoinPrimitive prim, NegJoinMode mode);
   void TestZeroLenLineList();
   void TestZeroLenPolyLine();
   void TestZeroLenLineStrip();
+  void TestFarVertexFirstProg();
 
  private:
   std::shared_ptr<PBKitPlusPlus::VertexBuffer> triangle_strip_;
