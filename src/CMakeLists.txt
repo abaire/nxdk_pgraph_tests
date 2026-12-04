@@ -323,6 +323,8 @@ add_executable(
         tests/high_vertex_count_tests.h
         tests/image_blit_tests.cpp
         tests/image_blit_tests.h
+        tests/inline_array_attribute_alignment_tests.cpp
+        tests/inline_array_attribute_alignment_tests.h
         tests/inline_array_size_mismatch.cpp
         tests/inline_array_size_mismatch.h
         tests/lighting_accumulation_tests.cpp
