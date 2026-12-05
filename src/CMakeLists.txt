@@ -377,6 +377,8 @@ add_executable(
         tests/stencil_tests.h
         tests/stipple_tests.cpp
         tests/stipple_tests.h
+        tests/surface_alpha_tests.cpp
+        tests/surface_alpha_tests.h
         tests/surface_as_vertex_array_tests.cpp
         tests/surface_as_vertex_array_tests.h
         tests/surface_clip_tests.cpp
