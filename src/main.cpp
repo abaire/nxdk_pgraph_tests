@@ -81,6 +81,7 @@
 #include "tests/lighting_spotlight_tests.h"
 #include "tests/lighting_two_sided_tests.h"
 #include "tests/line_width_tests.h"
+#include "tests/logic_op_tests.h"
 #include "tests/material_alpha_tests.h"
 #include "tests/material_color_source_tests.h"
 #include "tests/material_color_tests.h"
@@ -534,6 +535,7 @@ static void RegisterSuites(TestHost& host, RuntimeConfig& runtime_config,
   REG_TEST(LightingSpotlightTests)
   REG_TEST(LightingTwoSidedTests)
   REG_TEST(LineWidthTests)
+  REG_TEST(LogicOpTests)
   REG_TEST(MaterialAlphaTests)
   REG_TEST(MaterialColorSourceTests)
   REG_TEST(MaterialColorTests)
