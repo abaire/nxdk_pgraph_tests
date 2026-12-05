@@ -17,6 +17,7 @@ class PointSpriteTests : public TestSuite {
   void TestAlphaMasking(bool use_shader);
   void TestPolygonModePoint();
   void TestLinearTexture();
+  void TestAntiAliasedSurface();
 };
 
 #endif  // NXDK_PGRAPH_TESTS_POINT_SPRITE_TESTS_H

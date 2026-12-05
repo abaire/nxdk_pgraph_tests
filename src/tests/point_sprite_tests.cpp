@@ -1,5 +1,6 @@
 #include "point_sprite_tests.h"
 
+#include "shaders/passthrough_vertex_shader.h"
 #include "shaders/perspective_vertex_shader_no_lighting.h"
 #include "test_host.h"
 #include "texture_generator.h"
@@ -10,6 +11,7 @@ static constexpr char kAlphaTestTest[] = "AlphaTest";
 static constexpr char kAlphaMaskTest[] = "AlphaMask";
 static constexpr char kPolygonModePointTest[] = "PolygonMode_Point";
 static constexpr char kLinearTextureTest[] = "LinearTexture";
+static constexpr char kAntiAliasedSurfaceTest[] = "AntiAliasedSurface";
 
 /**
  * Initializes the test suite and creates test cases.
@@ -41,6 +43,21 @@ static constexpr char kLinearTextureTest[] = "LinearTexture";
  *   The bottom row contains reference quads (not point sprites) sampling the same texture with texel-space (0-64,
  *   0-32; "Linear") and normalized (0-1; "Normalized") texture coordinates to show which addressing mode the
  *   generated point sprite coordinates match.
+ *
+ * @tc AntiAliasedSurface
+ *   Renders textured point sprites into three 96x108 offscreen surfaces using (left to right)
+ *   ANTI_ALIASING_CENTER_CORNER_2, ANTI_ALIASING_SQUARE_OFFSET_4, and ANTI_ALIASING_CENTER_1, then displays each
+ *   panel at 192x216 with nearest filtering so that every sample of the AA surfaces is visible. Row 1 uses a vertex
+ *   program that writes oPts = 8 with point params enabled. Row 2 uses the fixed function pipeline with
+ *   SET_POINT_SIZE = 8 and point params disabled. Row 3 uses a vertex program that writes oPts = 8 with point params
+ *   disabled and SET_POINT_SIZE = 12. Row 4 uses the fixed function pipeline with point params enabled (A = 1, B = C =
+ *   0, max size 8) and SET_POINT_SIZE = 12. The non-AA panel is rendered last to catch stale AA-derived point scaling.
+ *
+ *   Point size is in pixels regardless of the AA mode, so all three panels are identical on hardware. Rows 1 and 2
+ *   produce 8x8 pixel (16x16 on screen) sprites and row 3 produces 12x12 pixel (24x24 on screen) sprites, the
+ *   SET_POINT_SIZE value overriding oPts when point params are disabled. Row 4 produces 7x7 pixel (14x14 on screen)
+ *   sprites, one pixel smaller than the 8 pixel size range. Every sprite shows the full 2x2 quadrant texture.
+ *   Reproduces xemu-project/xemu#3215.
  */
 PointSpriteTests::PointSpriteTests(TestHost &host, std::string output_dir, const Config &config)
     : TestSuite(host, std::move(output_dir), "Point sprite", config) {
@@ -52,6 +69,7 @@ PointSpriteTests::PointSpriteTests(TestHost &host, std::string output_dir, const
   }
   tests_[kPolygonModePointTest] = [this]() { TestPolygonModePoint(); };
   tests_[kLinearTextureTest] = [this]() { TestLinearTexture(); };
+  tests_[kAntiAliasedSurfaceTest] = [this]() { TestAntiAliasedSurface(); };
 }
 
 void PointSpriteTests::Initialize() {
@@ -628,4 +646,229 @@ void PointSpriteTests::TestLinearTexture() {
   pb_draw_text_screen();
 
   FinishDraw(kLinearTextureTest);
+}
+
+void PointSpriteTests::TestAntiAliasedSurface() {
+  static constexpr uint32_t kSpriteTextureSize = 8;
+  static constexpr uint32_t kPanelWidth = 96;
+  static constexpr uint32_t kPanelHeight = 108;
+  static constexpr float kPanelScale = 2.f;
+  static constexpr uint32_t kPanelMemoryStride = 0x40000;
+  static constexpr uint32_t kPanelBackground = 0xFF202060;
+  static constexpr uint32_t kNumRows = 4;
+  static constexpr float kRowY[kNumRows] = {16.f, 41.f, 66.f, 91.f};
+  static constexpr float kPointX[] = {20.f, 48.f, 76.f};
+  static constexpr uint32_t kPointsPerRow = std::size(kPointX);
+
+  static constexpr struct {
+    TestHost::AntiAliasingSetting aa;
+    uint32_t scale_x;
+    uint32_t scale_y;
+    const char *name;
+    uint32_t label_col;
+  } kPanels[] = {
+      {TestHost::AA_CENTER_CORNER_2, 2, 1, "CenterCorner2", 5},
+      {TestHost::AA_SQUARE_OFFSET_4, 2, 2, "SquareOffset4", 25},
+      {TestHost::AA_CENTER_1, 1, 1, "Center1", 48},
+  };
+
+  {
+    uint32_t texture_pixels[kSpriteTextureSize * kSpriteTextureSize];
+    for (uint32_t y = 0; y < kSpriteTextureSize; ++y) {
+      for (uint32_t x = 0; x < kSpriteTextureSize; ++x) {
+        uint32_t color;
+        if (y < kSpriteTextureSize / 2) {
+          color = x < kSpriteTextureSize / 2 ? 0xFFFF0000 : 0xFF00FF00;
+        } else {
+          color = x < kSpriteTextureSize / 2 ? 0xFFFFFFFF : 0xFFFFFF00;
+        }
+        texture_pixels[y * kSpriteTextureSize + x] = color;
+      }
+    }
+    swizzle_rect(reinterpret_cast<const uint8_t *>(texture_pixels), kSpriteTextureSize, kSpriteTextureSize,
+                 host_.GetTextureMemoryForStage(3), kSpriteTextureSize * 4, 4);
+  }
+
+  host_.PrepareDraw(0xFF333333);
+
+  auto passthrough_shader = std::make_shared<PassthroughVertexShader>();
+
+  // Rows 0 and 2 use the vertex shader (screen space positions + iPts), rows 1 and 3 use fixed function.
+  std::shared_ptr<VertexBuffer> row_buffers[kNumRows];
+  for (uint32_t row = 0; row < kNumRows; ++row) {
+    const bool use_shader = !(row & 0x01);
+    auto buffer = host_.AllocateVertexBuffer(kPointsPerRow);
+    auto vertex = buffer->Lock();
+    for (auto x : kPointX) {
+      if (use_shader) {
+        vertex->SetPosition(x, kRowY[row], 0.1f, 1.f);
+        vertex->SetPointSize(8.f);
+      } else {
+        vector_t screen_point{x, kRowY[row], 1.f, 1.f};
+        vector_t world_point;
+        host_.UnprojectPoint(world_point, screen_point);
+        vertex->SetPosition(world_point[0], world_point[1], world_point[2], 1.f);
+      }
+      vertex->SetDiffuse(1.f, 1.f, 1.f, 1.f);
+      vertex->SetTexCoord3(0.f, 0.f, 0.f, 1.f);
+      ++vertex;
+    }
+    buffer->Unlock();
+    row_buffers[row] = buffer;
+  }
+
+  auto set_point_params = [](bool enable) {
+    Pushbuffer::Begin();
+    Pushbuffer::Push(NV097_SET_POINT_PARAMS_ENABLE, enable);
+    Pushbuffer::PushF(NV097_SET_POINT_PARAMS_SCALE_FACTOR_A, 1.f);
+    Pushbuffer::PushF(NV097_SET_POINT_PARAMS_SCALE_FACTOR_B, 0.f);
+    Pushbuffer::PushF(NV097_SET_POINT_PARAMS_SCALE_FACTOR_C, 0.f);
+    Pushbuffer::PushF(NV097_SET_POINT_PARAMS_SIZE_RANGE, 8.f);
+    Pushbuffer::PushF(NV097_SET_POINT_PARAMS_SIZE_RANGE_DUP_1, 8.f);
+    Pushbuffer::PushF(NV097_SET_POINT_PARAMS_SIZE_RANGE_DUP_2, 8.f);
+    Pushbuffer::PushF(NV097_SET_POINT_PARAMS_SCALE_BIAS, 0.f);
+    Pushbuffer::PushF(NV097_SET_POINT_PARAMS_MIN_SIZE, 0.f);
+    Pushbuffer::End();
+  };
+
+  auto panel_color = [this](uint32_t index) { return host_.GetTextureMemoryForStage(0) + kPanelMemoryStride * index; };
+  auto panel_zeta = [this](uint32_t index) { return host_.GetTextureMemoryForStage(1) + kPanelMemoryStride * index; };
+
+  // All panels are rendered before any are composited so that the non-AA panel immediately follows an AA one.
+  for (uint32_t i = 0; i < std::size(kPanels); ++i) {
+    const auto &panel = kPanels[i];
+
+    host_.RenderToSurfaceStart(panel_color(i), TestHost::SCF_A8R8G8B8, panel_zeta(i), TestHost::SZF_Z24S8, kPanelWidth,
+                               kPanelHeight, false, 0, 0, 0, 0, panel.aa);
+    // RenderToSurfaceStart over-allocates the pitch for SQUARE_OFFSET_4, use the minimum pitch as a title would.
+    const uint32_t pitch = kPanelWidth * panel.scale_x * 4;
+    Pushbuffer::Begin();
+    Pushbuffer::Push(NV097_SET_SURFACE_PITCH,
+                     SET_MASK(NV097_SET_SURFACE_PITCH_COLOR, pitch) | SET_MASK(NV097_SET_SURFACE_PITCH_ZETA, pitch));
+    Pushbuffer::End();
+    host_.ClearColorRegion(kPanelBackground, 0, 0, kPanelWidth, kPanelHeight);
+    host_.ClearDepthStencilRegion(0xFFFFFFFF, 0, 0, 0, kPanelWidth, kPanelHeight);
+
+    auto &texture_stage = host_.GetTextureStage(3);
+    texture_stage.SetFormat(GetTextureFormatInfo(NV097_SET_TEXTURE_FORMAT_COLOR_SZ_A8R8G8B8));
+    texture_stage.SetEnabled(true);
+    texture_stage.SetTextureDimensions(kSpriteTextureSize, kSpriteTextureSize);
+    host_.SetupTextureStages();
+    host_.SetShaderStageProgram(TestHost::STAGE_NONE, TestHost::STAGE_NONE, TestHost::STAGE_NONE,
+                                TestHost::STAGE_2D_PROJECTIVE);
+    host_.SetFinalCombiner0Just(TestHost::SRC_TEX3);
+    host_.SetFinalCombiner1Just(TestHost::SRC_TEX3, true);
+
+    Pushbuffer::Begin();
+    Pushbuffer::Push(NV097_SET_POINT_SMOOTH_ENABLE, true);
+    Pushbuffer::End();
+
+    for (uint32_t row = 0; row < kNumRows; ++row) {
+      const bool use_shader = !(row & 0x01);
+      uint32_t fields = TestHost::POSITION | TestHost::DIFFUSE | TestHost::TEXCOORD3;
+      if (use_shader) {
+        host_.SetVertexShaderProgram(passthrough_shader);
+        fields |= TestHost::POINT_SIZE;
+      } else {
+        host_.SetVertexShaderProgram(nullptr);
+        host_.SetXDKDefaultViewportAndFixedFunctionMatrices();
+      }
+
+      switch (row) {
+        case 0:
+          set_point_params(true);
+          host_.SetPointSize(8.f);
+          break;
+        case 1:
+          set_point_params(false);
+          host_.SetPointSize(8.f);
+          break;
+        case 2:
+          set_point_params(false);
+          host_.SetPointSize(12.f);
+          break;
+        default:
+          set_point_params(true);
+          host_.SetPointSize(12.f);
+          break;
+      }
+
+      host_.SetVertexBuffer(row_buffers[row]);
+      host_.DrawArrays(fields, TestHost::PRIMITIVE_POINTS);
+    }
+
+    Pushbuffer::Begin();
+    Pushbuffer::Push(NV097_SET_POINT_SMOOTH_ENABLE, false);
+    Pushbuffer::Push(NV097_SET_POINT_PARAMS_ENABLE, false);
+    Pushbuffer::End();
+    host_.SetPointSize(1.f);
+
+    host_.RenderToSurfaceEnd();
+  }
+  TestHost::PBKitBusyWait();
+
+  // Composite each panel to the screen with nearest filtering such that each AA sample maps to at least one pixel.
+  host_.SetVertexShaderProgram(passthrough_shader);
+  host_.DisableTextureStages();
+  host_.SetShaderStageProgram(TestHost::STAGE_2D_PROJECTIVE);
+  host_.SetFinalCombiner0Just(TestHost::SRC_TEX0);
+  host_.SetFinalCombiner1Just(TestHost::SRC_ZERO, true, true);
+
+  static constexpr float kPanelTop = 101.f;
+  static constexpr float kPanelLeft[] = {40.f, 240.f, 440.f};
+  for (uint32_t i = 0; i < std::size(kPanels); ++i) {
+    const auto &panel = kPanels[i];
+    const uint32_t backing_width = kPanelWidth * panel.scale_x;
+    const uint32_t backing_height = kPanelHeight * panel.scale_y;
+
+    auto &texture_stage = host_.GetTextureStage(0);
+    texture_stage.SetFormat(GetTextureFormatInfo(NV097_SET_TEXTURE_FORMAT_COLOR_LU_IMAGE_A8R8G8B8));
+    texture_stage.SetImageDimensions(backing_width, backing_height);
+    texture_stage.SetFilter();
+    host_.SetTextureStageEnabled(0, true);
+    host_.SetupTextureStages();
+    Pushbuffer::Begin();
+    Pushbuffer::Push(NV097_SET_TEXTURE_OFFSET, VRAM_ADDR(panel_color(i)));
+    Pushbuffer::End();
+
+    const float left = kPanelLeft[i];
+    const float right = left + static_cast<float>(kPanelWidth) * kPanelScale;
+    const float bottom = kPanelTop + static_cast<float>(kPanelHeight) * kPanelScale;
+    const auto max_u = static_cast<float>(backing_width);
+    const auto max_v = static_cast<float>(backing_height);
+
+    host_.Begin(TestHost::PRIMITIVE_QUADS);
+    host_.SetTexCoord0(0.f, 0.f);
+    host_.SetVertex(left, kPanelTop, 0.1f, 1.f);
+    host_.SetTexCoord0(max_u, 0.f);
+    host_.SetVertex(right, kPanelTop, 0.1f, 1.f);
+    host_.SetTexCoord0(max_u, max_v);
+    host_.SetVertex(right, bottom, 0.1f, 1.f);
+    host_.SetTexCoord0(0.f, max_v);
+    host_.SetVertex(left, bottom, 0.1f, 1.f);
+    host_.End();
+  }
+
+  host_.SetDefaultTextureParams(0);
+  host_.DisableTextureStages();
+  host_.SetupTextureStages();
+  host_.SetShaderStageProgram(TestHost::STAGE_NONE);
+  host_.SetVertexShaderProgram(nullptr);
+  host_.SetXDKDefaultViewportAndFixedFunctionMatrices();
+
+  pb_printat(0, 0, "%s", kAntiAliasedSurfaceTest);
+  for (const auto &panel : kPanels) {
+    pb_printat(2, panel.label_col, "%s", panel.name);
+  }
+  pb_printat(4, 0, "1");
+  pb_printat(6, 0, "2");
+  pb_printat(8, 0, "3");
+  pb_printat(10, 0, "4");
+  pb_printat(12, 0, "1: VS oPts=8, point params on");
+  pb_printat(13, 0, "2: FF SET_POINT_SIZE=8, point params off");
+  pb_printat(14, 0, "3: VS oPts=8, point params off, SET_POINT_SIZE=12");
+  pb_printat(15, 0, "4: FF point params max 8, SET_POINT_SIZE=12");
+  pb_draw_text_screen();
+
+  FinishDraw(kAntiAliasedSurfaceTest);
 }
