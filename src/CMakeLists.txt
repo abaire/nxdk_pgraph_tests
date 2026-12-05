@@ -343,6 +343,8 @@ add_executable(
         tests/lighting_two_sided_tests.h
         tests/line_width_tests.cpp
         tests/line_width_tests.h
+        tests/logic_op_tests.cpp
+        tests/logic_op_tests.h
         tests/material_alpha_tests.cpp
         tests/material_alpha_tests.h
         tests/material_color_source_tests.cpp
