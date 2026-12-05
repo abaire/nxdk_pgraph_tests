@@ -20,6 +20,7 @@ class LineWidthTests : public TestSuite {
 
  private:
   void Test(const std::string& name, bool fill, fixed_t line_width);
+  void TestAntiAliasedSurface(const std::string& name, fixed_t line_width, bool line_smooth);
 };
 
 #endif  // NXDK_PGRAPH_TESTS_LINE_WIDTH_TESTS_H
