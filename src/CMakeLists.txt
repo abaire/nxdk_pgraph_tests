@@ -257,6 +257,8 @@ add_executable(
         nxdk_pgraph_tests
         tests/alpha_func_tests.cpp
         tests/alpha_func_tests.h
+        tests/alpha_test_stencil_tests.cpp
+        tests/alpha_test_stencil_tests.h
         tests/antialiasing_tests.cpp
         tests/antialiasing_tests.h
         tests/attribute_carryover_tests.cpp
