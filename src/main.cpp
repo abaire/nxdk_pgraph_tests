@@ -38,6 +38,7 @@
 #include "test_driver.h"
 #include "test_host.h"
 #include "tests/alpha_func_tests.h"
+#include "tests/alpha_test_stencil_tests.h"
 #include "tests/antialiasing_tests.h"
 #include "tests/attribute_carryover_tests.h"
 #include "tests/attribute_explicit_setter_tests.h"
@@ -487,6 +488,7 @@ static void RegisterSuites(TestHost& host, RuntimeConfig& runtime_config,
   // -- Begin REG_TEST --
 
   REG_TEST(AlphaFuncTests)
+  REG_TEST(AlphaTestStencilTests)
   REG_TEST(AntialiasingTests)
   REG_TEST(AttributeCarryoverTests)
   REG_TEST(AttributeExplicitSetterTests)
