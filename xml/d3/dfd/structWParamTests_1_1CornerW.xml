@@ -1,0 +1,46 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.15.0" xml:lang="en-US">
+  <compounddef id="d3/dfd/structWParamTests_1_1CornerW" kind="struct" language="C++" prot="private">
+    <compoundname>WParamTests::CornerW</compoundname>
+    <sectiondef kind="public-attrib">
+      <memberdef kind="variable" id="d3/dfd/structWParamTests_1_1CornerW_1ab9ef65dcefd90091db1eb66fe36e6ecf" prot="public" static="no" mutable="no">
+        <type>float</type>
+        <definition>float WParamTests::CornerW::w</definition>
+        <argsstring></argsstring>
+        <name>w</name>
+        <qualifiedname>WParamTests::CornerW::w</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/w_param_tests.h" line="35" column="11" bodyfile="src/tests/w_param_tests.h" bodystart="35" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="d3/dfd/structWParamTests_1_1CornerW_1a070540babb39e14df5dec1ec331a2b52" prot="public" static="no" mutable="no">
+        <type>const char *</type>
+        <definition>const char* WParamTests::CornerW::label</definition>
+        <argsstring></argsstring>
+        <name>label</name>
+        <qualifiedname>WParamTests::CornerW::label</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/w_param_tests.h" line="36" column="16" bodyfile="src/tests/w_param_tests.h" bodystart="36" bodyend="-1"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+<para>A w value for the far corner of a corner_w triangle and the label used in the test name. </para>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <location file="src/tests/w_param_tests.h" line="34" column="3" bodyfile="src/tests/w_param_tests.h" bodystart="34" bodyend="37"/>
+    <listofallmembers>
+      <member refid="d3/dfd/structWParamTests_1_1CornerW_1a070540babb39e14df5dec1ec331a2b52" prot="public" virt="non-virtual"><scope>WParamTests::CornerW</scope><name>label</name></member>
+      <member refid="d3/dfd/structWParamTests_1_1CornerW_1ab9ef65dcefd90091db1eb66fe36e6ecf" prot="public" virt="non-virtual"><scope>WParamTests::CornerW</scope><name>w</name></member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>

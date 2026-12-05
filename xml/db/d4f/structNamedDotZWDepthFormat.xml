@@ -1,0 +1,60 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.15.0" xml:lang="en-US">
+  <compounddef id="db/d4f/structNamedDotZWDepthFormat" kind="struct" language="C++" prot="public">
+    <compoundname>NamedDotZWDepthFormat</compoundname>
+    <sectiondef kind="public-attrib">
+      <memberdef kind="variable" id="db/d4f/structNamedDotZWDepthFormat_1ae29a29a15341b35be13738ce71a72130" prot="public" static="no" mutable="no">
+        <type>const char *</type>
+        <definition>const char* NamedDotZWDepthFormat::name</definition>
+        <argsstring></argsstring>
+        <name>name</name>
+        <qualifiedname>NamedDotZWDepthFormat::name</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/pixel_shader_tests.cpp" line="40" column="14" bodyfile="src/tests/pixel_shader_tests.cpp" bodystart="40" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="db/d4f/structNamedDotZWDepthFormat_1a56a60169e89a3a59b3cfb2a3762a43f8" prot="public" static="no" mutable="no">
+        <type>TestHost::SurfaceZetaFormat</type>
+        <definition>TestHost::SurfaceZetaFormat NamedDotZWDepthFormat::format</definition>
+        <argsstring></argsstring>
+        <name>format</name>
+        <qualifiedname>NamedDotZWDepthFormat::format</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/pixel_shader_tests.cpp" line="41" column="31" bodyfile="src/tests/pixel_shader_tests.cpp" bodystart="41" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="db/d4f/structNamedDotZWDepthFormat_1a105a0a5142c69f157540efab636a0eb3" prot="public" static="no" mutable="no">
+        <type>bool</type>
+        <definition>bool NamedDotZWDepthFormat::float_depth</definition>
+        <argsstring></argsstring>
+        <name>float_depth</name>
+        <qualifiedname>NamedDotZWDepthFormat::float_depth</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/pixel_shader_tests.cpp" line="42" column="8" bodyfile="src/tests/pixel_shader_tests.cpp" bodystart="42" bodyend="-1"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <location file="src/tests/pixel_shader_tests.cpp" line="39" column="1" bodyfile="src/tests/pixel_shader_tests.cpp" bodystart="39" bodyend="43"/>
+    <listofallmembers>
+      <member refid="db/d4f/structNamedDotZWDepthFormat_1a105a0a5142c69f157540efab636a0eb3" prot="public" virt="non-virtual"><scope>NamedDotZWDepthFormat</scope><name>float_depth</name></member>
+      <member refid="db/d4f/structNamedDotZWDepthFormat_1a56a60169e89a3a59b3cfb2a3762a43f8" prot="public" virt="non-virtual"><scope>NamedDotZWDepthFormat</scope><name>format</name></member>
+      <member refid="db/d4f/structNamedDotZWDepthFormat_1ae29a29a15341b35be13738ce71a72130" prot="public" virt="non-virtual"><scope>NamedDotZWDepthFormat</scope><name>name</name></member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>

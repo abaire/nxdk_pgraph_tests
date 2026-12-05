@@ -1,0 +1,276 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.15.0" xml:lang="en-US">
+  <compounddef id="d0/d57/classVertexShaderILUPrecisionTests" kind="class" language="C++" prot="public">
+    <compoundname>VertexShaderILUPrecisionTests</compoundname>
+    <basecompoundref refid="d2/d3e/classTestSuite" prot="public" virt="non-virtual">TestSuite</basecompoundref>
+    <includes refid="d6/d1b/vertex__shader__ilu__precision__tests_8h" local="no">vertex_shader_ilu_precision_tests.h</includes>
+    <innerclass refid="df/d4d/structVertexShaderILUPrecisionTests_1_1Input" prot="public">VertexShaderILUPrecisionTests::Input</innerclass>
+    <sectiondef kind="public-func">
+      <memberdef kind="function" id="d0/d57/classVertexShaderILUPrecisionTests_1a787fc7fa3087b68c4e044641392164e0" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type></type>
+        <definition>VertexShaderILUPrecisionTests::VertexShaderILUPrecisionTests</definition>
+        <argsstring>(TestHost &amp;host, std::string output_dir, const Config &amp;config)</argsstring>
+        <name>VertexShaderILUPrecisionTests</name>
+        <qualifiedname>VertexShaderILUPrecisionTests::VertexShaderILUPrecisionTests</qualifiedname>
+        <param>
+          <type><ref refid="d6/d80/classTestHost" kindref="compound">TestHost</ref> &amp;</type>
+          <declname>host</declname>
+        </param>
+        <param>
+          <type>std::string</type>
+          <declname>output_dir</declname>
+        </param>
+        <param>
+          <type>const <ref refid="da/d85/structTestSuite_1_1Config" kindref="compound">Config</ref> &amp;</type>
+          <declname>config</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Initializes the test suite and creates test cases.</para>
+<para><simplesect kind="remark"><para>EXPP_Z EXPP.z (the reduced precision 2^x) for x = k/256, k = 0..255 (rows 0-7); x = 1 + k/64, k = 0..63 (rows 8-9); then for each boundary b = k/32, k = 1..32, the four inputs b - 2^-12, b - 1 ulp, b + 1 ulp and b + 2^-12, followed by 1 ulp and 2^-12 (rows 10-14). On hardware every value is 2^floor(x) * (1 + (E[j] + (E[j + 1] - E[j]) * r / 256) / 2^23), where frac(x) is truncated to a multiple of 2^-13 and j and r are the top 5 and low 8 bits of that 13-bit fraction. E[j] is the value at x = j/32 (every eighth value of rows 0-7), and E[32] = 0x7FFE00: 000000 02CE00 05AA00 089800 0B9600 0EA400 11C400 14F600 183800 1B8E00 1EF600 227000 25FE00 29A200 2D5800 312400 350600 38FC00 3D0800 412C00 456800 49BA00 4E2400 52A800 574600 5BFC00 60CE00 65B800 6AC200 6FE400 752600 7A8800 7FFE00. Rows 8-9 are exactly twice the matching values of rows 0-7, b + 1 ulp gives the value at b, b - 1 ulp gives the value at b - 2^-13, and 1 ulp gives 1.0.</para>
+</simplesect>
+<simplesect kind="remark"><para>EXPP_Z_Range EXPP.z for x = n + k/32, k = 0..31 in each row, with n = -128, -127, -126, -125, -64, -32, -8, -2, -1, 2, 8, 32, 64, 125, 126 and 127 for rows 0-15. On hardware rows n = -128 and -127 are all zero. Every other value follows the EXPP_Z formula, from 0x00800000 at x = -126 to 0x7F7A8800 at x = 127 + 31/32.</para>
+</simplesect>
+<simplesect kind="remark"><para>LOGP_Z LOGP.z (the reduced precision log2 of the mantissa) for mantissas m = 1 + k/256, k = 0..255 (rows 0-7), then 1 + k/256 - 1 ulp for k = 1..255 (rows 8-15). On hardware every value is (L[j] + (L[j + 1] - L[j]) * r / 256) / 2^18 truncated to a float, where the 23-bit mantissa fraction is truncated to 13 bits and j and r are its top 5 and low 8 bits. L[j] is the value at m = 1 + j/32 (every eighth value of rows 0-7), and L[32] = 0x3FFFF: 00000 02DB6 059BD 08493 0AE2D 0D6A6 0FE20 12468 149CE 16E47 191DF 1B4A1 1D696 1F7C9 2183F 23804 2571E 27592 2936B 2B0AB 2CD5A 2E97C 3051A 32035 33AD3 354F7 36EA9 387E9 3A0BD 3B928 3D12B 3E8D5 3FFFF. 1 + k/256 - 1 ulp gives the value at 1 + k/256 - 2^-13.</para>
+</simplesect>
+<simplesect kind="remark"><para>LOGP_Z_Plus LOGP.z for 1 + k/256 + 1 ulp, k = 0..255 (rows 0-7), and for 2 - 1 ulp (first value of row 8). On hardware 1 + k/256 + 1 ulp gives the value at 1 + k/256, and 2 - 1 ulp gives 0x3F7FF9F5, matching the LOGP_Z formula.</para>
+</simplesect>
+<simplesect kind="remark"><para>LOGP_Z_Exponent LOGP.z for (1 + k/32) * 2^e, k = 0..31 in each row, with e = -126, -125, -64, -63, -32, -16, -8, -1, 1, 8, 16, 32, 63, 64, 126 and 127 for rows 0-15. On hardware every value is e plus the LOGP_Z fraction of the mantissa, computed exactly and then truncated toward zero to a float. For example, (1 + 2/32) * 2^-126 gives 0xC2FBD321 where rounding to nearest would give 0xC2FBD322.</para>
+</simplesect>
+<simplesect kind="remark"><para>LIT_Z LIT.z (the specular power term) with v9 = (1, y, 0, w): rows 0-7 use y = 1 + k/64, k = 0..63, for w = 0.5, 2, 3 and 7.5 (two rows per w); rows 8-15 use y = (k + 1)/64 for the same powers. On hardware every value equals the EXPP_Z formula applied to w times the LOGP_Z_Exponent value for y. The smallest results, for w = 7.5 and y = 1/64, 2/64 and 3/64 (start of row 14), are 0x29000000 (2^-45), 0x2CB50600 and 0x2EECE736.</para>
+</simplesect>
+<simplesect kind="remark"><para>RSQ RSQ.x for x = 1 + k/256 (rows 0-7) and x = 2 + k/128 (rows 8-15), k = 0..255. On hardware RSQ(1) is 1.0 and RSQ(2) is 0x3F3504F3. Of the 512 values, 139 equal the correctly rounded result, 356 are 1 ulp below it and 17 are 2 ulp below it; none is above it.</para>
+</simplesect>
+<simplesect kind="remark"><para>RCP RCP.x for x = 1 + k/256 (rows 0-7) and x = 2 + k/128 (rows 8-15), k = 0..255. On hardware rows 8-15 are exactly half of rows 0-7. Of the 512 values, 146 equal the correctly rounded result, 364 are 1 ulp below it and 2 are 2 ulp below it; none is above it.</para>
+</simplesect>
+<simplesect kind="remark"><para>RSQ_Ulps RSQ.x for 256 consecutive floats starting at 1.0 (rows 0-7) and 256 starting at 1.5 (rows 8-15). On hardware RSQ(1) is 1.0 and RSQ(1 + k ulp) is exactly 1 - (k + 1) * 2^-24 for k = 1..255, one ulp below the exact result truncated to a float. From 1.5, 198 values equal the truncated exact result and 58 are one ulp below it. Every value is below the exact result by at most 1.25 ulp.</para>
+</simplesect>
+<simplesect kind="remark"><para>RSQ_Fine RSQ.x for x = 1 + k/8192, k = 0..511 (rows 0-15). On hardware 384 values equal the exact result truncated to a float and 128 are one ulp below it. Every value is below the exact result by at most 1.85 ulp.</para>
+</simplesect>
+<simplesect kind="remark"><para>RCP_Ulps RCP.x for 256 consecutive floats starting at 1.0 (rows 0-7) and 256 starting at 1.5 (rows 8-15). On hardware RCP(1) is 1.0 and RCP(1 + k ulp) is exactly 1 - (2k + 1) * 2^-24 for k = 1..255, one ulp below the exact result truncated to a float. From 1.5, 227 values equal the truncated exact result and 29 are one ulp below it. Every value is below the exact result by at most 1.02 ulp.</para>
+</simplesect>
+<simplesect kind="remark"><para>RCP_Fine RCP.x for x = 1 + k/8192, k = 0..511 (rows 0-15). On hardware 431 values equal the exact result truncated to a float and 81 are one ulp below it. Every value is below the exact result by at most 1.37 ulp.</para>
+</simplesect>
+<simplesect kind="remark"><para>Known Single inputs, each with the bits decoded from its cells read back from the framebuffer and printed next to its label: EXPP.z of 0.5, 0.5 - 1 ulp, 1 - 1 ulp and 1 - 2^-20; LOGP.z of 1.5; LIT.z for y = 3 and 1.5 with w = 2; RSQ of 14; and EXPP x / y / z of -2 and -1. On hardware the printed values are 0x3FB50600, 0x3FB5021E, 0x3FFFF88A, 0x3FFFF88A, 0x3F15C780, 0x41100520, 0x40100520 and 0x3E88D676, then 0.25, 0, 0.25 for -2 and 0.5, 0, 0.5 for -1, and they match the cells. </para>
+</simplesect>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/vertex_shader_ilu_precision_tests.h" line="38" column="3" bodyfile="src/tests/vertex_shader_ilu_precision_tests.cpp" bodystart="210" bodyend="375"/>
+      </memberdef>
+      <memberdef kind="function" id="d0/d57/classVertexShaderILUPrecisionTests_1a6e60cb817724fe3ecd46af166d7927ee" prot="public" static="no" const="no" explicit="no" inline="no" virt="virtual">
+        <type>void</type>
+        <definition>void VertexShaderILUPrecisionTests::Initialize</definition>
+        <argsstring>() override</argsstring>
+        <name>Initialize</name>
+        <qualifiedname>VertexShaderILUPrecisionTests::Initialize</qualifiedname>
+        <reimplements refid="d2/d3e/classTestSuite_1a1c4756eb905d6d4d35e1630107396c38">Initialize</reimplements>
+        <briefdescription>
+<para>Called to initialize the test suite. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/vertex_shader_ilu_precision_tests.h" line="40" column="8" bodyfile="src/tests/vertex_shader_ilu_precision_tests.cpp" bodystart="377" bodyend="390"/>
+      </memberdef>
+    </sectiondef>
+    <sectiondef kind="private-func">
+      <memberdef kind="function" id="d0/d57/classVertexShaderILUPrecisionTests_1a1492445b15bda6efcd8c2674edfffe4a" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void VertexShaderILUPrecisionTests::TestSweep</definition>
+        <argsstring>(const std::string &amp;name, const uint32_t *shader, uint32_t shader_size, const std::vector&lt; Input &gt; &amp;inputs, const char *const *legend, uint32_t legend_lines)</argsstring>
+        <name>TestSweep</name>
+        <qualifiedname>VertexShaderILUPrecisionTests::TestSweep</qualifiedname>
+        <param>
+          <type>const std::string &amp;</type>
+          <declname>name</declname>
+        </param>
+        <param>
+          <type>const uint32_t *</type>
+          <declname>shader</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>shader_size</declname>
+        </param>
+        <param>
+          <type>const std::vector&lt; <ref refid="df/d4d/structVertexShaderILUPrecisionTests_1_1Input" kindref="compound">Input</ref> &gt; &amp;</type>
+          <declname>inputs</declname>
+        </param>
+        <param>
+          <type>const char *const *</type>
+          <declname>legend</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>legend_lines</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/vertex_shader_ilu_precision_tests.h" line="43" column="8" bodyfile="src/tests/vertex_shader_ilu_precision_tests.cpp" bodystart="432" bodyend="461"/>
+      </memberdef>
+      <memberdef kind="function" id="d0/d57/classVertexShaderILUPrecisionTests_1a66c3119d251f89812471e809312b3604" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void VertexShaderILUPrecisionTests::TestKnown</definition>
+        <argsstring>()</argsstring>
+        <name>TestKnown</name>
+        <qualifiedname>VertexShaderILUPrecisionTests::TestKnown</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/vertex_shader_ilu_precision_tests.h" line="45" column="8" bodyfile="src/tests/vertex_shader_ilu_precision_tests.cpp" bodystart="463" bodyend="520"/>
+      </memberdef>
+      <memberdef kind="function" id="d0/d57/classVertexShaderILUPrecisionTests_1ab9f9bc193712380d1e00e16e3bb1da21" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void VertexShaderILUPrecisionTests::ActivateShader</definition>
+        <argsstring>(const uint32_t *shader, uint32_t shader_size)</argsstring>
+        <name>ActivateShader</name>
+        <qualifiedname>VertexShaderILUPrecisionTests::ActivateShader</qualifiedname>
+        <param>
+          <type>const uint32_t *</type>
+          <declname>shader</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>shader_size</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/vertex_shader_ilu_precision_tests.h" line="47" column="8" bodyfile="src/tests/vertex_shader_ilu_precision_tests.cpp" bodystart="392" bodyend="409"/>
+      </memberdef>
+      <memberdef kind="function" id="d0/d57/classVertexShaderILUPrecisionTests_1a9319ca5ad48a0849e2816d5645260fce" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void VertexShaderILUPrecisionTests::DrawEncodedValue</definition>
+        <argsstring>(float left, float top, const Input &amp;input)</argsstring>
+        <name>DrawEncodedValue</name>
+        <qualifiedname>VertexShaderILUPrecisionTests::DrawEncodedValue</qualifiedname>
+        <param>
+          <type>float</type>
+          <declname>left</declname>
+        </param>
+        <param>
+          <type>float</type>
+          <declname>top</declname>
+        </param>
+        <param>
+          <type>const <ref refid="df/d4d/structVertexShaderILUPrecisionTests_1_1Input" kindref="compound">Input</ref> &amp;</type>
+          <declname>input</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/vertex_shader_ilu_precision_tests.h" line="48" column="8" bodyfile="src/tests/vertex_shader_ilu_precision_tests.cpp" bodystart="411" bodyend="430"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+<para>Records the raw result bits of the reduced precision vertex program ILU operations (EXPP.z, LOGP.z, LIT.z, RSQ and RCP) over dense input sweeps. The exceptional value suites pin the special cases of these operations, but a handful of sample points cannot determine the approximation tables, so these tests make every result readable bit-exactly from the output image.</para>
+<para>Each input is drawn as two adjacent 8x8 cells by a program that computes the operation into r10 and then encodes one lane of it using exact operations only (power of two scaling selected by SGE / SLT, and EXPP.y fractions of small non-negative values):<itemizedlist>
+<listitem><para>Left cell: RGB = the three bytes of the 23-bit mantissa (R = bits 22..16, G = 15..8, B = 7..0).</para>
+</listitem><listitem><para>Right cell: R = biased exponent (exponent + 128), G = 255 if the value is zero, B = 255 if it is negative. Nonzero magnitudes from 2^-127 up to (but not including) 2^128 are encoded. The float is therefore sign &lt;&lt; 31 | (R_right - 1) &lt;&lt; 23 | R_left &lt;&lt; 16 | G_left &lt;&lt; 8 | B_left, or zero. Colors are emitted as (byte + 0.25) / 255 so that either rounding or truncation to 8 bits yields the byte.</para>
+</listitem></itemizedlist>
+</para>
+<para>Sweep pages lay out up to 512 inputs as 16 rows of 32 values, left to right then top to bottom, in the order given by each test&apos;s description. The Known page draws single inputs and prints the bits decoded from their cells next to them, so the image can be checked against the printed values. </para>
+    </detaileddescription>
+    <inheritancegraph>
+      <node id="2">
+        <label>TestSuite</label>
+        <link refid="d2/d3e/classTestSuite"/>
+      </node>
+      <node id="1">
+        <label>VertexShaderILUPrecisionTests</label>
+        <link refid="d0/d57/classVertexShaderILUPrecisionTests"/>
+        <childnode refid="2" relation="public-inheritance">
+        </childnode>
+      </node>
+    </inheritancegraph>
+    <collaborationgraph>
+      <node id="4">
+        <label>NV2AState</label>
+      </node>
+      <node id="5">
+        <label>PGRAPHDiffToken</label>
+        <link refid="dd/df8/structPGRAPHDiffToken"/>
+      </node>
+      <node id="3">
+        <label>TestHost</label>
+        <link refid="d6/d80/classTestHost"/>
+        <childnode refid="4" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="2">
+        <label>TestSuite</label>
+        <link refid="d2/d3e/classTestSuite"/>
+        <childnode refid="3" relation="usage">
+          <edgelabel>host_</edgelabel>
+        </childnode>
+        <childnode refid="5" relation="usage">
+          <edgelabel>pgraph_diff_</edgelabel>
+        </childnode>
+      </node>
+      <node id="1">
+        <label>VertexShaderILUPrecisionTests</label>
+        <link refid="d0/d57/classVertexShaderILUPrecisionTests"/>
+        <childnode refid="2" relation="public-inheritance">
+        </childnode>
+      </node>
+    </collaborationgraph>
+    <location file="src/tests/vertex_shader_ilu_precision_tests.h" line="30" column="1" bodyfile="src/tests/vertex_shader_ilu_precision_tests.h" bodystart="30" bodyend="49"/>
+    <listofallmembers>
+      <member refid="d0/d57/classVertexShaderILUPrecisionTests_1ab9f9bc193712380d1e00e16e3bb1da21" prot="private" virt="non-virtual"><scope>VertexShaderILUPrecisionTests</scope><name>ActivateShader</name></member>
+      <member refid="d2/d3e/classTestSuite_1a1bb705ad4344ceb8237e0cb60f1c352d" prot="protected" virt="non-virtual"><scope>VertexShaderILUPrecisionTests</scope><name>allow_saving_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a28742e0a5438926d43d0814c9694836f" prot="public" virt="virtual"><scope>VertexShaderILUPrecisionTests</scope><name>Deinitialize</name></member>
+      <member refid="d2/d3e/classTestSuite_1a7ce09368bd59391f6a9685224cdb8a43" prot="protected" virt="non-virtual"><scope>VertexShaderILUPrecisionTests</scope><name>delay_milliseconds_between_tests_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a165d9da1dec525ffdd299e2dcfaec2ef" prot="public" virt="non-virtual"><scope>VertexShaderILUPrecisionTests</scope><name>DisableTests</name></member>
+      <member refid="d0/d57/classVertexShaderILUPrecisionTests_1a9319ca5ad48a0849e2816d5645260fce" prot="private" virt="non-virtual"><scope>VertexShaderILUPrecisionTests</scope><name>DrawEncodedValue</name></member>
+      <member refid="d2/d3e/classTestSuite_1ac65ad3a2e3cfa4fe555fc1fa95e0a60b" prot="protected" virt="non-virtual"><scope>VertexShaderILUPrecisionTests</scope><name>enable_pgraph_region_diff_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a391930dfd9c57a4e7cbe8734120dfc73" prot="protected" virt="non-virtual"><scope>VertexShaderILUPrecisionTests</scope><name>enable_progress_log_</name></member>
+      <member refid="d2/d3e/classTestSuite_1ac2af46c389b567bb3c2aed2829e7450e" prot="protected" virt="non-virtual"><scope>VertexShaderILUPrecisionTests</scope><name>FinishDraw</name></member>
+      <member refid="d2/d3e/classTestSuite_1a9208c80e870bdb3e0f7fa6d53053c15a" prot="protected" virt="non-virtual"><scope>VertexShaderILUPrecisionTests</scope><name>FinishDrawNoSave</name></member>
+      <member refid="d2/d3e/classTestSuite_1a518ce9987a1a5037f9083651c056c746" prot="protected" virt="non-virtual"><scope>VertexShaderILUPrecisionTests</scope><name>ftp_logger_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a7059e61572d914cff83ae22da3ea1957" prot="public" virt="non-virtual"><scope>VertexShaderILUPrecisionTests</scope><name>HasEnabledTests</name></member>
+      <member refid="d2/d3e/classTestSuite_1a454f5c2050b66b598a2f2fcffd45ae48" prot="protected" virt="non-virtual"><scope>VertexShaderILUPrecisionTests</scope><name>host_</name></member>
+      <member refid="d0/d57/classVertexShaderILUPrecisionTests_1a6e60cb817724fe3ecd46af166d7927ee" prot="public" virt="virtual"><scope>VertexShaderILUPrecisionTests</scope><name>Initialize</name></member>
+      <member refid="d2/d3e/classTestSuite_1ad87fbc52b4011398c9adb39ab62bb018" prot="protected" virt="non-virtual"><scope>VertexShaderILUPrecisionTests</scope><name>interactive_only_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a3158c3988345729a898ef5f9290ad00f" prot="protected" virt="non-virtual"><scope>VertexShaderILUPrecisionTests</scope><name>interactive_only_tests_</name></member>
+      <member refid="d2/d3e/classTestSuite_1ac26e1edd73faf7d732c0e41e816d654e" prot="public" virt="non-virtual"><scope>VertexShaderILUPrecisionTests</scope><name>IsInteractiveOnly</name></member>
+      <member refid="d2/d3e/classTestSuite_1a15144024801f2f885727f7926c826c87" prot="public" virt="non-virtual"><scope>VertexShaderILUPrecisionTests</scope><name>Name</name></member>
+      <member refid="d2/d3e/classTestSuite_1a2e81678d3ac733d517616bd67a837465" prot="protected" virt="non-virtual"><scope>VertexShaderILUPrecisionTests</scope><name>output_dir_</name></member>
+      <member refid="d2/d3e/classTestSuite_1adc29cb178f12adee9cbabd1451a0d3b1" prot="protected" virt="non-virtual"><scope>VertexShaderILUPrecisionTests</scope><name>pgraph_diff_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a2ac26a0f362b04bdf3b29c2e68e24cb9" prot="public" virt="non-virtual"><scope>VertexShaderILUPrecisionTests</scope><name>Run</name></member>
+      <member refid="d2/d3e/classTestSuite_1a35c74b1c3e18a066517b885c23323dd9" prot="public" virt="non-virtual"><scope>VertexShaderILUPrecisionTests</scope><name>RunAll</name></member>
+      <member refid="d2/d3e/classTestSuite_1a0d580dbb0e1630ecdc989d5c852e8f91" prot="protected" virt="non-virtual"><scope>VertexShaderILUPrecisionTests</scope><name>SetDefaultTextureFormat</name></member>
+      <member refid="d2/d3e/classTestSuite_1a94c9bf323dd57396c2768e21690bf0d7" prot="public" virt="non-virtual"><scope>VertexShaderILUPrecisionTests</scope><name>SetSavingAllowed</name></member>
+      <member refid="d2/d3e/classTestSuite_1af001b219ae1d7798d9df21b5bb8b9976" prot="public" virt="virtual"><scope>VertexShaderILUPrecisionTests</scope><name>SetupTest</name></member>
+      <member refid="d2/d3e/classTestSuite_1ac59f02a9549a146ed62e6185c0acec8b" prot="protected" virt="non-virtual"><scope>VertexShaderILUPrecisionTests</scope><name>suite_name_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a92d01e0978cf79ad0883532c73434515" prot="public" virt="non-virtual"><scope>VertexShaderILUPrecisionTests</scope><name>TagNV2ATrace</name></member>
+      <member refid="d2/d3e/classTestSuite_1a4a67d49ad17fafd018be9871cc0910c3" prot="public" virt="virtual"><scope>VertexShaderILUPrecisionTests</scope><name>TearDownTest</name></member>
+      <member refid="d0/d57/classVertexShaderILUPrecisionTests_1a66c3119d251f89812471e809312b3604" prot="private" virt="non-virtual"><scope>VertexShaderILUPrecisionTests</scope><name>TestKnown</name></member>
+      <member refid="d2/d3e/classTestSuite_1a80f0bc74d8d511547708827e5a549a63" prot="public" virt="non-virtual"><scope>VertexShaderILUPrecisionTests</scope><name>TestNames</name></member>
+      <member refid="d2/d3e/classTestSuite_1a1eaaf3893135b062cd0a09d2a1a2ac0f" prot="protected" virt="non-virtual"><scope>VertexShaderILUPrecisionTests</scope><name>tests_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a57b1ed01dd40328456bf0854043ca68b" prot="public" virt="non-virtual"><scope>VertexShaderILUPrecisionTests</scope><name>TestSuite</name></member>
+      <member refid="d2/d3e/classTestSuite_1a5957b74827526f04ff525b750decafd7" prot="public" virt="non-virtual"><scope>VertexShaderILUPrecisionTests</scope><name>TestSuite</name></member>
+      <member refid="d0/d57/classVertexShaderILUPrecisionTests_1a1492445b15bda6efcd8c2674edfffe4a" prot="private" virt="non-virtual"><scope>VertexShaderILUPrecisionTests</scope><name>TestSweep</name></member>
+      <member refid="d0/d57/classVertexShaderILUPrecisionTests_1a787fc7fa3087b68c4e044641392164e0" prot="public" virt="non-virtual"><scope>VertexShaderILUPrecisionTests</scope><name>VertexShaderILUPrecisionTests</name></member>
+      <member refid="d2/d3e/classTestSuite_1a1743f0a04119de901cb819111d51192d" prot="public" virt="virtual"><scope>VertexShaderILUPrecisionTests</scope><name>~TestSuite</name></member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>

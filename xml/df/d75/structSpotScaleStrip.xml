@@ -1,0 +1,60 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.15.0" xml:lang="en-US">
+  <compounddef id="df/d75/structSpotScaleStrip" kind="struct" language="C++" prot="public">
+    <compoundname>SpotScaleStrip</compoundname>
+    <sectiondef kind="public-attrib">
+      <memberdef kind="variable" id="df/d75/structSpotScaleStrip_1adf67a067e9dc5f13ffbd651dbeba6fcf" prot="public" static="no" mutable="no">
+        <type>const char *</type>
+        <definition>const char* SpotScaleStrip::label</definition>
+        <argsstring></argsstring>
+        <name>label</name>
+        <qualifiedname>SpotScaleStrip::label</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/lighting_spotlight_tests.cpp" line="51" column="14" bodyfile="src/tests/lighting_spotlight_tests.cpp" bodystart="51" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="df/d75/structSpotScaleStrip_1a0330d7a1b3450415e4e2fcfa856fd052" prot="public" static="no" mutable="no">
+        <type>float</type>
+        <definition>float SpotScaleStrip::attenuation_constant</definition>
+        <argsstring></argsstring>
+        <name>attenuation_constant</name>
+        <qualifiedname>SpotScaleStrip::attenuation_constant</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/lighting_spotlight_tests.cpp" line="53" column="9" bodyfile="src/tests/lighting_spotlight_tests.cpp" bodystart="53" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="df/d75/structSpotScaleStrip_1a63c527be612887fca3c4f5bead2ac100" prot="public" static="no" mutable="no">
+        <type>float</type>
+        <definition>float SpotScaleStrip::falloff_constant</definition>
+        <argsstring></argsstring>
+        <name>falloff_constant</name>
+        <qualifiedname>SpotScaleStrip::falloff_constant</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/lighting_spotlight_tests.cpp" line="55" column="9" bodyfile="src/tests/lighting_spotlight_tests.cpp" bodystart="55" bodyend="-1"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <location file="src/tests/lighting_spotlight_tests.cpp" line="50" column="1" bodyfile="src/tests/lighting_spotlight_tests.cpp" bodystart="50" bodyend="56"/>
+    <listofallmembers>
+      <member refid="df/d75/structSpotScaleStrip_1a0330d7a1b3450415e4e2fcfa856fd052" prot="public" virt="non-virtual"><scope>SpotScaleStrip</scope><name>attenuation_constant</name></member>
+      <member refid="df/d75/structSpotScaleStrip_1a63c527be612887fca3c4f5bead2ac100" prot="public" virt="non-virtual"><scope>SpotScaleStrip</scope><name>falloff_constant</name></member>
+      <member refid="df/d75/structSpotScaleStrip_1adf67a067e9dc5f13ffbd651dbeba6fcf" prot="public" virt="non-virtual"><scope>SpotScaleStrip</scope><name>label</name></member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>

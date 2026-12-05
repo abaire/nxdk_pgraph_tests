@@ -1,0 +1,366 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.15.0" xml:lang="en-US">
+  <compounddef id="d9/d95/classSmoothingTests" kind="class" language="C++" prot="public">
+    <compoundname>SmoothingTests</compoundname>
+    <basecompoundref refid="d2/d3e/classTestSuite" prot="public" virt="non-virtual">TestSuite</basecompoundref>
+    <includes refid="d8/daa/smoothing__tests_8h" local="no">smoothing_tests.h</includes>
+    <innerclass refid="dc/d70/structSmoothingTests_1_1PixelSampleMasks" prot="public">SmoothingTests::PixelSampleMasks</innerclass>
+    <innerclass refid="dc/d56/structSmoothingTests_1_1SmoothingCell" prot="public">SmoothingTests::SmoothingCell</innerclass>
+    <sectiondef kind="public-type">
+      <memberdef kind="enum" id="d9/d95/classSmoothingTests_1a3a3d26fe0d1a7cd36b6998d3b3b721c6" prot="public" static="no" strong="no">
+        <type></type>
+        <name>DrawMode</name>
+        <qualifiedname>SmoothingTests::DrawMode</qualifiedname>
+        <enumvalue id="d9/d95/classSmoothingTests_1a3a3d26fe0d1a7cd36b6998d3b3b721c6a0aea5d20c86459509d7516cf3d1ebcb6" prot="public">
+          <name>DRAW_ARRAYS</name>
+          <briefdescription>
+          </briefdescription>
+          <detaileddescription>
+          </detaileddescription>
+        </enumvalue>
+        <enumvalue id="d9/d95/classSmoothingTests_1a3a3d26fe0d1a7cd36b6998d3b3b721c6af548ef1afa58c1b8d36233bb86508fc3" prot="public">
+          <name>DRAW_INLINE_BUFFERS</name>
+          <briefdescription>
+          </briefdescription>
+          <detaileddescription>
+          </detaileddescription>
+        </enumvalue>
+        <enumvalue id="d9/d95/classSmoothingTests_1a3a3d26fe0d1a7cd36b6998d3b3b721c6a2dc6790ab14a9ef820fbe21ba82ef816" prot="public">
+          <name>DRAW_INLINE_ARRAYS</name>
+          <briefdescription>
+          </briefdescription>
+          <detaileddescription>
+          </detaileddescription>
+        </enumvalue>
+        <enumvalue id="d9/d95/classSmoothingTests_1a3a3d26fe0d1a7cd36b6998d3b3b721c6a8b238a3a4466befcf41c4ae9c8d1305b" prot="public">
+          <name>DRAW_INLINE_ELEMENTS</name>
+          <briefdescription>
+          </briefdescription>
+          <detaileddescription>
+          </detaileddescription>
+        </enumvalue>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/smoothing_tests.h" line="39" column="3" bodyfile="src/tests/smoothing_tests.h" bodystart="39" bodyend="44"/>
+      </memberdef>
+      <memberdef kind="enum" id="d9/d95/classSmoothingTests_1adc90b33b52fd2ebbe9311a0f1ad88630" prot="public" static="no" strong="no">
+        <type></type>
+        <name>CellShape</name>
+        <qualifiedname>SmoothingTests::CellShape</qualifiedname>
+        <enumvalue id="d9/d95/classSmoothingTests_1adc90b33b52fd2ebbe9311a0f1ad88630adb004dfd2f4f243534c1f911c8d72289" prot="public">
+          <name>SHAPE_INSET_QUAD</name>
+          <briefdescription>
+          </briefdescription>
+          <detaileddescription>
+          </detaileddescription>
+        </enumvalue>
+        <enumvalue id="d9/d95/classSmoothingTests_1adc90b33b52fd2ebbe9311a0f1ad88630a08dfa9529e632696169cbeb9e0bee339" prot="public">
+          <name>SHAPE_SHALLOW_TRIANGLE</name>
+          <briefdescription>
+          </briefdescription>
+          <detaileddescription>
+          </detaileddescription>
+        </enumvalue>
+        <enumvalue id="d9/d95/classSmoothingTests_1adc90b33b52fd2ebbe9311a0f1ad88630ae41052bf215ff50d75404b918c71b151" prot="public">
+          <name>SHAPE_DIAGONAL_TRIANGLE</name>
+          <briefdescription>
+          </briefdescription>
+          <detaileddescription>
+          </detaileddescription>
+        </enumvalue>
+        <enumvalue id="d9/d95/classSmoothingTests_1adc90b33b52fd2ebbe9311a0f1ad88630ad552156c02b20e891130271bbe868389" prot="public">
+          <name>SHAPE_STEEP_TRIANGLE</name>
+          <briefdescription>
+          </briefdescription>
+          <detaileddescription>
+          </detaileddescription>
+        </enumvalue>
+        <enumvalue id="d9/d95/classSmoothingTests_1adc90b33b52fd2ebbe9311a0f1ad88630a589faaf246a256b7b2ce23657f5aa838" prot="public">
+          <name>SHAPE_SLIVER_TRIANGLE</name>
+          <briefdescription>
+          </briefdescription>
+          <detaileddescription>
+          </detaileddescription>
+        </enumvalue>
+        <briefdescription>
+<para>Foreground geometry drawn into a <ref refid="dc/d56/structSmoothingTests_1_1SmoothingCell" kindref="compound">SmoothingCell</ref>. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/smoothing_tests.h" line="47" column="3" bodyfile="src/tests/smoothing_tests.h" bodystart="47" bodyend="53"/>
+      </memberdef>
+    </sectiondef>
+    <sectiondef kind="public-func">
+      <memberdef kind="function" id="d9/d95/classSmoothingTests_1a991d42d909032598194b12dc98c57ac7" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type></type>
+        <definition>SmoothingTests::SmoothingTests</definition>
+        <argsstring>(TestHost &amp;host, std::string output_dir, const Config &amp;config)</argsstring>
+        <name>SmoothingTests</name>
+        <qualifiedname>SmoothingTests::SmoothingTests</qualifiedname>
+        <param>
+          <type><ref refid="d6/d80/classTestHost" kindref="compound">TestHost</ref> &amp;</type>
+          <declname>host</declname>
+        </param>
+        <param>
+          <type>std::string</type>
+          <declname>output_dir</declname>
+        </param>
+        <param>
+          <type>const <ref refid="da/d85/structTestSuite_1_1Config" kindref="compound">Config</ref> &amp;</type>
+          <declname>config</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Initializes the test suite and creates test cases.</para>
+<para>The 0x* tests set NV097_SET_SMOOTHING_CONTROL to the value in the test name, enable SRC_ALPHA, ONE_MINUS_SRC_ALPHA blending, then draw the same set of primitives (points, a line loop, triangles, a quad strip, a triangle fan, and a polygon, with per-vertex colors from a fixed palette) into each quadrant of the framebuffer:<itemizedlist>
+<listitem><para>Top left: NV097_SET_LINE_SMOOTH_ENABLE and NV097_SET_POLY_SMOOTH_ENABLE both disabled.</para>
+</listitem><listitem><para>Top right (&quot;LS&quot;): NV097_SET_LINE_SMOOTH_ENABLE enabled.</para>
+</listitem><listitem><para>Bottom left (&quot;PS&quot;): NV097_SET_POLY_SMOOTH_ENABLE enabled.</para>
+</listitem><listitem><para>Bottom right (&quot;LSPS&quot;): both enabled.</para>
+</listitem></itemizedlist>
+</para>
+<para><simplesect kind="remark"><para>0xFFFF0000 Smoothing control with the multisample enable bit cleared and a full sample mask. Line smoothing antialiases the lines in the LS and LSPS quadrants, and polygon smoothing antialiases polygon edges in the PS and LSPS quadrants, leaving visible seams along edges shared by adjacent triangles.</para>
+</simplesect>
+<simplesect kind="remark"><para>0xFFFF0001 Smoothing control with the multisample enable bit set and a full sample mask (the pbkit initialization value). The LS, PS, and LSPS quadrants are nearly identical to the unsmoothed quadrant; NV097_SET_LINE_SMOOTH_ENABLE and NV097_SET_POLY_SMOOTH_ENABLE have no visible effect. Unsmoothed lines cover slightly more pixels than in 0xFFFF0000.</para>
+</simplesect>
+<simplesect kind="remark"><para>AlphaOpaqueCenter1 Renders a 4x4 grid of 64x32 surfaces using NV097_SET_SURFACE_FORMAT_ANTI_ALIASING_CENTER_1. Each surface is filled with an opaque blue quad using the default smoothing control (0xFFFF0001), then a yellow quad inset by 4 pixels is drawn with NV097_SET_SMOOTHING_CONTROL set to multisample enable and a full sample mask. The diffuse alpha of the yellow quad is 0x00, 0x40, 0x80, and 0xC0 from left to right. Rows 1 and 3 leave NV097_SET_SMOOTHING_CONTROL_ALPHA_OPAQUE_ENABLE cleared (&quot;Off&quot;), rows 2 and 4 set it (&quot;On&quot;). Rows 1 and 2 are drawn with blending disabled and display the alpha channel of the backing surface as greyscale (&quot;A&quot;). Rows 3 and 4 are drawn with SRC_ALPHA, ONE_MINUS_SRC_ALPHA blending and display the color channels (&quot;RGB&quot;).</para>
+</simplesect>
+With alpha opaque off, the stored alpha matches the diffuse alpha and the blended color is a mix of yellow and blue. With alpha opaque on, the stored alpha is 0xFF and the blended result is opaque yellow for every input alpha, so alpha is replaced before blending.</para>
+<para><simplesect kind="remark"><para>AlphaOpaqueCenterCorner2 As AlphaOpaqueCenter1, using NV097_SET_SURFACE_FORMAT_ANTI_ALIASING_CENTER_CORNER_2 (128x32 backing surfaces). The output is identical to AlphaOpaqueCenter1.</para>
+</simplesect>
+<simplesect kind="remark"><para>AlphaOpaqueNoMSSquareOffset4 As AlphaOpaqueSquareOffset4, but with the multisample enable bit of NV097_SET_SMOOTHING_CONTROL cleared. The output is identical to AlphaOpaqueSquareOffset4; alpha opaque does not depend on the multisample enable bit.</para>
+</simplesect>
+<simplesect kind="remark"><para>AlphaOpaqueSquareOffset4 As AlphaOpaqueCenter1, using NV097_SET_SURFACE_FORMAT_ANTI_ALIASING_SQUARE_OFFSET_4 (128x64 backing surfaces). The output is identical to AlphaOpaqueCenter1.</para>
+</simplesect>
+<simplesect kind="remark"><para>AlphaToCoverageAndOpaqueSquareOffset4 As AlphaToCoverageSquareOffset4, but NV097_SET_SMOOTHING_CONTROL_ALPHA_OPAQUE_ENABLE is also set and the foreground quad is blended with SRC_ALPHA, ONE_MINUS_SRC_ALPHA. The coverage pattern is identical to AlphaToCoverageSquareOffset4 and every covered sample is fully yellow, so alpha is forced to 1.0 after coverage is derived from it and before blending.</para>
+</simplesect>
+<simplesect kind="remark"><para>AlphaToCoverageCenter1 Renders a 4x4 grid of 64x32 surfaces using NV097_SET_SURFACE_FORMAT_ANTI_ALIASING_CENTER_1. Each surface is filled with an opaque blue quad using the default smoothing control (0xFFFF0001), then a yellow quad inset by 4 pixels is drawn with blending disabled and NV097_SET_SMOOTHING_CONTROL set to multisample enable, alpha to coverage enable, and a full sample mask. The diffuse alpha of the yellow quad increases from 0x00 (top left) to 0xFF (bottom right) in steps of 0x11, as given by each label. The raw backing memory of each surface is displayed with point sampling in a 128x64 region, so each sample of the antialiased surface is visible.</para>
+</simplesect>
+Alpha to coverage produces an ordered dither over each 2x2 block of pixels. Of the N samples in a block (4 for CENTER_1, 8 for CENTER_CORNER_2, 16 for SQUARE_OFFSET_4), round(alpha * N / 255) are written. In CENTER_1 pixels are added in the order top left, bottom right, top right, bottom left within the block, so a=0x22 through 0x55 write one pixel per block, 0x66 through 0x99 two, 0xAA through 0xDD three, and 0xEE and 0xFF all four.</para>
+<para><simplesect kind="remark"><para>AlphaToCoverageCenterCorner2 As AlphaToCoverageCenter1, using NV097_SET_SURFACE_FORMAT_ANTI_ALIASING_CENTER_CORNER_2 (128x32 backing surfaces). The right sample of each pixel is filled in the order top left, bottom right, top right, bottom left pixel of the block before any left samples, so a=0x11 writes one of the 8 samples per block and a=0x77 and 0x88 write all four right samples.</para>
+</simplesect>
+<simplesect kind="remark"><para>AlphaToCoverageNoMSSquareOffset4 As AlphaToCoverageSquareOffset4, but with the multisample enable bit of NV097_SET_SMOOTHING_CONTROL cleared. The output is identical to AlphaToCoverageSquareOffset4; alpha to coverage does not depend on the multisample enable bit.</para>
+</simplesect>
+<simplesect kind="remark"><para>AlphaToCoverageSquareOffset4 As AlphaToCoverageCenter1, using NV097_SET_SURFACE_FORMAT_ANTI_ALIASING_SQUARE_OFFSET_4 (128x64 backing surfaces). The bottom right sample of each pixel is filled first, in the order top left, bottom right, top right, bottom left pixel of the block, followed by the bottom left samples, so a=0x44 writes the bottom right sample of every pixel.</para>
+</simplesect>
+<simplesect kind="remark"><para>MultisampleEdgesCenter1 Renders a 4x4 grid of 64x32 surfaces using NV097_SET_SURFACE_FORMAT_ANTI_ALIASING_CENTER_1. Each surface is filled with an opaque blue quad using the default smoothing control (0xFFFF0001), then an opaque yellow triangle is drawn with SRC_ALPHA, ONE_MINUS_SRC_ALPHA blending. Vertices are placed at fractional coordinates. The columns contain, from left to right, a triangle with shallow edges, a right triangle with a roughly 45 degree hypotenuse, a triangle with steep edges, and a long thin sliver. Rows 1 and 3 set the multisample enable bit of NV097_SET_SMOOTHING_CONTROL (&quot;MS&quot;), rows 2 and 4 clear it (&quot;NoMS&quot;). Rows 3 and 4 also enable NV097_SET_POLY_SMOOTH_ENABLE (&quot;PS&quot;). All rows use a full sample mask. The raw backing memory of each surface is displayed with point sampling in a 128x64 region, so each sample of the antialiased surface is visible.</para>
+</simplesect>
+With one sample per pixel, the &quot;MS&quot;, &quot;NoMS&quot;, and &quot;MS PS&quot; rows are identical. In &quot;NoMS PS&quot;, polygon smoothing blends the yellow along the edges of each triangle into the blue background.</para>
+<para><simplesect kind="remark"><para>MultisampleEdgesCenterCorner2 As MultisampleEdgesCenter1, using NV097_SET_SURFACE_FORMAT_ANTI_ALIASING_CENTER_CORNER_2 (128x32 backing surfaces). In &quot;MS&quot;, some edge pixels have one sample yellow and the other blue. In &quot;NoMS&quot;, both samples of every pixel are always the same, so edges step at pixel rather than sample resolution. &quot;MS PS&quot; is identical to &quot;MS&quot;, and in &quot;NoMS PS&quot; polygon smoothing blends the edges, with both samples of each pixel identical.</para>
+</simplesect>
+<simplesect kind="remark"><para>MultisampleEdgesSquareOffset4 As MultisampleEdgesCenter1, using NV097_SET_SURFACE_FORMAT_ANTI_ALIASING_SQUARE_OFFSET_4 (128x64 backing surfaces). In &quot;MS&quot;, some edge pixels have only some of their four samples yellow. In &quot;NoMS&quot;, all four samples of every pixel are always the same, so edges step at pixel rather than sample resolution. &quot;MS PS&quot; is identical to &quot;MS&quot;, and in &quot;NoMS PS&quot; polygon smoothing blends the edges, with all four samples of each pixel identical.</para>
+</simplesect>
+<simplesect kind="remark"><para>SampleMaskBitsCenter1 Renders a 4x4 grid of 64x32 surfaces using NV097_SET_SURFACE_FORMAT_ANTI_ALIASING_CENTER_1. Each surface is filled with an opaque blue quad using the default smoothing control (0xFFFF0001), then an opaque yellow quad inset by 4 pixels is drawn with blending disabled and NV097_SET_SMOOTHING_CONTROL set to multisample enable. Each label gives the four NV097_SET_SMOOTHING_CONTROL_SAMPLE_WRITE_MASK_* values in the order top left, top right, bottom left, bottom right pixel. Each row enables a single pixel&apos;s mask (top left pixel in row 1 through bottom right pixel in row 4) and each column a single bit of it (0x1, 0x2, 0x4, 0x8 from left to right). The raw backing memory of each surface is displayed with point sampling in a 128x64 region, so each sample of the antialiased surface is visible.</para>
+</simplesect>
+With one sample per pixel, only 0x1 has an effect: the first column writes the top left, top right, bottom left, and bottom right pixel of every 2x2 block in rows 1 through 4 respectively. All other cells write nothing.</para>
+<para><simplesect kind="remark"><para>SampleMaskBitsCenterCorner2 As SampleMaskBitsCenter1, using NV097_SET_SURFACE_FORMAT_ANTI_ALIASING_CENTER_CORNER_2 (128x32 backing surfaces). 0x1 and 0x2 write the left and right sample, respectively, of the pixel whose mask they are in. 0x4 and 0x8 write nothing.</para>
+</simplesect>
+<simplesect kind="remark"><para>SampleMaskBitsNoMSSquareOffset4 As SampleMaskBitsSquareOffset4, but with the multisample enable bit of NV097_SET_SMOOTHING_CONTROL cleared. The output is identical to SampleMaskBitsSquareOffset4; the sample mask is applied regardless of the multisample enable bit.</para>
+</simplesect>
+<simplesect kind="remark"><para>SampleMaskBitsSquareOffset4 As SampleMaskBitsCenter1, using NV097_SET_SURFACE_FORMAT_ANTI_ALIASING_SQUARE_OFFSET_4 (128x64 backing surfaces). Each cell writes exactly one sample in every 2x2 block: 0x1, 0x2, 0x4, and 0x8 write the top left, top right, bottom left, and bottom right sample of the pixel whose mask they are in.</para>
+</simplesect>
+<simplesect kind="remark"><para>SampleMaskCombosSquareOffset4 As SampleMaskBitsSquareOffset4, but each cell uses the combination of pixel masks given by its label. Each cell writes the union of the samples written by its individual bits in SampleMaskBitsSquareOffset4; e.g., &quot;F 0 0 0&quot; writes every sample of the top left pixel of each block, &quot;1 1 1 1&quot; writes the top left sample of every pixel, and &quot;0 0 0 0&quot; writes nothing.</para>
+</simplesect>
+<simplesect kind="remark"><para>SampleMaskOriginCenter1 Determines what the 2x2 blocks of pixels used by the sample write masks are aligned to. Renders a 4x4 grid of 64x32 surfaces using NV097_SET_SURFACE_FORMAT_ANTI_ALIASING_CENTER_1. Each surface is filled with an opaque blue quad using the default smoothing control (0xFFFF0001), then an opaque yellow quad inset by 4 pixels is drawn with blending disabled and only 0x1 set in a single pixel&apos;s sample write mask: the top left, top right, bottom left, and bottom right pixel from left to right. Labels give the four masks as in SampleMaskBitsCenter1. The rows vary one thing each:<itemizedlist>
+<listitem><para>&quot;Base&quot;: nothing; matches the corresponding cells of SampleMaskBitsCenter1.</para>
+</listitem><listitem><para>&quot;Geom&quot;: the yellow quad is moved by one pixel in x and y.</para>
+</listitem><listitem><para>&quot;Clip&quot;: the yellow quad is drawn with the surface clip rect origin at (1,1).</para>
+</listitem><listitem><para>&quot;Addr&quot;: the surface (and the displayed region) begins one pixel row further into memory. The raw backing memory of each surface is displayed with point sampling in a 128x64 region, so each sample of the antialiased surface is visible.</para>
+</listitem></itemizedlist>
+</para>
+</simplesect>
+&quot;Clip&quot; and &quot;Addr&quot; are identical to &quot;Base&quot;. &quot;Geom&quot; differs only at the edges of the yellow quad, which covers [5,61)x[5,29) instead of [4,60)x[4,28); within the covered region each column writes the same pixel of every 2x2 block as in &quot;Base&quot;. The blocks are aligned to the surface&apos;s own pixel coordinates and are not moved by the geometry position, the surface clip origin, or the surface&apos;s start address.</para>
+<para><simplesect kind="remark"><para>SampleMaskOriginCenterCorner2 As SampleMaskOriginCenter1, using NV097_SET_SURFACE_FORMAT_ANTI_ALIASING_CENTER_CORNER_2 (128x32 backing surfaces). The rows compare as in SampleMaskOriginCenter1.</para>
+</simplesect>
+<simplesect kind="remark"><para>SampleMaskOriginSquareOffset4 As SampleMaskOriginCenter1, using NV097_SET_SURFACE_FORMAT_ANTI_ALIASING_SQUARE_OFFSET_4 (128x64 backing surfaces). The rows compare as in SampleMaskOriginCenter1. </para>
+</simplesect>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/smoothing_tests.h" line="83" column="3" bodyfile="src/tests/smoothing_tests.cpp" bodystart="367" bodyend="401"/>
+      </memberdef>
+      <memberdef kind="function" id="d9/d95/classSmoothingTests_1ad9f2ebf2ba232c342575d2227b5a85e3" prot="public" static="no" const="no" explicit="no" inline="no" virt="virtual">
+        <type>void</type>
+        <definition>void SmoothingTests::Initialize</definition>
+        <argsstring>() override</argsstring>
+        <name>Initialize</name>
+        <qualifiedname>SmoothingTests::Initialize</qualifiedname>
+        <reimplements refid="d2/d3e/classTestSuite_1a1c4756eb905d6d4d35e1630107396c38">Initialize</reimplements>
+        <briefdescription>
+<para>Called to initialize the test suite. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/smoothing_tests.h" line="84" column="8" bodyfile="src/tests/smoothing_tests.cpp" bodystart="403" bodyend="412"/>
+      </memberdef>
+    </sectiondef>
+    <sectiondef kind="private-func">
+      <memberdef kind="function" id="d9/d95/classSmoothingTests_1a0a76838e8fd05bf40f3369c3fcfb8492" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void SmoothingTests::Test</definition>
+        <argsstring>(const std::string &amp;name, bool multisample)</argsstring>
+        <name>Test</name>
+        <qualifiedname>SmoothingTests::Test</qualifiedname>
+        <param>
+          <type>const std::string &amp;</type>
+          <declname>name</declname>
+        </param>
+        <param>
+          <type>bool</type>
+          <declname>multisample</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/smoothing_tests.h" line="87" column="8" bodyfile="src/tests/smoothing_tests.cpp" bodystart="568" bodyend="607"/>
+      </memberdef>
+      <memberdef kind="function" id="d9/d95/classSmoothingTests_1a70bbb18c7100dea5e7ebc4d1d724e7f0" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void SmoothingTests::TestSmoothingControl</definition>
+        <argsstring>(const std::string &amp;name, TestHost::AntiAliasingSetting aa, const std::vector&lt; SmoothingCell &gt; &amp;cells)</argsstring>
+        <name>TestSmoothingControl</name>
+        <qualifiedname>SmoothingTests::TestSmoothingControl</qualifiedname>
+        <param>
+          <type>const std::string &amp;</type>
+          <declname>name</declname>
+        </param>
+        <param>
+          <type>TestHost::AntiAliasingSetting</type>
+          <declname>aa</declname>
+        </param>
+        <param>
+          <type>const std::vector&lt; <ref refid="dc/d56/structSmoothingTests_1_1SmoothingCell" kindref="compound">SmoothingCell</ref> &gt; &amp;</type>
+          <declname>cells</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Renders each cell into its own antialiased surface, then displays the raw backing memory of each surface. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/smoothing_tests.h" line="88" column="8" bodyfile="src/tests/smoothing_tests.cpp" bodystart="612" bodyend="793"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+<para>Tests the effects of NV097_SET_SMOOTHING_CONTROL.</para>
+<para>The 0x* tests exercise the interaction of the multisample enable bit with NV097_SET_LINE_SMOOTH_ENABLE and NV097_SET_POLY_SMOOTH_ENABLE.</para>
+<para>The SampleMask*, AlphaToCoverage*, AlphaOpaque*, and MultisampleEdges* tests exercise the multisample enable, alpha to coverage, alpha opaque, and sample mask fields. Each renders a grid of small antialiased surfaces and displays the raw backing memory of each so that individual samples are visible.</para>
+<para>Observations from HW:<itemizedlist>
+<listitem><para>With the multisample enable bit set, primitive edge coverage is evaluated per sample. With it cleared, coverage is evaluated once per pixel and applies to all of the pixel&apos;s samples.</para>
+</listitem><listitem><para>Line and polygon smoothing only take effect when the multisample enable bit is cleared.</para>
+</listitem><listitem><para>The surface is divided into 2x2 blocks of pixels, and there is a separate 4-bit sample write mask for each pixel position in the block (see the NV097_SET_SMOOTHING_CONTROL_SAMPLE_WRITE_MASK_* defines). Within a pixel&apos;s mask, 0x1, 0x2, 0x4, and 0x8 enable the top left, top right, bottom left, and bottom right sample. CENTER_CORNER_2 only uses 0x1 (left) and 0x2 (right); CENTER_1 only uses 0x1. The blocks are aligned to the surface&apos;s pixel coordinates, starting at the surface&apos;s first pixel, regardless of the geometry position, surface clip origin, or surface memory address.</para>
+</listitem><listitem><para>Alpha to coverage writes round(alpha * N / 255) of the N samples in each 2x2 block of pixels, using a fixed dither.</para>
+</listitem><listitem><para>Alpha opaque replaces the fragment alpha with 1.0 after alpha to coverage and before blending.</para>
+</listitem><listitem><para>The sample mask, alpha to coverage, and alpha opaque fields behave identically whether or not the multisample enable bit is set. </para>
+</listitem></itemizedlist>
+</para>
+    </detaileddescription>
+    <inheritancegraph>
+      <node id="1">
+        <label>SmoothingTests</label>
+        <link refid="d9/d95/classSmoothingTests"/>
+        <childnode refid="2" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="2">
+        <label>TestSuite</label>
+        <link refid="d2/d3e/classTestSuite"/>
+      </node>
+    </inheritancegraph>
+    <collaborationgraph>
+      <node id="4">
+        <label>NV2AState</label>
+      </node>
+      <node id="5">
+        <label>PGRAPHDiffToken</label>
+        <link refid="dd/df8/structPGRAPHDiffToken"/>
+      </node>
+      <node id="1">
+        <label>SmoothingTests</label>
+        <link refid="d9/d95/classSmoothingTests"/>
+        <childnode refid="2" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="3">
+        <label>TestHost</label>
+        <link refid="d6/d80/classTestHost"/>
+        <childnode refid="4" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="2">
+        <label>TestSuite</label>
+        <link refid="d2/d3e/classTestSuite"/>
+        <childnode refid="3" relation="usage">
+          <edgelabel>host_</edgelabel>
+        </childnode>
+        <childnode refid="5" relation="usage">
+          <edgelabel>pgraph_diff_</edgelabel>
+        </childnode>
+      </node>
+    </collaborationgraph>
+    <location file="src/tests/smoothing_tests.h" line="37" column="1" bodyfile="src/tests/smoothing_tests.h" bodystart="37" bodyend="90"/>
+    <listofallmembers>
+      <member refid="d2/d3e/classTestSuite_1a1bb705ad4344ceb8237e0cb60f1c352d" prot="protected" virt="non-virtual"><scope>SmoothingTests</scope><name>allow_saving_</name></member>
+      <member refid="d9/d95/classSmoothingTests_1adc90b33b52fd2ebbe9311a0f1ad88630" prot="public" virt="non-virtual"><scope>SmoothingTests</scope><name>CellShape</name></member>
+      <member refid="d2/d3e/classTestSuite_1a28742e0a5438926d43d0814c9694836f" prot="public" virt="virtual"><scope>SmoothingTests</scope><name>Deinitialize</name></member>
+      <member refid="d2/d3e/classTestSuite_1a7ce09368bd59391f6a9685224cdb8a43" prot="protected" virt="non-virtual"><scope>SmoothingTests</scope><name>delay_milliseconds_between_tests_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a165d9da1dec525ffdd299e2dcfaec2ef" prot="public" virt="non-virtual"><scope>SmoothingTests</scope><name>DisableTests</name></member>
+      <member refid="d9/d95/classSmoothingTests_1a3a3d26fe0d1a7cd36b6998d3b3b721c6a0aea5d20c86459509d7516cf3d1ebcb6" prot="public" virt="non-virtual"><scope>SmoothingTests</scope><name>DRAW_ARRAYS</name></member>
+      <member refid="d9/d95/classSmoothingTests_1a3a3d26fe0d1a7cd36b6998d3b3b721c6a2dc6790ab14a9ef820fbe21ba82ef816" prot="public" virt="non-virtual"><scope>SmoothingTests</scope><name>DRAW_INLINE_ARRAYS</name></member>
+      <member refid="d9/d95/classSmoothingTests_1a3a3d26fe0d1a7cd36b6998d3b3b721c6af548ef1afa58c1b8d36233bb86508fc3" prot="public" virt="non-virtual"><scope>SmoothingTests</scope><name>DRAW_INLINE_BUFFERS</name></member>
+      <member refid="d9/d95/classSmoothingTests_1a3a3d26fe0d1a7cd36b6998d3b3b721c6a8b238a3a4466befcf41c4ae9c8d1305b" prot="public" virt="non-virtual"><scope>SmoothingTests</scope><name>DRAW_INLINE_ELEMENTS</name></member>
+      <member refid="d9/d95/classSmoothingTests_1a3a3d26fe0d1a7cd36b6998d3b3b721c6" prot="public" virt="non-virtual"><scope>SmoothingTests</scope><name>DrawMode</name></member>
+      <member refid="d2/d3e/classTestSuite_1ac65ad3a2e3cfa4fe555fc1fa95e0a60b" prot="protected" virt="non-virtual"><scope>SmoothingTests</scope><name>enable_pgraph_region_diff_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a391930dfd9c57a4e7cbe8734120dfc73" prot="protected" virt="non-virtual"><scope>SmoothingTests</scope><name>enable_progress_log_</name></member>
+      <member refid="d2/d3e/classTestSuite_1ac2af46c389b567bb3c2aed2829e7450e" prot="protected" virt="non-virtual"><scope>SmoothingTests</scope><name>FinishDraw</name></member>
+      <member refid="d2/d3e/classTestSuite_1a9208c80e870bdb3e0f7fa6d53053c15a" prot="protected" virt="non-virtual"><scope>SmoothingTests</scope><name>FinishDrawNoSave</name></member>
+      <member refid="d2/d3e/classTestSuite_1a518ce9987a1a5037f9083651c056c746" prot="protected" virt="non-virtual"><scope>SmoothingTests</scope><name>ftp_logger_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a7059e61572d914cff83ae22da3ea1957" prot="public" virt="non-virtual"><scope>SmoothingTests</scope><name>HasEnabledTests</name></member>
+      <member refid="d2/d3e/classTestSuite_1a454f5c2050b66b598a2f2fcffd45ae48" prot="protected" virt="non-virtual"><scope>SmoothingTests</scope><name>host_</name></member>
+      <member refid="d9/d95/classSmoothingTests_1ad9f2ebf2ba232c342575d2227b5a85e3" prot="public" virt="virtual"><scope>SmoothingTests</scope><name>Initialize</name></member>
+      <member refid="d2/d3e/classTestSuite_1ad87fbc52b4011398c9adb39ab62bb018" prot="protected" virt="non-virtual"><scope>SmoothingTests</scope><name>interactive_only_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a3158c3988345729a898ef5f9290ad00f" prot="protected" virt="non-virtual"><scope>SmoothingTests</scope><name>interactive_only_tests_</name></member>
+      <member refid="d2/d3e/classTestSuite_1ac26e1edd73faf7d732c0e41e816d654e" prot="public" virt="non-virtual"><scope>SmoothingTests</scope><name>IsInteractiveOnly</name></member>
+      <member refid="d2/d3e/classTestSuite_1a15144024801f2f885727f7926c826c87" prot="public" virt="non-virtual"><scope>SmoothingTests</scope><name>Name</name></member>
+      <member refid="d2/d3e/classTestSuite_1a2e81678d3ac733d517616bd67a837465" prot="protected" virt="non-virtual"><scope>SmoothingTests</scope><name>output_dir_</name></member>
+      <member refid="d2/d3e/classTestSuite_1adc29cb178f12adee9cbabd1451a0d3b1" prot="protected" virt="non-virtual"><scope>SmoothingTests</scope><name>pgraph_diff_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a2ac26a0f362b04bdf3b29c2e68e24cb9" prot="public" virt="non-virtual"><scope>SmoothingTests</scope><name>Run</name></member>
+      <member refid="d2/d3e/classTestSuite_1a35c74b1c3e18a066517b885c23323dd9" prot="public" virt="non-virtual"><scope>SmoothingTests</scope><name>RunAll</name></member>
+      <member refid="d2/d3e/classTestSuite_1a0d580dbb0e1630ecdc989d5c852e8f91" prot="protected" virt="non-virtual"><scope>SmoothingTests</scope><name>SetDefaultTextureFormat</name></member>
+      <member refid="d2/d3e/classTestSuite_1a94c9bf323dd57396c2768e21690bf0d7" prot="public" virt="non-virtual"><scope>SmoothingTests</scope><name>SetSavingAllowed</name></member>
+      <member refid="d2/d3e/classTestSuite_1af001b219ae1d7798d9df21b5bb8b9976" prot="public" virt="virtual"><scope>SmoothingTests</scope><name>SetupTest</name></member>
+      <member refid="d9/d95/classSmoothingTests_1adc90b33b52fd2ebbe9311a0f1ad88630ae41052bf215ff50d75404b918c71b151" prot="public" virt="non-virtual"><scope>SmoothingTests</scope><name>SHAPE_DIAGONAL_TRIANGLE</name></member>
+      <member refid="d9/d95/classSmoothingTests_1adc90b33b52fd2ebbe9311a0f1ad88630adb004dfd2f4f243534c1f911c8d72289" prot="public" virt="non-virtual"><scope>SmoothingTests</scope><name>SHAPE_INSET_QUAD</name></member>
+      <member refid="d9/d95/classSmoothingTests_1adc90b33b52fd2ebbe9311a0f1ad88630a08dfa9529e632696169cbeb9e0bee339" prot="public" virt="non-virtual"><scope>SmoothingTests</scope><name>SHAPE_SHALLOW_TRIANGLE</name></member>
+      <member refid="d9/d95/classSmoothingTests_1adc90b33b52fd2ebbe9311a0f1ad88630a589faaf246a256b7b2ce23657f5aa838" prot="public" virt="non-virtual"><scope>SmoothingTests</scope><name>SHAPE_SLIVER_TRIANGLE</name></member>
+      <member refid="d9/d95/classSmoothingTests_1adc90b33b52fd2ebbe9311a0f1ad88630ad552156c02b20e891130271bbe868389" prot="public" virt="non-virtual"><scope>SmoothingTests</scope><name>SHAPE_STEEP_TRIANGLE</name></member>
+      <member refid="d9/d95/classSmoothingTests_1a991d42d909032598194b12dc98c57ac7" prot="public" virt="non-virtual"><scope>SmoothingTests</scope><name>SmoothingTests</name></member>
+      <member refid="d2/d3e/classTestSuite_1ac59f02a9549a146ed62e6185c0acec8b" prot="protected" virt="non-virtual"><scope>SmoothingTests</scope><name>suite_name_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a92d01e0978cf79ad0883532c73434515" prot="public" virt="non-virtual"><scope>SmoothingTests</scope><name>TagNV2ATrace</name></member>
+      <member refid="d2/d3e/classTestSuite_1a4a67d49ad17fafd018be9871cc0910c3" prot="public" virt="virtual"><scope>SmoothingTests</scope><name>TearDownTest</name></member>
+      <member refid="d9/d95/classSmoothingTests_1a0a76838e8fd05bf40f3369c3fcfb8492" prot="private" virt="non-virtual"><scope>SmoothingTests</scope><name>Test</name></member>
+      <member refid="d2/d3e/classTestSuite_1a80f0bc74d8d511547708827e5a549a63" prot="public" virt="non-virtual"><scope>SmoothingTests</scope><name>TestNames</name></member>
+      <member refid="d2/d3e/classTestSuite_1a1eaaf3893135b062cd0a09d2a1a2ac0f" prot="protected" virt="non-virtual"><scope>SmoothingTests</scope><name>tests_</name></member>
+      <member refid="d9/d95/classSmoothingTests_1a70bbb18c7100dea5e7ebc4d1d724e7f0" prot="private" virt="non-virtual"><scope>SmoothingTests</scope><name>TestSmoothingControl</name></member>
+      <member refid="d2/d3e/classTestSuite_1a57b1ed01dd40328456bf0854043ca68b" prot="public" virt="non-virtual"><scope>SmoothingTests</scope><name>TestSuite</name></member>
+      <member refid="d2/d3e/classTestSuite_1a5957b74827526f04ff525b750decafd7" prot="public" virt="non-virtual"><scope>SmoothingTests</scope><name>TestSuite</name></member>
+      <member refid="d2/d3e/classTestSuite_1a1743f0a04119de901cb819111d51192d" prot="public" virt="virtual"><scope>SmoothingTests</scope><name>~TestSuite</name></member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>

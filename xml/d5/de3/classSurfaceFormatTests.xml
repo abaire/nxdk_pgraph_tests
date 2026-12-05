@@ -1,0 +1,356 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.15.0" xml:lang="en-US">
+  <compounddef id="d5/de3/classSurfaceFormatTests" kind="class" language="C++" prot="public">
+    <compoundname>SurfaceFormatTests</compoundname>
+    <basecompoundref refid="d2/d3e/classTestSuite" prot="public" virt="non-virtual">TestSuite</basecompoundref>
+    <includes refid="dd/dfe/surface__format__tests_8h" local="no">surface_format_tests.h</includes>
+    <innerclass refid="d5/da3/structSurfaceFormatTests_1_1ClipRect" prot="public">SurfaceFormatTests::ClipRect</innerclass>
+    <sectiondef kind="public-func">
+      <memberdef kind="function" id="d5/de3/classSurfaceFormatTests_1abbc4001f219a5ca1fe699039563115e0" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type></type>
+        <definition>SurfaceFormatTests::SurfaceFormatTests</definition>
+        <argsstring>(TestHost &amp;host, std::string output_dir, const Config &amp;config)</argsstring>
+        <name>SurfaceFormatTests</name>
+        <qualifiedname>SurfaceFormatTests::SurfaceFormatTests</qualifiedname>
+        <param>
+          <type><ref refid="d6/d80/classTestHost" kindref="compound">TestHost</ref> &amp;</type>
+          <declname>host</declname>
+        </param>
+        <param>
+          <type>std::string</type>
+          <declname>output_dir</declname>
+        </param>
+        <param>
+          <type>const <ref refid="da/d85/structTestSuite_1_1Config" kindref="compound">Config</ref> &amp;</type>
+          <declname>config</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Initializes the test suite and creates test cases.</para>
+<para><simplesect kind="remark"><para>Fmt_A8R8G8B8 Tests the A8R8G8B8 surface format. Quads appear the same as if they were rendered directly into the framebuffer.</para>
+</simplesect>
+<simplesect kind="remark"><para>Fmt_B8 Tests the B8 surface format. Quads appear as alpha+luma ramps and are distorted and repeated due to the difference in bytes per pixel.</para>
+</simplesect>
+<simplesect kind="remark"><para>Fmt_G8B8 Tests the G8B8 surface format. Quads set the red channel equal to the blue channel and alpha equal to the green channel. Quads are once again repeated due to the difference in bytes per pixel.</para>
+</simplesect>
+<simplesect kind="remark"><para>Fmt_R5G6B5 Tests the R5G6B5 surface format.</para>
+</simplesect>
+<simplesect kind="remark"><para>Fmt_X1A7R8G8B8_O1A7R8G8B8 Tests the X1A7R8G8B8_O1A7R8G8B8 surface format. Quads appear similar to A8R8G8B8, but the high bit of the alpha is set to 1, causing all quads to be less translucent.</para>
+</simplesect>
+<simplesect kind="remark"><para>Fmt_X1A7R8G8B8_Z1A7R8G8B8 Tests the X1A7R8G8B8_Z1A7R8G8B8 surface format. Quads appear similar to A8R8G8B8, but the high bit of the alpha is set to 0, causing all quads to be translucent.</para>
+</simplesect>
+<simplesect kind="remark"><para>Fmt_X1R5G5B5_O1R5G5B5 Tests the X1R5G5B5_O1R5G5B5 surface format.</para>
+</simplesect>
+<simplesect kind="remark"><para>Fmt_X1R5G5B5_Z1R5G5B5 Tests the X1R5G5B5_Z1R5G5B5 surface format.</para>
+</simplesect>
+<simplesect kind="remark"><para>Fmt_X8R8G8B8_O8R8G8B8 Tests the X8R8G8B8_O8R8G8B8 surface format. Quads appear similar to A8R8G8B8, but the alpha is set to fully opaque.</para>
+</simplesect>
+<simplesect kind="remark"><para>Fmt_X8R8G8B8_Z8R8G8B8 Tests the X8R8G8B8_Z8R8G8B8 surface format. Quads appear similar to A8R8G8B8, but the alpha is set to fully transparent (no quads should appear in the top half of the image).</para>
+</simplesect>
+<simplesect kind="remark"><para>Dither_R5G6B5_Off Renders flat grey 32x32 blocks into an R5G6B5 surface with NV097_SET_DITHER_ENABLE off. The upper row holds opaque greys 0x40-0x47 with blending off. The lower row holds greys 0x80-0x8E blended with SRC_ALPHA, ONE_MINUS_SRC_ALPHA and alpha 0x80 over a zeroed surface. The CPU then decodes the stored words into the framebuffer, one pixel per word, writing each 5-bit field as value &lt;&lt; 3 and the 6-bit field as value &lt;&lt; 2. Below each row, labelled LSB, it draws a second copy that sets each channel to 0xFF where the lowest bit of the stored field is set. Every block is uniform, and each field of an opaque block holds the 8-bit grey with its low bits dropped.</para>
+</simplesect>
+<simplesect kind="remark"><para>Dither_R5G6B5_On As Dither_R5G6B5_Off with NV097_SET_DITHER_ENABLE on. Each stored field holds either the truncated value or one more. For an opaque grey whose dropped bits are n, every 4x4 pixel tile has exactly n/8 of its pixels incremented in the 5-bit fields and n/4 in the 6-bit green field. The incremented pixels repeat every 16 pixels horizontally and vertically, and half coverage (0x44 in red and blue, 0x42 and 0x46 in green) is a one-pixel checkerboard. The patterns are not nested: some pixels incremented at one grey level are not incremented at the next. Red and blue always receive the same pattern; green receives a different one. In the blended row, blocks 0x80-0x84 have no red or blue pixels incremented, 0x86, 0x88 and 0x8A have 2/8, 4/8 and 6/8 of their red and blue pixels incremented, and every red and blue pixel of 0x8C and 0x8E is incremented (9 where the Off page stores 8). The green field is incremented in half the pixels of 0x84 and 0x8C, in every pixel of 0x86 and 0x8E, and nowhere in the other blocks. The green field stores 17 for opaque 0x44-0x47 and blended 0x88-0x8E with dithering off, so in those blocks a lit green LSB pixel is one that was not incremented.</para>
+</simplesect>
+<simplesect kind="remark"><para>Dither_X1R5G5B5_Off As Dither_R5G6B5_Off on an X1R5G5B5_O1R5G5B5 surface. Every block is uniform, and each field of an opaque block holds the 8-bit grey with its low 3 bits dropped.</para>
+</simplesect>
+<simplesect kind="remark"><para>Dither_X1R5G5B5_On As Dither_R5G6B5_On on an X1R5G5B5_O1R5G5B5 surface. Each field holds either the truncated value or one more, and every 4x4 tile of an opaque block has exactly n/8 of its pixels incremented for dropped bits n. The patterns repeat every 16 pixels in both directions and 0x44 is a one-pixel checkerboard in every field. Red and blue receive the same pattern. Green, although it is also a 5-bit field, receives a different pattern at every level except 0x44. In the blended row every field is incremented at the same rates as red and blue in Dither_R5G6B5_On.</para>
+</simplesect>
+<simplesect kind="remark"><para>DstExpand_R5G6B5 Each column of cells in an R5G6B5 surface is pre-filled by the CPU with the 16-bit word printed above it. The 5-bit fields hold 15, 16, 7, 1 and 31 and the green fields hold 31, 32, 15, 2 and 63. Quads with the labelled blend factors and source grey level are then blended over the cells, and the stored words are decoded as in the Dither pages. ZERO,ONE leaves every cell unchanged. ONE,ONE with sources 0x01-0x03 leaves every cell unchanged. With sources 0x04-0x07 the red and blue fields are unchanged and the green field increases by one, except at 63. With source 0x08 red and blue increase by one and green by two in every column except FFFF. DST_COLOR,ZERO with source 0xFF leaves every cell unchanged except the 39E7 column, where red and blue go from 7 to 6 and green from 15 to 14. DST_COLOR,ZERO with source 0x80 stores red and blue 7, 8, 3, 0 and 16 and green 15, 16, 7, 1 and 32.</para>
+</simplesect>
+<simplesect kind="remark"><para>DstExpand_X1R5G5B5 As DstExpand_R5G6B5 on an X1R5G5B5_O1R5G5B5 surface. Every field of a column holds the same value: 15, 16, 7, 1 and 31. ZERO,ONE and ONE,ONE with sources 0x01-0x07 leave every cell unchanged. ONE,ONE with source 0x08 increases every field by one in every column except FFFF. DST_COLOR,ZERO with source 0xFF leaves every cell unchanged except the 9CE7 column, where every field goes from 7 to 6. DST_COLOR,ZERO with source 0x80 stores 7, 8, 3, 0 and 16. </para>
+</simplesect>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/surface_format_tests.h" line="29" column="3" bodyfile="src/tests/surface_format_tests.cpp" bodystart="213" bodyend="229"/>
+      </memberdef>
+      <memberdef kind="function" id="d5/de3/classSurfaceFormatTests_1a5eff30f167b17277c5c68f3af5cb89ae" prot="public" static="no" const="no" explicit="no" inline="no" virt="virtual">
+        <type>void</type>
+        <definition>void SurfaceFormatTests::Initialize</definition>
+        <argsstring>() override</argsstring>
+        <name>Initialize</name>
+        <qualifiedname>SurfaceFormatTests::Initialize</qualifiedname>
+        <reimplements refid="d2/d3e/classTestSuite_1a1c4756eb905d6d4d35e1630107396c38">Initialize</reimplements>
+        <briefdescription>
+<para>Called to initialize the test suite. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/surface_format_tests.h" line="30" column="8" bodyfile="src/tests/surface_format_tests.cpp" bodystart="231" bodyend="237"/>
+      </memberdef>
+    </sectiondef>
+    <sectiondef kind="private-func">
+      <memberdef kind="function" id="d5/de3/classSurfaceFormatTests_1ac38f4719d32eda14e790aa1934864509" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void SurfaceFormatTests::Test</definition>
+        <argsstring>(const std::string &amp;name, TestHost::SurfaceColorFormat color_format)</argsstring>
+        <name>Test</name>
+        <qualifiedname>SurfaceFormatTests::Test</qualifiedname>
+        <param>
+          <type>const std::string &amp;</type>
+          <declname>name</declname>
+        </param>
+        <param>
+          <type>TestHost::SurfaceColorFormat</type>
+          <declname>color_format</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/surface_format_tests.h" line="33" column="8" bodyfile="src/tests/surface_format_tests.cpp" bodystart="281" bodyend="349"/>
+      </memberdef>
+      <memberdef kind="function" id="d5/de3/classSurfaceFormatTests_1a70e64683ef1346e3daa55f5faf3185f3" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void SurfaceFormatTests::TestDither</definition>
+        <argsstring>(const std::string &amp;name, TestHost::SurfaceColorFormat color_format, bool dither)</argsstring>
+        <name>TestDither</name>
+        <qualifiedname>SurfaceFormatTests::TestDither</qualifiedname>
+        <param>
+          <type>const std::string &amp;</type>
+          <declname>name</declname>
+        </param>
+        <param>
+          <type>TestHost::SurfaceColorFormat</type>
+          <declname>color_format</declname>
+        </param>
+        <param>
+          <type>bool</type>
+          <declname>dither</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/surface_format_tests.h" line="34" column="8" bodyfile="src/tests/surface_format_tests.cpp" bodystart="440" bodyend="509"/>
+      </memberdef>
+      <memberdef kind="function" id="d5/de3/classSurfaceFormatTests_1a3b1c9aa568b4a8e88ccc026486b8c698" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void SurfaceFormatTests::TestDestinationExpansion</definition>
+        <argsstring>(const std::string &amp;name, TestHost::SurfaceColorFormat color_format)</argsstring>
+        <name>TestDestinationExpansion</name>
+        <qualifiedname>SurfaceFormatTests::TestDestinationExpansion</qualifiedname>
+        <param>
+          <type>const std::string &amp;</type>
+          <declname>name</declname>
+        </param>
+        <param>
+          <type>TestHost::SurfaceColorFormat</type>
+          <declname>color_format</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/surface_format_tests.h" line="35" column="8" bodyfile="src/tests/surface_format_tests.cpp" bodystart="511" bodyend="575"/>
+      </memberdef>
+      <memberdef kind="function" id="d5/de3/classSurfaceFormatTests_1a995568a2802375ca7c71f065739322c4" prot="private" static="no" const="yes" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void SurfaceFormatTests::CopyRaw16BitSurfaceToFramebuffer</definition>
+        <argsstring>(TestHost::SurfaceColorFormat color_format, uint32_t left, uint32_t top, uint32_t right, uint32_t bottom) const</argsstring>
+        <name>CopyRaw16BitSurfaceToFramebuffer</name>
+        <qualifiedname>SurfaceFormatTests::CopyRaw16BitSurfaceToFramebuffer</qualifiedname>
+        <param>
+          <type>TestHost::SurfaceColorFormat</type>
+          <declname>color_format</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>left</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>top</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>right</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>bottom</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Decodes the 16-bit render target in texture memory into the framebuffer, one pixel per stored word. Each 5-bit field is written as <computeroutput>value &lt;&lt; 3</computeroutput> and each 6-bit field as <computeroutput>value &lt;&lt; 2</computeroutput>, so the stored value can be read exactly from the output image. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/surface_format_tests.h" line="40" column="8" bodyfile="src/tests/surface_format_tests.cpp" bodystart="391" bodyend="416"/>
+      </memberdef>
+      <memberdef kind="function" id="d5/de3/classSurfaceFormatTests_1a41fd94d617e82a129056c46f3c574dc6" prot="private" static="no" const="yes" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void SurfaceFormatTests::CopyLowBits16BitSurfaceToFramebuffer</definition>
+        <argsstring>(TestHost::SurfaceColorFormat color_format, uint32_t left, uint32_t top, uint32_t right, uint32_t bottom, uint32_t framebuffer_top) const</argsstring>
+        <name>CopyLowBits16BitSurfaceToFramebuffer</name>
+        <qualifiedname>SurfaceFormatTests::CopyLowBits16BitSurfaceToFramebuffer</qualifiedname>
+        <param>
+          <type>TestHost::SurfaceColorFormat</type>
+          <declname>color_format</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>left</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>top</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>right</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>bottom</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>framebuffer_top</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Reads the same region of the 16-bit render target and writes it to the framebuffer starting at row <computeroutput>framebuffer_top</computeroutput>, setting each output channel to 0xFF where the lowest bit of the matching stored field is set and to 0 otherwise. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/surface_format_tests.h" line="45" column="8" bodyfile="src/tests/surface_format_tests.cpp" bodystart="418" bodyend="438"/>
+      </memberdef>
+      <memberdef kind="function" id="d5/de3/classSurfaceFormatTests_1aa2b5d9353baecc2d01769f6244b925ef" prot="private" static="no" const="yes" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void SurfaceFormatTests::RenderToTextureStart</definition>
+        <argsstring>(TestHost::SurfaceColorFormat color_format) const</argsstring>
+        <name>RenderToTextureStart</name>
+        <qualifiedname>SurfaceFormatTests::RenderToTextureStart</qualifiedname>
+        <param>
+          <type>TestHost::SurfaceColorFormat</type>
+          <declname>color_format</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/surface_format_tests.h" line="48" column="8" bodyfile="src/tests/surface_format_tests.cpp" bodystart="351" bodyend="373"/>
+      </memberdef>
+      <memberdef kind="function" id="d5/de3/classSurfaceFormatTests_1ac918872101478e760ac799efb29e0a6e" prot="private" static="no" const="yes" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void SurfaceFormatTests::RenderToTextureEnd</definition>
+        <argsstring>() const</argsstring>
+        <name>RenderToTextureEnd</name>
+        <qualifiedname>SurfaceFormatTests::RenderToTextureEnd</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/surface_format_tests.h" line="49" column="8" bodyfile="src/tests/surface_format_tests.cpp" bodystart="375" bodyend="389"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+<para>Tests behavior of NV097_SET_SURFACE_FORMAT_COLOR. Tests render two quads into a render target with the surface color format under test. The left quad consists of 4 color gradient patches (red, yellow, cyan, blue) with alpha forced to fully opaque. The second quad uses the same color gradients but has alpha set in a radial pattern such that it is 0 at the corners and fully opaque in the center.</para>
+<para>The resultant surface is then rendered to an RGBA framebuffer twice, once at the top of the screen with the alpha channel preserved, and again at the bottom of the screen with alpha forced to fully opaque. </para>
+    </detaileddescription>
+    <inheritancegraph>
+      <node id="1">
+        <label>SurfaceFormatTests</label>
+        <link refid="d5/de3/classSurfaceFormatTests"/>
+        <childnode refid="2" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="2">
+        <label>TestSuite</label>
+        <link refid="d2/d3e/classTestSuite"/>
+      </node>
+    </inheritancegraph>
+    <collaborationgraph>
+      <node id="4">
+        <label>NV2AState</label>
+      </node>
+      <node id="5">
+        <label>PGRAPHDiffToken</label>
+        <link refid="dd/df8/structPGRAPHDiffToken"/>
+      </node>
+      <node id="1">
+        <label>SurfaceFormatTests</label>
+        <link refid="d5/de3/classSurfaceFormatTests"/>
+        <childnode refid="2" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="3">
+        <label>TestHost</label>
+        <link refid="d6/d80/classTestHost"/>
+        <childnode refid="4" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="2">
+        <label>TestSuite</label>
+        <link refid="d2/d3e/classTestSuite"/>
+        <childnode refid="3" relation="usage">
+          <edgelabel>host_</edgelabel>
+        </childnode>
+        <childnode refid="5" relation="usage">
+          <edgelabel>pgraph_diff_</edgelabel>
+        </childnode>
+      </node>
+    </collaborationgraph>
+    <location file="src/tests/surface_format_tests.h" line="19" column="1" bodyfile="src/tests/surface_format_tests.h" bodystart="19" bodyend="50"/>
+    <listofallmembers>
+      <member refid="d2/d3e/classTestSuite_1a1bb705ad4344ceb8237e0cb60f1c352d" prot="protected" virt="non-virtual"><scope>SurfaceFormatTests</scope><name>allow_saving_</name></member>
+      <member refid="d5/de3/classSurfaceFormatTests_1a41fd94d617e82a129056c46f3c574dc6" prot="private" virt="non-virtual"><scope>SurfaceFormatTests</scope><name>CopyLowBits16BitSurfaceToFramebuffer</name></member>
+      <member refid="d5/de3/classSurfaceFormatTests_1a995568a2802375ca7c71f065739322c4" prot="private" virt="non-virtual"><scope>SurfaceFormatTests</scope><name>CopyRaw16BitSurfaceToFramebuffer</name></member>
+      <member refid="d2/d3e/classTestSuite_1a28742e0a5438926d43d0814c9694836f" prot="public" virt="virtual"><scope>SurfaceFormatTests</scope><name>Deinitialize</name></member>
+      <member refid="d2/d3e/classTestSuite_1a7ce09368bd59391f6a9685224cdb8a43" prot="protected" virt="non-virtual"><scope>SurfaceFormatTests</scope><name>delay_milliseconds_between_tests_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a165d9da1dec525ffdd299e2dcfaec2ef" prot="public" virt="non-virtual"><scope>SurfaceFormatTests</scope><name>DisableTests</name></member>
+      <member refid="d2/d3e/classTestSuite_1ac65ad3a2e3cfa4fe555fc1fa95e0a60b" prot="protected" virt="non-virtual"><scope>SurfaceFormatTests</scope><name>enable_pgraph_region_diff_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a391930dfd9c57a4e7cbe8734120dfc73" prot="protected" virt="non-virtual"><scope>SurfaceFormatTests</scope><name>enable_progress_log_</name></member>
+      <member refid="d2/d3e/classTestSuite_1ac2af46c389b567bb3c2aed2829e7450e" prot="protected" virt="non-virtual"><scope>SurfaceFormatTests</scope><name>FinishDraw</name></member>
+      <member refid="d2/d3e/classTestSuite_1a9208c80e870bdb3e0f7fa6d53053c15a" prot="protected" virt="non-virtual"><scope>SurfaceFormatTests</scope><name>FinishDrawNoSave</name></member>
+      <member refid="d2/d3e/classTestSuite_1a518ce9987a1a5037f9083651c056c746" prot="protected" virt="non-virtual"><scope>SurfaceFormatTests</scope><name>ftp_logger_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a7059e61572d914cff83ae22da3ea1957" prot="public" virt="non-virtual"><scope>SurfaceFormatTests</scope><name>HasEnabledTests</name></member>
+      <member refid="d2/d3e/classTestSuite_1a454f5c2050b66b598a2f2fcffd45ae48" prot="protected" virt="non-virtual"><scope>SurfaceFormatTests</scope><name>host_</name></member>
+      <member refid="d5/de3/classSurfaceFormatTests_1a5eff30f167b17277c5c68f3af5cb89ae" prot="public" virt="virtual"><scope>SurfaceFormatTests</scope><name>Initialize</name></member>
+      <member refid="d2/d3e/classTestSuite_1ad87fbc52b4011398c9adb39ab62bb018" prot="protected" virt="non-virtual"><scope>SurfaceFormatTests</scope><name>interactive_only_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a3158c3988345729a898ef5f9290ad00f" prot="protected" virt="non-virtual"><scope>SurfaceFormatTests</scope><name>interactive_only_tests_</name></member>
+      <member refid="d2/d3e/classTestSuite_1ac26e1edd73faf7d732c0e41e816d654e" prot="public" virt="non-virtual"><scope>SurfaceFormatTests</scope><name>IsInteractiveOnly</name></member>
+      <member refid="d2/d3e/classTestSuite_1a15144024801f2f885727f7926c826c87" prot="public" virt="non-virtual"><scope>SurfaceFormatTests</scope><name>Name</name></member>
+      <member refid="d2/d3e/classTestSuite_1a2e81678d3ac733d517616bd67a837465" prot="protected" virt="non-virtual"><scope>SurfaceFormatTests</scope><name>output_dir_</name></member>
+      <member refid="d2/d3e/classTestSuite_1adc29cb178f12adee9cbabd1451a0d3b1" prot="protected" virt="non-virtual"><scope>SurfaceFormatTests</scope><name>pgraph_diff_</name></member>
+      <member refid="d5/de3/classSurfaceFormatTests_1ac918872101478e760ac799efb29e0a6e" prot="private" virt="non-virtual"><scope>SurfaceFormatTests</scope><name>RenderToTextureEnd</name></member>
+      <member refid="d5/de3/classSurfaceFormatTests_1aa2b5d9353baecc2d01769f6244b925ef" prot="private" virt="non-virtual"><scope>SurfaceFormatTests</scope><name>RenderToTextureStart</name></member>
+      <member refid="d2/d3e/classTestSuite_1a2ac26a0f362b04bdf3b29c2e68e24cb9" prot="public" virt="non-virtual"><scope>SurfaceFormatTests</scope><name>Run</name></member>
+      <member refid="d2/d3e/classTestSuite_1a35c74b1c3e18a066517b885c23323dd9" prot="public" virt="non-virtual"><scope>SurfaceFormatTests</scope><name>RunAll</name></member>
+      <member refid="d2/d3e/classTestSuite_1a0d580dbb0e1630ecdc989d5c852e8f91" prot="protected" virt="non-virtual"><scope>SurfaceFormatTests</scope><name>SetDefaultTextureFormat</name></member>
+      <member refid="d2/d3e/classTestSuite_1a94c9bf323dd57396c2768e21690bf0d7" prot="public" virt="non-virtual"><scope>SurfaceFormatTests</scope><name>SetSavingAllowed</name></member>
+      <member refid="d2/d3e/classTestSuite_1af001b219ae1d7798d9df21b5bb8b9976" prot="public" virt="virtual"><scope>SurfaceFormatTests</scope><name>SetupTest</name></member>
+      <member refid="d2/d3e/classTestSuite_1ac59f02a9549a146ed62e6185c0acec8b" prot="protected" virt="non-virtual"><scope>SurfaceFormatTests</scope><name>suite_name_</name></member>
+      <member refid="d5/de3/classSurfaceFormatTests_1abbc4001f219a5ca1fe699039563115e0" prot="public" virt="non-virtual"><scope>SurfaceFormatTests</scope><name>SurfaceFormatTests</name></member>
+      <member refid="d2/d3e/classTestSuite_1a92d01e0978cf79ad0883532c73434515" prot="public" virt="non-virtual"><scope>SurfaceFormatTests</scope><name>TagNV2ATrace</name></member>
+      <member refid="d2/d3e/classTestSuite_1a4a67d49ad17fafd018be9871cc0910c3" prot="public" virt="virtual"><scope>SurfaceFormatTests</scope><name>TearDownTest</name></member>
+      <member refid="d5/de3/classSurfaceFormatTests_1ac38f4719d32eda14e790aa1934864509" prot="private" virt="non-virtual"><scope>SurfaceFormatTests</scope><name>Test</name></member>
+      <member refid="d5/de3/classSurfaceFormatTests_1a3b1c9aa568b4a8e88ccc026486b8c698" prot="private" virt="non-virtual"><scope>SurfaceFormatTests</scope><name>TestDestinationExpansion</name></member>
+      <member refid="d5/de3/classSurfaceFormatTests_1a70e64683ef1346e3daa55f5faf3185f3" prot="private" virt="non-virtual"><scope>SurfaceFormatTests</scope><name>TestDither</name></member>
+      <member refid="d2/d3e/classTestSuite_1a80f0bc74d8d511547708827e5a549a63" prot="public" virt="non-virtual"><scope>SurfaceFormatTests</scope><name>TestNames</name></member>
+      <member refid="d2/d3e/classTestSuite_1a1eaaf3893135b062cd0a09d2a1a2ac0f" prot="protected" virt="non-virtual"><scope>SurfaceFormatTests</scope><name>tests_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a57b1ed01dd40328456bf0854043ca68b" prot="public" virt="non-virtual"><scope>SurfaceFormatTests</scope><name>TestSuite</name></member>
+      <member refid="d2/d3e/classTestSuite_1a5957b74827526f04ff525b750decafd7" prot="public" virt="non-virtual"><scope>SurfaceFormatTests</scope><name>TestSuite</name></member>
+      <member refid="d2/d3e/classTestSuite_1a1743f0a04119de901cb819111d51192d" prot="public" virt="virtual"><scope>SurfaceFormatTests</scope><name>~TestSuite</name></member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>

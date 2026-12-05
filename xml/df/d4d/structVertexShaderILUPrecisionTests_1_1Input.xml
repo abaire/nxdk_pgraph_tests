@@ -1,0 +1,47 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.15.0" xml:lang="en-US">
+  <compounddef id="df/d4d/structVertexShaderILUPrecisionTests_1_1Input" kind="struct" language="C++" prot="public">
+    <compoundname>VertexShaderILUPrecisionTests::Input</compoundname>
+    <includes refid="d6/d1b/vertex__shader__ilu__precision__tests_8h" local="no">vertex_shader_ilu_precision_tests.h</includes>
+    <sectiondef kind="public-attrib">
+      <memberdef kind="variable" id="df/d4d/structVertexShaderILUPrecisionTests_1_1Input_1a82155915a4518d2a783aba7bcceb23f4" prot="public" static="no" mutable="no">
+        <type>float</type>
+        <definition>float VertexShaderILUPrecisionTests::Input::v9[4]</definition>
+        <argsstring>[4]</argsstring>
+        <name>v9</name>
+        <qualifiedname>VertexShaderILUPrecisionTests::Input::v9</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/vertex_shader_ilu_precision_tests.h" line="34" column="11" bodyfile="src/tests/vertex_shader_ilu_precision_tests.h" bodystart="34" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="df/d4d/structVertexShaderILUPrecisionTests_1_1Input_1a91fe1d54b65e2d630b3c7aa10ba979f0" prot="public" static="no" mutable="no">
+        <type>uint32_t</type>
+        <definition>uint32_t VertexShaderILUPrecisionTests::Input::lane</definition>
+        <argsstring></argsstring>
+        <name>lane</name>
+        <qualifiedname>VertexShaderILUPrecisionTests::Input::lane</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/vertex_shader_ilu_precision_tests.h" line="35" column="14" bodyfile="src/tests/vertex_shader_ilu_precision_tests.h" bodystart="35" bodyend="-1"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+<para>One input of a sweep: the texcoord 0 value seen by the program as v9, and the lane of r10 to encode. </para>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <location file="src/tests/vertex_shader_ilu_precision_tests.h" line="33" column="3" bodyfile="src/tests/vertex_shader_ilu_precision_tests.h" bodystart="33" bodyend="36"/>
+    <listofallmembers>
+      <member refid="df/d4d/structVertexShaderILUPrecisionTests_1_1Input_1a91fe1d54b65e2d630b3c7aa10ba979f0" prot="public" virt="non-virtual"><scope>VertexShaderILUPrecisionTests::Input</scope><name>lane</name></member>
+      <member refid="df/d4d/structVertexShaderILUPrecisionTests_1_1Input_1a82155915a4518d2a783aba7bcceb23f4" prot="public" virt="non-virtual"><scope>VertexShaderILUPrecisionTests::Input</scope><name>v9</name></member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>

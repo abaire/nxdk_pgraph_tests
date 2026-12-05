@@ -1,0 +1,899 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.15.0" xml:lang="en-US">
+  <compounddef id="d8/dab/classWParamTests" kind="class" language="C++" prot="public">
+    <compoundname>WParamTests</compoundname>
+    <basecompoundref refid="d2/d3e/classTestSuite" prot="public" virt="non-virtual">TestSuite</basecompoundref>
+    <includes refid="db/ddf/w__param__tests_8h" local="no">w_param_tests.h</includes>
+    <innerclass refid="d3/dfd/structWParamTests_1_1CornerW" prot="private">WParamTests::CornerW</innerclass>
+    <sectiondef kind="private-type">
+      <memberdef kind="enum" id="d8/dab/classWParamTests_1a2e9c77671a4bfa86528bf97259271fc0" prot="private" static="no" strong="yes">
+        <type></type>
+        <name>CornerWMode</name>
+        <qualifiedname>WParamTests::CornerWMode</qualifiedname>
+        <enumvalue id="d8/dab/classWParamTests_1a2e9c77671a4bfa86528bf97259271fc0a8ea945fa7930e2bb9623b44735cfe5b6" prot="private">
+          <name>FF_SCALED</name>
+          <briefdescription>
+<para>Fixed function, clip (x, y) = (100, 100) * w, so x / w is always (100, 100). </para>
+          </briefdescription>
+          <detaileddescription>
+          </detaileddescription>
+        </enumvalue>
+        <enumvalue id="d8/dab/classWParamTests_1a2e9c77671a4bfa86528bf97259271fc0affa16e90b3a5f7407ae830fbe80c91ed" prot="private">
+          <name>FF_FIXED</name>
+          <briefdescription>
+<para>Fixed function, clip (x, y) = (100, 100) regardless of w, so x / w grows as w shrinks. </para>
+          </briefdescription>
+          <detaileddescription>
+          </detaileddescription>
+        </enumvalue>
+        <enumvalue id="d8/dab/classWParamTests_1a2e9c77671a4bfa86528bf97259271fc0a8ad53def2562cd3bc4211fb5c9e5fcda" prot="private">
+          <name>PROG</name>
+          <briefdescription>
+<para>Passthrough program, screen position (420, 340) regardless of w. </para>
+          </briefdescription>
+          <detaileddescription>
+          </detaileddescription>
+        </enumvalue>
+        <briefdescription>
+<para>How the far corner of the corner_w triangles is specified. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/w_param_tests.h" line="24" column="3" bodyfile="src/tests/w_param_tests.h" bodystart="24" bodyend="31"/>
+      </memberdef>
+      <memberdef kind="enum" id="d8/dab/classWParamTests_1a58b4fe0bddbc6510caadb668f7a7390f" prot="private" static="no" strong="yes">
+        <type></type>
+        <name>NegJoinPrimitive</name>
+        <qualifiedname>WParamTests::NegJoinPrimitive</qualifiedname>
+        <enumvalue id="d8/dab/classWParamTests_1a58b4fe0bddbc6510caadb668f7a7390fa73c92e1cde1f269c2f9a07e6ec63d3c7" prot="private">
+          <name>TSTRIP</name>
+          <briefdescription>
+          </briefdescription>
+          <detaileddescription>
+          </detaileddescription>
+        </enumvalue>
+        <enumvalue id="d8/dab/classWParamTests_1a58b4fe0bddbc6510caadb668f7a7390fadfaa3aadc38e7b85269a23fb77331287" prot="private">
+          <name>TLIST</name>
+          <briefdescription>
+          </briefdescription>
+          <detaileddescription>
+          </detaileddescription>
+        </enumvalue>
+        <enumvalue id="d8/dab/classWParamTests_1a58b4fe0bddbc6510caadb668f7a7390fa8f894f36bc91c7728a83d9672c9a8387" prot="private">
+          <name>TFAN</name>
+          <briefdescription>
+          </briefdescription>
+          <detaileddescription>
+          </detaileddescription>
+        </enumvalue>
+        <briefdescription>
+<para>Primitive topology used by the negative-w degenerate join tests. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/w_param_tests.h" line="40" column="3" bodyfile="src/tests/w_param_tests.h" bodystart="40" bodyend="44"/>
+      </memberdef>
+      <memberdef kind="enum" id="d8/dab/classWParamTests_1a2bdd3bdeff05cd6e726f868b76e898fa" prot="private" static="no" strong="yes">
+        <type></type>
+        <name>NegJoinMode</name>
+        <qualifiedname>WParamTests::NegJoinMode</qualifiedname>
+        <enumvalue id="d8/dab/classWParamTests_1a2bdd3bdeff05cd6e726f868b76e898faa6e0bd34788cbaccd6eeb62e54f7a1182" prot="private">
+          <name>ALL_NEGATIVE</name>
+          <briefdescription>
+          </briefdescription>
+          <detaileddescription>
+          </detaileddescription>
+        </enumvalue>
+        <enumvalue id="d8/dab/classWParamTests_1a2bdd3bdeff05cd6e726f868b76e898faaf4c0e8c22d3b4a73f913b8461ba98e01" prot="private">
+          <name>MIXED_SIGN</name>
+          <briefdescription>
+          </briefdescription>
+          <detaileddescription>
+          </detaileddescription>
+        </enumvalue>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/w_param_tests.h" line="45" column="3" bodyfile="src/tests/w_param_tests.h" bodystart="45" bodyend="48"/>
+      </memberdef>
+    </sectiondef>
+    <sectiondef kind="private-attrib">
+      <memberdef kind="variable" id="d8/dab/classWParamTests_1a35d8791dadaf2e80cfa56056c12ebcbf" prot="private" static="no" mutable="no">
+        <type>std::shared_ptr&lt; PBKitPlusPlus::VertexBuffer &gt;</type>
+        <definition>std::shared_ptr&lt;PBKitPlusPlus::VertexBuffer&gt; WParamTests::triangle_strip_</definition>
+        <argsstring></argsstring>
+        <name>triangle_strip_</name>
+        <qualifiedname>WParamTests::triangle_strip_</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/w_param_tests.h" line="74" column="19" bodyfile="src/tests/w_param_tests.h" bodystart="74" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="d8/dab/classWParamTests_1ac7791495a2841656582c9f489ab84434" prot="private" static="no" mutable="no">
+        <type>std::shared_ptr&lt; PBKitPlusPlus::VertexBuffer &gt;</type>
+        <definition>std::shared_ptr&lt;PBKitPlusPlus::VertexBuffer&gt; WParamTests::triangles_</definition>
+        <argsstring></argsstring>
+        <name>triangles_</name>
+        <qualifiedname>WParamTests::triangles_</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/w_param_tests.h" line="75" column="19" bodyfile="src/tests/w_param_tests.h" bodystart="75" bodyend="-1"/>
+      </memberdef>
+    </sectiondef>
+    <sectiondef kind="public-func">
+      <memberdef kind="function" id="d8/dab/classWParamTests_1ab3b34806ce99263559ed019f62cbece9" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type></type>
+        <definition>WParamTests::WParamTests</definition>
+        <argsstring>(TestHost &amp;host, std::string output_dir, const Config &amp;config)</argsstring>
+        <name>WParamTests</name>
+        <qualifiedname>WParamTests::WParamTests</qualifiedname>
+        <param>
+          <type><ref refid="d6/d80/classTestHost" kindref="compound">TestHost</ref> &amp;</type>
+          <declname>host</declname>
+        </param>
+        <param>
+          <type>std::string</type>
+          <declname>output_dir</declname>
+        </param>
+        <param>
+          <type>const <ref refid="da/d85/structTestSuite_1_1Config" kindref="compound">Config</ref> &amp;</type>
+          <declname>config</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Initializes the test suite and creates test cases.</para>
+<para><simplesect kind="remark"><para>w_gaps Passthrough vertex program with texture perspective disabled. A triangle strip across the upper half of the screen alternates seven visible quads, whose corners all have w = inf, with six gap quads whose corners have w = (0, 0), (0.9, 0), (10.9, 0), (-0.9, 0), (-10.9, 10) and (inf, inf); the labels give each gap&apos;s pair. The strip is drawn filled with per-vertex colour and then as a white wireframe. The same geometry is drawn below as a triangle list, filled and then as a wireframe. The seven visible quads are filled in both rows and none of the gap quads are filled. The wireframe draws the gap edges as diagonal lines between the quads, and in the lower row some gap edges continue below the quads to the bottom of the screen.</para>
+</simplesect>
+<simplesect kind="remark"><para>w_gaps_tex_persp As w_gaps with texture perspective enabled. The result is identical to w_gaps.</para>
+</simplesect>
+<simplesect kind="remark"><para>w_pos_strip Passthrough vertex program with texture perspective disabled. A triangle strip of four triangles covers a rectangle in the middle of the screen. Its vertices are grey at the bottom left (w = 0), green at the top left (w = inf), red at the bottom middle (w = 0.1), blue at the top middle (w = 0.5), teal at the bottom right (w = 1.5) and yellow-green at the top right (w = 10.5). The whole rectangle is filled with colours blended smoothly between the vertices.</para>
+</simplesect>
+<simplesect kind="remark"><para>w_pos_strip_tex_persp As w_pos_strip with texture perspective enabled. The lower left of the first triangle is flat grey, red fills a diagonal band from the top left to the bottom middle, blue fills most of the right half and yellow- green appears only as a thin strip along the right edge.</para>
+</simplesect>
+<simplesect kind="remark"><para>w_neg_strip Passthrough vertex program with texture perspective disabled. A triangle strip over a rectangle in the middle of the screen with vertices grey at the bottom left, white at the top left, grey at the bottom middle and green at the top middle, all with w = 1, then a red vertex at the top middle with w = -0.1 and a teal vertex at the bottom right with w = 1. The strip is drawn filled and then as a white wireframe. The left half is filled with a gradient from white through grey to green. Nothing is filled in the right half. In the wireframe, the vertical edge at the middle and the edge from the top middle to the bottom right continue past the bottom of the rectangle to the bottom of the screen.</para>
+</simplesect>
+<simplesect kind="remark"><para>w_neg_strip_tex_persp As w_neg_strip with texture perspective enabled. The result is identical to w_neg_strip.</para>
+</simplesect>
+<simplesect kind="remark"><para>ff_w_zero__bitri Fixed function with the XDK default viewport and matrices, texture perspective disabled and a 256x256 cyan and black checkerboard texture. Two triangles form a quad with corners at (-1.75, 1.75) to (1.75, -1.75); the top-left corner has w = 0 and the others w = 1. The triangle with the w = 0 corner is solid black and reaches the top and left edges of the screen. The other triangle shows a fine checkerboard.</para>
+</simplesect>
+<simplesect kind="remark"><para>ff_w_zero__bitri_tex_persp As ff_w_zero__bitri with texture perspective enabled. Both triangles show the checkerboard. In the triangle with the w = 0 corner the cells grow into large diamonds towards the top left, reaching the top and left edges of the screen.</para>
+</simplesect>
+<simplesect kind="remark"><para>ff_w_zero__quad As ff_w_zero__bitri, drawn as a single quad. The quad is drawn as cyan and black diagonal stripes running from the upper left to the lower right, reaching the top and left edges of the screen.</para>
+</simplesect>
+<simplesect kind="remark"><para>ff_w_zero__quad_tex_persp As ff_w_zero__quad with texture perspective enabled. The quad shows the checkerboard as diamonds that grow towards the upper left and reach the top and left edges of the screen.</para>
+</simplesect>
+<simplesect kind="remark"><para>ff_w_zero_inf__bitri_w0.00 As ff_w_zero_inf__bitri_w1.00 with m = 0. No cyan is drawn. A red band runs from the middle of the screen down and to the right off the screen.</para>
+</simplesect>
+<simplesect kind="remark"><para>ff_w_zero_inf__bitri_w0.25 As ff_w_zero_inf__bitri_w1.00 with m = 0.25. A small cyan triangle at the upper left meets a red triangle that stretches down and to the right to the bottom edge of the screen.</para>
+</simplesect>
+<simplesect kind="remark"><para>ff_w_zero_inf__bitri_w0.50 As ff_w_zero_inf__bitri_w1.00 with m = 0.5. As ff_w_zero_inf__bitri_w0.25, but the red triangle ends above the bottom of the screen, near (470, 395).</para>
+</simplesect>
+<simplesect kind="remark"><para>ff_w_zero_inf__bitri_w1.00 Fixed function with identity model view and projection matrices, viewport offset (320, 240), texture perspective enabled, additive (ONE, ONE) blending and a 256x256 cyan and red checkerboard texture. Two triangles form a quad with corners at clip top-left (-80 * kMinW, -80 * kMinW, 0, kMinW / m), top-right (80, -80, 0, 1), bottom-right (80 * kMaxW, 80 * kMaxW, 0, kMaxW * m) and bottom-left (-80, 80, 0, 1), where kMinW = 5.421011e-20, kMaxW = 1.8446744e19 and the multiplier m is 1. The first triangle holds the top-left corner and the second the bottom-right corner. Texture coordinates run from 0 to 256 across the quad, and the w values are printed on screen. A square from (240, 160) to (400, 320) is split along its top-right to bottom- left diagonal: the upper-left triangle is cyan and the lower-right triangle is red.</para>
+</simplesect>
+<simplesect kind="remark"><para>ff_w_zero_inf__bitri_w2.00 As ff_w_zero_inf__bitri_w1.00 with m = 2. A square from (240, 160) to (400, 320) is split along its top- right to bottom-left diagonal: the upper-left triangle is cyan and the lower-right triangle is red.</para>
+</simplesect>
+<simplesect kind="remark"><para>ff_w_zero_inf__bitri_w4.00 As ff_w_zero_inf__bitri_w1.00 with m = 4. A square from (240, 160) to (400, 320) is split along its top- right to bottom-left diagonal: the upper-left triangle is cyan and the lower-right triangle is red.</para>
+</simplesect>
+<simplesect kind="remark"><para>ff_w_zero_inf__bitri_winf As ff_w_zero_inf__bitri_w1.00 with m = inf. A square from (240, 160) to (400, 320) is split along its top- right to bottom-left diagonal: the upper-left triangle is cyan and the lower-right triangle is red.</para>
+</simplesect>
+<simplesect kind="remark"><para>ff_w_zero_inf__bitri_w-inf As ff_w_zero_inf__bitri_w1.00 with m = -inf. Cyan fills the upper-left half of the square from (240, 160) to (400, 320), and red fills the rest of the screen right of x = 240 and below y = 160, reaching the right and bottom edges.</para>
+</simplesect>
+<simplesect kind="remark"><para>ff_w_zero_inf__bitri_w-4.00 As ff_w_zero_inf__bitri_w1.00 with m = -4. Cyan fills the upper left of the screen and red the lower right. The background shows in the top-right corner (right of x = 400, above y = 160) and the bottom-left corner (left of x = 240, below y = 320).</para>
+</simplesect>
+<simplesect kind="remark"><para>ff_w_zero_inf__bitri_w-2.00 As ff_w_zero_inf__bitri_w1.00 with m = -2. Cyan fills the upper left of the screen and red the lower right. The background shows in the top-right corner (right of x = 400, above y = 160) and the bottom-left corner (left of x = 240, below y = 320).</para>
+</simplesect>
+<simplesect kind="remark"><para>ff_w_zero_inf__bitri_w-1.00 As ff_w_zero_inf__bitri_w1.00 with m = -1. Cyan fills the upper left of the screen and red the lower right. The background shows in the top-right corner (right of x = 400, above y = 160) and the bottom-left corner (left of x = 240, below y = 320).</para>
+</simplesect>
+<simplesect kind="remark"><para>ff_w_zero_inf__bitri_w-0.50 As ff_w_zero_inf__bitri_w1.00 with m = -0.5. As ff_w_zero_inf__bitri_w-1.00, but the outer edges are slanted, so the cyan and red regions are wedge shaped.</para>
+</simplesect>
+<simplesect kind="remark"><para>ff_w_zero_inf__bitri_w-0.25 As ff_w_zero_inf__bitri_w1.00 with m = -0.25. As ff_w_zero_inf__bitri_w-1.00, but the outer edges are slanted, so the cyan and red regions are wedge shaped.</para>
+</simplesect>
+<simplesect kind="remark"><para>ff_w_zero_inf__bitri_w-0.00 As ff_w_zero_inf__bitri_w1.00 with m = -0. The result matches ff_w_zero_inf__bitri_w0.00.</para>
+</simplesect>
+<simplesect kind="remark"><para>ff_w_zero_inf__bitri_w-3.08e-33 As ff_w_zero_inf__bitri_w1.00 with m = -kMinW * 2^20 * kMinW. The result matches ff_w_zero_inf__bitri_w0.00.</para>
+</simplesect>
+<simplesect kind="remark"><para>ff_w_zero_inf__bitri_w-0.96e-34 As ff_w_zero_inf__bitri_w1.00 with m = -kMinW * 2^15 * kMinW. The result matches ff_w_zero_inf__bitri_w0.00.</para>
+</simplesect>
+<simplesect kind="remark"><para>ff_w_zero_inf__bitri_w-1.50e-36 As ff_w_zero_inf__bitri_w1.00 with m = -kMinW * 2^9 * kMinW. The result matches ff_w_zero_inf__bitri_w0.00.</para>
+</simplesect>
+<simplesect kind="remark"><para>ff_w_zero_inf__bitri_w-7.52e-37 As ff_w_zero_inf__bitri_w1.00 with m = -kMinW * 2^8 * kMinW. The result matches ff_w_zero_inf__bitri_w0.00.</para>
+</simplesect>
+<simplesect kind="remark"><para>ff_w_zero_inf__bitri_w-3.76e-37 As ff_w_zero_inf__bitri_w1.00 with m = -kMinW * 2^7 * kMinW. The result matches ff_w_zero_inf__bitri_w0.00.</para>
+</simplesect>
+<simplesect kind="remark"><para>ff_w_zero_inf__bitri_w-1.88e-37 As ff_w_zero_inf__bitri_w1.00 with m = -kMinW * 2^6 * kMinW. The result matches ff_w_zero_inf__bitri_w0.00.</para>
+</simplesect>
+<simplesect kind="remark"><para>ff_w_zero_inf__quad_w0.00 As ff_w_zero_inf__quad_w1.00 with m = 0. A red band with a thin line along its centre runs from the middle of the screen down and to the right off the screen.</para>
+</simplesect>
+<simplesect kind="remark"><para>ff_w_zero_inf__quad_w0.25 As ff_w_zero_inf__quad_w1.00 with m = 0.25. A cyan quadrilateral runs from the upper middle of the screen down and to the right to the bottom edge.</para>
+</simplesect>
+<simplesect kind="remark"><para>ff_w_zero_inf__quad_w0.50 As ff_w_zero_inf__quad_w1.00 with m = 0.5. As ff_w_zero_inf__quad_w0.25, but the quadrilateral ends above the bottom of the screen, near (440, 400).</para>
+</simplesect>
+<simplesect kind="remark"><para>ff_w_zero_inf__quad_w1.00 As ff_w_zero_inf__bitri_w1.00, drawn as a single quad. A cyan square is drawn from (240, 160) to (400, 320).</para>
+</simplesect>
+<simplesect kind="remark"><para>ff_w_zero_inf__quad_w2.00 As ff_w_zero_inf__quad_w1.00 with m = 2. A cyan square is drawn from (240, 160) to (400, 320).</para>
+</simplesect>
+<simplesect kind="remark"><para>ff_w_zero_inf__quad_w4.00 As ff_w_zero_inf__quad_w1.00 with m = 4. A cyan square is drawn from (240, 160) to (400, 320).</para>
+</simplesect>
+<simplesect kind="remark"><para>ff_w_zero_inf__quad_winf As ff_w_zero_inf__quad_w1.00 with m = inf. A cyan square is drawn from (240, 160) to (400, 320).</para>
+</simplesect>
+<simplesect kind="remark"><para>ff_w_zero_inf__quad_w-inf As ff_w_zero_inf__quad_w1.00 with m = -inf. Nothing is drawn.</para>
+</simplesect>
+<simplesect kind="remark"><para>ff_w_zero_inf__quad_w-4.00 As ff_w_zero_inf__quad_w1.00 with m = -4. Two cyan rectangles are drawn, from (400, 0) to (640, 160) and from (0, 320) to (240, 480).</para>
+</simplesect>
+<simplesect kind="remark"><para>ff_w_zero_inf__quad_w-2.00 As ff_w_zero_inf__quad_w1.00 with m = -2. Two cyan rectangles are drawn, from (400, 0) to (640, 160) and from (0, 320) to (240, 480).</para>
+</simplesect>
+<simplesect kind="remark"><para>ff_w_zero_inf__quad_w-1.00 As ff_w_zero_inf__quad_w1.00 with m = -1. Two cyan rectangles are drawn, from (400, 0) to (640, 160) and from (0, 320) to (240, 480).</para>
+</simplesect>
+<simplesect kind="remark"><para>ff_w_zero_inf__quad_w-0.50 As ff_w_zero_inf__quad_w1.00 with m = -0.5. Two cyan quadrilaterals are drawn at the top right and bottom left of the screen, with slanted inner edges.</para>
+</simplesect>
+<simplesect kind="remark"><para>ff_w_zero_inf__quad_w-0.25 As ff_w_zero_inf__quad_w1.00 with m = -0.25. Two cyan quadrilaterals are drawn at the top right and bottom left of the screen, with slanted inner edges.</para>
+</simplesect>
+<simplesect kind="remark"><para>ff_w_zero_inf__quad_w-0.00 As ff_w_zero_inf__quad_w1.00 with m = -0. Two red triangles are drawn: one with its tip at (400, 160) widening to the right edge of the screen, and one with its tip at (240, 320) widening to the bottom edge.</para>
+</simplesect>
+<simplesect kind="remark"><para>ff_w_zero_inf__quad_w-3.08e-33 As ff_w_zero_inf__quad_w1.00 with m = -kMinW * 2^20 * kMinW. Two red triangles are drawn: one with its tip at (400, 160) widening to the right edge of the screen, and one with its tip at (240, 320) widening to the bottom edge.</para>
+</simplesect>
+<simplesect kind="remark"><para>ff_w_zero_inf__quad_w-0.96e-34 As ff_w_zero_inf__quad_w1.00 with m = -kMinW * 2^15 * kMinW. Two red triangles are drawn: one with its tip at (400, 160) widening to the right edge of the screen, and one with its tip at (240, 320) widening to the bottom edge.</para>
+</simplesect>
+<simplesect kind="remark"><para>ff_w_zero_inf__quad_w-1.50e-36 As ff_w_zero_inf__quad_w1.00 with m = -kMinW * 2^9 * kMinW. Two red triangles are drawn: one with its tip at (400, 160) widening to the right edge of the screen, and one with its tip at (240, 320) widening to the bottom edge.</para>
+</simplesect>
+<simplesect kind="remark"><para>ff_w_zero_inf__quad_w-7.52e-37 As ff_w_zero_inf__quad_w1.00 with m = -kMinW * 2^8 * kMinW. Two red triangles are drawn: one with its tip at (400, 160) widening to the right edge of the screen, and one with its tip at (240, 320) widening to the bottom edge.</para>
+</simplesect>
+<simplesect kind="remark"><para>ff_w_zero_inf__quad_w-3.76e-37 As ff_w_zero_inf__quad_w1.00 with m = -kMinW * 2^7 * kMinW. Two red triangles are drawn: one with its tip at (400, 160) widening to the right edge of the screen, and one with its tip at (240, 320) widening to the bottom edge.</para>
+</simplesect>
+<simplesect kind="remark"><para>ff_w_zero_inf__quad_w-1.88e-37 As ff_w_zero_inf__quad_w1.00 with m = -kMinW * 2^6 * kMinW. Two red triangles are drawn: one with its tip at (400, 160) widening to the right edge of the screen, and one with its tip at (240, 320) widening to the bottom edge.</para>
+</simplesect>
+<simplesect kind="remark"><para>prog_w_zero_inf__bitri_w0.00 As prog_w_zero_inf__bitri_w1.00 with m = 0. The upper-left triangle is solid red and the lower-right triangle is solid cyan.</para>
+</simplesect>
+<simplesect kind="remark"><para>prog_w_zero_inf__bitri_w0.25 As prog_w_zero_inf__bitri_w1.00 with m = 0.25. The checkerboard fills the square, heavily distorted into thin diamonds that fan out across it.</para>
+</simplesect>
+<simplesect kind="remark"><para>prog_w_zero_inf__bitri_w0.50 As prog_w_zero_inf__bitri_w1.00 with m = 0.5. As prog_w_zero_inf__bitri_w0.25 with less distortion.</para>
+</simplesect>
+<simplesect kind="remark"><para>prog_w_zero_inf__bitri_w1.00 Passthrough vertex program with texture perspective enabled, additive (ONE, ONE) blending and a 256x256 cyan and red checkerboard texture. Two triangles cover the screen square from (160, 70) to (480, 390). The first triangle&apos;s top-left corner has w = kMinW / m and its other corners w = kMinW; the second triangle&apos;s bottom- right corner has w = kMaxW * m and its other corners w = kMaxW, where kMinW = 5.421011e-20, kMaxW = 1.8446744e19 and the multiplier m is 1. A corner whose w is negative is placed at the opposite corner of the square. Texture coordinates run from 0 to 256 across the square, and the w values are printed on screen. A regular checkerboard fills the square.</para>
+</simplesect>
+<simplesect kind="remark"><para>prog_w_zero_inf__bitri_w2.00 As prog_w_zero_inf__bitri_w1.00 with m = 2. A regular checkerboard fills the square.</para>
+</simplesect>
+<simplesect kind="remark"><para>prog_w_zero_inf__bitri_w4.00 As prog_w_zero_inf__bitri_w1.00 with m = 4. A regular checkerboard fills the square.</para>
+</simplesect>
+<simplesect kind="remark"><para>prog_w_zero_inf__bitri_winf As prog_w_zero_inf__bitri_w1.00 with m = inf. A regular checkerboard fills the square.</para>
+</simplesect>
+<simplesect kind="remark"><para>prog_w_zero_inf__bitri_w-inf As prog_w_zero_inf__bitri_w1.00 with m = -inf. A distorted checkerboard covers the screen except the top- right corner (right of x = 480, above y = 70) and the bottom-left corner (left of x = 160, below y = 390), where the background shows.</para>
+</simplesect>
+<simplesect kind="remark"><para>prog_w_zero_inf__bitri_w-4.00 As prog_w_zero_inf__bitri_w1.00 with m = -4. A distorted checkerboard covers the screen except the top-right corner (right of x = 480, above y = 70) and the bottom-left corner (left of x = 160, below y = 390), where the background shows.</para>
+</simplesect>
+<simplesect kind="remark"><para>prog_w_zero_inf__bitri_w-2.00 As prog_w_zero_inf__bitri_w1.00 with m = -2. A distorted checkerboard covers the screen except the top-right corner (right of x = 480, above y = 70) and the bottom-left corner (left of x = 160, below y = 390), where the background shows.</para>
+</simplesect>
+<simplesect kind="remark"><para>prog_w_zero_inf__bitri_w-1.00 As prog_w_zero_inf__bitri_w1.00 with m = -1. A distorted checkerboard covers the screen except the top-right corner (right of x = 480, above y = 70) and the bottom-left corner (left of x = 160, below y = 390), where the background shows.</para>
+</simplesect>
+<simplesect kind="remark"><para>prog_w_zero_inf__bitri_w-0.50 As prog_w_zero_inf__bitri_w1.00 with m = -0.5. As prog_w_zero_inf__bitri_w-1.00 with a differently distorted checkerboard.</para>
+</simplesect>
+<simplesect kind="remark"><para>prog_w_zero_inf__bitri_w-0.25 As prog_w_zero_inf__bitri_w1.00 with m = -0.25. As prog_w_zero_inf__bitri_w-1.00 with a differently distorted checkerboard.</para>
+</simplesect>
+<simplesect kind="remark"><para>prog_w_zero_inf__bitri_w-0.00 As prog_w_zero_inf__bitri_w1.00 with m = -0. Red fills the upper left of the screen and cyan the lower right, meeting along a diagonal from (160, 390) to (480, 70). The background shows in the top-right corner (right of x = 480, above y = 70) and the bottom-left corner (left of x = 160, below y = 390).</para>
+</simplesect>
+<simplesect kind="remark"><para>prog_w_zero_inf__bitri_w-3.08e-33 As prog_w_zero_inf__bitri_w1.00 with m = -kMinW * 2^20 * kMinW. Red fills the upper left of the screen and cyan the lower right, meeting along a diagonal from (160, 390) to (480, 70). The background shows in the top-right corner (right of x = 480, above y = 70) and the bottom-left corner (left of x = 160, below y = 390).</para>
+</simplesect>
+<simplesect kind="remark"><para>prog_w_zero_inf__bitri_w-0.96e-34 As prog_w_zero_inf__bitri_w1.00 with m = -kMinW * 2^15 * kMinW. Red fills the upper left of the screen and cyan the lower right, meeting along a diagonal from (160, 390) to (480, 70). The background shows in the top-right corner (right of x = 480, above y = 70) and the bottom-left corner (left of x = 160, below y = 390).</para>
+</simplesect>
+<simplesect kind="remark"><para>prog_w_zero_inf__bitri_w-1.50e-36 As prog_w_zero_inf__bitri_w1.00 with m = -kMinW * 2^9 * kMinW. Red fills the upper left of the screen and cyan the lower right, meeting along a diagonal from (160, 390) to (480, 70). The background shows in the top-right corner (right of x = 480, above y = 70) and the bottom-left corner (left of x = 160, below y = 390).</para>
+</simplesect>
+<simplesect kind="remark"><para>prog_w_zero_inf__bitri_w-7.52e-37 As prog_w_zero_inf__bitri_w1.00 with m = -kMinW * 2^8 * kMinW. Red fills the upper left of the screen and cyan the lower right, meeting along a diagonal from (160, 390) to (480, 70). The background shows in the top-right corner (right of x = 480, above y = 70) and the bottom-left corner (left of x = 160, below y = 390).</para>
+</simplesect>
+<simplesect kind="remark"><para>prog_w_zero_inf__bitri_w-3.76e-37 As prog_w_zero_inf__bitri_w1.00 with m = -kMinW * 2^7 * kMinW. Red fills the upper left of the screen and cyan the lower right, meeting along a diagonal from (160, 390) to (480, 70). The background shows in the top-right corner (right of x = 480, above y = 70) and the bottom-left corner (left of x = 160, below y = 390).</para>
+</simplesect>
+<simplesect kind="remark"><para>prog_w_zero_inf__bitri_w-1.88e-37 As prog_w_zero_inf__bitri_w1.00 with m = -kMinW * 2^6 * kMinW. Red fills the upper left of the screen and cyan the lower right, meeting along a diagonal from (160, 390) to (480, 70). The background shows in the top-right corner (right of x = 480, above y = 70) and the bottom-left corner (left of x = 160, below y = 390).</para>
+</simplesect>
+<simplesect kind="remark"><para>prog_w_zero_inf__quad_w0.00 As prog_w_zero_inf__quad_w1.00 with m = 0. A solid cyan square is drawn from (160, 70) to (480, 390).</para>
+</simplesect>
+<simplesect kind="remark"><para>prog_w_zero_inf__quad_w0.25 As prog_w_zero_inf__quad_w1.00 with m = 0.25. A solid cyan square is drawn from (160, 70) to (480, 390).</para>
+</simplesect>
+<simplesect kind="remark"><para>prog_w_zero_inf__quad_w0.50 As prog_w_zero_inf__quad_w1.00 with m = 0.5. A solid cyan square is drawn from (160, 70) to (480, 390).</para>
+</simplesect>
+<simplesect kind="remark"><para>prog_w_zero_inf__quad_w1.00 As prog_w_zero_inf__bitri_w1.00, drawn as a single quad whose top-right and bottom-left corners have w = 1. A solid cyan square is drawn from (160, 70) to (480, 390).</para>
+</simplesect>
+<simplesect kind="remark"><para>prog_w_zero_inf__quad_w2.00 As prog_w_zero_inf__quad_w1.00 with m = 2. A solid cyan square is drawn from (160, 70) to (480, 390).</para>
+</simplesect>
+<simplesect kind="remark"><para>prog_w_zero_inf__quad_w4.00 As prog_w_zero_inf__quad_w1.00 with m = 4. A solid cyan square is drawn from (160, 70) to (480, 390).</para>
+</simplesect>
+<simplesect kind="remark"><para>prog_w_zero_inf__quad_winf As prog_w_zero_inf__quad_w1.00 with m = inf. A solid cyan square is drawn from (160, 70) to (480, 390).</para>
+</simplesect>
+<simplesect kind="remark"><para>prog_w_zero_inf__quad_w-inf As prog_w_zero_inf__quad_w1.00 with m = -inf. Two cyan rectangles fill the top-right corner (right of x = 480, above y = 70) and the bottom-left corner (left of x = 160, below y = 390).</para>
+</simplesect>
+<simplesect kind="remark"><para>prog_w_zero_inf__quad_w-4.00 As prog_w_zero_inf__quad_w1.00 with m = -4. Two cyan rectangles fill the top-right corner (right of x = 480, above y = 70) and the bottom-left corner (left of x = 160, below y = 390).</para>
+</simplesect>
+<simplesect kind="remark"><para>prog_w_zero_inf__quad_w-2.00 As prog_w_zero_inf__quad_w1.00 with m = -2. Two cyan rectangles fill the top-right corner (right of x = 480, above y = 70) and the bottom-left corner (left of x = 160, below y = 390).</para>
+</simplesect>
+<simplesect kind="remark"><para>prog_w_zero_inf__quad_w-1.00 As prog_w_zero_inf__quad_w1.00 with m = -1. Two cyan rectangles fill the top-right corner (right of x = 480, above y = 70) and the bottom-left corner (left of x = 160, below y = 390).</para>
+</simplesect>
+<simplesect kind="remark"><para>prog_w_zero_inf__quad_w-0.50 As prog_w_zero_inf__quad_w1.00 with m = -0.5. Two cyan rectangles fill the top-right corner (right of x = 480, above y = 70) and the bottom-left corner (left of x = 160, below y = 390).</para>
+</simplesect>
+<simplesect kind="remark"><para>prog_w_zero_inf__quad_w-0.25 As prog_w_zero_inf__quad_w1.00 with m = -0.25. Two cyan rectangles fill the top-right corner (right of x = 480, above y = 70) and the bottom-left corner (left of x = 160, below y = 390).</para>
+</simplesect>
+<simplesect kind="remark"><para>prog_w_zero_inf__quad_w-0.00 As prog_w_zero_inf__quad_w1.00 with m = -0. Two cyan rectangles fill the top-right corner (right of x = 480, above y = 70) and the bottom-left corner (left of x = 160, below y = 390).</para>
+</simplesect>
+<simplesect kind="remark"><para>prog_w_zero_inf__quad_w-3.08e-33 As prog_w_zero_inf__quad_w1.00 with m = -kMinW * 2^20 * kMinW. Two cyan rectangles fill the top-right corner (right of x = 480, above y = 70) and the bottom-left corner (left of x = 160, below y = 390).</para>
+</simplesect>
+<simplesect kind="remark"><para>prog_w_zero_inf__quad_w-0.96e-34 As prog_w_zero_inf__quad_w1.00 with m = -kMinW * 2^15 * kMinW. Two cyan rectangles fill the top-right corner (right of x = 480, above y = 70) and the bottom-left corner (left of x = 160, below y = 390).</para>
+</simplesect>
+<simplesect kind="remark"><para>prog_w_zero_inf__quad_w-1.50e-36 As prog_w_zero_inf__quad_w1.00 with m = -kMinW * 2^9 * kMinW. Two cyan rectangles fill the top-right corner (right of x = 480, above y = 70) and the bottom-left corner (left of x = 160, below y = 390).</para>
+</simplesect>
+<simplesect kind="remark"><para>prog_w_zero_inf__quad_w-7.52e-37 As prog_w_zero_inf__quad_w1.00 with m = -kMinW * 2^8 * kMinW. Two cyan rectangles fill the top-right corner (right of x = 480, above y = 70) and the bottom-left corner (left of x = 160, below y = 390).</para>
+</simplesect>
+<simplesect kind="remark"><para>prog_w_zero_inf__quad_w-3.76e-37 As prog_w_zero_inf__quad_w1.00 with m = -kMinW * 2^7 * kMinW. Two cyan rectangles fill the top-right corner (right of x = 480, above y = 70) and the bottom-left corner (left of x = 160, below y = 390).</para>
+</simplesect>
+<simplesect kind="remark"><para>prog_w_zero_inf__quad_w-1.88e-37 As prog_w_zero_inf__quad_w1.00 with m = -kMinW * 2^6 * kMinW. Two cyan rectangles fill the top-right corner (right of x = 480, above y = 70) and the bottom-left corner (left of x = 160, below y = 390).</para>
+</simplesect>
+<simplesect kind="remark"><para>rcc_w_zero_inf__z0.00 As rcc_w_zero_inf__z1.00 with m = 0. The red corner sits at the top-left corner of the screen and the gradient fills a large shape that reaches the right and bottom edges of the screen.</para>
+</simplesect>
+<simplesect kind="remark"><para>rcc_w_zero_inf__z0.25 As rcc_w_zero_inf__z1.00 with m = 0.25. As rcc_w_zero_inf__z0.00, a large gradient reaching from near the top left of the screen to its right and bottom edges.</para>
+</simplesect>
+<simplesect kind="remark"><para>rcc_w_zero_inf__z0.50 As rcc_w_zero_inf__z1.00 with m = 0.5. As rcc_w_zero_inf__z0.00, a large gradient reaching from near the top left of the screen to its right and bottom edges.</para>
+</simplesect>
+<simplesect kind="remark"><para>rcc_w_zero_inf__z1.00 A vertex program that replaces z with RCC(z) and multiplies x and y by it, with texture perspective enabled, additive (ONE, ONE) blending and no texture. Two triangles cover the screen square from (160, 70) to (480, 390). The first triangle has red, yellow and cyan corners with x and y prescaled by kMinW, z = kMinW / m at the red top-left corner and z = kMinW elsewhere. The second has green, cyan and yellow corners with x and y prescaled by kMaxW, z = kMaxW * m at the green bottom-right corner and z = kMaxW elsewhere. kMinW = 5.421011e-20, kMaxW = 1.8446744e19 and the multiplier m is 1. A corner whose z is negative has its x and y negated. All w = 1, and the z values are printed on screen. A square from (160, 70) to (480, 390) is shaded red at the top left, yellow at the top right, green at the bottom right and cyan at the bottom left.</para>
+</simplesect>
+<simplesect kind="remark"><para>rcc_w_zero_inf__z2.00 As rcc_w_zero_inf__z1.00 with m = 2. A square from (160, 70) to (480, 390) is shaded red at the top left, yellow at the top right, green at the bottom right and cyan at the bottom left.</para>
+</simplesect>
+<simplesect kind="remark"><para>rcc_w_zero_inf__z4.00 As rcc_w_zero_inf__z1.00 with m = 4. A square from (160, 70) to (480, 390) is shaded red at the top left, yellow at the top right, green at the bottom right and cyan at the bottom left.</para>
+</simplesect>
+<simplesect kind="remark"><para>rcc_w_zero_inf__zinf As rcc_w_zero_inf__z1.00 with m = inf. A square from (160, 70) to (480, 390) is shaded red at the top left, yellow at the top right, green at the bottom right and cyan at the bottom left.</para>
+</simplesect>
+<simplesect kind="remark"><para>rcc_w_zero_inf__z-inf As rcc_w_zero_inf__z1.00 with m = -inf. A square from (160, 70) to (480, 390) is shaded red at the top left, yellow at the top right, green at the bottom right and cyan at the bottom left.</para>
+</simplesect>
+<simplesect kind="remark"><para>rcc_w_zero_inf__z-4.00 As rcc_w_zero_inf__z1.00 with m = -4. A square from (160, 70) to (480, 390) is shaded red at the top left, yellow at the top right, green at the bottom right and cyan at the bottom left.</para>
+</simplesect>
+<simplesect kind="remark"><para>rcc_w_zero_inf__z-2.00 As rcc_w_zero_inf__z1.00 with m = -2. A square from (160, 70) to (480, 390) is shaded red at the top left, yellow at the top right, green at the bottom right and cyan at the bottom left.</para>
+</simplesect>
+<simplesect kind="remark"><para>rcc_w_zero_inf__z-1.00 As rcc_w_zero_inf__z1.00 with m = -1. A square from (160, 70) to (480, 390) is shaded red at the top left, yellow at the top right, green at the bottom right and cyan at the bottom left.</para>
+</simplesect>
+<simplesect kind="remark"><para>rcc_w_zero_inf__z-0.50 As rcc_w_zero_inf__z1.00 with m = -0.5. As rcc_w_zero_inf__z0.00, a large gradient reaching from near the top left of the screen to its right and bottom edges.</para>
+</simplesect>
+<simplesect kind="remark"><para>rcc_w_zero_inf__z-0.25 As rcc_w_zero_inf__z1.00 with m = -0.25. As rcc_w_zero_inf__z0.00, a large gradient reaching from near the top left of the screen to its right and bottom edges.</para>
+</simplesect>
+<simplesect kind="remark"><para>rcc_w_zero_inf__z-0.00 As rcc_w_zero_inf__z1.00 with m = -0. As rcc_w_zero_inf__z0.00, a large gradient reaching from near the top left of the screen to its right and bottom edges.</para>
+</simplesect>
+<simplesect kind="remark"><para>rcc_w_zero_inf__z-3.08e-33 As rcc_w_zero_inf__z1.00 with m = -kMinW * 2^20 * kMinW. As rcc_w_zero_inf__z0.00, a large gradient reaching from near the top left of the screen to its right and bottom edges.</para>
+</simplesect>
+<simplesect kind="remark"><para>rcc_w_zero_inf__z-0.96e-34 As rcc_w_zero_inf__z1.00 with m = -kMinW * 2^15 * kMinW. As rcc_w_zero_inf__z0.00, a large gradient reaching from near the top left of the screen to its right and bottom edges.</para>
+</simplesect>
+<simplesect kind="remark"><para>rcc_w_zero_inf__z-1.50e-36 As rcc_w_zero_inf__z1.00 with m = -kMinW * 2^9 * kMinW. As rcc_w_zero_inf__z0.00, a large gradient reaching from near the top left of the screen to its right and bottom edges.</para>
+</simplesect>
+<simplesect kind="remark"><para>rcc_w_zero_inf__z-7.52e-37 As rcc_w_zero_inf__z1.00 with m = -kMinW * 2^8 * kMinW. As rcc_w_zero_inf__z0.00, a large gradient reaching from near the top left of the screen to its right and bottom edges.</para>
+</simplesect>
+<simplesect kind="remark"><para>rcc_w_zero_inf__z-3.76e-37 As rcc_w_zero_inf__z1.00 with m = -kMinW * 2^7 * kMinW. As rcc_w_zero_inf__z0.00, a large gradient reaching from near the top left of the screen to its right and bottom edges.</para>
+</simplesect>
+<simplesect kind="remark"><para>rcc_w_zero_inf__z-1.88e-37 As rcc_w_zero_inf__z1.00 with m = -kMinW * 2^6 * kMinW. As rcc_w_zero_inf__z0.00, a large gradient reaching from near the top left of the screen to its right and bottom edges.</para>
+</simplesect>
+<simplesect kind="remark"><para>corner_w_ff_fixed_w1 Control for the corner_w tests. Fixed function with identity model view and projection matrices, viewport offset (320, 240), texture perspective enabled and blending disabled. One triangle with clip positions (-200, -140, 0, 1), (200, -140, 0, 1) and (100, 100, 0, 1), which land at screen (120, 100), (520, 100) and (420, 340). The corners are red, green and blue, modulated by a 4x4 white and grey checkerboard texture that spans the triangle. The triangle is drawn between the three screen positions with the colours and the checkerboard interpolated across it.</para>
+</simplesect>
+<simplesect kind="remark"><para>corner_w_ff_fixed_w2^-20 As corner_w_ff_fixed_w1 with the third corner at clip (100, 100, 0, 2^-20), so its x / w and y / w are 100 * 2^20. The edges from the red and green corners run parallel, down and to the right at 45 degrees, and leave the screen. The checkerboard rows grow taller away from the red-green edge and the colour fades to blue along the band.</para>
+</simplesect>
+<simplesect kind="remark"><para>corner_w_ff_fixed_w2^-40 As corner_w_ff_fixed_w1 with the third corner at clip (100, 100, 0, 2^-40), so its x / w and y / w are 100 * 2^40. The result matches corner_w_ff_fixed_w2^-20.</para>
+</simplesect>
+<simplesect kind="remark"><para>corner_w_ff_fixed_w2^-64 As corner_w_ff_fixed_w1 with the third corner at clip (100, 100, 0, 2^-64), so its x / w and y / w are 100 * 2^64. The result is identical to corner_w_ff_fixed_w2^-40.</para>
+</simplesect>
+<simplesect kind="remark"><para>corner_w_ff_fixed_w-2^-20 As corner_w_ff_fixed_w1 with the third corner at clip (100, 100, 0, -2^-20), so its x / w and y / w are -100 * 2^20. The triangle is drawn the same as corner_w_ff_fixed_w2^-20, as a band running down and to the right from the red and green corners.</para>
+</simplesect>
+<simplesect kind="remark"><para>corner_w_ff_fixed_w-1 As corner_w_ff_fixed_w1 with the third corner at clip (100, 100, 0, -1), so its x / w and y / w are -100. Nothing is drawn below the edge between the red and green corners. Above it, the triangle&apos;s edges run outward along the lines from screen (220, 140) through the red and green corners, reaching the left of the screen at y = 52 and the right at y = 84, and the triangle fills to the top of the screen.</para>
+</simplesect>
+<simplesect kind="remark"><para>corner_w_ff_scaled_w2^-20 As corner_w_ff_fixed_w1 with the third corner at clip (100 * 2^-20, 100 * 2^-20, 0, 2^-20), so its x / w and y / w stay 100. No red, green or checkerboard is visible. The triangle is bright blue (0, 1, 254) on the left and dark blue (0, 1, 127) on the right, with a jagged boundary near x = 320.</para>
+</simplesect>
+<simplesect kind="remark"><para>corner_w_ff_scaled_w2^-40 As corner_w_ff_fixed_w1 with the third corner at clip (100 * 2^-40, 100 * 2^-40, 0, 2^-40), so its x / w and y / w stay 100. Every pixel in the triangle is dark blue (0, 0, 128).</para>
+</simplesect>
+<simplesect kind="remark"><para>corner_w_prog_w1 As corner_w_ff_fixed_w1, drawn with a passthrough vertex program whose output positions are screen (120, 100), (520, 100) and (420, 340), all with w = 1. The result is identical to corner_w_ff_fixed_w1.</para>
+</simplesect>
+<simplesect kind="remark"><para>corner_w_prog_w2^-20 As corner_w_prog_w1 with the third corner&apos;s w = 2^-20. The result is identical to corner_w_ff_scaled_w2^-20.</para>
+</simplesect>
+<simplesect kind="remark"><para>corner_w_prog_w2^-40 As corner_w_prog_w1 with the third corner&apos;s w = 2^-40. The result is identical to corner_w_ff_scaled_w2^-40.</para>
+</simplesect>
+<simplesect kind="remark"><para>w_mixed_join_tstrip Passthrough vertex program, filled-only with face culling disabled. A triangle strip draws five separated coloured rectangles across Y = 120..300 (cyan, yellow, green, blue, magenta) whose vertices have w = +inf, +inf, +inf, 1 and 1, joined by four zero-area degenerate joins coloured red. Each join vertex shares its screen position with its neighbour in the rectangle it is attached to, but the two vertices of a join carry w values of opposite sign: (-8.24472, 0.980577), (16.2343, -0.579905), (-7.37773, 0x00100B80 denormal) with a +1/64-pixel sub-pixel offset, and (0.601793, -7.44445). These are leftover values found in the joins of the Counter-Terrorist Special Forces loading spinner (xemu #665). Only the five coloured rectangles are drawn; no red wedges or lines extend from the joins.</para>
+</simplesect>
+<simplesect kind="remark"><para>w_mixed_join_tlist As w_mixed_join_tstrip, emitting every triangle of the strip explicitly as PRIMITIVE_TRIANGLES. Only the five coloured rectangles are drawn; no red wedges or lines extend from the degenerate join triangles.</para>
+</simplesect>
+<simplesect kind="remark"><para>w_mixed_join_tfan As w_mixed_join_tstrip, drawn as PRIMITIVE_TRIANGLE_FAN from a shared light grey hub at (320, 300) with w = +inf to five separated top edges along Y = 120, connected by zero-area degenerate join triangles using the same join values. Five triangular wedges converge on the hub. The cyan, yellow and green wedges (all w = +inf) shade linearly from their top colour to light grey at the hub. The blue and magenta wedges (rim w = 1) are solid all the way to the hub, which receives no weight in the perspective-correct interpolation. No red wedges or lines extend from the joins.</para>
+</simplesect>
+<simplesect kind="remark"><para>w_all_neg_join_tstrip As w_mixed_join_tstrip, but all vertices have negative w: the five rectangles use w = -1, -1, -1, -2^127 and -2^127 and the joins use (-2^127, -2^127), (-8.24472, -0.579905), (-2^127, -2^127) with a +1/64-pixel offset, and (-1, -2^127). The second join, between w = -1 rectangles, uses ordinary finite values as found in geometry behind the eye, while the others saturate. A dark grey w = 1 control panel is drawn first behind the shapes, spanning X = 50..590 and Y = 110..310, to show that the draw path runs. Only the grey panel is drawn; none of the negative-w shapes or joins appear on it, so triangles whose vertices all have negative w are not rasterized even though their screen positions are valid. An emulator that flips the sign of w on degenerate joins to avoid xemu #665 must keep this result.</para>
+</simplesect>
+<simplesect kind="remark"><para>w_zero_len_line_list Passthrough vertex program drawing eight isolated zero-length PRIMITIVE_LINES segments in a 4x2 grid (X = 137, 251, 389, 503; Row A Y = 131, Row B Y = 263), each inside a dim-grey corner bracket. Row A (red) uses the four CTSF opposite-sign w pairs (-8.24472, 0.980577), (16.2343, -0.579905), (-7.37773, 0x00100B80 denormal) with a +1/64-pixel offset, and (0.601793, -7.44445) at (503.25, 131.75). Row B tests (1, -1) yellow, (+inf, -1) magenta, (1, 1) cyan and (-1, -8.24472) blue. Only the eight brackets are drawn; all eight zero-length lines produce zero pixels.</para>
+</simplesect>
+<simplesect kind="remark"><para>w_zero_len_poly_line Passthrough vertex program drawing PRIMITIVE_TRIANGLES with front and back polygon modes set to NV097_SET_FRONT_POLYGON_MODE_V_LINE. Row A (Y = 131, red) draws four collapsed triangles inside dim-grey brackets using the four CTSF w pairs from w_zero_len_line_list with w2 = 1 at (x0, y0). Row B draws a triangle from (137, 300, w = 1) green to coincident (217, 220) vertices with w = 1 green and w = -0.579905 red, and an all-negative blue control from (389, 300, w = -1) to (469, 220) with w = -1 and -8.24472, both bracketed at their coincident vertices. Only the six brackets and the two non-zero edges of the left Row B triangle are drawn: a green diagonal from (137, 300) to (216, 220) and a green-to-olive ray from (136, 300) to (0, 436).</para>
+</simplesect>
+<simplesect kind="remark"><para>w_zero_len_line_strip Passthrough vertex program drawing a seven-vertex PRIMITIVE_LINE_STRIP along Y = 160 with dim-grey vertical tick brackets at X = 220 and X = 420: (100, 160, w = 1) green, (220, 160, w = 1) green, (220, 160, w = -8.24472) red, (420, 160, w = 0.980577) red, (420, 160, w = -0.579905) red, (420, 160, w = 1) cyan and (540, 160, w = 1) cyan. Along Y = 159, draws green across X = 100..219, cyan across X = 420..539 and a red ray across X = 540..639 from the opposite-sign bridge v2 -&gt; v3 extending rightward from X = 420 (overdrawn across X = 420..539 by the cyan segment). The zero-length opposite-sign steps at X = 220 and X = 420 produce no stray pixels.</para>
+</simplesect>
+<simplesect kind="remark"><para>w_far_vertex_first_ff As corner_w_ff_fixed_w2^-40, emitting the far w = 2^-40 corner first as a cyclic permutation (v2, v0, v1) so float32 edge vectors e1 = p1 - p0 and e2 = p2 - p0 round identically. The result matches corner_w_ff_fixed_w2^-40: the checkerboard band runs down and to the right at 45 degrees from the red and green corners and leaves the right and bottom edges of the screen, fading to blue.</para>
+</simplesect>
+<simplesect kind="remark"><para>w_far_vertex_first_prog Passthrough vertex program drawing two all-w = 1 triangles whose first vertex is far off-screen so float32 edge subtraction rounds e1 and e2 identically: a yellow triangle with vertices (2^27, 2^27), (96, 96) and (98, 96), and a cyan triangle with vertices (2^34, 2^34), (240, 100) and (440, 100). Both bands are drawn at 45 degrees down and to the right: a thin yellow band from (96, 96) to (481, 479) and a 200-pixel-wide cyan band from (240, 100) to (440, 100) leaving the right and bottom edges of the screen. </para>
+</simplesect>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/w_param_tests.h" line="17" column="3" bodyfile="src/tests/w_param_tests.cpp" bodystart="692" bodyend="781"/>
+      </memberdef>
+      <memberdef kind="function" id="d8/dab/classWParamTests_1a1ae0f18391997e3058573b59f0029255" prot="public" static="no" const="no" explicit="no" inline="no" virt="virtual">
+        <type>void</type>
+        <definition>void WParamTests::Initialize</definition>
+        <argsstring>() override</argsstring>
+        <name>Initialize</name>
+        <qualifiedname>WParamTests::Initialize</qualifiedname>
+        <reimplements refid="d2/d3e/classTestSuite_1a1c4756eb905d6d4d35e1630107396c38">Initialize</reimplements>
+        <briefdescription>
+<para>Called to initialize the test suite. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/w_param_tests.h" line="19" column="8" bodyfile="src/tests/w_param_tests.cpp" bodystart="783" bodyend="787"/>
+      </memberdef>
+      <memberdef kind="function" id="d8/dab/classWParamTests_1ab961aa33a1ccfd2892ea3b069c9af3af" prot="public" static="no" const="no" explicit="no" inline="no" virt="virtual">
+        <type>void</type>
+        <definition>void WParamTests::Deinitialize</definition>
+        <argsstring>() override</argsstring>
+        <name>Deinitialize</name>
+        <qualifiedname>WParamTests::Deinitialize</qualifiedname>
+        <reimplements refid="d2/d3e/classTestSuite_1a28742e0a5438926d43d0814c9694836f">Deinitialize</reimplements>
+        <briefdescription>
+<para>Called to tear down the test suite. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/w_param_tests.h" line="20" column="8" bodyfile="src/tests/w_param_tests.cpp" bodystart="789" bodyend="793"/>
+      </memberdef>
+    </sectiondef>
+    <sectiondef kind="private-static-func">
+      <memberdef kind="function" id="d8/dab/classWParamTests_1a7b98d8eeac7c3d471c56f1d954fd7257" prot="private" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>std::string</type>
+        <definition>std::string WParamTests::MakeCornerWTestName</definition>
+        <argsstring>(CornerWMode mode, const CornerW &amp;corner)</argsstring>
+        <name>MakeCornerWTestName</name>
+        <qualifiedname>WParamTests::MakeCornerWTestName</qualifiedname>
+        <param>
+          <type>CornerWMode</type>
+          <declname>mode</declname>
+        </param>
+        <param>
+          <type>const CornerW &amp;</type>
+          <declname>corner</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/w_param_tests.h" line="50" column="22" bodyfile="src/tests/w_param_tests.cpp" bodystart="1480" bodyend="1494"/>
+      </memberdef>
+      <memberdef kind="function" id="d8/dab/classWParamTests_1a31c875808bd5b75324d8d001cf74c3a3" prot="private" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>std::string</type>
+        <definition>std::string WParamTests::MakeNegJoinTestName</definition>
+        <argsstring>(NegJoinPrimitive prim, NegJoinMode mode)</argsstring>
+        <name>MakeNegJoinTestName</name>
+        <qualifiedname>WParamTests::MakeNegJoinTestName</qualifiedname>
+        <param>
+          <type>NegJoinPrimitive</type>
+          <declname>prim</declname>
+        </param>
+        <param>
+          <type>NegJoinMode</type>
+          <declname>mode</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/w_param_tests.h" line="51" column="22" bodyfile="src/tests/w_param_tests.cpp" bodystart="1634" bodyend="1648"/>
+      </memberdef>
+    </sectiondef>
+    <sectiondef kind="private-func">
+      <memberdef kind="function" id="d8/dab/classWParamTests_1ac00e671be12e18d21e9cffa0aefcdbab" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void WParamTests::CreateGeometryWGaps</definition>
+        <argsstring>()</argsstring>
+        <name>CreateGeometryWGaps</name>
+        <qualifiedname>WParamTests::CreateGeometryWGaps</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/w_param_tests.h" line="53" column="8" bodyfile="src/tests/w_param_tests.cpp" bodystart="795" bodyend="876"/>
+      </memberdef>
+      <memberdef kind="function" id="d8/dab/classWParamTests_1aa657a3609e4a200e2dbdd9a28f76dc7f" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void WParamTests::TestWGaps</definition>
+        <argsstring>(bool texture_perspective_enable)</argsstring>
+        <name>TestWGaps</name>
+        <qualifiedname>WParamTests::TestWGaps</qualifiedname>
+        <param>
+          <type>bool</type>
+          <declname>texture_perspective_enable</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/w_param_tests.h" line="54" column="8" bodyfile="src/tests/w_param_tests.cpp" bodystart="878" bodyend="934"/>
+      </memberdef>
+      <memberdef kind="function" id="d8/dab/classWParamTests_1a4900284bd540b1b59c95a8a623b0d2a4" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void WParamTests::CreateGeometryPositiveWTriangleStrip</definition>
+        <argsstring>()</argsstring>
+        <name>CreateGeometryPositiveWTriangleStrip</name>
+        <qualifiedname>WParamTests::CreateGeometryPositiveWTriangleStrip</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/w_param_tests.h" line="56" column="8" bodyfile="src/tests/w_param_tests.cpp" bodystart="936" bodyend="964"/>
+      </memberdef>
+      <memberdef kind="function" id="d8/dab/classWParamTests_1a967277c3872941f8a1be493f8f6b7f73" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void WParamTests::TestPositiveWTriangleStrip</definition>
+        <argsstring>(bool texture_perspective_enable)</argsstring>
+        <name>TestPositiveWTriangleStrip</name>
+        <qualifiedname>WParamTests::TestPositiveWTriangleStrip</qualifiedname>
+        <param>
+          <type>bool</type>
+          <declname>texture_perspective_enable</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/w_param_tests.h" line="57" column="8" bodyfile="src/tests/w_param_tests.cpp" bodystart="966" bodyend="978"/>
+      </memberdef>
+      <memberdef kind="function" id="d8/dab/classWParamTests_1a6b206b56271dd65c042d440ac0f6bd94" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void WParamTests::CreateGeometryNegativeWTriangleStrip</definition>
+        <argsstring>()</argsstring>
+        <name>CreateGeometryNegativeWTriangleStrip</name>
+        <qualifiedname>WParamTests::CreateGeometryNegativeWTriangleStrip</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/w_param_tests.h" line="59" column="8" bodyfile="src/tests/w_param_tests.cpp" bodystart="980" bodyend="1012"/>
+      </memberdef>
+      <memberdef kind="function" id="d8/dab/classWParamTests_1a8aca034744c5f6aa9cac8bf12503e1a2" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void WParamTests::TestNegativeWTriangleStrip</definition>
+        <argsstring>(bool texture_perspective_enable)</argsstring>
+        <name>TestNegativeWTriangleStrip</name>
+        <qualifiedname>WParamTests::TestNegativeWTriangleStrip</qualifiedname>
+        <param>
+          <type>bool</type>
+          <declname>texture_perspective_enable</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/w_param_tests.h" line="60" column="8" bodyfile="src/tests/w_param_tests.cpp" bodystart="1014" bodyend="1042"/>
+      </memberdef>
+      <memberdef kind="function" id="d8/dab/classWParamTests_1a565076edc44c30008f2447bd10d99877" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void WParamTests::TestFixedFunctionZeroW</definition>
+        <argsstring>(bool draw_quad, bool texture_perspective_enable)</argsstring>
+        <name>TestFixedFunctionZeroW</name>
+        <qualifiedname>WParamTests::TestFixedFunctionZeroW</qualifiedname>
+        <param>
+          <type>bool</type>
+          <declname>draw_quad</declname>
+        </param>
+        <param>
+          <type>bool</type>
+          <declname>texture_perspective_enable</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/w_param_tests.h" line="62" column="8" bodyfile="src/tests/w_param_tests.cpp" bodystart="1044" bodyend="1129"/>
+      </memberdef>
+      <memberdef kind="function" id="d8/dab/classWParamTests_1a02921db1dc110159fb8aacfa3c13079b" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void WParamTests::TestFixedFunctionZeroInfW</definition>
+        <argsstring>(bool draw_quad, float w_multiplier)</argsstring>
+        <name>TestFixedFunctionZeroInfW</name>
+        <qualifiedname>WParamTests::TestFixedFunctionZeroInfW</qualifiedname>
+        <param>
+          <type>bool</type>
+          <declname>draw_quad</declname>
+        </param>
+        <param>
+          <type>float</type>
+          <declname>w_multiplier</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/w_param_tests.h" line="63" column="8" bodyfile="src/tests/w_param_tests.cpp" bodystart="1131" bodyend="1253"/>
+      </memberdef>
+      <memberdef kind="function" id="d8/dab/classWParamTests_1a5c370a32c24ab792338ca694fa14ccdb" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void WParamTests::TestProgZeroInfW</definition>
+        <argsstring>(bool draw_quad, float w_multiplier)</argsstring>
+        <name>TestProgZeroInfW</name>
+        <qualifiedname>WParamTests::TestProgZeroInfW</qualifiedname>
+        <param>
+          <type>bool</type>
+          <declname>draw_quad</declname>
+        </param>
+        <param>
+          <type>float</type>
+          <declname>w_multiplier</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/w_param_tests.h" line="64" column="8" bodyfile="src/tests/w_param_tests.cpp" bodystart="1255" bodyend="1386"/>
+      </memberdef>
+      <memberdef kind="function" id="d8/dab/classWParamTests_1a89f0e6026bb0ddfef131590f6d64668b" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void WParamTests::TestRccZeroInfW</definition>
+        <argsstring>(float w_multiplier)</argsstring>
+        <name>TestRccZeroInfW</name>
+        <qualifiedname>WParamTests::TestRccZeroInfW</qualifiedname>
+        <param>
+          <type>float</type>
+          <declname>w_multiplier</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/w_param_tests.h" line="65" column="8" bodyfile="src/tests/w_param_tests.cpp" bodystart="1388" bodyend="1478"/>
+      </memberdef>
+      <memberdef kind="function" id="d8/dab/classWParamTests_1ab8299b595b4137eb8c888834c2ca4043" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void WParamTests::TestCornerW</definition>
+        <argsstring>(CornerWMode mode, const CornerW &amp;corner, bool far_vertex_first=false)</argsstring>
+        <name>TestCornerW</name>
+        <qualifiedname>WParamTests::TestCornerW</qualifiedname>
+        <param>
+          <type>CornerWMode</type>
+          <declname>mode</declname>
+        </param>
+        <param>
+          <type>const CornerW &amp;</type>
+          <declname>corner</declname>
+        </param>
+        <param>
+          <type>bool</type>
+          <declname>far_vertex_first</declname>
+          <defval>false</defval>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/w_param_tests.h" line="66" column="8" bodyfile="src/tests/w_param_tests.cpp" bodystart="1496" bodyend="1632"/>
+      </memberdef>
+      <memberdef kind="function" id="d8/dab/classWParamTests_1aef6f7b15c97d546b5236170785d706ed" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void WParamTests::TestNegativeWJoin</definition>
+        <argsstring>(NegJoinPrimitive prim, NegJoinMode mode)</argsstring>
+        <name>TestNegativeWJoin</name>
+        <qualifiedname>WParamTests::TestNegativeWJoin</qualifiedname>
+        <param>
+          <type>NegJoinPrimitive</type>
+          <declname>prim</declname>
+        </param>
+        <param>
+          <type>NegJoinMode</type>
+          <declname>mode</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/w_param_tests.h" line="67" column="8" bodyfile="src/tests/w_param_tests.cpp" bodystart="1650" bodyend="1837"/>
+      </memberdef>
+      <memberdef kind="function" id="d8/dab/classWParamTests_1afdd391c6518603a2edb544899a518e88" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void WParamTests::TestZeroLenLineList</definition>
+        <argsstring>()</argsstring>
+        <name>TestZeroLenLineList</name>
+        <qualifiedname>WParamTests::TestZeroLenLineList</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/w_param_tests.h" line="68" column="8" bodyfile="src/tests/w_param_tests.cpp" bodystart="1903" bodyend="1949"/>
+      </memberdef>
+      <memberdef kind="function" id="d8/dab/classWParamTests_1a5e02c81db76360dbe00a9d4a9c44912b" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void WParamTests::TestZeroLenPolyLine</definition>
+        <argsstring>()</argsstring>
+        <name>TestZeroLenPolyLine</name>
+        <qualifiedname>WParamTests::TestZeroLenPolyLine</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/w_param_tests.h" line="69" column="8" bodyfile="src/tests/w_param_tests.cpp" bodystart="1951" bodyend="2017"/>
+      </memberdef>
+      <memberdef kind="function" id="d8/dab/classWParamTests_1ae7d3f2526c028e7f3b9a7b9339dfacce" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void WParamTests::TestZeroLenLineStrip</definition>
+        <argsstring>()</argsstring>
+        <name>TestZeroLenLineStrip</name>
+        <qualifiedname>WParamTests::TestZeroLenLineStrip</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/w_param_tests.h" line="70" column="8" bodyfile="src/tests/w_param_tests.cpp" bodystart="2019" bodyend="2054"/>
+      </memberdef>
+      <memberdef kind="function" id="d8/dab/classWParamTests_1a018bc007fca292a4449f7402b144d340" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void WParamTests::TestFarVertexFirstProg</definition>
+        <argsstring>()</argsstring>
+        <name>TestFarVertexFirstProg</name>
+        <qualifiedname>WParamTests::TestFarVertexFirstProg</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/w_param_tests.h" line="71" column="8" bodyfile="src/tests/w_param_tests.cpp" bodystart="2056" bodyend="2080"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+<para>Tests how vertices whose w is zero, infinite, negative, or extremely small or large are rasterized and interpolated, with the fixed function pipeline and with vertex programs. </para>
+    </detaileddescription>
+    <inheritancegraph>
+      <node id="2">
+        <label>TestSuite</label>
+        <link refid="d2/d3e/classTestSuite"/>
+      </node>
+      <node id="1">
+        <label>WParamTests</label>
+        <link refid="d8/dab/classWParamTests"/>
+        <childnode refid="2" relation="public-inheritance">
+        </childnode>
+      </node>
+    </inheritancegraph>
+    <collaborationgraph>
+      <node id="4">
+        <label>NV2AState</label>
+      </node>
+      <node id="5">
+        <label>PGRAPHDiffToken</label>
+        <link refid="dd/df8/structPGRAPHDiffToken"/>
+      </node>
+      <node id="3">
+        <label>TestHost</label>
+        <link refid="d6/d80/classTestHost"/>
+        <childnode refid="4" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="2">
+        <label>TestSuite</label>
+        <link refid="d2/d3e/classTestSuite"/>
+        <childnode refid="3" relation="usage">
+          <edgelabel>host_</edgelabel>
+        </childnode>
+        <childnode refid="5" relation="usage">
+          <edgelabel>pgraph_diff_</edgelabel>
+        </childnode>
+      </node>
+      <node id="1">
+        <label>WParamTests</label>
+        <link refid="d8/dab/classWParamTests"/>
+        <childnode refid="2" relation="public-inheritance">
+        </childnode>
+      </node>
+    </collaborationgraph>
+    <location file="src/tests/w_param_tests.h" line="15" column="1" bodyfile="src/tests/w_param_tests.h" bodystart="15" bodyend="76"/>
+    <listofallmembers>
+      <member refid="d2/d3e/classTestSuite_1a1bb705ad4344ceb8237e0cb60f1c352d" prot="protected" virt="non-virtual"><scope>WParamTests</scope><name>allow_saving_</name></member>
+      <member refid="d8/dab/classWParamTests_1a2e9c77671a4bfa86528bf97259271fc0" prot="private" virt="non-virtual"><scope>WParamTests</scope><name>CornerWMode</name></member>
+      <member refid="d8/dab/classWParamTests_1a6b206b56271dd65c042d440ac0f6bd94" prot="private" virt="non-virtual"><scope>WParamTests</scope><name>CreateGeometryNegativeWTriangleStrip</name></member>
+      <member refid="d8/dab/classWParamTests_1a4900284bd540b1b59c95a8a623b0d2a4" prot="private" virt="non-virtual"><scope>WParamTests</scope><name>CreateGeometryPositiveWTriangleStrip</name></member>
+      <member refid="d8/dab/classWParamTests_1ac00e671be12e18d21e9cffa0aefcdbab" prot="private" virt="non-virtual"><scope>WParamTests</scope><name>CreateGeometryWGaps</name></member>
+      <member refid="d8/dab/classWParamTests_1ab961aa33a1ccfd2892ea3b069c9af3af" prot="public" virt="virtual"><scope>WParamTests</scope><name>Deinitialize</name></member>
+      <member refid="d2/d3e/classTestSuite_1a7ce09368bd59391f6a9685224cdb8a43" prot="protected" virt="non-virtual"><scope>WParamTests</scope><name>delay_milliseconds_between_tests_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a165d9da1dec525ffdd299e2dcfaec2ef" prot="public" virt="non-virtual"><scope>WParamTests</scope><name>DisableTests</name></member>
+      <member refid="d2/d3e/classTestSuite_1ac65ad3a2e3cfa4fe555fc1fa95e0a60b" prot="protected" virt="non-virtual"><scope>WParamTests</scope><name>enable_pgraph_region_diff_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a391930dfd9c57a4e7cbe8734120dfc73" prot="protected" virt="non-virtual"><scope>WParamTests</scope><name>enable_progress_log_</name></member>
+      <member refid="d2/d3e/classTestSuite_1ac2af46c389b567bb3c2aed2829e7450e" prot="protected" virt="non-virtual"><scope>WParamTests</scope><name>FinishDraw</name></member>
+      <member refid="d2/d3e/classTestSuite_1a9208c80e870bdb3e0f7fa6d53053c15a" prot="protected" virt="non-virtual"><scope>WParamTests</scope><name>FinishDrawNoSave</name></member>
+      <member refid="d2/d3e/classTestSuite_1a518ce9987a1a5037f9083651c056c746" prot="protected" virt="non-virtual"><scope>WParamTests</scope><name>ftp_logger_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a7059e61572d914cff83ae22da3ea1957" prot="public" virt="non-virtual"><scope>WParamTests</scope><name>HasEnabledTests</name></member>
+      <member refid="d2/d3e/classTestSuite_1a454f5c2050b66b598a2f2fcffd45ae48" prot="protected" virt="non-virtual"><scope>WParamTests</scope><name>host_</name></member>
+      <member refid="d8/dab/classWParamTests_1a1ae0f18391997e3058573b59f0029255" prot="public" virt="virtual"><scope>WParamTests</scope><name>Initialize</name></member>
+      <member refid="d2/d3e/classTestSuite_1ad87fbc52b4011398c9adb39ab62bb018" prot="protected" virt="non-virtual"><scope>WParamTests</scope><name>interactive_only_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a3158c3988345729a898ef5f9290ad00f" prot="protected" virt="non-virtual"><scope>WParamTests</scope><name>interactive_only_tests_</name></member>
+      <member refid="d2/d3e/classTestSuite_1ac26e1edd73faf7d732c0e41e816d654e" prot="public" virt="non-virtual"><scope>WParamTests</scope><name>IsInteractiveOnly</name></member>
+      <member refid="d8/dab/classWParamTests_1a7b98d8eeac7c3d471c56f1d954fd7257" prot="private" virt="non-virtual"><scope>WParamTests</scope><name>MakeCornerWTestName</name></member>
+      <member refid="d8/dab/classWParamTests_1a31c875808bd5b75324d8d001cf74c3a3" prot="private" virt="non-virtual"><scope>WParamTests</scope><name>MakeNegJoinTestName</name></member>
+      <member refid="d2/d3e/classTestSuite_1a15144024801f2f885727f7926c826c87" prot="public" virt="non-virtual"><scope>WParamTests</scope><name>Name</name></member>
+      <member refid="d8/dab/classWParamTests_1a2bdd3bdeff05cd6e726f868b76e898fa" prot="private" virt="non-virtual"><scope>WParamTests</scope><name>NegJoinMode</name></member>
+      <member refid="d8/dab/classWParamTests_1a58b4fe0bddbc6510caadb668f7a7390f" prot="private" virt="non-virtual"><scope>WParamTests</scope><name>NegJoinPrimitive</name></member>
+      <member refid="d2/d3e/classTestSuite_1a2e81678d3ac733d517616bd67a837465" prot="protected" virt="non-virtual"><scope>WParamTests</scope><name>output_dir_</name></member>
+      <member refid="d2/d3e/classTestSuite_1adc29cb178f12adee9cbabd1451a0d3b1" prot="protected" virt="non-virtual"><scope>WParamTests</scope><name>pgraph_diff_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a2ac26a0f362b04bdf3b29c2e68e24cb9" prot="public" virt="non-virtual"><scope>WParamTests</scope><name>Run</name></member>
+      <member refid="d2/d3e/classTestSuite_1a35c74b1c3e18a066517b885c23323dd9" prot="public" virt="non-virtual"><scope>WParamTests</scope><name>RunAll</name></member>
+      <member refid="d2/d3e/classTestSuite_1a0d580dbb0e1630ecdc989d5c852e8f91" prot="protected" virt="non-virtual"><scope>WParamTests</scope><name>SetDefaultTextureFormat</name></member>
+      <member refid="d2/d3e/classTestSuite_1a94c9bf323dd57396c2768e21690bf0d7" prot="public" virt="non-virtual"><scope>WParamTests</scope><name>SetSavingAllowed</name></member>
+      <member refid="d2/d3e/classTestSuite_1af001b219ae1d7798d9df21b5bb8b9976" prot="public" virt="virtual"><scope>WParamTests</scope><name>SetupTest</name></member>
+      <member refid="d2/d3e/classTestSuite_1ac59f02a9549a146ed62e6185c0acec8b" prot="protected" virt="non-virtual"><scope>WParamTests</scope><name>suite_name_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a92d01e0978cf79ad0883532c73434515" prot="public" virt="non-virtual"><scope>WParamTests</scope><name>TagNV2ATrace</name></member>
+      <member refid="d2/d3e/classTestSuite_1a4a67d49ad17fafd018be9871cc0910c3" prot="public" virt="virtual"><scope>WParamTests</scope><name>TearDownTest</name></member>
+      <member refid="d8/dab/classWParamTests_1ab8299b595b4137eb8c888834c2ca4043" prot="private" virt="non-virtual"><scope>WParamTests</scope><name>TestCornerW</name></member>
+      <member refid="d8/dab/classWParamTests_1a018bc007fca292a4449f7402b144d340" prot="private" virt="non-virtual"><scope>WParamTests</scope><name>TestFarVertexFirstProg</name></member>
+      <member refid="d8/dab/classWParamTests_1a02921db1dc110159fb8aacfa3c13079b" prot="private" virt="non-virtual"><scope>WParamTests</scope><name>TestFixedFunctionZeroInfW</name></member>
+      <member refid="d8/dab/classWParamTests_1a565076edc44c30008f2447bd10d99877" prot="private" virt="non-virtual"><scope>WParamTests</scope><name>TestFixedFunctionZeroW</name></member>
+      <member refid="d2/d3e/classTestSuite_1a80f0bc74d8d511547708827e5a549a63" prot="public" virt="non-virtual"><scope>WParamTests</scope><name>TestNames</name></member>
+      <member refid="d8/dab/classWParamTests_1aef6f7b15c97d546b5236170785d706ed" prot="private" virt="non-virtual"><scope>WParamTests</scope><name>TestNegativeWJoin</name></member>
+      <member refid="d8/dab/classWParamTests_1a8aca034744c5f6aa9cac8bf12503e1a2" prot="private" virt="non-virtual"><scope>WParamTests</scope><name>TestNegativeWTriangleStrip</name></member>
+      <member refid="d8/dab/classWParamTests_1a967277c3872941f8a1be493f8f6b7f73" prot="private" virt="non-virtual"><scope>WParamTests</scope><name>TestPositiveWTriangleStrip</name></member>
+      <member refid="d8/dab/classWParamTests_1a5c370a32c24ab792338ca694fa14ccdb" prot="private" virt="non-virtual"><scope>WParamTests</scope><name>TestProgZeroInfW</name></member>
+      <member refid="d8/dab/classWParamTests_1a89f0e6026bb0ddfef131590f6d64668b" prot="private" virt="non-virtual"><scope>WParamTests</scope><name>TestRccZeroInfW</name></member>
+      <member refid="d2/d3e/classTestSuite_1a1eaaf3893135b062cd0a09d2a1a2ac0f" prot="protected" virt="non-virtual"><scope>WParamTests</scope><name>tests_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a57b1ed01dd40328456bf0854043ca68b" prot="public" virt="non-virtual"><scope>WParamTests</scope><name>TestSuite</name></member>
+      <member refid="d2/d3e/classTestSuite_1a5957b74827526f04ff525b750decafd7" prot="public" virt="non-virtual"><scope>WParamTests</scope><name>TestSuite</name></member>
+      <member refid="d8/dab/classWParamTests_1aa657a3609e4a200e2dbdd9a28f76dc7f" prot="private" virt="non-virtual"><scope>WParamTests</scope><name>TestWGaps</name></member>
+      <member refid="d8/dab/classWParamTests_1afdd391c6518603a2edb544899a518e88" prot="private" virt="non-virtual"><scope>WParamTests</scope><name>TestZeroLenLineList</name></member>
+      <member refid="d8/dab/classWParamTests_1ae7d3f2526c028e7f3b9a7b9339dfacce" prot="private" virt="non-virtual"><scope>WParamTests</scope><name>TestZeroLenLineStrip</name></member>
+      <member refid="d8/dab/classWParamTests_1a5e02c81db76360dbe00a9d4a9c44912b" prot="private" virt="non-virtual"><scope>WParamTests</scope><name>TestZeroLenPolyLine</name></member>
+      <member refid="d8/dab/classWParamTests_1a35d8791dadaf2e80cfa56056c12ebcbf" prot="private" virt="non-virtual"><scope>WParamTests</scope><name>triangle_strip_</name></member>
+      <member refid="d8/dab/classWParamTests_1ac7791495a2841656582c9f489ab84434" prot="private" virt="non-virtual"><scope>WParamTests</scope><name>triangles_</name></member>
+      <member refid="d8/dab/classWParamTests_1ab3b34806ce99263559ed019f62cbece9" prot="public" virt="non-virtual"><scope>WParamTests</scope><name>WParamTests</name></member>
+      <member refid="d2/d3e/classTestSuite_1a1743f0a04119de901cb819111d51192d" prot="public" virt="virtual"><scope>WParamTests</scope><name>~TestSuite</name></member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>

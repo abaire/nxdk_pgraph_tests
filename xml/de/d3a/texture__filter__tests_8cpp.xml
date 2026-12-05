@@ -1,0 +1,1919 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.15.0" xml:lang="en-US">
+  <compounddef id="de/d3a/texture__filter__tests_8cpp" kind="file" language="C++">
+    <compoundname>texture_filter_tests.cpp</compoundname>
+    <includes refid="de/dc4/texture__filter__tests_8h" local="yes">texture_filter_tests.h</includes>
+    <includes local="no">pbkit/pbkit.h</includes>
+    <includes local="no">cstring</includes>
+    <includes local="no">iterator</includes>
+    <includes local="no">memory</includes>
+    <includes local="no">utility</includes>
+    <includes refid="d3/dc0/debug__output_8h" local="yes">debug_output.h</includes>
+    <includes local="yes">shaders/passthrough_vertex_shader.h</includes>
+    <includes refid="df/d43/test__host_8h" local="yes">test_host.h</includes>
+    <includes local="yes">texture_format.h</includes>
+    <includes local="yes">xbox-swizzle/swizzle.h</includes>
+    <incdepgraph>
+      <node id="6">
+        <label>debug_output.h</label>
+        <link refid="d3/dc0/debug__output_8h_source"/>
+        <childnode refid="7" relation="include">
+        </childnode>
+        <childnode refid="4" relation="include">
+        </childnode>
+        <childnode refid="8" relation="include">
+        </childnode>
+      </node>
+      <node id="9">
+        <label>ftp_logger.h</label>
+        <link refid="d0/dad/ftp__logger_8h_source"/>
+        <childnode refid="10" relation="include">
+        </childnode>
+        <childnode refid="3" relation="include">
+        </childnode>
+        <childnode refid="11" relation="include">
+        </childnode>
+        <childnode refid="4" relation="include">
+        </childnode>
+        <childnode refid="12" relation="include">
+        </childnode>
+        <childnode refid="13" relation="include">
+        </childnode>
+      </node>
+      <node id="28">
+        <label>pbkit_ext.h</label>
+        <link refid="d7/d31/pbkit__ext_8h_source"/>
+        <childnode refid="3" relation="include">
+        </childnode>
+        <childnode refid="29" relation="include">
+        </childnode>
+      </node>
+      <node id="27">
+        <label>pgraph_diff_token.h</label>
+        <link refid="d3/d11/pgraph__diff__token_8h_source"/>
+        <childnode refid="28" relation="include">
+        </childnode>
+      </node>
+      <node id="5">
+        <label>test_host.h</label>
+        <link refid="df/d43/test__host_8h_source"/>
+        <childnode refid="6" relation="include">
+        </childnode>
+        <childnode refid="9" relation="include">
+        </childnode>
+        <childnode refid="14" relation="include">
+        </childnode>
+        <childnode refid="8" relation="include">
+        </childnode>
+        <childnode refid="3" relation="include">
+        </childnode>
+        <childnode refid="15" relation="include">
+        </childnode>
+        <childnode refid="16" relation="include">
+        </childnode>
+        <childnode refid="17" relation="include">
+        </childnode>
+        <childnode refid="18" relation="include">
+        </childnode>
+        <childnode refid="4" relation="include">
+        </childnode>
+        <childnode refid="19" relation="include">
+        </childnode>
+        <childnode refid="20" relation="include">
+        </childnode>
+        <childnode refid="21" relation="include">
+        </childnode>
+        <childnode refid="22" relation="include">
+        </childnode>
+      </node>
+      <node id="23">
+        <label>test_suite.h</label>
+        <link refid="d6/d7a/test__suite_8h_source"/>
+        <childnode refid="9" relation="include">
+        </childnode>
+        <childnode refid="5" relation="include">
+        </childnode>
+        <childnode refid="24" relation="include">
+        </childnode>
+        <childnode refid="11" relation="include">
+        </childnode>
+        <childnode refid="25" relation="include">
+        </childnode>
+        <childnode refid="26" relation="include">
+        </childnode>
+        <childnode refid="4" relation="include">
+        </childnode>
+        <childnode refid="13" relation="include">
+        </childnode>
+        <childnode refid="27" relation="include">
+        </childnode>
+      </node>
+      <node id="1">
+        <label>src/tests/texture_filter_tests.cpp</label>
+        <link refid="de/d3a/texture__filter__tests_8cpp"/>
+        <childnode refid="2" relation="include">
+        </childnode>
+        <childnode refid="14" relation="include">
+        </childnode>
+        <childnode refid="30" relation="include">
+        </childnode>
+        <childnode refid="31" relation="include">
+        </childnode>
+        <childnode refid="15" relation="include">
+        </childnode>
+        <childnode refid="32" relation="include">
+        </childnode>
+        <childnode refid="6" relation="include">
+        </childnode>
+        <childnode refid="33" relation="include">
+        </childnode>
+        <childnode refid="5" relation="include">
+        </childnode>
+        <childnode refid="19" relation="include">
+        </childnode>
+        <childnode refid="34" relation="include">
+        </childnode>
+      </node>
+      <node id="2">
+        <label>texture_filter_tests.h</label>
+        <link refid="de/dc4/texture__filter__tests_8h_source"/>
+        <childnode refid="3" relation="include">
+        </childnode>
+        <childnode refid="4" relation="include">
+        </childnode>
+        <childnode refid="5" relation="include">
+        </childnode>
+        <childnode refid="23" relation="include">
+        </childnode>
+      </node>
+      <node id="10">
+        <label>atomic</label>
+      </node>
+      <node id="24">
+        <label>chrono</label>
+      </node>
+      <node id="3">
+        <label>cstdint</label>
+      </node>
+      <node id="30">
+        <label>cstring</label>
+      </node>
+      <node id="11">
+        <label>functional</label>
+      </node>
+      <node id="31">
+        <label>iterator</label>
+      </node>
+      <node id="29">
+        <label>list</label>
+      </node>
+      <node id="25">
+        <label>map</label>
+      </node>
+      <node id="15">
+        <label>memory</label>
+      </node>
+      <node id="16">
+        <label>nv2astate.h</label>
+      </node>
+      <node id="17">
+        <label>nxdk_ext.h</label>
+      </node>
+      <node id="14">
+        <label>pbkit/pbkit.h</label>
+      </node>
+      <node id="8">
+        <label>printf/printf.h</label>
+      </node>
+      <node id="18">
+        <label>pushbuffer.h</label>
+      </node>
+      <node id="26">
+        <label>set</label>
+      </node>
+      <node id="33">
+        <label>shaders/passthrough_vertex_shader.h</label>
+      </node>
+      <node id="4">
+        <label>string</label>
+      </node>
+      <node id="19">
+        <label>texture_format.h</label>
+      </node>
+      <node id="20">
+        <label>texture_stage.h</label>
+      </node>
+      <node id="12">
+        <label>thread</label>
+      </node>
+      <node id="32">
+        <label>utility</label>
+      </node>
+      <node id="13">
+        <label>vector</label>
+      </node>
+      <node id="21">
+        <label>vertex_buffer.h</label>
+      </node>
+      <node id="7">
+        <label>windows.h</label>
+      </node>
+      <node id="34">
+        <label>xbox-swizzle/swizzle.h</label>
+      </node>
+      <node id="22">
+        <label>xbox_math_types.h</label>
+      </node>
+    </incdepgraph>
+    <innerclass refid="d1/dce/structConvolutionKernelTest" prot="public">ConvolutionKernelTest</innerclass>
+    <sectiondef kind="define">
+      <memberdef kind="define" id="de/d3a/texture__filter__tests_8cpp_1aa05b855c37ea9db54528641b04554e45" prot="public" static="no">
+        <name>PAIRS</name>
+        <param><defname>p</defname></param>
+        <initializer>p, std::size(p)</initializer>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_filter_tests.cpp" line="165" column="9" bodyfile="src/tests/texture_filter_tests.cpp" bodystart="165" bodyend="-1"/>
+      </memberdef>
+    </sectiondef>
+    <sectiondef kind="typedef">
+      <memberdef kind="typedef" id="de/d3a/texture__filter__tests_8cpp_1a9ca5e3c3d0a324d1fbded47e04c94137" prot="public" static="no">
+        <type><ref refid="dc/db4/structTextureFilterTests_1_1TexelPair" kindref="compound">TextureFilterTests::TexelPair</ref></type>
+        <definition>using TexelPair =  TextureFilterTests::TexelPair</definition>
+        <argsstring></argsstring>
+        <name>TexelPair</name>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_filter_tests.cpp" line="16" column="1" bodyfile="src/tests/texture_filter_tests.cpp" bodystart="16" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="typedef" id="de/d3a/texture__filter__tests_8cpp_1a52911c1bb8e786480fb0c95f4295486a" prot="public" static="no">
+        <type><ref refid="d4/d95/structTextureFilterTests_1_1FormatTest" kindref="compound">TextureFilterTests::FormatTest</ref></type>
+        <definition>using FormatTest =  TextureFilterTests::FormatTest</definition>
+        <argsstring></argsstring>
+        <name>FormatTest</name>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_filter_tests.cpp" line="17" column="1" bodyfile="src/tests/texture_filter_tests.cpp" bodystart="17" bodyend="-1"/>
+      </memberdef>
+    </sectiondef>
+    <sectiondef kind="var">
+      <memberdef kind="variable" id="de/d3a/texture__filter__tests_8cpp_1a5e471bd5d80fd56a984140f70622e4c9" prot="public" static="yes" constexpr="yes" mutable="no">
+        <type>uint32_t</type>
+        <definition>uint32_t kTextureWidth</definition>
+        <argsstring></argsstring>
+        <name>kTextureWidth</name>
+        <initializer>= 64</initializer>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_filter_tests.cpp" line="22" column="27" bodyfile="src/tests/texture_filter_tests.cpp" bodystart="22" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="de/d3a/texture__filter__tests_8cpp_1af07f88844977a416b3cd1abf16121c8a" prot="public" static="yes" constexpr="yes" mutable="no">
+        <type>uint32_t</type>
+        <definition>uint32_t kBandHeight</definition>
+        <argsstring></argsstring>
+        <name>kBandHeight</name>
+        <initializer>= 4</initializer>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_filter_tests.cpp" line="23" column="27" bodyfile="src/tests/texture_filter_tests.cpp" bodystart="23" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="de/d3a/texture__filter__tests_8cpp_1a53bda742f6601a588d6959e93e234f4a" prot="public" static="yes" constexpr="yes" mutable="no">
+        <type>uint32_t</type>
+        <definition>uint32_t kMaxPairs</definition>
+        <argsstring></argsstring>
+        <name>kMaxPairs</name>
+        <initializer>= 8</initializer>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_filter_tests.cpp" line="24" column="27" bodyfile="src/tests/texture_filter_tests.cpp" bodystart="24" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="de/d3a/texture__filter__tests_8cpp_1aa68568112c7c845891ebf9821978aa81" prot="public" static="yes" constexpr="yes" mutable="no">
+        <type>uint32_t</type>
+        <definition>uint32_t kTextureHeight</definition>
+        <argsstring></argsstring>
+        <name>kTextureHeight</name>
+        <initializer>= kMaxPairs * kBandHeight</initializer>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_filter_tests.cpp" line="25" column="27" bodyfile="src/tests/texture_filter_tests.cpp" bodystart="25" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="de/d3a/texture__filter__tests_8cpp_1a7ddb572013f00f8ffc798bf3d63804de" prot="public" static="yes" constexpr="yes" mutable="no">
+        <type>float</type>
+        <definition>float kLeftU</definition>
+        <argsstring></argsstring>
+        <name>kLeftU</name>
+        <initializer>= 31.5f</initializer>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_filter_tests.cpp" line="28" column="24" bodyfile="src/tests/texture_filter_tests.cpp" bodystart="28" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="de/d3a/texture__filter__tests_8cpp_1aaea969dda36af746b78d9fc0b3496ed7" prot="public" static="yes" constexpr="yes" mutable="no">
+        <type>float</type>
+        <definition>float kRightU</definition>
+        <argsstring></argsstring>
+        <name>kRightU</name>
+        <initializer>= 32.5f</initializer>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_filter_tests.cpp" line="29" column="24" bodyfile="src/tests/texture_filter_tests.cpp" bodystart="29" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="de/d3a/texture__filter__tests_8cpp_1aaa6503a004f68295494c42b2bfd01a96" prot="public" static="yes" constexpr="yes" mutable="no">
+        <type>float</type>
+        <definition>float kBandV</definition>
+        <argsstring></argsstring>
+        <name>kBandV</name>
+        <initializer>= 2.f</initializer>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_filter_tests.cpp" line="31" column="24" bodyfile="src/tests/texture_filter_tests.cpp" bodystart="31" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="de/d3a/texture__filter__tests_8cpp_1abaea86dfcabc2d2ed465a375a078f784" prot="public" static="yes" constexpr="yes" mutable="no">
+        <type>int</type>
+        <definition>int kLabelCol</definition>
+        <argsstring></argsstring>
+        <name>kLabelCol</name>
+        <initializer>= 0</initializer>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_filter_tests.cpp" line="33" column="22" bodyfile="src/tests/texture_filter_tests.cpp" bodystart="33" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="de/d3a/texture__filter__tests_8cpp_1a9b1aa35b2cd19d67768788eebaf80b6c" prot="public" static="yes" constexpr="yes" mutable="no">
+        <type>int</type>
+        <definition>int kFirstBarCol</definition>
+        <argsstring></argsstring>
+        <name>kFirstBarCol</name>
+        <initializer>= 18</initializer>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_filter_tests.cpp" line="34" column="22" bodyfile="src/tests/texture_filter_tests.cpp" bodystart="34" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="de/d3a/texture__filter__tests_8cpp_1a8d40e5bd7ea60e3ba293135984c0fa38" prot="public" static="yes" constexpr="yes" mutable="no">
+        <type>int</type>
+        <definition>int kBarColStep</definition>
+        <argsstring></argsstring>
+        <name>kBarColStep</name>
+        <initializer>= 10</initializer>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_filter_tests.cpp" line="35" column="22" bodyfile="src/tests/texture_filter_tests.cpp" bodystart="35" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="de/d3a/texture__filter__tests_8cpp_1a173f130e057d0560097fa615d8d629c4" prot="public" static="yes" constexpr="yes" mutable="no">
+        <type>float</type>
+        <definition>float kBarWidth</definition>
+        <argsstring></argsstring>
+        <name>kBarWidth</name>
+        <initializer>= 90.f</initializer>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_filter_tests.cpp" line="36" column="24" bodyfile="src/tests/texture_filter_tests.cpp" bodystart="36" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="de/d3a/texture__filter__tests_8cpp_1a37c3fbec08e91748e1ebefefc3a44c40" prot="public" static="yes" constexpr="yes" mutable="no">
+        <type>float</type>
+        <definition>float kBarHeight</definition>
+        <argsstring></argsstring>
+        <name>kBarHeight</name>
+        <initializer>= 20.f</initializer>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_filter_tests.cpp" line="37" column="24" bodyfile="src/tests/texture_filter_tests.cpp" bodystart="37" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="de/d3a/texture__filter__tests_8cpp_1a3fbd89e7dcbdbc0325f240801409b1e6" prot="public" static="yes" constexpr="yes" mutable="no">
+        <type><ref refid="d1/dce/structConvolutionKernelTest" kindref="compound">ConvolutionKernelTest</ref></type>
+        <definition>ConvolutionKernelTest kConvolutionKernelTests[]</definition>
+        <argsstring>[]</argsstring>
+        <name>kConvolutionKernelTests</name>
+        <initializer>= {
+    {&quot;Convolution2DKernel&quot;, 8, 8},
+    {&quot;Convolution2DKernel_X9Y8&quot;, 9, 8},
+    {&quot;Convolution2DKernel_X8Y9&quot;, 8, 9},
+    {&quot;Convolution2DKernel_X9Y9&quot;, 9, 9},
+}</initializer>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_filter_tests.cpp" line="44" column="40" bodyfile="src/tests/texture_filter_tests.cpp" bodystart="44" bodyend="49"/>
+      </memberdef>
+      <memberdef kind="variable" id="de/d3a/texture__filter__tests_8cpp_1a745666b4d2e7360d83fd7acd664a7c2e" prot="public" static="yes" constexpr="yes" mutable="no">
+        <type>float</type>
+        <definition>float kTieU</definition>
+        <argsstring></argsstring>
+        <name>kTieU</name>
+        <initializer>= 32.f</initializer>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_filter_tests.cpp" line="52" column="24" bodyfile="src/tests/texture_filter_tests.cpp" bodystart="52" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="de/d3a/texture__filter__tests_8cpp_1afeea402c569285c4aa07add945fa5991" prot="public" static="yes" constexpr="yes" mutable="no">
+        <type>int</type>
+        <definition>int kTieOffsets[]</definition>
+        <argsstring>[]</argsstring>
+        <name>kTieOffsets</name>
+        <initializer>= {-2, -1, 0, 1, 2}</initializer>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_filter_tests.cpp" line="53" column="22" bodyfile="src/tests/texture_filter_tests.cpp" bodystart="53" bodyend="53"/>
+      </memberdef>
+      <memberdef kind="variable" id="de/d3a/texture__filter__tests_8cpp_1a49eeb5a152d6e3bfc5bb1966fb092447" prot="public" static="yes" constexpr="yes" mutable="no">
+        <type>float</type>
+        <definition>float kTieOffsetDivisor</definition>
+        <argsstring></argsstring>
+        <name>kTieOffsetDivisor</name>
+        <initializer>= 256.f</initializer>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_filter_tests.cpp" line="54" column="24" bodyfile="src/tests/texture_filter_tests.cpp" bodystart="54" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="de/d3a/texture__filter__tests_8cpp_1a5c2d97ce5f9860022db0d4c29a2d2a51" prot="public" static="yes" constexpr="yes" mutable="no">
+        <type>float</type>
+        <definition>float kTieBandVEdge</definition>
+        <argsstring></argsstring>
+        <name>kTieBandVEdge</name>
+        <initializer>= kBandV</initializer>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_filter_tests.cpp" line="56" column="24" bodyfile="src/tests/texture_filter_tests.cpp" bodystart="56" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="de/d3a/texture__filter__tests_8cpp_1ae09e350a606f85e140c2cc01ffff362c" prot="public" static="yes" constexpr="yes" mutable="no">
+        <type>float</type>
+        <definition>float kTieBandVCenter</definition>
+        <argsstring></argsstring>
+        <name>kTieBandVCenter</name>
+        <initializer>= 1.5f</initializer>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_filter_tests.cpp" line="57" column="24" bodyfile="src/tests/texture_filter_tests.cpp" bodystart="57" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="de/d3a/texture__filter__tests_8cpp_1a6c1e2f0c068a62552695332724805817" prot="public" static="yes" constexpr="yes" mutable="no">
+        <type>int</type>
+        <definition>int kTieGroupCols[]</definition>
+        <argsstring>[]</argsstring>
+        <name>kTieGroupCols</name>
+        <initializer>= {18, 40}</initializer>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_filter_tests.cpp" line="58" column="22" bodyfile="src/tests/texture_filter_tests.cpp" bodystart="58" bodyend="58"/>
+      </memberdef>
+      <memberdef kind="variable" id="de/d3a/texture__filter__tests_8cpp_1ae27d57948e327f41698130831a4fa732" prot="public" static="yes" constexpr="yes" mutable="no">
+        <type>int</type>
+        <definition>int kTiePatchColStep</definition>
+        <argsstring></argsstring>
+        <name>kTiePatchColStep</name>
+        <initializer>= 4</initializer>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_filter_tests.cpp" line="59" column="22" bodyfile="src/tests/texture_filter_tests.cpp" bodystart="59" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="de/d3a/texture__filter__tests_8cpp_1a51ee5ca4924f71335cfd05e6ba055f06" prot="public" static="yes" constexpr="yes" mutable="no">
+        <type>float</type>
+        <definition>float kTiePatchWidth</definition>
+        <argsstring></argsstring>
+        <name>kTiePatchWidth</name>
+        <initializer>= 30.f</initializer>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_filter_tests.cpp" line="60" column="24" bodyfile="src/tests/texture_filter_tests.cpp" bodystart="60" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="de/d3a/texture__filter__tests_8cpp_1a2cee806f452e340d70839b0f6fe8f043" prot="public" static="yes" constexpr="yes" mutable="no">
+        <type>float</type>
+        <definition>float kTiePatchHeight</definition>
+        <argsstring></argsstring>
+        <name>kTiePatchHeight</name>
+        <initializer>= 20.f</initializer>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_filter_tests.cpp" line="61" column="24" bodyfile="src/tests/texture_filter_tests.cpp" bodystart="61" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="de/d3a/texture__filter__tests_8cpp_1a8db166fa3faae0e6791ab71f0d434690" prot="public" static="yes" constexpr="yes" mutable="no">
+        <type>int</type>
+        <definition>int kTieOffsetRow</definition>
+        <argsstring></argsstring>
+        <name>kTieOffsetRow</name>
+        <initializer>= 3</initializer>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_filter_tests.cpp" line="62" column="22" bodyfile="src/tests/texture_filter_tests.cpp" bodystart="62" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="de/d3a/texture__filter__tests_8cpp_1aeb1c2c0f8b97862b815f54b5c94f88de" prot="public" static="yes" constexpr="yes" mutable="no">
+        <type>int</type>
+        <definition>int kTieFirstPairRow</definition>
+        <argsstring></argsstring>
+        <name>kTieFirstPairRow</name>
+        <initializer>= kTieOffsetRow + 1</initializer>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_filter_tests.cpp" line="63" column="22" bodyfile="src/tests/texture_filter_tests.cpp" bodystart="63" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="de/d3a/texture__filter__tests_8cpp_1ae97afdd91c239753fa082082436c2f61" prot="public" static="yes" constexpr="yes" mutable="no">
+        <type>int</type>
+        <definition>int kHeaderRow</definition>
+        <argsstring></argsstring>
+        <name>kHeaderRow</name>
+        <initializer>= 2</initializer>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_filter_tests.cpp" line="65" column="22" bodyfile="src/tests/texture_filter_tests.cpp" bodystart="65" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="de/d3a/texture__filter__tests_8cpp_1a0f33377a938dd073a274d90cd90d9954" prot="public" static="yes" constexpr="yes" mutable="no">
+        <type>int</type>
+        <definition>int kFirstPairRow</definition>
+        <argsstring></argsstring>
+        <name>kFirstPairRow</name>
+        <initializer>= kHeaderRow + 1</initializer>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_filter_tests.cpp" line="66" column="22" bodyfile="src/tests/texture_filter_tests.cpp" bodystart="66" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="de/d3a/texture__filter__tests_8cpp_1a7cea2d82082060cff4224c9bfc378a1a" prot="public" static="yes" constexpr="yes" mutable="no">
+        <type>TexelPair</type>
+        <definition>TexelPair k32BitPairs[]</definition>
+        <argsstring>[]</argsstring>
+        <name>k32BitPairs</name>
+        <initializer>= {
+    {0x00000000, 0xFFFFFFFF}, {0x00FF00FF, 0x01000100}, {0xFF00FF00, 0x00FF00FF},
+    {0x10305070, 0x70503010}, {0x5A3C96C3, 0x5A3C96C3},
+}</initializer>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_filter_tests.cpp" line="130" column="28" bodyfile="src/tests/texture_filter_tests.cpp" bodystart="130" bodyend="133"/>
+      </memberdef>
+      <memberdef kind="variable" id="de/d3a/texture__filter__tests_8cpp_1a28499ee916e93634537842df77445518" prot="public" static="yes" constexpr="yes" mutable="no">
+        <type>TexelPair</type>
+        <definition>TexelPair kYB16YA16Pairs[]</definition>
+        <argsstring>[]</argsstring>
+        <name>kYB16YA16Pairs</name>
+        <initializer>= {
+    {0x00FF00FF, 0x01000100}, {0x01000100, 0x00FF00FF}, {0x80FF80FF, 0x81008100}, {0x00000000, 0xFFFFFFFF},
+    {0xFF00FF00, 0x00FF00FF}, {0x00000000, 0x01000100}, {0x7FFF7FFF, 0x80008000}, {0x5A3C5A3C, 0x5A3C5A3C},
+}</initializer>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_filter_tests.cpp" line="135" column="28" bodyfile="src/tests/texture_filter_tests.cpp" bodystart="135" bodyend="138"/>
+      </memberdef>
+      <memberdef kind="variable" id="de/d3a/texture__filter__tests_8cpp_1ad4aa21909a14f9f81e62aa23b9e02124" prot="public" static="yes" constexpr="yes" mutable="no">
+        <type>TexelPair</type>
+        <definition>TexelPair kR5G6B5Pairs[]</definition>
+        <argsstring>[]</argsstring>
+        <name>kR5G6B5Pairs</name>
+        <initializer>= {
+    {0x0000, 0xFFFF}, {0x7BEF, 0x8410}, {0x0000, 0x0821}, {0xF800, 0x07FF}, {0x8C51, 0x8C51},
+}</initializer>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_filter_tests.cpp" line="140" column="28" bodyfile="src/tests/texture_filter_tests.cpp" bodystart="140" bodyend="142"/>
+      </memberdef>
+      <memberdef kind="variable" id="de/d3a/texture__filter__tests_8cpp_1adbf3f41e6f65ec89ff3928507499e1fa" prot="public" static="yes" constexpr="yes" mutable="no">
+        <type>TexelPair</type>
+        <definition>TexelPair kX1R5G5B5Pairs[]</definition>
+        <argsstring>[]</argsstring>
+        <name>kX1R5G5B5Pairs</name>
+        <initializer>= {
+    {0x0000, 0xFFFF}, {0x7FFF, 0x8000}, {0x001F, 0x801F}, {0x3DEF, 0x4210}, {0x0000, 0x0421}, {0xC631, 0xC631},
+}</initializer>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_filter_tests.cpp" line="144" column="28" bodyfile="src/tests/texture_filter_tests.cpp" bodystart="144" bodyend="146"/>
+      </memberdef>
+      <memberdef kind="variable" id="de/d3a/texture__filter__tests_8cpp_1a13c7efa71fca0659f0767b91d3b484f7" prot="public" static="yes" constexpr="yes" mutable="no">
+        <type>TexelPair</type>
+        <definition>TexelPair kA4R4G4B4Pairs[]</definition>
+        <argsstring>[]</argsstring>
+        <name>kA4R4G4B4Pairs</name>
+        <initializer>= {
+    {0x0000, 0xFFFF}, {0x7777, 0x8888}, {0x0000, 0x1111}, {0xF0F0, 0x0F0F}, {0x5A3C, 0x5A3C},
+}</initializer>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_filter_tests.cpp" line="148" column="28" bodyfile="src/tests/texture_filter_tests.cpp" bodystart="148" bodyend="150"/>
+      </memberdef>
+      <memberdef kind="variable" id="de/d3a/texture__filter__tests_8cpp_1ae54331d739fac8af77bf7c6ddde78cb7" prot="public" static="yes" constexpr="yes" mutable="no">
+        <type>TexelPair</type>
+        <definition>TexelPair kR6G5B5Pairs[]</definition>
+        <argsstring>[]</argsstring>
+        <name>kR6G5B5Pairs</name>
+        <initializer>= {
+    {0x0000, 0xFFFF}, {0x7DEF, 0x8210}, {0x0000, 0x0421}, {0xFC00, 0x03FF}, {0x8C51, 0x8C51},
+}</initializer>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_filter_tests.cpp" line="152" column="28" bodyfile="src/tests/texture_filter_tests.cpp" bodystart="152" bodyend="154"/>
+      </memberdef>
+      <memberdef kind="variable" id="de/d3a/texture__filter__tests_8cpp_1ab75aed5dd17fb0af523f4159f63ee65c" prot="public" static="yes" constexpr="yes" mutable="no">
+        <type>TexelPair</type>
+        <definition>TexelPair k16BitBytePairs[]</definition>
+        <argsstring>[]</argsstring>
+        <name>k16BitBytePairs</name>
+        <initializer>= {
+    {0x00FF, 0x0100}, {0x0100, 0x00FF}, {0x80FF, 0x8100}, {0x0000, 0xFFFF},
+    {0xFF00, 0x00FF}, {0x0000, 0x0100}, {0x7FFF, 0x8000}, {0x5A3C, 0x5A3C},
+}</initializer>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_filter_tests.cpp" line="156" column="28" bodyfile="src/tests/texture_filter_tests.cpp" bodystart="156" bodyend="159"/>
+      </memberdef>
+      <memberdef kind="variable" id="de/d3a/texture__filter__tests_8cpp_1a76218c2fbd4e0f3bfa47b638590bb652" prot="public" static="yes" constexpr="yes" mutable="no">
+        <type>TexelPair</type>
+        <definition>TexelPair k8BitPairs[]</definition>
+        <argsstring>[]</argsstring>
+        <name>k8BitPairs</name>
+        <initializer>= {
+    {0x00, 0xFF}, {0x7F, 0x80}, {0x00, 0x01}, {0x40, 0xC0}, {0x5A, 0x5A},
+}</initializer>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_filter_tests.cpp" line="161" column="28" bodyfile="src/tests/texture_filter_tests.cpp" bodystart="161" bodyend="163"/>
+      </memberdef>
+      <memberdef kind="variable" id="de/d3a/texture__filter__tests_8cpp_1a41ce4ceb553c547dc4a4159c53281c6c" prot="public" static="yes" constexpr="yes" mutable="no">
+        <type>FormatTest</type>
+        <definition>FormatTest kTests[]</definition>
+        <argsstring>[]</argsstring>
+        <name>kTests</name>
+        <initializer>= {
+    {&quot;Filter_A8B8G8R8&quot;, NV097_SET_TEXTURE_FORMAT_COLOR_SZ_A8B8G8R8, PAIRS(k32BitPairs), DecodeA8B8G8R8},
+    {&quot;Filter_R8G8B8A8&quot;, NV097_SET_TEXTURE_FORMAT_COLOR_SZ_R8G8B8A8, PAIRS(k32BitPairs), DecodeR8G8B8A8},
+    {&quot;Filter_B8G8R8A8&quot;, NV097_SET_TEXTURE_FORMAT_COLOR_SZ_B8G8R8A8, PAIRS(k32BitPairs), DecodeB8G8R8A8},
+    {&quot;Filter_X8R8G8B8&quot;, NV097_SET_TEXTURE_FORMAT_COLOR_SZ_X8R8G8B8, PAIRS(k32BitPairs), DecodeX8R8G8B8},
+    {&quot;Filter_YB16YA16&quot;, NV097_SET_TEXTURE_FORMAT_COLOR_SZ_YB_16_YA_16, PAIRS(kYB16YA16Pairs), Identity},
+    {&quot;Filter_YB16YA16_L&quot;, NV097_SET_TEXTURE_FORMAT_COLOR_LU_IMAGE_YB16YA16, PAIRS(kYB16YA16Pairs), Identity},
+    {&quot;Filter_R5G6B5&quot;, NV097_SET_TEXTURE_FORMAT_COLOR_SZ_R5G6B5, PAIRS(kR5G6B5Pairs), DecodeR5G6B5},
+    {&quot;Filter_R5G6B5_L&quot;, NV097_SET_TEXTURE_FORMAT_COLOR_LU_IMAGE_R5G6B5, PAIRS(kR5G6B5Pairs), DecodeR5G6B5},
+    {&quot;Filter_A1R5G5B5&quot;, NV097_SET_TEXTURE_FORMAT_COLOR_SZ_A1R5G5B5, PAIRS(kX1R5G5B5Pairs), DecodeA1R5G5B5},
+    {&quot;Filter_A1R5G5B5_L&quot;, NV097_SET_TEXTURE_FORMAT_COLOR_LU_IMAGE_A1R5G5B5, PAIRS(kX1R5G5B5Pairs), DecodeA1R5G5B5},
+    {&quot;Filter_X1R5G5B5&quot;, NV097_SET_TEXTURE_FORMAT_COLOR_SZ_X1R5G5B5, PAIRS(kX1R5G5B5Pairs), DecodeX1R5G5B5},
+    {&quot;Filter_X1R5G5B5_L&quot;, NV097_SET_TEXTURE_FORMAT_COLOR_LU_IMAGE_X1R5G5B5, PAIRS(kX1R5G5B5Pairs), DecodeX1R5G5B5},
+    {&quot;Filter_A4R4G4B4&quot;, NV097_SET_TEXTURE_FORMAT_COLOR_SZ_A4R4G4B4, PAIRS(kA4R4G4B4Pairs), DecodeA4R4G4B4},
+    {&quot;Filter_A4R4G4B4_L&quot;, NV097_SET_TEXTURE_FORMAT_COLOR_LU_IMAGE_A4R4G4B4, PAIRS(kA4R4G4B4Pairs), DecodeA4R4G4B4},
+    {&quot;Filter_R6G5B5&quot;, NV097_SET_TEXTURE_FORMAT_COLOR_SZ_R6G5B5, PAIRS(kR6G5B5Pairs), DecodeR6G5B5},
+    {&quot;Filter_G8B8&quot;, NV097_SET_TEXTURE_FORMAT_COLOR_SZ_G8B8, PAIRS(k16BitBytePairs), DecodeG8B8},
+    {&quot;Filter_G8B8_L&quot;, NV097_SET_TEXTURE_FORMAT_COLOR_LU_IMAGE_G8B8, PAIRS(k16BitBytePairs), DecodeG8B8},
+    {&quot;Filter_R8B8&quot;, NV097_SET_TEXTURE_FORMAT_COLOR_SZ_R8B8, PAIRS(k16BitBytePairs), DecodeR8B8},
+    {&quot;Filter_A8Y8&quot;, NV097_SET_TEXTURE_FORMAT_COLOR_SZ_A8Y8, PAIRS(k16BitBytePairs), DecodeA8Y8},
+    {&quot;Filter_Y16&quot;, NV097_SET_TEXTURE_FORMAT_COLOR_SZ_Y16, PAIRS(k16BitBytePairs), DecodeY16},
+    {&quot;Filter_Y16_L&quot;, NV097_SET_TEXTURE_FORMAT_COLOR_LU_IMAGE_Y16, PAIRS(k16BitBytePairs), DecodeY16},
+    {&quot;Filter_Y8&quot;, NV097_SET_TEXTURE_FORMAT_COLOR_SZ_Y8, PAIRS(k8BitPairs), DecodeY8},
+    {&quot;Filter_Y8_L&quot;, NV097_SET_TEXTURE_FORMAT_COLOR_LU_IMAGE_Y8, PAIRS(k8BitPairs), DecodeY8},
+    {&quot;Filter_AY8&quot;, NV097_SET_TEXTURE_FORMAT_COLOR_SZ_AY8, PAIRS(k8BitPairs), DecodeAY8},
+    {&quot;Filter_AY8_L&quot;, NV097_SET_TEXTURE_FORMAT_COLOR_LU_IMAGE_AY8, PAIRS(k8BitPairs), DecodeAY8},
+    {&quot;Filter_A8&quot;, NV097_SET_TEXTURE_FORMAT_COLOR_SZ_A8, PAIRS(k8BitPairs), DecodeA8},
+    {&quot;Filter_A8_L&quot;, NV097_SET_TEXTURE_FORMAT_COLOR_LU_IMAGE_A8, PAIRS(k8BitPairs), DecodeA8},
+}</initializer>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_filter_tests.cpp" line="167" column="29" bodyfile="src/tests/texture_filter_tests.cpp" bodystart="167" bodyend="195"/>
+      </memberdef>
+      <memberdef kind="variable" id="de/d3a/texture__filter__tests_8cpp_1a5f7121601289ff95444808353dc703c0" prot="public" static="yes" constexpr="yes" mutable="no">
+        <type>TexelPair</type>
+        <definition>TexelPair kA8R8G8B8TiePairs[]</definition>
+        <argsstring>[]</argsstring>
+        <name>kA8R8G8B8TiePairs</name>
+        <initializer>= {
+    {0xFF007FFE, 0xFF0180FF}, {0xFF0180FF, 0xFF007FFE}, {0xFF01803F, 0xFF028140},
+    {0xFF028140, 0xFF01803F}, {0xFF7FFE00, 0xFF80FF01}, {0xFF80FF01, 0xFF7FFE00},
+}</initializer>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_filter_tests.cpp" line="198" column="28" bodyfile="src/tests/texture_filter_tests.cpp" bodystart="198" bodyend="201"/>
+      </memberdef>
+      <memberdef kind="variable" id="de/d3a/texture__filter__tests_8cpp_1aa5cd323d501a75fbe993de5dd79524c8" prot="public" static="yes" constexpr="yes" mutable="no">
+        <type>TexelPair</type>
+        <definition>TexelPair kA8R8G8B8SignedTiePairs[]</definition>
+        <argsstring>[]</argsstring>
+        <name>kA8R8G8B8SignedTiePairs</name>
+        <initializer>= {
+    {0xFF80FEFF, 0xFF81FF00}, {0xFF81FF00, 0xFF80FEFF}, {0xFF007F01, 0xFF018002},
+    {0xFF018002, 0xFF007F01}, {0xFFC0813F, 0xFFC18240}, {0xFFC18240, 0xFFC0813F},
+}</initializer>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_filter_tests.cpp" line="203" column="28" bodyfile="src/tests/texture_filter_tests.cpp" bodystart="203" bodyend="206"/>
+      </memberdef>
+      <memberdef kind="variable" id="de/d3a/texture__filter__tests_8cpp_1ae956763ac74b969f93d989cfbe82ff4b" prot="public" static="yes" constexpr="yes" mutable="no">
+        <type>TexelPair</type>
+        <definition>TexelPair kY16TiePairs[]</definition>
+        <argsstring>[]</argsstring>
+        <name>kY16TiePairs</name>
+        <initializer>= {
+    {0x0000, 0x0001}, {0x0001, 0x0002}, {0x00FF, 0x0100}, {0x7FFF, 0x8000},
+    {0xFFFE, 0xFFFF}, {0x0001, 0x0000}, {0x0100, 0x00FF}, {0x8000, 0x7FFF},
+}</initializer>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_filter_tests.cpp" line="208" column="28" bodyfile="src/tests/texture_filter_tests.cpp" bodystart="208" bodyend="211"/>
+      </memberdef>
+      <memberdef kind="variable" id="de/d3a/texture__filter__tests_8cpp_1ab1a62be65323deadae84131f9c49e2e4" prot="public" static="yes" constexpr="yes" mutable="no">
+        <type>TexelPair</type>
+        <definition>TexelPair kYB16YA16TiePairs[]</definition>
+        <argsstring>[]</argsstring>
+        <name>kYB16YA16TiePairs</name>
+        <initializer>= {
+    {0x00000000, 0x00010001}, {0x00010001, 0x00020002}, {0x00FF00FF, 0x01000100}, {0x7FFF7FFF, 0x80008000},
+    {0xFFFEFFFE, 0xFFFFFFFF}, {0x00010001, 0x00000000}, {0x01000100, 0x00FF00FF}, {0x80008000, 0x7FFF7FFF},
+}</initializer>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_filter_tests.cpp" line="213" column="28" bodyfile="src/tests/texture_filter_tests.cpp" bodystart="213" bodyend="216"/>
+      </memberdef>
+      <memberdef kind="variable" id="de/d3a/texture__filter__tests_8cpp_1a0e941f7def5a17925eb08347da406341" prot="public" static="yes" constexpr="yes" mutable="no">
+        <type>TexelPair</type>
+        <definition>TexelPair kYB16YA16SignedTiePairs[]</definition>
+        <argsstring>[]</argsstring>
+        <name>kYB16YA16SignedTiePairs</name>
+        <initializer>= {
+    {0x00000000, 0x00010001}, {0x80008000, 0x80018001}, {0xFFFEFFFE, 0xFFFFFFFF}, {0xFFFFFFFF, 0x00000000},
+    {0x7FFF7FFF, 0x80008000}, {0x00010001, 0x00000000}, {0x80018001, 0x80008000}, {0x00000000, 0xFFFFFFFF},
+}</initializer>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_filter_tests.cpp" line="218" column="28" bodyfile="src/tests/texture_filter_tests.cpp" bodystart="218" bodyend="221"/>
+      </memberdef>
+      <memberdef kind="variable" id="de/d3a/texture__filter__tests_8cpp_1ac8749857038da695af4b9de3b62874c6" prot="public" static="yes" constexpr="yes" mutable="no">
+        <type><ref refid="db/d09/structTextureFilterTests_1_1TieTest" kindref="compound">TextureFilterTests::TieTest</ref></type>
+        <definition>TextureFilterTests::TieTest kTieTests[]</definition>
+        <argsstring>[]</argsstring>
+        <name>kTieTests</name>
+        <initializer>= {
+    {&quot;FilterTie_A8R8G8B8&quot;, NV097_SET_TEXTURE_FORMAT_COLOR_SZ_A8R8G8B8, PAIRS(kA8R8G8B8TiePairs), false},
+    {&quot;FilterTie_A8R8G8B8_L&quot;, NV097_SET_TEXTURE_FORMAT_COLOR_LU_IMAGE_A8R8G8B8, PAIRS(kA8R8G8B8TiePairs), false},
+    {&quot;FilterTie_YB16YA16&quot;, NV097_SET_TEXTURE_FORMAT_COLOR_SZ_YB_16_YA_16, PAIRS(kYB16YA16TiePairs), false},
+    {&quot;FilterTie_YB16YA16_L&quot;, NV097_SET_TEXTURE_FORMAT_COLOR_LU_IMAGE_YB16YA16, PAIRS(kYB16YA16TiePairs), false},
+    {&quot;FilterTie_Y16&quot;, NV097_SET_TEXTURE_FORMAT_COLOR_SZ_Y16, PAIRS(kY16TiePairs), false},
+    {&quot;FilterTie_Y16_L&quot;, NV097_SET_TEXTURE_FORMAT_COLOR_LU_IMAGE_Y16, PAIRS(kY16TiePairs), false},
+    {&quot;FilterTie_A8R8G8B8_Signed&quot;, NV097_SET_TEXTURE_FORMAT_COLOR_SZ_A8R8G8B8, PAIRS(kA8R8G8B8SignedTiePairs), true},
+    {&quot;FilterTie_YB16YA16_Signed&quot;, NV097_SET_TEXTURE_FORMAT_COLOR_SZ_YB_16_YA_16, PAIRS(kYB16YA16SignedTiePairs), true},
+}</initializer>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_filter_tests.cpp" line="223" column="46" bodyfile="src/tests/texture_filter_tests.cpp" bodystart="223" bodyend="232"/>
+      </memberdef>
+    </sectiondef>
+    <sectiondef kind="func">
+      <memberdef kind="function" id="de/d3a/texture__filter__tests_8cpp_1a2fcfd12600ddd0c75ac509908bb4747c" prot="public" static="yes" constexpr="yes" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>float</type>
+        <definition>static constexpr float TextRowY</definition>
+        <argsstring>(int row)</argsstring>
+        <name>TextRowY</name>
+        <param>
+          <type>int</type>
+          <declname>row</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_filter_tests.cpp" line="68" column="24" bodyfile="src/tests/texture_filter_tests.cpp" bodystart="68" bodyend="68"/>
+      </memberdef>
+      <memberdef kind="function" id="de/d3a/texture__filter__tests_8cpp_1aab1d8efada9f5c376d4e19256aa7cbc7" prot="public" static="yes" constexpr="yes" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>float</type>
+        <definition>static constexpr float TextColX</definition>
+        <argsstring>(int col)</argsstring>
+        <name>TextColX</name>
+        <param>
+          <type>int</type>
+          <declname>col</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_filter_tests.cpp" line="69" column="24" bodyfile="src/tests/texture_filter_tests.cpp" bodystart="69" bodyend="69"/>
+      </memberdef>
+      <memberdef kind="function" id="de/d3a/texture__filter__tests_8cpp_1a08f75966c6af01f88ce3f5646da19698" prot="public" static="yes" constexpr="yes" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>uint32_t</type>
+        <definition>static constexpr uint32_t PackARGB</definition>
+        <argsstring>(uint32_t a, uint32_t r, uint32_t g, uint32_t b)</argsstring>
+        <name>PackARGB</name>
+        <param>
+          <type>uint32_t</type>
+          <declname>a</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>r</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>g</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>b</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_filter_tests.cpp" line="71" column="27" bodyfile="src/tests/texture_filter_tests.cpp" bodystart="71" bodyend="73"/>
+      </memberdef>
+      <memberdef kind="function" id="de/d3a/texture__filter__tests_8cpp_1a9f9d9d2b164198baa6dd8b6258ecc51d" prot="public" static="yes" constexpr="yes" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>uint32_t</type>
+        <definition>static constexpr uint32_t Expand4</definition>
+        <argsstring>(uint32_t v)</argsstring>
+        <name>Expand4</name>
+        <param>
+          <type>uint32_t</type>
+          <declname>v</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_filter_tests.cpp" line="76" column="27" bodyfile="src/tests/texture_filter_tests.cpp" bodystart="76" bodyend="76"/>
+      </memberdef>
+      <memberdef kind="function" id="de/d3a/texture__filter__tests_8cpp_1ad136c9ed6678c0c5cec853e7189807cb" prot="public" static="yes" constexpr="yes" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>uint32_t</type>
+        <definition>static constexpr uint32_t Expand5</definition>
+        <argsstring>(uint32_t v)</argsstring>
+        <name>Expand5</name>
+        <param>
+          <type>uint32_t</type>
+          <declname>v</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_filter_tests.cpp" line="77" column="27" bodyfile="src/tests/texture_filter_tests.cpp" bodystart="77" bodyend="77"/>
+      </memberdef>
+      <memberdef kind="function" id="de/d3a/texture__filter__tests_8cpp_1aabea55f15ed9dd185cb2224e7f6a1fb4" prot="public" static="yes" constexpr="yes" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>uint32_t</type>
+        <definition>static constexpr uint32_t Expand6</definition>
+        <argsstring>(uint32_t v)</argsstring>
+        <name>Expand6</name>
+        <param>
+          <type>uint32_t</type>
+          <declname>v</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_filter_tests.cpp" line="78" column="27" bodyfile="src/tests/texture_filter_tests.cpp" bodystart="78" bodyend="78"/>
+      </memberdef>
+      <memberdef kind="function" id="de/d3a/texture__filter__tests_8cpp_1a1355c122dbbaff142c6c9b478beb3e19" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>uint32_t</type>
+        <definition>static uint32_t Identity</definition>
+        <argsstring>(uint32_t texel)</argsstring>
+        <name>Identity</name>
+        <param>
+          <type>uint32_t</type>
+          <declname>texel</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_filter_tests.cpp" line="80" column="17" bodyfile="src/tests/texture_filter_tests.cpp" bodystart="80" bodyend="80"/>
+      </memberdef>
+      <memberdef kind="function" id="de/d3a/texture__filter__tests_8cpp_1aaf2f2556ec9d8a19753aade79a2ea889" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>uint32_t</type>
+        <definition>static uint32_t DecodeA8B8G8R8</definition>
+        <argsstring>(uint32_t t)</argsstring>
+        <name>DecodeA8B8G8R8</name>
+        <param>
+          <type>uint32_t</type>
+          <declname>t</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_filter_tests.cpp" line="82" column="17" bodyfile="src/tests/texture_filter_tests.cpp" bodystart="82" bodyend="82"/>
+      </memberdef>
+      <memberdef kind="function" id="de/d3a/texture__filter__tests_8cpp_1a4b74430fc2ccf56d99445bc6abdafd83" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>uint32_t</type>
+        <definition>static uint32_t DecodeR8G8B8A8</definition>
+        <argsstring>(uint32_t t)</argsstring>
+        <name>DecodeR8G8B8A8</name>
+        <param>
+          <type>uint32_t</type>
+          <declname>t</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_filter_tests.cpp" line="83" column="17" bodyfile="src/tests/texture_filter_tests.cpp" bodystart="83" bodyend="83"/>
+      </memberdef>
+      <memberdef kind="function" id="de/d3a/texture__filter__tests_8cpp_1ae4559fec5bb7cdd44013597487969148" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>uint32_t</type>
+        <definition>static uint32_t DecodeB8G8R8A8</definition>
+        <argsstring>(uint32_t t)</argsstring>
+        <name>DecodeB8G8R8A8</name>
+        <param>
+          <type>uint32_t</type>
+          <declname>t</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_filter_tests.cpp" line="84" column="17" bodyfile="src/tests/texture_filter_tests.cpp" bodystart="84" bodyend="84"/>
+      </memberdef>
+      <memberdef kind="function" id="de/d3a/texture__filter__tests_8cpp_1af025d020b7430f6ddd86bc935ace5191" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>uint32_t</type>
+        <definition>static uint32_t DecodeX8R8G8B8</definition>
+        <argsstring>(uint32_t t)</argsstring>
+        <name>DecodeX8R8G8B8</name>
+        <param>
+          <type>uint32_t</type>
+          <declname>t</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_filter_tests.cpp" line="85" column="17" bodyfile="src/tests/texture_filter_tests.cpp" bodystart="85" bodyend="85"/>
+      </memberdef>
+      <memberdef kind="function" id="de/d3a/texture__filter__tests_8cpp_1af1156ad6f4c918a62119dcdda1e5a4f0" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>uint32_t</type>
+        <definition>static uint32_t DecodeR5G6B5</definition>
+        <argsstring>(uint32_t t)</argsstring>
+        <name>DecodeR5G6B5</name>
+        <param>
+          <type>uint32_t</type>
+          <declname>t</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_filter_tests.cpp" line="87" column="17" bodyfile="src/tests/texture_filter_tests.cpp" bodystart="87" bodyend="89"/>
+      </memberdef>
+      <memberdef kind="function" id="de/d3a/texture__filter__tests_8cpp_1aa2f2a4dac04b19b1a4d307e2ce59293f" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>uint32_t</type>
+        <definition>static uint32_t DecodeA1R5G5B5</definition>
+        <argsstring>(uint32_t t)</argsstring>
+        <name>DecodeA1R5G5B5</name>
+        <param>
+          <type>uint32_t</type>
+          <declname>t</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_filter_tests.cpp" line="90" column="17" bodyfile="src/tests/texture_filter_tests.cpp" bodystart="90" bodyend="92"/>
+      </memberdef>
+      <memberdef kind="function" id="de/d3a/texture__filter__tests_8cpp_1ad97f9222ba4b14e4445d3abdf5c83fe0" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>uint32_t</type>
+        <definition>static uint32_t DecodeX1R5G5B5</definition>
+        <argsstring>(uint32_t t)</argsstring>
+        <name>DecodeX1R5G5B5</name>
+        <param>
+          <type>uint32_t</type>
+          <declname>t</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_filter_tests.cpp" line="93" column="17" bodyfile="src/tests/texture_filter_tests.cpp" bodystart="93" bodyend="93"/>
+      </memberdef>
+      <memberdef kind="function" id="de/d3a/texture__filter__tests_8cpp_1a93d119a9f7e1c5508ca09a7af766d2a0" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>uint32_t</type>
+        <definition>static uint32_t DecodeA4R4G4B4</definition>
+        <argsstring>(uint32_t t)</argsstring>
+        <name>DecodeA4R4G4B4</name>
+        <param>
+          <type>uint32_t</type>
+          <declname>t</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_filter_tests.cpp" line="94" column="17" bodyfile="src/tests/texture_filter_tests.cpp" bodystart="94" bodyend="96"/>
+      </memberdef>
+      <memberdef kind="function" id="de/d3a/texture__filter__tests_8cpp_1aa9334318c3c0b7763fd3754e09244af7" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>uint32_t</type>
+        <definition>static uint32_t DecodeR6G5B5</definition>
+        <argsstring>(uint32_t t)</argsstring>
+        <name>DecodeR6G5B5</name>
+        <param>
+          <type>uint32_t</type>
+          <declname>t</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_filter_tests.cpp" line="97" column="17" bodyfile="src/tests/texture_filter_tests.cpp" bodystart="97" bodyend="99"/>
+      </memberdef>
+      <memberdef kind="function" id="de/d3a/texture__filter__tests_8cpp_1a666d69c7865f175ebb0ffb522ef33032" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>uint32_t</type>
+        <definition>static uint32_t DecodeG8B8</definition>
+        <argsstring>(uint32_t t)</argsstring>
+        <name>DecodeG8B8</name>
+        <param>
+          <type>uint32_t</type>
+          <declname>t</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_filter_tests.cpp" line="100" column="17" bodyfile="src/tests/texture_filter_tests.cpp" bodystart="100" bodyend="104"/>
+      </memberdef>
+      <memberdef kind="function" id="de/d3a/texture__filter__tests_8cpp_1a6267a347c06b910b8a7644c578ec7613" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>uint32_t</type>
+        <definition>static uint32_t DecodeR8B8</definition>
+        <argsstring>(uint32_t t)</argsstring>
+        <name>DecodeR8B8</name>
+        <param>
+          <type>uint32_t</type>
+          <declname>t</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_filter_tests.cpp" line="105" column="17" bodyfile="src/tests/texture_filter_tests.cpp" bodystart="105" bodyend="109"/>
+      </memberdef>
+      <memberdef kind="function" id="de/d3a/texture__filter__tests_8cpp_1a798d7ef9bdfabd81888350c35bc8c146" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>uint32_t</type>
+        <definition>static uint32_t DecodeA8Y8</definition>
+        <argsstring>(uint32_t t)</argsstring>
+        <name>DecodeA8Y8</name>
+        <param>
+          <type>uint32_t</type>
+          <declname>t</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_filter_tests.cpp" line="110" column="17" bodyfile="src/tests/texture_filter_tests.cpp" bodystart="110" bodyend="114"/>
+      </memberdef>
+      <memberdef kind="function" id="de/d3a/texture__filter__tests_8cpp_1a8022ea68010f035a37017376beae7fc6" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>uint32_t</type>
+        <definition>static uint32_t DecodeY16</definition>
+        <argsstring>(uint32_t t)</argsstring>
+        <name>DecodeY16</name>
+        <param>
+          <type>uint32_t</type>
+          <declname>t</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_filter_tests.cpp" line="115" column="17" bodyfile="src/tests/texture_filter_tests.cpp" bodystart="115" bodyend="119"/>
+      </memberdef>
+      <memberdef kind="function" id="de/d3a/texture__filter__tests_8cpp_1afe352e978a6c4277a6a53dd6d62fda7b" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>uint32_t</type>
+        <definition>static uint32_t DecodeY8</definition>
+        <argsstring>(uint32_t t)</argsstring>
+        <name>DecodeY8</name>
+        <param>
+          <type>uint32_t</type>
+          <declname>t</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_filter_tests.cpp" line="120" column="17" bodyfile="src/tests/texture_filter_tests.cpp" bodystart="120" bodyend="123"/>
+      </memberdef>
+      <memberdef kind="function" id="de/d3a/texture__filter__tests_8cpp_1a4b1201b03c99e4b405f72f2fa34336c1" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>uint32_t</type>
+        <definition>static uint32_t DecodeAY8</definition>
+        <argsstring>(uint32_t t)</argsstring>
+        <name>DecodeAY8</name>
+        <param>
+          <type>uint32_t</type>
+          <declname>t</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_filter_tests.cpp" line="124" column="17" bodyfile="src/tests/texture_filter_tests.cpp" bodystart="124" bodyend="127"/>
+      </memberdef>
+      <memberdef kind="function" id="de/d3a/texture__filter__tests_8cpp_1ad53a2c475713ea3e280a2fb72f6faca7" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>uint32_t</type>
+        <definition>static uint32_t DecodeA8</definition>
+        <argsstring>(uint32_t t)</argsstring>
+        <name>DecodeA8</name>
+        <param>
+          <type>uint32_t</type>
+          <declname>t</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_filter_tests.cpp" line="128" column="17" bodyfile="src/tests/texture_filter_tests.cpp" bodystart="128" bodyend="128"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <programlisting>
+<codeline lineno="1"><highlight class="preprocessor">#include<sp/>&quot;texture_filter_tests.h&quot;</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="2"><highlight class="normal"></highlight></codeline>
+<codeline lineno="3"><highlight class="normal"></highlight><highlight class="preprocessor">#include<sp/>&lt;pbkit/pbkit.h&gt;</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="4"><highlight class="normal"></highlight></codeline>
+<codeline lineno="5"><highlight class="normal"></highlight><highlight class="preprocessor">#include<sp/>&lt;cstring&gt;</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="6"><highlight class="normal"></highlight><highlight class="preprocessor">#include<sp/>&lt;iterator&gt;</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="7"><highlight class="normal"></highlight><highlight class="preprocessor">#include<sp/>&lt;memory&gt;</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="8"><highlight class="normal"></highlight><highlight class="preprocessor">#include<sp/>&lt;utility&gt;</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="9"><highlight class="normal"></highlight></codeline>
+<codeline lineno="10"><highlight class="normal"></highlight><highlight class="preprocessor">#include<sp/>&quot;debug_output.h&quot;</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="11"><highlight class="normal"></highlight><highlight class="preprocessor">#include<sp/>&quot;shaders/passthrough_vertex_shader.h&quot;</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="12"><highlight class="normal"></highlight><highlight class="preprocessor">#include<sp/>&quot;test_host.h&quot;</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="13"><highlight class="normal"></highlight><highlight class="preprocessor">#include<sp/>&quot;texture_format.h&quot;</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="14"><highlight class="normal"></highlight><highlight class="preprocessor">#include<sp/>&quot;xbox-swizzle/swizzle.h&quot;</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="15"><highlight class="normal"></highlight></codeline>
+<codeline lineno="16"><highlight class="normal"></highlight><highlight class="keyword">using<sp/></highlight><highlight class="normal">TexelPair<sp/>=<sp/><ref refid="dc/db4/structTextureFilterTests_1_1TexelPair" kindref="compound">TextureFilterTests::TexelPair</ref>;</highlight></codeline>
+<codeline lineno="17"><highlight class="normal"></highlight><highlight class="keyword">using<sp/></highlight><highlight class="normal">FormatTest<sp/>=<sp/><ref refid="d4/d95/structTextureFilterTests_1_1FormatTest" kindref="compound">TextureFilterTests::FormatTest</ref>;</highlight></codeline>
+<codeline lineno="18"><highlight class="normal"></highlight></codeline>
+<codeline lineno="19"><highlight class="normal"></highlight><highlight class="comment">//<sp/>Every<sp/>texture<sp/>is<sp/>kTextureWidth<sp/>x<sp/>kTextureHeight<sp/>texels.<sp/>Each<sp/>texel<sp/>pair<sp/>occupies<sp/>a<sp/>band<sp/>of<sp/>kBandHeight<sp/>rows<sp/>in<sp/>which</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="20"><highlight class="normal"></highlight><highlight class="comment">//<sp/>the<sp/>left<sp/>half<sp/>of<sp/>every<sp/>row<sp/>holds<sp/>the<sp/>left<sp/>texel<sp/>and<sp/>the<sp/>right<sp/>half<sp/>holds<sp/>the<sp/>right<sp/>texel.<sp/>The<sp/>width<sp/>keeps<sp/>the</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="21"><highlight class="normal"></highlight><highlight class="comment">//<sp/>linear<sp/>pitch<sp/>a<sp/>multiple<sp/>of<sp/>64<sp/>bytes<sp/>for<sp/>every<sp/>texel<sp/>size.</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="22"><highlight class="normal"></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">constexpr</highlight><highlight class="normal"><sp/>uint32_t<sp/>kTextureWidth<sp/>=<sp/>64;</highlight></codeline>
+<codeline lineno="23"><highlight class="normal"></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">constexpr</highlight><highlight class="normal"><sp/>uint32_t<sp/>kBandHeight<sp/>=<sp/>4;</highlight></codeline>
+<codeline lineno="24"><highlight class="normal"></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">constexpr</highlight><highlight class="normal"><sp/>uint32_t<sp/>kMaxPairs<sp/>=<sp/>8;</highlight></codeline>
+<codeline lineno="25"><highlight class="normal"></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">constexpr</highlight><highlight class="normal"><sp/>uint32_t<sp/>kTextureHeight<sp/>=<sp/>kMaxPairs<sp/>*<sp/>kBandHeight;</highlight></codeline>
+<codeline lineno="26"><highlight class="normal"></highlight></codeline>
+<codeline lineno="27"><highlight class="normal"></highlight><highlight class="comment">//<sp/>Texel-space<sp/>coordinates<sp/>of<sp/>the<sp/>centers<sp/>of<sp/>the<sp/>last<sp/>left<sp/>texel<sp/>and<sp/>the<sp/>first<sp/>right<sp/>texel.</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="28"><highlight class="normal"></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">constexpr</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">float</highlight><highlight class="normal"><sp/>kLeftU<sp/>=<sp/>31.5f;</highlight></codeline>
+<codeline lineno="29"><highlight class="normal"></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">constexpr</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">float</highlight><highlight class="normal"><sp/>kRightU<sp/>=<sp/>32.5f;</highlight></codeline>
+<codeline lineno="30"><highlight class="normal"></highlight><highlight class="comment">//<sp/>Offset<sp/>of<sp/>the<sp/>sampled<sp/>row<sp/>within<sp/>a<sp/>band,<sp/>chosen<sp/>so<sp/>that<sp/>vertical<sp/>filtering<sp/>only<sp/>mixes<sp/>rows<sp/>within<sp/>the<sp/>band.</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="31"><highlight class="normal"></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">constexpr</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">float</highlight><highlight class="normal"><sp/>kBandV<sp/>=<sp/>2.f;</highlight></codeline>
+<codeline lineno="32"><highlight class="normal"></highlight></codeline>
+<codeline lineno="33"><highlight class="normal"></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">constexpr</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/>kLabelCol<sp/>=<sp/>0;</highlight></codeline>
+<codeline lineno="34"><highlight class="normal"></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">constexpr</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/>kFirstBarCol<sp/>=<sp/>18;</highlight></codeline>
+<codeline lineno="35"><highlight class="normal"></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">constexpr</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/>kBarColStep<sp/>=<sp/>10;</highlight></codeline>
+<codeline lineno="36"><highlight class="normal"></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">constexpr</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">float</highlight><highlight class="normal"><sp/>kBarWidth<sp/>=<sp/>90.f;</highlight></codeline>
+<codeline lineno="37"><highlight class="normal"></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">constexpr</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">float</highlight><highlight class="normal"><sp/>kBarHeight<sp/>=<sp/>20.f;</highlight></codeline>
+<codeline lineno="39" refid="d1/dce/structConvolutionKernelTest" refkind="compound"><highlight class="normal"></highlight><highlight class="keyword">struct<sp/></highlight><highlight class="normal"><ref refid="d1/dce/structConvolutionKernelTest" kindref="compound">ConvolutionKernelTest</ref><sp/>{</highlight></codeline>
+<codeline lineno="40"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">char</highlight><highlight class="normal"><sp/>*name;</highlight></codeline>
+<codeline lineno="41"><highlight class="normal"><sp/><sp/>uint32_t<sp/>texel_x;</highlight></codeline>
+<codeline lineno="42"><highlight class="normal"><sp/><sp/>uint32_t<sp/>texel_y;</highlight></codeline>
+<codeline lineno="43"><highlight class="normal">};</highlight></codeline>
+<codeline lineno="44"><highlight class="normal"></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">constexpr</highlight><highlight class="normal"><sp/><ref refid="d1/dce/structConvolutionKernelTest" kindref="compound">ConvolutionKernelTest</ref><sp/>kConvolutionKernelTests[]<sp/>=<sp/>{</highlight></codeline>
+<codeline lineno="45"><highlight class="normal"><sp/><sp/><sp/><sp/>{</highlight><highlight class="stringliteral">&quot;Convolution2DKernel&quot;</highlight><highlight class="normal">,<sp/>8,<sp/>8},</highlight></codeline>
+<codeline lineno="46"><highlight class="normal"><sp/><sp/><sp/><sp/>{</highlight><highlight class="stringliteral">&quot;Convolution2DKernel_X9Y8&quot;</highlight><highlight class="normal">,<sp/>9,<sp/>8},</highlight></codeline>
+<codeline lineno="47"><highlight class="normal"><sp/><sp/><sp/><sp/>{</highlight><highlight class="stringliteral">&quot;Convolution2DKernel_X8Y9&quot;</highlight><highlight class="normal">,<sp/>8,<sp/>9},</highlight></codeline>
+<codeline lineno="48"><highlight class="normal"><sp/><sp/><sp/><sp/>{</highlight><highlight class="stringliteral">&quot;Convolution2DKernel_X9Y9&quot;</highlight><highlight class="normal">,<sp/>9,<sp/>9},</highlight></codeline>
+<codeline lineno="49"><highlight class="normal">};</highlight></codeline>
+<codeline lineno="50"><highlight class="normal"></highlight></codeline>
+<codeline lineno="51"><highlight class="normal"></highlight><highlight class="comment">//<sp/>Each<sp/>FilterTie_<sp/>patch<sp/>samples<sp/>u<sp/>=<sp/>kTieU<sp/>+<sp/>k<sp/>/<sp/>kTieOffsetDivisor<sp/>texels<sp/>for<sp/>k<sp/>in<sp/>kTieOffsets.</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="52"><highlight class="normal"></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">constexpr</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">float</highlight><highlight class="normal"><sp/>kTieU<sp/>=<sp/>32.f;</highlight></codeline>
+<codeline lineno="53"><highlight class="normal"></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">constexpr</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/>kTieOffsets[]<sp/>=<sp/>{-2,<sp/>-1,<sp/>0,<sp/>1,<sp/>2};</highlight></codeline>
+<codeline lineno="54"><highlight class="normal"></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">constexpr</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">float</highlight><highlight class="normal"><sp/>kTieOffsetDivisor<sp/>=<sp/>256.f;</highlight></codeline>
+<codeline lineno="55"><highlight class="normal"></highlight><highlight class="comment">//<sp/>Row<sp/>offsets<sp/>sampled<sp/>within<sp/>a<sp/>band:<sp/>on<sp/>the<sp/>boundary<sp/>between<sp/>its<sp/>two<sp/>middle<sp/>rows,<sp/>and<sp/>on<sp/>the<sp/>center<sp/>of<sp/>the<sp/>upper<sp/>one.</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="56"><highlight class="normal"></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">constexpr</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">float</highlight><highlight class="normal"><sp/>kTieBandVEdge<sp/>=<sp/>kBandV;</highlight></codeline>
+<codeline lineno="57"><highlight class="normal"></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">constexpr</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">float</highlight><highlight class="normal"><sp/>kTieBandVCenter<sp/>=<sp/>1.5f;</highlight></codeline>
+<codeline lineno="58"><highlight class="normal"></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">constexpr</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/>kTieGroupCols[]<sp/>=<sp/>{18,<sp/>40};</highlight></codeline>
+<codeline lineno="59"><highlight class="normal"></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">constexpr</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/>kTiePatchColStep<sp/>=<sp/>4;</highlight></codeline>
+<codeline lineno="60"><highlight class="normal"></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">constexpr</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">float</highlight><highlight class="normal"><sp/>kTiePatchWidth<sp/>=<sp/>30.f;</highlight></codeline>
+<codeline lineno="61"><highlight class="normal"></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">constexpr</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">float</highlight><highlight class="normal"><sp/>kTiePatchHeight<sp/>=<sp/>20.f;</highlight></codeline>
+<codeline lineno="62"><highlight class="normal"></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">constexpr</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/>kTieOffsetRow<sp/>=<sp/>3;</highlight></codeline>
+<codeline lineno="63"><highlight class="normal"></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">constexpr</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/>kTieFirstPairRow<sp/>=<sp/>kTieOffsetRow<sp/>+<sp/>1;</highlight></codeline>
+<codeline lineno="64"><highlight class="normal"></highlight></codeline>
+<codeline lineno="65"><highlight class="normal"></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">constexpr</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/>kHeaderRow<sp/>=<sp/>2;</highlight></codeline>
+<codeline lineno="66"><highlight class="normal"></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">constexpr</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/>kFirstPairRow<sp/>=<sp/>kHeaderRow<sp/>+<sp/>1;</highlight></codeline>
+<codeline lineno="67"><highlight class="normal"></highlight></codeline>
+<codeline lineno="68"><highlight class="normal"></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">constexpr</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">float</highlight><highlight class="normal"><sp/>TextRowY(</highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/>row)<sp/>{<sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/>25.f<sp/>+<sp/>25.f<sp/>*<sp/></highlight><highlight class="keyword">static_cast&lt;</highlight><highlight class="keywordtype">float</highlight><highlight class="keyword">&gt;</highlight><highlight class="normal">(row);<sp/>}</highlight></codeline>
+<codeline lineno="69"><highlight class="normal"></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">constexpr</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">float</highlight><highlight class="normal"><sp/>TextColX(</highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/>col)<sp/>{<sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/>20.f<sp/>+<sp/>10.f<sp/>*<sp/></highlight><highlight class="keyword">static_cast&lt;</highlight><highlight class="keywordtype">float</highlight><highlight class="keyword">&gt;</highlight><highlight class="normal">(col);<sp/>}</highlight></codeline>
+<codeline lineno="70"><highlight class="normal"></highlight></codeline>
+<codeline lineno="71"><highlight class="normal"></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">constexpr</highlight><highlight class="normal"><sp/>uint32_t<sp/>PackARGB(uint32_t<sp/>a,<sp/>uint32_t<sp/>r,<sp/>uint32_t<sp/>g,<sp/>uint32_t<sp/>b)<sp/>{</highlight></codeline>
+<codeline lineno="72"><highlight class="normal"><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/>(a<sp/>&lt;&lt;<sp/>24)<sp/>|<sp/>(r<sp/>&lt;&lt;<sp/>16)<sp/>|<sp/>(g<sp/>&lt;&lt;<sp/>8)<sp/>|<sp/>b;</highlight></codeline>
+<codeline lineno="73"><highlight class="normal">}</highlight></codeline>
+<codeline lineno="74"><highlight class="normal"></highlight></codeline>
+<codeline lineno="75"><highlight class="normal"></highlight><highlight class="comment">//<sp/>Expands<sp/>an<sp/>n-bit<sp/>field<sp/>to<sp/>8<sp/>bits<sp/>by<sp/>replicating<sp/>its<sp/>high<sp/>bits<sp/>into<sp/>the<sp/>low<sp/>bits.</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="76"><highlight class="normal"></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">constexpr</highlight><highlight class="normal"><sp/>uint32_t<sp/>Expand4(uint32_t<sp/>v)<sp/>{<sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/>(v<sp/>&lt;&lt;<sp/>4)<sp/>|<sp/>v;<sp/>}</highlight></codeline>
+<codeline lineno="77"><highlight class="normal"></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">constexpr</highlight><highlight class="normal"><sp/>uint32_t<sp/>Expand5(uint32_t<sp/>v)<sp/>{<sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/>(v<sp/>&lt;&lt;<sp/>3)<sp/>|<sp/>(v<sp/>&gt;&gt;<sp/>2);<sp/>}</highlight></codeline>
+<codeline lineno="78"><highlight class="normal"></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">constexpr</highlight><highlight class="normal"><sp/>uint32_t<sp/>Expand6(uint32_t<sp/>v)<sp/>{<sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/>(v<sp/>&lt;&lt;<sp/>2)<sp/>|<sp/>(v<sp/>&gt;&gt;<sp/>4);<sp/>}</highlight></codeline>
+<codeline lineno="79"><highlight class="normal"></highlight></codeline>
+<codeline lineno="80"><highlight class="normal"></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/>uint32_t<sp/>Identity(uint32_t<sp/>texel)<sp/>{<sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/>texel;<sp/>}</highlight></codeline>
+<codeline lineno="81"><highlight class="normal"></highlight></codeline>
+<codeline lineno="82"><highlight class="normal"></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/>uint32_t<sp/>DecodeA8B8G8R8(uint32_t<sp/>t)<sp/>{<sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/>PackARGB(t<sp/>&gt;&gt;<sp/>24,<sp/>t<sp/>&amp;<sp/>0xFF,<sp/>(t<sp/>&gt;&gt;<sp/>8)<sp/>&amp;<sp/>0xFF,<sp/>(t<sp/>&gt;&gt;<sp/>16)<sp/>&amp;<sp/>0xFF);<sp/>}</highlight></codeline>
+<codeline lineno="83"><highlight class="normal"></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/>uint32_t<sp/>DecodeR8G8B8A8(uint32_t<sp/>t)<sp/>{<sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/>PackARGB(t<sp/>&amp;<sp/>0xFF,<sp/>t<sp/>&gt;&gt;<sp/>24,<sp/>(t<sp/>&gt;&gt;<sp/>16)<sp/>&amp;<sp/>0xFF,<sp/>(t<sp/>&gt;&gt;<sp/>8)<sp/>&amp;<sp/>0xFF);<sp/>}</highlight></codeline>
+<codeline lineno="84"><highlight class="normal"></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/>uint32_t<sp/>DecodeB8G8R8A8(uint32_t<sp/>t)<sp/>{<sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/>PackARGB(t<sp/>&amp;<sp/>0xFF,<sp/>(t<sp/>&gt;&gt;<sp/>8)<sp/>&amp;<sp/>0xFF,<sp/>(t<sp/>&gt;&gt;<sp/>16)<sp/>&amp;<sp/>0xFF,<sp/>t<sp/>&gt;&gt;<sp/>24);<sp/>}</highlight></codeline>
+<codeline lineno="85"><highlight class="normal"></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/>uint32_t<sp/>DecodeX8R8G8B8(uint32_t<sp/>t)<sp/>{<sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/>0xFF000000<sp/>|<sp/>(t<sp/>&amp;<sp/>0x00FFFFFF);<sp/>}</highlight></codeline>
+<codeline lineno="86"><highlight class="normal"></highlight></codeline>
+<codeline lineno="87"><highlight class="normal"></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/>uint32_t<sp/>DecodeR5G6B5(uint32_t<sp/>t)<sp/>{</highlight></codeline>
+<codeline lineno="88"><highlight class="normal"><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/>PackARGB(0xFF,<sp/>Expand5((t<sp/>&gt;&gt;<sp/>11)<sp/>&amp;<sp/>0x1F),<sp/>Expand6((t<sp/>&gt;&gt;<sp/>5)<sp/>&amp;<sp/>0x3F),<sp/>Expand5(t<sp/>&amp;<sp/>0x1F));</highlight></codeline>
+<codeline lineno="89"><highlight class="normal">}</highlight></codeline>
+<codeline lineno="90"><highlight class="normal"></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/>uint32_t<sp/>DecodeA1R5G5B5(uint32_t<sp/>t)<sp/>{</highlight></codeline>
+<codeline lineno="91"><highlight class="normal"><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/>PackARGB((t<sp/>&amp;<sp/>0x8000)<sp/>?<sp/>0xFF<sp/>:<sp/>0x00,<sp/>Expand5((t<sp/>&gt;&gt;<sp/>10)<sp/>&amp;<sp/>0x1F),<sp/>Expand5((t<sp/>&gt;&gt;<sp/>5)<sp/>&amp;<sp/>0x1F),<sp/>Expand5(t<sp/>&amp;<sp/>0x1F));</highlight></codeline>
+<codeline lineno="92"><highlight class="normal">}</highlight></codeline>
+<codeline lineno="93"><highlight class="normal"></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/>uint32_t<sp/>DecodeX1R5G5B5(uint32_t<sp/>t)<sp/>{<sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/>0xFF000000<sp/>|<sp/>(DecodeA1R5G5B5(t)<sp/>&amp;<sp/>0x00FFFFFF);<sp/>}</highlight></codeline>
+<codeline lineno="94"><highlight class="normal"></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/>uint32_t<sp/>DecodeA4R4G4B4(uint32_t<sp/>t)<sp/>{</highlight></codeline>
+<codeline lineno="95"><highlight class="normal"><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/>PackARGB(Expand4((t<sp/>&gt;&gt;<sp/>12)<sp/>&amp;<sp/>0xF),<sp/>Expand4((t<sp/>&gt;&gt;<sp/>8)<sp/>&amp;<sp/>0xF),<sp/>Expand4((t<sp/>&gt;&gt;<sp/>4)<sp/>&amp;<sp/>0xF),<sp/>Expand4(t<sp/>&amp;<sp/>0xF));</highlight></codeline>
+<codeline lineno="96"><highlight class="normal">}</highlight></codeline>
+<codeline lineno="97"><highlight class="normal"></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/>uint32_t<sp/>DecodeR6G5B5(uint32_t<sp/>t)<sp/>{</highlight></codeline>
+<codeline lineno="98"><highlight class="normal"><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/>PackARGB(0xFF,<sp/>Expand6((t<sp/>&gt;&gt;<sp/>10)<sp/>&amp;<sp/>0x3F),<sp/>Expand5((t<sp/>&gt;&gt;<sp/>5)<sp/>&amp;<sp/>0x1F),<sp/>Expand5(t<sp/>&amp;<sp/>0x1F));</highlight></codeline>
+<codeline lineno="99"><highlight class="normal">}</highlight></codeline>
+<codeline lineno="100"><highlight class="normal"></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/>uint32_t<sp/>DecodeG8B8(uint32_t<sp/>t)<sp/>{</highlight></codeline>
+<codeline lineno="101"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>uint32_t<sp/>lo<sp/>=<sp/>t<sp/>&amp;<sp/>0xFF;</highlight></codeline>
+<codeline lineno="102"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>uint32_t<sp/>hi<sp/>=<sp/>(t<sp/>&gt;&gt;<sp/>8)<sp/>&amp;<sp/>0xFF;</highlight></codeline>
+<codeline lineno="103"><highlight class="normal"><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/>PackARGB(hi,<sp/>lo,<sp/>hi,<sp/>lo);</highlight></codeline>
+<codeline lineno="104"><highlight class="normal">}</highlight></codeline>
+<codeline lineno="105"><highlight class="normal"></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/>uint32_t<sp/>DecodeR8B8(uint32_t<sp/>t)<sp/>{</highlight></codeline>
+<codeline lineno="106"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>uint32_t<sp/>lo<sp/>=<sp/>t<sp/>&amp;<sp/>0xFF;</highlight></codeline>
+<codeline lineno="107"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>uint32_t<sp/>hi<sp/>=<sp/>(t<sp/>&gt;&gt;<sp/>8)<sp/>&amp;<sp/>0xFF;</highlight></codeline>
+<codeline lineno="108"><highlight class="normal"><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/>PackARGB(hi,<sp/>hi,<sp/>lo,<sp/>lo);</highlight></codeline>
+<codeline lineno="109"><highlight class="normal">}</highlight></codeline>
+<codeline lineno="110"><highlight class="normal"></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/>uint32_t<sp/>DecodeA8Y8(uint32_t<sp/>t)<sp/>{</highlight></codeline>
+<codeline lineno="111"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>uint32_t<sp/>lo<sp/>=<sp/>t<sp/>&amp;<sp/>0xFF;</highlight></codeline>
+<codeline lineno="112"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>uint32_t<sp/>hi<sp/>=<sp/>(t<sp/>&gt;&gt;<sp/>8)<sp/>&amp;<sp/>0xFF;</highlight></codeline>
+<codeline lineno="113"><highlight class="normal"><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/>PackARGB(hi,<sp/>lo,<sp/>lo,<sp/>lo);</highlight></codeline>
+<codeline lineno="114"><highlight class="normal">}</highlight></codeline>
+<codeline lineno="115"><highlight class="normal"></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/>uint32_t<sp/>DecodeY16(uint32_t<sp/>t)<sp/>{</highlight></codeline>
+<codeline lineno="116"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>uint32_t<sp/>lo<sp/>=<sp/>t<sp/>&amp;<sp/>0xFF;</highlight></codeline>
+<codeline lineno="117"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>uint32_t<sp/>hi<sp/>=<sp/>(t<sp/>&gt;&gt;<sp/>8)<sp/>&amp;<sp/>0xFF;</highlight></codeline>
+<codeline lineno="118"><highlight class="normal"><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/>PackARGB(0xFF,<sp/>0xFF,<sp/>hi,<sp/>lo);</highlight></codeline>
+<codeline lineno="119"><highlight class="normal">}</highlight></codeline>
+<codeline lineno="120"><highlight class="normal"></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/>uint32_t<sp/>DecodeY8(uint32_t<sp/>t)<sp/>{</highlight></codeline>
+<codeline lineno="121"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>uint32_t<sp/>v<sp/>=<sp/>t<sp/>&amp;<sp/>0xFF;</highlight></codeline>
+<codeline lineno="122"><highlight class="normal"><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/>PackARGB(0xFF,<sp/>v,<sp/>v,<sp/>v);</highlight></codeline>
+<codeline lineno="123"><highlight class="normal">}</highlight></codeline>
+<codeline lineno="124"><highlight class="normal"></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/>uint32_t<sp/>DecodeAY8(uint32_t<sp/>t)<sp/>{</highlight></codeline>
+<codeline lineno="125"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>uint32_t<sp/>v<sp/>=<sp/>t<sp/>&amp;<sp/>0xFF;</highlight></codeline>
+<codeline lineno="126"><highlight class="normal"><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/>PackARGB(v,<sp/>v,<sp/>v,<sp/>v);</highlight></codeline>
+<codeline lineno="127"><highlight class="normal">}</highlight></codeline>
+<codeline lineno="128"><highlight class="normal"></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/>uint32_t<sp/>DecodeA8(uint32_t<sp/>t)<sp/>{<sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/>PackARGB(t<sp/>&amp;<sp/>0xFF,<sp/>0xFF,<sp/>0xFF,<sp/>0xFF);<sp/>}</highlight></codeline>
+<codeline lineno="129"><highlight class="normal"></highlight></codeline>
+<codeline lineno="130"><highlight class="normal"></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">constexpr</highlight><highlight class="normal"><sp/>TexelPair<sp/>k32BitPairs[]<sp/>=<sp/>{</highlight></codeline>
+<codeline lineno="131"><highlight class="normal"><sp/><sp/><sp/><sp/>{0x00000000,<sp/>0xFFFFFFFF},<sp/>{0x00FF00FF,<sp/>0x01000100},<sp/>{0xFF00FF00,<sp/>0x00FF00FF},</highlight></codeline>
+<codeline lineno="132"><highlight class="normal"><sp/><sp/><sp/><sp/>{0x10305070,<sp/>0x70503010},<sp/>{0x5A3C96C3,<sp/>0x5A3C96C3},</highlight></codeline>
+<codeline lineno="133"><highlight class="normal">};</highlight></codeline>
+<codeline lineno="134"><highlight class="normal"></highlight></codeline>
+<codeline lineno="135"><highlight class="normal"></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">constexpr</highlight><highlight class="normal"><sp/>TexelPair<sp/>kYB16YA16Pairs[]<sp/>=<sp/>{</highlight></codeline>
+<codeline lineno="136"><highlight class="normal"><sp/><sp/><sp/><sp/>{0x00FF00FF,<sp/>0x01000100},<sp/>{0x01000100,<sp/>0x00FF00FF},<sp/>{0x80FF80FF,<sp/>0x81008100},<sp/>{0x00000000,<sp/>0xFFFFFFFF},</highlight></codeline>
+<codeline lineno="137"><highlight class="normal"><sp/><sp/><sp/><sp/>{0xFF00FF00,<sp/>0x00FF00FF},<sp/>{0x00000000,<sp/>0x01000100},<sp/>{0x7FFF7FFF,<sp/>0x80008000},<sp/>{0x5A3C5A3C,<sp/>0x5A3C5A3C},</highlight></codeline>
+<codeline lineno="138"><highlight class="normal">};</highlight></codeline>
+<codeline lineno="139"><highlight class="normal"></highlight></codeline>
+<codeline lineno="140"><highlight class="normal"></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">constexpr</highlight><highlight class="normal"><sp/>TexelPair<sp/>kR5G6B5Pairs[]<sp/>=<sp/>{</highlight></codeline>
+<codeline lineno="141"><highlight class="normal"><sp/><sp/><sp/><sp/>{0x0000,<sp/>0xFFFF},<sp/>{0x7BEF,<sp/>0x8410},<sp/>{0x0000,<sp/>0x0821},<sp/>{0xF800,<sp/>0x07FF},<sp/>{0x8C51,<sp/>0x8C51},</highlight></codeline>
+<codeline lineno="142"><highlight class="normal">};</highlight></codeline>
+<codeline lineno="143"><highlight class="normal"></highlight></codeline>
+<codeline lineno="144"><highlight class="normal"></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">constexpr</highlight><highlight class="normal"><sp/>TexelPair<sp/>kX1R5G5B5Pairs[]<sp/>=<sp/>{</highlight></codeline>
+<codeline lineno="145"><highlight class="normal"><sp/><sp/><sp/><sp/>{0x0000,<sp/>0xFFFF},<sp/>{0x7FFF,<sp/>0x8000},<sp/>{0x001F,<sp/>0x801F},<sp/>{0x3DEF,<sp/>0x4210},<sp/>{0x0000,<sp/>0x0421},<sp/>{0xC631,<sp/>0xC631},</highlight></codeline>
+<codeline lineno="146"><highlight class="normal">};</highlight></codeline>
+<codeline lineno="147"><highlight class="normal"></highlight></codeline>
+<codeline lineno="148"><highlight class="normal"></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">constexpr</highlight><highlight class="normal"><sp/>TexelPair<sp/>kA4R4G4B4Pairs[]<sp/>=<sp/>{</highlight></codeline>
+<codeline lineno="149"><highlight class="normal"><sp/><sp/><sp/><sp/>{0x0000,<sp/>0xFFFF},<sp/>{0x7777,<sp/>0x8888},<sp/>{0x0000,<sp/>0x1111},<sp/>{0xF0F0,<sp/>0x0F0F},<sp/>{0x5A3C,<sp/>0x5A3C},</highlight></codeline>
+<codeline lineno="150"><highlight class="normal">};</highlight></codeline>
+<codeline lineno="151"><highlight class="normal"></highlight></codeline>
+<codeline lineno="152"><highlight class="normal"></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">constexpr</highlight><highlight class="normal"><sp/>TexelPair<sp/>kR6G5B5Pairs[]<sp/>=<sp/>{</highlight></codeline>
+<codeline lineno="153"><highlight class="normal"><sp/><sp/><sp/><sp/>{0x0000,<sp/>0xFFFF},<sp/>{0x7DEF,<sp/>0x8210},<sp/>{0x0000,<sp/>0x0421},<sp/>{0xFC00,<sp/>0x03FF},<sp/>{0x8C51,<sp/>0x8C51},</highlight></codeline>
+<codeline lineno="154"><highlight class="normal">};</highlight></codeline>
+<codeline lineno="155"><highlight class="normal"></highlight></codeline>
+<codeline lineno="156"><highlight class="normal"></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">constexpr</highlight><highlight class="normal"><sp/>TexelPair<sp/>k16BitBytePairs[]<sp/>=<sp/>{</highlight></codeline>
+<codeline lineno="157"><highlight class="normal"><sp/><sp/><sp/><sp/>{0x00FF,<sp/>0x0100},<sp/>{0x0100,<sp/>0x00FF},<sp/>{0x80FF,<sp/>0x8100},<sp/>{0x0000,<sp/>0xFFFF},</highlight></codeline>
+<codeline lineno="158"><highlight class="normal"><sp/><sp/><sp/><sp/>{0xFF00,<sp/>0x00FF},<sp/>{0x0000,<sp/>0x0100},<sp/>{0x7FFF,<sp/>0x8000},<sp/>{0x5A3C,<sp/>0x5A3C},</highlight></codeline>
+<codeline lineno="159"><highlight class="normal">};</highlight></codeline>
+<codeline lineno="160"><highlight class="normal"></highlight></codeline>
+<codeline lineno="161"><highlight class="normal"></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">constexpr</highlight><highlight class="normal"><sp/>TexelPair<sp/>k8BitPairs[]<sp/>=<sp/>{</highlight></codeline>
+<codeline lineno="162"><highlight class="normal"><sp/><sp/><sp/><sp/>{0x00,<sp/>0xFF},<sp/>{0x7F,<sp/>0x80},<sp/>{0x00,<sp/>0x01},<sp/>{0x40,<sp/>0xC0},<sp/>{0x5A,<sp/>0x5A},</highlight></codeline>
+<codeline lineno="163"><highlight class="normal">};</highlight></codeline>
+<codeline lineno="164"><highlight class="normal"></highlight></codeline>
+<codeline lineno="165"><highlight class="normal"></highlight><highlight class="preprocessor">#define<sp/>PAIRS(p)<sp/>p,<sp/>std::size(p)</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="166"><highlight class="normal"></highlight></codeline>
+<codeline lineno="167"><highlight class="normal"></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">constexpr</highlight><highlight class="normal"><sp/>FormatTest<sp/>kTests[]<sp/>=<sp/>{</highlight></codeline>
+<codeline lineno="168"><highlight class="normal"><sp/><sp/><sp/><sp/>{</highlight><highlight class="stringliteral">&quot;Filter_A8B8G8R8&quot;</highlight><highlight class="normal">,<sp/>NV097_SET_TEXTURE_FORMAT_COLOR_SZ_A8B8G8R8,<sp/>PAIRS(k32BitPairs),<sp/>DecodeA8B8G8R8},</highlight></codeline>
+<codeline lineno="169"><highlight class="normal"><sp/><sp/><sp/><sp/>{</highlight><highlight class="stringliteral">&quot;Filter_R8G8B8A8&quot;</highlight><highlight class="normal">,<sp/>NV097_SET_TEXTURE_FORMAT_COLOR_SZ_R8G8B8A8,<sp/>PAIRS(k32BitPairs),<sp/>DecodeR8G8B8A8},</highlight></codeline>
+<codeline lineno="170"><highlight class="normal"><sp/><sp/><sp/><sp/>{</highlight><highlight class="stringliteral">&quot;Filter_B8G8R8A8&quot;</highlight><highlight class="normal">,<sp/>NV097_SET_TEXTURE_FORMAT_COLOR_SZ_B8G8R8A8,<sp/>PAIRS(k32BitPairs),<sp/>DecodeB8G8R8A8},</highlight></codeline>
+<codeline lineno="171"><highlight class="normal"><sp/><sp/><sp/><sp/>{</highlight><highlight class="stringliteral">&quot;Filter_X8R8G8B8&quot;</highlight><highlight class="normal">,<sp/>NV097_SET_TEXTURE_FORMAT_COLOR_SZ_X8R8G8B8,<sp/>PAIRS(k32BitPairs),<sp/>DecodeX8R8G8B8},</highlight></codeline>
+<codeline lineno="172"><highlight class="normal"><sp/><sp/><sp/><sp/>{</highlight><highlight class="stringliteral">&quot;Filter_YB16YA16&quot;</highlight><highlight class="normal">,<sp/>NV097_SET_TEXTURE_FORMAT_COLOR_SZ_YB_16_YA_16,<sp/>PAIRS(kYB16YA16Pairs),<sp/>Identity},</highlight></codeline>
+<codeline lineno="173"><highlight class="normal"><sp/><sp/><sp/><sp/>{</highlight><highlight class="stringliteral">&quot;Filter_YB16YA16_L&quot;</highlight><highlight class="normal">,<sp/>NV097_SET_TEXTURE_FORMAT_COLOR_LU_IMAGE_YB16YA16,<sp/>PAIRS(kYB16YA16Pairs),<sp/>Identity},</highlight></codeline>
+<codeline lineno="174"><highlight class="normal"><sp/><sp/><sp/><sp/>{</highlight><highlight class="stringliteral">&quot;Filter_R5G6B5&quot;</highlight><highlight class="normal">,<sp/>NV097_SET_TEXTURE_FORMAT_COLOR_SZ_R5G6B5,<sp/>PAIRS(kR5G6B5Pairs),<sp/>DecodeR5G6B5},</highlight></codeline>
+<codeline lineno="175"><highlight class="normal"><sp/><sp/><sp/><sp/>{</highlight><highlight class="stringliteral">&quot;Filter_R5G6B5_L&quot;</highlight><highlight class="normal">,<sp/>NV097_SET_TEXTURE_FORMAT_COLOR_LU_IMAGE_R5G6B5,<sp/>PAIRS(kR5G6B5Pairs),<sp/>DecodeR5G6B5},</highlight></codeline>
+<codeline lineno="176"><highlight class="normal"><sp/><sp/><sp/><sp/>{</highlight><highlight class="stringliteral">&quot;Filter_A1R5G5B5&quot;</highlight><highlight class="normal">,<sp/>NV097_SET_TEXTURE_FORMAT_COLOR_SZ_A1R5G5B5,<sp/>PAIRS(kX1R5G5B5Pairs),<sp/>DecodeA1R5G5B5},</highlight></codeline>
+<codeline lineno="177"><highlight class="normal"><sp/><sp/><sp/><sp/>{</highlight><highlight class="stringliteral">&quot;Filter_A1R5G5B5_L&quot;</highlight><highlight class="normal">,<sp/>NV097_SET_TEXTURE_FORMAT_COLOR_LU_IMAGE_A1R5G5B5,<sp/>PAIRS(kX1R5G5B5Pairs),<sp/>DecodeA1R5G5B5},</highlight></codeline>
+<codeline lineno="178"><highlight class="normal"><sp/><sp/><sp/><sp/>{</highlight><highlight class="stringliteral">&quot;Filter_X1R5G5B5&quot;</highlight><highlight class="normal">,<sp/>NV097_SET_TEXTURE_FORMAT_COLOR_SZ_X1R5G5B5,<sp/>PAIRS(kX1R5G5B5Pairs),<sp/>DecodeX1R5G5B5},</highlight></codeline>
+<codeline lineno="179"><highlight class="normal"><sp/><sp/><sp/><sp/>{</highlight><highlight class="stringliteral">&quot;Filter_X1R5G5B5_L&quot;</highlight><highlight class="normal">,<sp/>NV097_SET_TEXTURE_FORMAT_COLOR_LU_IMAGE_X1R5G5B5,<sp/>PAIRS(kX1R5G5B5Pairs),<sp/>DecodeX1R5G5B5},</highlight></codeline>
+<codeline lineno="180"><highlight class="normal"><sp/><sp/><sp/><sp/>{</highlight><highlight class="stringliteral">&quot;Filter_A4R4G4B4&quot;</highlight><highlight class="normal">,<sp/>NV097_SET_TEXTURE_FORMAT_COLOR_SZ_A4R4G4B4,<sp/>PAIRS(kA4R4G4B4Pairs),<sp/>DecodeA4R4G4B4},</highlight></codeline>
+<codeline lineno="181"><highlight class="normal"><sp/><sp/><sp/><sp/>{</highlight><highlight class="stringliteral">&quot;Filter_A4R4G4B4_L&quot;</highlight><highlight class="normal">,<sp/>NV097_SET_TEXTURE_FORMAT_COLOR_LU_IMAGE_A4R4G4B4,<sp/>PAIRS(kA4R4G4B4Pairs),<sp/>DecodeA4R4G4B4},</highlight></codeline>
+<codeline lineno="182"><highlight class="normal"><sp/><sp/><sp/><sp/>{</highlight><highlight class="stringliteral">&quot;Filter_R6G5B5&quot;</highlight><highlight class="normal">,<sp/>NV097_SET_TEXTURE_FORMAT_COLOR_SZ_R6G5B5,<sp/>PAIRS(kR6G5B5Pairs),<sp/>DecodeR6G5B5},</highlight></codeline>
+<codeline lineno="183"><highlight class="normal"><sp/><sp/><sp/><sp/>{</highlight><highlight class="stringliteral">&quot;Filter_G8B8&quot;</highlight><highlight class="normal">,<sp/>NV097_SET_TEXTURE_FORMAT_COLOR_SZ_G8B8,<sp/>PAIRS(k16BitBytePairs),<sp/>DecodeG8B8},</highlight></codeline>
+<codeline lineno="184"><highlight class="normal"><sp/><sp/><sp/><sp/>{</highlight><highlight class="stringliteral">&quot;Filter_G8B8_L&quot;</highlight><highlight class="normal">,<sp/>NV097_SET_TEXTURE_FORMAT_COLOR_LU_IMAGE_G8B8,<sp/>PAIRS(k16BitBytePairs),<sp/>DecodeG8B8},</highlight></codeline>
+<codeline lineno="185"><highlight class="normal"><sp/><sp/><sp/><sp/>{</highlight><highlight class="stringliteral">&quot;Filter_R8B8&quot;</highlight><highlight class="normal">,<sp/>NV097_SET_TEXTURE_FORMAT_COLOR_SZ_R8B8,<sp/>PAIRS(k16BitBytePairs),<sp/>DecodeR8B8},</highlight></codeline>
+<codeline lineno="186"><highlight class="normal"><sp/><sp/><sp/><sp/>{</highlight><highlight class="stringliteral">&quot;Filter_A8Y8&quot;</highlight><highlight class="normal">,<sp/>NV097_SET_TEXTURE_FORMAT_COLOR_SZ_A8Y8,<sp/>PAIRS(k16BitBytePairs),<sp/>DecodeA8Y8},</highlight></codeline>
+<codeline lineno="187"><highlight class="normal"><sp/><sp/><sp/><sp/>{</highlight><highlight class="stringliteral">&quot;Filter_Y16&quot;</highlight><highlight class="normal">,<sp/>NV097_SET_TEXTURE_FORMAT_COLOR_SZ_Y16,<sp/>PAIRS(k16BitBytePairs),<sp/>DecodeY16},</highlight></codeline>
+<codeline lineno="188"><highlight class="normal"><sp/><sp/><sp/><sp/>{</highlight><highlight class="stringliteral">&quot;Filter_Y16_L&quot;</highlight><highlight class="normal">,<sp/>NV097_SET_TEXTURE_FORMAT_COLOR_LU_IMAGE_Y16,<sp/>PAIRS(k16BitBytePairs),<sp/>DecodeY16},</highlight></codeline>
+<codeline lineno="189"><highlight class="normal"><sp/><sp/><sp/><sp/>{</highlight><highlight class="stringliteral">&quot;Filter_Y8&quot;</highlight><highlight class="normal">,<sp/>NV097_SET_TEXTURE_FORMAT_COLOR_SZ_Y8,<sp/>PAIRS(k8BitPairs),<sp/>DecodeY8},</highlight></codeline>
+<codeline lineno="190"><highlight class="normal"><sp/><sp/><sp/><sp/>{</highlight><highlight class="stringliteral">&quot;Filter_Y8_L&quot;</highlight><highlight class="normal">,<sp/>NV097_SET_TEXTURE_FORMAT_COLOR_LU_IMAGE_Y8,<sp/>PAIRS(k8BitPairs),<sp/>DecodeY8},</highlight></codeline>
+<codeline lineno="191"><highlight class="normal"><sp/><sp/><sp/><sp/>{</highlight><highlight class="stringliteral">&quot;Filter_AY8&quot;</highlight><highlight class="normal">,<sp/>NV097_SET_TEXTURE_FORMAT_COLOR_SZ_AY8,<sp/>PAIRS(k8BitPairs),<sp/>DecodeAY8},</highlight></codeline>
+<codeline lineno="192"><highlight class="normal"><sp/><sp/><sp/><sp/>{</highlight><highlight class="stringliteral">&quot;Filter_AY8_L&quot;</highlight><highlight class="normal">,<sp/>NV097_SET_TEXTURE_FORMAT_COLOR_LU_IMAGE_AY8,<sp/>PAIRS(k8BitPairs),<sp/>DecodeAY8},</highlight></codeline>
+<codeline lineno="193"><highlight class="normal"><sp/><sp/><sp/><sp/>{</highlight><highlight class="stringliteral">&quot;Filter_A8&quot;</highlight><highlight class="normal">,<sp/>NV097_SET_TEXTURE_FORMAT_COLOR_SZ_A8,<sp/>PAIRS(k8BitPairs),<sp/>DecodeA8},</highlight></codeline>
+<codeline lineno="194"><highlight class="normal"><sp/><sp/><sp/><sp/>{</highlight><highlight class="stringliteral">&quot;Filter_A8_L&quot;</highlight><highlight class="normal">,<sp/>NV097_SET_TEXTURE_FORMAT_COLOR_LU_IMAGE_A8,<sp/>PAIRS(k8BitPairs),<sp/>DecodeA8},</highlight></codeline>
+<codeline lineno="195"><highlight class="normal">};</highlight></codeline>
+<codeline lineno="196"><highlight class="normal"></highlight></codeline>
+<codeline lineno="197"><highlight class="normal"></highlight><highlight class="comment">//<sp/>Pairs<sp/>whose<sp/>exact<sp/>equally<sp/>weighted<sp/>blend<sp/>lies<sp/>halfway<sp/>between<sp/>two<sp/>representable<sp/>values<sp/>in<sp/>every<sp/>channel.</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="198"><highlight class="normal"></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">constexpr</highlight><highlight class="normal"><sp/>TexelPair<sp/>kA8R8G8B8TiePairs[]<sp/>=<sp/>{</highlight></codeline>
+<codeline lineno="199"><highlight class="normal"><sp/><sp/><sp/><sp/>{0xFF007FFE,<sp/>0xFF0180FF},<sp/>{0xFF0180FF,<sp/>0xFF007FFE},<sp/>{0xFF01803F,<sp/>0xFF028140},</highlight></codeline>
+<codeline lineno="200"><highlight class="normal"><sp/><sp/><sp/><sp/>{0xFF028140,<sp/>0xFF01803F},<sp/>{0xFF7FFE00,<sp/>0xFF80FF01},<sp/>{0xFF80FF01,<sp/>0xFF7FFE00},</highlight></codeline>
+<codeline lineno="201"><highlight class="normal">};</highlight></codeline>
+<codeline lineno="202"><highlight class="normal"></highlight></codeline>
+<codeline lineno="203"><highlight class="normal"></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">constexpr</highlight><highlight class="normal"><sp/>TexelPair<sp/>kA8R8G8B8SignedTiePairs[]<sp/>=<sp/>{</highlight></codeline>
+<codeline lineno="204"><highlight class="normal"><sp/><sp/><sp/><sp/>{0xFF80FEFF,<sp/>0xFF81FF00},<sp/>{0xFF81FF00,<sp/>0xFF80FEFF},<sp/>{0xFF007F01,<sp/>0xFF018002},</highlight></codeline>
+<codeline lineno="205"><highlight class="normal"><sp/><sp/><sp/><sp/>{0xFF018002,<sp/>0xFF007F01},<sp/>{0xFFC0813F,<sp/>0xFFC18240},<sp/>{0xFFC18240,<sp/>0xFFC0813F},</highlight></codeline>
+<codeline lineno="206"><highlight class="normal">};</highlight></codeline>
+<codeline lineno="207"><highlight class="normal"></highlight></codeline>
+<codeline lineno="208"><highlight class="normal"></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">constexpr</highlight><highlight class="normal"><sp/>TexelPair<sp/>kY16TiePairs[]<sp/>=<sp/>{</highlight></codeline>
+<codeline lineno="209"><highlight class="normal"><sp/><sp/><sp/><sp/>{0x0000,<sp/>0x0001},<sp/>{0x0001,<sp/>0x0002},<sp/>{0x00FF,<sp/>0x0100},<sp/>{0x7FFF,<sp/>0x8000},</highlight></codeline>
+<codeline lineno="210"><highlight class="normal"><sp/><sp/><sp/><sp/>{0xFFFE,<sp/>0xFFFF},<sp/>{0x0001,<sp/>0x0000},<sp/>{0x0100,<sp/>0x00FF},<sp/>{0x8000,<sp/>0x7FFF},</highlight></codeline>
+<codeline lineno="211"><highlight class="normal">};</highlight></codeline>
+<codeline lineno="212"><highlight class="normal"></highlight></codeline>
+<codeline lineno="213"><highlight class="normal"></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">constexpr</highlight><highlight class="normal"><sp/>TexelPair<sp/>kYB16YA16TiePairs[]<sp/>=<sp/>{</highlight></codeline>
+<codeline lineno="214"><highlight class="normal"><sp/><sp/><sp/><sp/>{0x00000000,<sp/>0x00010001},<sp/>{0x00010001,<sp/>0x00020002},<sp/>{0x00FF00FF,<sp/>0x01000100},<sp/>{0x7FFF7FFF,<sp/>0x80008000},</highlight></codeline>
+<codeline lineno="215"><highlight class="normal"><sp/><sp/><sp/><sp/>{0xFFFEFFFE,<sp/>0xFFFFFFFF},<sp/>{0x00010001,<sp/>0x00000000},<sp/>{0x01000100,<sp/>0x00FF00FF},<sp/>{0x80008000,<sp/>0x7FFF7FFF},</highlight></codeline>
+<codeline lineno="216"><highlight class="normal">};</highlight></codeline>
+<codeline lineno="217"><highlight class="normal"></highlight></codeline>
+<codeline lineno="218"><highlight class="normal"></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">constexpr</highlight><highlight class="normal"><sp/>TexelPair<sp/>kYB16YA16SignedTiePairs[]<sp/>=<sp/>{</highlight></codeline>
+<codeline lineno="219"><highlight class="normal"><sp/><sp/><sp/><sp/>{0x00000000,<sp/>0x00010001},<sp/>{0x80008000,<sp/>0x80018001},<sp/>{0xFFFEFFFE,<sp/>0xFFFFFFFF},<sp/>{0xFFFFFFFF,<sp/>0x00000000},</highlight></codeline>
+<codeline lineno="220"><highlight class="normal"><sp/><sp/><sp/><sp/>{0x7FFF7FFF,<sp/>0x80008000},<sp/>{0x00010001,<sp/>0x00000000},<sp/>{0x80018001,<sp/>0x80008000},<sp/>{0x00000000,<sp/>0xFFFFFFFF},</highlight></codeline>
+<codeline lineno="221"><highlight class="normal">};</highlight></codeline>
+<codeline lineno="222"><highlight class="normal"></highlight></codeline>
+<codeline lineno="223"><highlight class="normal"></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">constexpr</highlight><highlight class="normal"><sp/><ref refid="db/d09/structTextureFilterTests_1_1TieTest" kindref="compound">TextureFilterTests::TieTest</ref><sp/>kTieTests[]<sp/>=<sp/>{</highlight></codeline>
+<codeline lineno="224"><highlight class="normal"><sp/><sp/><sp/><sp/>{</highlight><highlight class="stringliteral">&quot;FilterTie_A8R8G8B8&quot;</highlight><highlight class="normal">,<sp/>NV097_SET_TEXTURE_FORMAT_COLOR_SZ_A8R8G8B8,<sp/>PAIRS(kA8R8G8B8TiePairs),<sp/></highlight><highlight class="keyword">false</highlight><highlight class="normal">},</highlight></codeline>
+<codeline lineno="225"><highlight class="normal"><sp/><sp/><sp/><sp/>{</highlight><highlight class="stringliteral">&quot;FilterTie_A8R8G8B8_L&quot;</highlight><highlight class="normal">,<sp/>NV097_SET_TEXTURE_FORMAT_COLOR_LU_IMAGE_A8R8G8B8,<sp/>PAIRS(kA8R8G8B8TiePairs),<sp/></highlight><highlight class="keyword">false</highlight><highlight class="normal">},</highlight></codeline>
+<codeline lineno="226"><highlight class="normal"><sp/><sp/><sp/><sp/>{</highlight><highlight class="stringliteral">&quot;FilterTie_YB16YA16&quot;</highlight><highlight class="normal">,<sp/>NV097_SET_TEXTURE_FORMAT_COLOR_SZ_YB_16_YA_16,<sp/>PAIRS(kYB16YA16TiePairs),<sp/></highlight><highlight class="keyword">false</highlight><highlight class="normal">},</highlight></codeline>
+<codeline lineno="227"><highlight class="normal"><sp/><sp/><sp/><sp/>{</highlight><highlight class="stringliteral">&quot;FilterTie_YB16YA16_L&quot;</highlight><highlight class="normal">,<sp/>NV097_SET_TEXTURE_FORMAT_COLOR_LU_IMAGE_YB16YA16,<sp/>PAIRS(kYB16YA16TiePairs),<sp/></highlight><highlight class="keyword">false</highlight><highlight class="normal">},</highlight></codeline>
+<codeline lineno="228"><highlight class="normal"><sp/><sp/><sp/><sp/>{</highlight><highlight class="stringliteral">&quot;FilterTie_Y16&quot;</highlight><highlight class="normal">,<sp/>NV097_SET_TEXTURE_FORMAT_COLOR_SZ_Y16,<sp/>PAIRS(kY16TiePairs),<sp/></highlight><highlight class="keyword">false</highlight><highlight class="normal">},</highlight></codeline>
+<codeline lineno="229"><highlight class="normal"><sp/><sp/><sp/><sp/>{</highlight><highlight class="stringliteral">&quot;FilterTie_Y16_L&quot;</highlight><highlight class="normal">,<sp/>NV097_SET_TEXTURE_FORMAT_COLOR_LU_IMAGE_Y16,<sp/>PAIRS(kY16TiePairs),<sp/></highlight><highlight class="keyword">false</highlight><highlight class="normal">},</highlight></codeline>
+<codeline lineno="230"><highlight class="normal"><sp/><sp/><sp/><sp/>{</highlight><highlight class="stringliteral">&quot;FilterTie_A8R8G8B8_Signed&quot;</highlight><highlight class="normal">,<sp/>NV097_SET_TEXTURE_FORMAT_COLOR_SZ_A8R8G8B8,<sp/>PAIRS(kA8R8G8B8SignedTiePairs),<sp/></highlight><highlight class="keyword">true</highlight><highlight class="normal">},</highlight></codeline>
+<codeline lineno="231"><highlight class="normal"><sp/><sp/><sp/><sp/>{</highlight><highlight class="stringliteral">&quot;FilterTie_YB16YA16_Signed&quot;</highlight><highlight class="normal">,<sp/>NV097_SET_TEXTURE_FORMAT_COLOR_SZ_YB_16_YA_16,<sp/>PAIRS(kYB16YA16SignedTiePairs),<sp/></highlight><highlight class="keyword">true</highlight><highlight class="normal">},</highlight></codeline>
+<codeline lineno="232"><highlight class="normal">};</highlight></codeline>
+<codeline lineno="233"><highlight class="normal"></highlight></codeline>
+<codeline lineno="234"><highlight class="normal"></highlight><highlight class="preprocessor">#undef<sp/>PAIRS</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="235"><highlight class="normal"></highlight></codeline>
+<codeline lineno="499"><highlight class="normal"><ref refid="df/d8e/classTextureFilterTests_1a26ded70ce83d870450c10f9e34641795" kindref="member">TextureFilterTests::TextureFilterTests</ref>(<ref refid="d6/d80/classTestHost" kindref="compound">TestHost</ref><sp/>&amp;host,<sp/>std::string<sp/>output_dir,<sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>Config<sp/>&amp;config)</highlight></codeline>
+<codeline lineno="500"><highlight class="normal"><sp/><sp/><sp/><sp/>:<sp/><ref refid="d2/d3e/classTestSuite" kindref="compound">TestSuite</ref>(host,<sp/>std::move(output_dir),<sp/></highlight><highlight class="stringliteral">&quot;Texture<sp/>filter&quot;</highlight><highlight class="normal">,<sp/>config)<sp/>{</highlight></codeline>
+<codeline lineno="501"><highlight class="normal"><sp/><sp/></highlight><highlight class="keywordflow">for</highlight><highlight class="normal"><sp/>(</highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">auto</highlight><highlight class="normal"><sp/>&amp;test<sp/>:<sp/>kTests)<sp/>{</highlight></codeline>
+<codeline lineno="502"><highlight class="normal"><sp/><sp/><sp/><sp/>tests_[test.name]<sp/>=<sp/>[</highlight><highlight class="keyword">this</highlight><highlight class="normal">,<sp/>&amp;test]()<sp/>{<sp/>Test(test);<sp/>};</highlight></codeline>
+<codeline lineno="503"><highlight class="normal"><sp/><sp/>}</highlight></codeline>
+<codeline lineno="504"><highlight class="normal"><sp/><sp/></highlight><highlight class="keywordflow">for</highlight><highlight class="normal"><sp/>(</highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">auto</highlight><highlight class="normal"><sp/>&amp;test<sp/>:<sp/>kTieTests)<sp/>{</highlight></codeline>
+<codeline lineno="505"><highlight class="normal"><sp/><sp/><sp/><sp/>tests_[test.name]<sp/>=<sp/>[</highlight><highlight class="keyword">this</highlight><highlight class="normal">,<sp/>&amp;test]()<sp/>{<sp/>TestTie(test);<sp/>};</highlight></codeline>
+<codeline lineno="506"><highlight class="normal"><sp/><sp/>}</highlight></codeline>
+<codeline lineno="507"><highlight class="normal"><sp/><sp/></highlight><highlight class="keywordflow">for</highlight><highlight class="normal"><sp/>(</highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">auto</highlight><highlight class="normal"><sp/>&amp;test<sp/>:<sp/>kConvolutionKernelTests)<sp/>{</highlight></codeline>
+<codeline lineno="508"><highlight class="normal"><sp/><sp/><sp/><sp/>tests_[test.name]<sp/>=<sp/>[</highlight><highlight class="keyword">this</highlight><highlight class="normal">,<sp/>&amp;test]()<sp/>{<sp/>TestConvolution2DKernel(test.name,<sp/>test.texel_x,<sp/>test.texel_y);<sp/>};</highlight></codeline>
+<codeline lineno="509"><highlight class="normal"><sp/><sp/>}</highlight></codeline>
+<codeline lineno="510"><highlight class="normal">}</highlight></codeline>
+<codeline lineno="511"><highlight class="normal"></highlight></codeline>
+<codeline lineno="512"><highlight class="normal"></highlight><highlight class="keywordtype">void</highlight><highlight class="normal"><sp/><ref refid="df/d8e/classTextureFilterTests_1a00c8abbcd6e5b7564c90fc60b7052fa5" kindref="member">TextureFilterTests::Initialize</ref>()<sp/>{<sp/><ref refid="d2/d3e/classTestSuite_1a1c4756eb905d6d4d35e1630107396c38" kindref="member">TestSuite::Initialize</ref>();<sp/>}</highlight></codeline>
+<codeline lineno="513"><highlight class="normal"></highlight></codeline>
+<codeline lineno="514"><highlight class="normal"></highlight><highlight class="keywordtype">void</highlight><highlight class="normal"><sp/>TextureFilterTests::SetCommonState()<sp/>{</highlight></codeline>
+<codeline lineno="515"><highlight class="normal"><sp/><sp/>host_.SetVertexShaderProgram(std::make_shared&lt;PassthroughVertexShader&gt;());</highlight></codeline>
+<codeline lineno="516"><highlight class="normal"></highlight></codeline>
+<codeline lineno="517"><highlight class="normal"><sp/><sp/>host_.SetTextureStageEnabled(0,<sp/></highlight><highlight class="keyword">true</highlight><highlight class="normal">);</highlight></codeline>
+<codeline lineno="518"><highlight class="normal"><sp/><sp/>host_.SetTextureStageEnabled(1,<sp/></highlight><highlight class="keyword">false</highlight><highlight class="normal">);</highlight></codeline>
+<codeline lineno="519"><highlight class="normal"><sp/><sp/>host_.SetTextureStageEnabled(2,<sp/></highlight><highlight class="keyword">false</highlight><highlight class="normal">);</highlight></codeline>
+<codeline lineno="520"><highlight class="normal"><sp/><sp/>host_.SetTextureStageEnabled(3,<sp/></highlight><highlight class="keyword">false</highlight><highlight class="normal">);</highlight></codeline>
+<codeline lineno="521"><highlight class="normal"><sp/><sp/>host_.SetShaderStageProgram(TestHost::STAGE_2D_PROJECTIVE);</highlight></codeline>
+<codeline lineno="522"><highlight class="normal"></highlight></codeline>
+<codeline lineno="523"><highlight class="normal"><sp/><sp/>host_.SetDefaultTextureParams(0);</highlight></codeline>
+<codeline lineno="524"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">auto</highlight><highlight class="normal"><sp/>&amp;stage<sp/>=<sp/>host_.GetTextureStage(0);</highlight></codeline>
+<codeline lineno="525"><highlight class="normal"><sp/><sp/>stage.SetAnisotropy(1);</highlight></codeline>
+<codeline lineno="526"><highlight class="normal"><sp/><sp/>stage.SetUWrap(TextureStage::WRAP_CLAMP_TO_EDGE);</highlight></codeline>
+<codeline lineno="527"><highlight class="normal"><sp/><sp/>stage.SetVWrap(TextureStage::WRAP_CLAMP_TO_EDGE);</highlight></codeline>
+<codeline lineno="528"><highlight class="normal"><sp/><sp/>stage.SetPWrap(TextureStage::WRAP_CLAMP_TO_EDGE);</highlight></codeline>
+<codeline lineno="529"><highlight class="normal"><sp/><sp/>stage.SetAlphaKillEnable(</highlight><highlight class="keyword">false</highlight><highlight class="normal">);</highlight></codeline>
+<codeline lineno="530"><highlight class="normal"><sp/><sp/>stage.SetColorKeyMode(TextureStage::CKM_DISABLE);</highlight></codeline>
+<codeline lineno="531"><highlight class="normal"></highlight></codeline>
+<codeline lineno="532"><highlight class="normal"><sp/><sp/>host_.ClearInputColorCombiners();</highlight></codeline>
+<codeline lineno="533"><highlight class="normal"><sp/><sp/>host_.ClearInputAlphaCombiners();</highlight></codeline>
+<codeline lineno="534"><highlight class="normal"><sp/><sp/>host_.ClearOutputColorCombiners();</highlight></codeline>
+<codeline lineno="535"><highlight class="normal"><sp/><sp/>host_.ClearOutputAlphaCombiners();</highlight></codeline>
+<codeline lineno="536"><highlight class="normal"><sp/><sp/>host_.SetCombinerControl(1);</highlight></codeline>
+<codeline lineno="537"><highlight class="normal"><sp/><sp/>host_.SetFinalCombiner0Just(TestHost::SRC_TEX0);</highlight></codeline>
+<codeline lineno="538"><highlight class="normal"><sp/><sp/>host_.SetFinalCombiner1Just(TestHost::SRC_ZERO,<sp/></highlight><highlight class="keyword">true</highlight><highlight class="normal">,<sp/></highlight><highlight class="keyword">true</highlight><highlight class="normal">);</highlight></codeline>
+<codeline lineno="539"><highlight class="normal"></highlight></codeline>
+<codeline lineno="540"><highlight class="normal"><sp/><sp/>host_.SetBlend(</highlight><highlight class="keyword">false</highlight><highlight class="normal">);</highlight></codeline>
+<codeline lineno="541"><highlight class="normal"><sp/><sp/>host_.SetAlphaFunc(</highlight><highlight class="keyword">false</highlight><highlight class="normal">,<sp/>NV097_SET_ALPHA_FUNC_V_ALWAYS);</highlight></codeline>
+<codeline lineno="542"><highlight class="normal"><sp/><sp/>host_.SetColorMask();</highlight></codeline>
+<codeline lineno="543"><highlight class="normal"></highlight></codeline>
+<codeline lineno="544"><highlight class="normal"><sp/><sp/>Pushbuffer::Begin();</highlight></codeline>
+<codeline lineno="545"><highlight class="normal"><sp/><sp/>Pushbuffer::Push(NV097_SET_DEPTH_TEST_ENABLE,<sp/></highlight><highlight class="keyword">false</highlight><highlight class="normal">);</highlight></codeline>
+<codeline lineno="546"><highlight class="normal"><sp/><sp/>Pushbuffer::Push(NV097_SET_STENCIL_TEST_ENABLE,<sp/></highlight><highlight class="keyword">false</highlight><highlight class="normal">);</highlight></codeline>
+<codeline lineno="547"><highlight class="normal"><sp/><sp/>Pushbuffer::End();</highlight></codeline>
+<codeline lineno="548"><highlight class="normal">}</highlight></codeline>
+<codeline lineno="549"><highlight class="normal"></highlight></codeline>
+<codeline lineno="550"><highlight class="normal"></highlight><highlight class="keywordtype">void</highlight><highlight class="normal"><sp/>TextureFilterTests::WriteTexture(</highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>TextureFormatInfo<sp/>&amp;format,<sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>TexelPair<sp/>*pairs,<sp/>uint32_t<sp/>num_pairs,</highlight></codeline>
+<codeline lineno="551"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>uint32_t<sp/>(*transform)(uint32_t))<sp/>{</highlight></codeline>
+<codeline lineno="552"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>uint32_t<sp/>bytes_per_texel<sp/>=<sp/>format.xbox_bpp<sp/>/<sp/>8;</highlight></codeline>
+<codeline lineno="553"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>uint32_t<sp/>pitch<sp/>=<sp/>kTextureWidth<sp/>*<sp/>bytes_per_texel;</highlight></codeline>
+<codeline lineno="554"><highlight class="normal"></highlight></codeline>
+<codeline lineno="555"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/>uint8_t<sp/>texels[kTextureWidth<sp/>*<sp/>kTextureHeight<sp/>*<sp/>4];</highlight></codeline>
+<codeline lineno="556"><highlight class="normal"><sp/><sp/>memset(texels,<sp/>0,<sp/></highlight><highlight class="keyword">sizeof</highlight><highlight class="normal">(texels));</highlight></codeline>
+<codeline lineno="557"><highlight class="normal"></highlight></codeline>
+<codeline lineno="558"><highlight class="normal"><sp/><sp/></highlight><highlight class="keywordflow">for</highlight><highlight class="normal"><sp/>(uint32_t<sp/>pair_index<sp/>=<sp/>0;<sp/>pair_index<sp/>&lt;<sp/>num_pairs;<sp/>++pair_index)<sp/>{</highlight></codeline>
+<codeline lineno="559"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>uint32_t<sp/>left<sp/>=<sp/>transform(pairs[pair_index].left);</highlight></codeline>
+<codeline lineno="560"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>uint32_t<sp/>right<sp/>=<sp/>transform(pairs[pair_index].right);</highlight></codeline>
+<codeline lineno="561"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">for</highlight><highlight class="normal"><sp/>(uint32_t<sp/>y<sp/>=<sp/>pair_index<sp/>*<sp/>kBandHeight;<sp/>y<sp/>&lt;<sp/>(pair_index<sp/>+<sp/>1)<sp/>*<sp/>kBandHeight;<sp/>++y)<sp/>{</highlight></codeline>
+<codeline lineno="562"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/>uint8_t<sp/>*row<sp/>=<sp/>texels<sp/>+<sp/>y<sp/>*<sp/>pitch;</highlight></codeline>
+<codeline lineno="563"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">for</highlight><highlight class="normal"><sp/>(uint32_t<sp/>x<sp/>=<sp/>0;<sp/>x<sp/>&lt;<sp/>kTextureWidth;<sp/>++x)<sp/>{</highlight></codeline>
+<codeline lineno="564"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>uint32_t<sp/>value<sp/>=<sp/>x<sp/>&lt;<sp/>kTextureWidth<sp/>/<sp/>2<sp/>?<sp/>left<sp/>:<sp/>right;</highlight></codeline>
+<codeline lineno="565"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>memcpy(row<sp/>+<sp/>x<sp/>*<sp/>bytes_per_texel,<sp/>&amp;value,<sp/>bytes_per_texel);</highlight></codeline>
+<codeline lineno="566"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/>}</highlight></codeline>
+<codeline lineno="567"><highlight class="normal"><sp/><sp/><sp/><sp/>}</highlight></codeline>
+<codeline lineno="568"><highlight class="normal"><sp/><sp/>}</highlight></codeline>
+<codeline lineno="569"><highlight class="normal"></highlight></codeline>
+<codeline lineno="570"><highlight class="normal"><sp/><sp/></highlight><highlight class="comment">//<sp/>Wait<sp/>for<sp/>any<sp/>pending<sp/>draws<sp/>that<sp/>may<sp/>reference<sp/>the<sp/>current<sp/>texture<sp/>contents.</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="571"><highlight class="normal"><sp/><sp/>host_.PBKitBusyWait();</highlight></codeline>
+<codeline lineno="572"><highlight class="normal"></highlight></codeline>
+<codeline lineno="573"><highlight class="normal"><sp/><sp/>uint8_t<sp/>*texture_memory<sp/>=<sp/>host_.GetTextureMemoryForStage(0);</highlight></codeline>
+<codeline lineno="574"><highlight class="normal"><sp/><sp/></highlight><highlight class="keywordflow">if</highlight><highlight class="normal"><sp/>(format.xbox_swizzled)<sp/>{</highlight></codeline>
+<codeline lineno="575"><highlight class="normal"><sp/><sp/><sp/><sp/>swizzle_rect(texels,<sp/>kTextureWidth,<sp/>kTextureHeight,<sp/>texture_memory,<sp/>pitch,<sp/>bytes_per_texel);</highlight></codeline>
+<codeline lineno="576"><highlight class="normal"><sp/><sp/>}<sp/></highlight><highlight class="keywordflow">else</highlight><highlight class="normal"><sp/>{</highlight></codeline>
+<codeline lineno="577"><highlight class="normal"><sp/><sp/><sp/><sp/>memcpy(texture_memory,<sp/>texels,<sp/>pitch<sp/>*<sp/>kTextureHeight);</highlight></codeline>
+<codeline lineno="578"><highlight class="normal"><sp/><sp/>}</highlight></codeline>
+<codeline lineno="579"><highlight class="normal">}</highlight></codeline>
+<codeline lineno="580"><highlight class="normal"></highlight></codeline>
+<codeline lineno="581"><highlight class="normal"></highlight><highlight class="keywordtype">void</highlight><highlight class="normal"><sp/>TextureFilterTests::DrawColumn(</highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>TextureFormatInfo<sp/>&amp;format,<sp/>uint32_t<sp/>num_pairs,<sp/></highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/>column_index,<sp/></highlight><highlight class="keywordtype">bool</highlight><highlight class="normal"><sp/>alpha)<sp/>{</highlight></codeline>
+<codeline lineno="582"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">constexpr</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">float</highlight><highlight class="normal"><sp/>kZ<sp/>=<sp/>0.f;</highlight></codeline>
+<codeline lineno="583"><highlight class="normal"></highlight></codeline>
+<codeline lineno="584"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">auto</highlight><highlight class="normal"><sp/>&amp;stage<sp/>=<sp/>host_.GetTextureStage(0);</highlight></codeline>
+<codeline lineno="585"><highlight class="normal"><sp/><sp/>stage.SetFormat(format);</highlight></codeline>
+<codeline lineno="586"><highlight class="normal"><sp/><sp/>host_.SetupTextureStages();</highlight></codeline>
+<codeline lineno="587"><highlight class="normal"><sp/><sp/>host_.SetFinalCombiner0Just(TestHost::SRC_TEX0,<sp/>alpha);</highlight></codeline>
+<codeline lineno="588"><highlight class="normal"></highlight></codeline>
+<codeline lineno="589"><highlight class="normal"><sp/><sp/></highlight><highlight class="comment">//<sp/>Linear<sp/>textures<sp/>are<sp/>addressed<sp/>in<sp/>texels,<sp/>swizzled<sp/>textures<sp/>in<sp/>normalized<sp/>coordinates.</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="590"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">float</highlight><highlight class="normal"><sp/>u_scale<sp/>=<sp/>format.xbox_linear<sp/>?<sp/>1.f<sp/>:<sp/>1.f<sp/>/<sp/></highlight><highlight class="keyword">static_cast&lt;</highlight><highlight class="keywordtype">float</highlight><highlight class="keyword">&gt;</highlight><highlight class="normal">(kTextureWidth);</highlight></codeline>
+<codeline lineno="591"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">float</highlight><highlight class="normal"><sp/>v_scale<sp/>=<sp/>format.xbox_linear<sp/>?<sp/>1.f<sp/>:<sp/>1.f<sp/>/<sp/></highlight><highlight class="keyword">static_cast&lt;</highlight><highlight class="keywordtype">float</highlight><highlight class="keyword">&gt;</highlight><highlight class="normal">(kTextureHeight);</highlight></codeline>
+<codeline lineno="592"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">float</highlight><highlight class="normal"><sp/>u0<sp/>=<sp/>kLeftU<sp/>*<sp/>u_scale;</highlight></codeline>
+<codeline lineno="593"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">float</highlight><highlight class="normal"><sp/>u1<sp/>=<sp/>kRightU<sp/>*<sp/>u_scale;</highlight></codeline>
+<codeline lineno="594"><highlight class="normal"></highlight></codeline>
+<codeline lineno="595"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">float</highlight><highlight class="normal"><sp/>left<sp/>=<sp/>TextColX(kFirstBarCol<sp/>+<sp/>kBarColStep<sp/>*<sp/>column_index);</highlight></codeline>
+<codeline lineno="596"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">float</highlight><highlight class="normal"><sp/>right<sp/>=<sp/>left<sp/>+<sp/>kBarWidth;</highlight></codeline>
+<codeline lineno="597"><highlight class="normal"></highlight></codeline>
+<codeline lineno="598"><highlight class="normal"><sp/><sp/></highlight><highlight class="keywordflow">for</highlight><highlight class="normal"><sp/>(uint32_t<sp/>pair_index<sp/>=<sp/>0;<sp/>pair_index<sp/>&lt;<sp/>num_pairs;<sp/>++pair_index)<sp/>{</highlight></codeline>
+<codeline lineno="599"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">float</highlight><highlight class="normal"><sp/>top<sp/>=<sp/>TextRowY(kFirstPairRow<sp/>+<sp/></highlight><highlight class="keyword">static_cast&lt;</highlight><highlight class="keywordtype">int</highlight><highlight class="keyword">&gt;</highlight><highlight class="normal">(pair_index));</highlight></codeline>
+<codeline lineno="600"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">float</highlight><highlight class="normal"><sp/>bottom<sp/>=<sp/>top<sp/>+<sp/>kBarHeight;</highlight></codeline>
+<codeline lineno="601"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">float</highlight><highlight class="normal"><sp/>v<sp/>=<sp/>(</highlight><highlight class="keyword">static_cast&lt;</highlight><highlight class="keywordtype">float</highlight><highlight class="keyword">&gt;</highlight><highlight class="normal">(pair_index<sp/>*<sp/>kBandHeight)<sp/>+<sp/>kBandV)<sp/>*<sp/>v_scale;</highlight></codeline>
+<codeline lineno="602"><highlight class="normal"></highlight></codeline>
+<codeline lineno="603"><highlight class="normal"><sp/><sp/><sp/><sp/>host_.Begin(TestHost::PRIMITIVE_QUADS);</highlight></codeline>
+<codeline lineno="604"><highlight class="normal"><sp/><sp/><sp/><sp/>host_.SetTexCoord0(u0,<sp/>v);</highlight></codeline>
+<codeline lineno="605"><highlight class="normal"><sp/><sp/><sp/><sp/>host_.SetVertex(left,<sp/>top,<sp/>kZ);</highlight></codeline>
+<codeline lineno="606"><highlight class="normal"><sp/><sp/><sp/><sp/>host_.SetTexCoord0(u1,<sp/>v);</highlight></codeline>
+<codeline lineno="607"><highlight class="normal"><sp/><sp/><sp/><sp/>host_.SetVertex(right,<sp/>top,<sp/>kZ);</highlight></codeline>
+<codeline lineno="608"><highlight class="normal"><sp/><sp/><sp/><sp/>host_.SetTexCoord0(u1,<sp/>v);</highlight></codeline>
+<codeline lineno="609"><highlight class="normal"><sp/><sp/><sp/><sp/>host_.SetVertex(right,<sp/>bottom,<sp/>kZ);</highlight></codeline>
+<codeline lineno="610"><highlight class="normal"><sp/><sp/><sp/><sp/>host_.SetTexCoord0(u0,<sp/>v);</highlight></codeline>
+<codeline lineno="611"><highlight class="normal"><sp/><sp/><sp/><sp/>host_.SetVertex(left,<sp/>bottom,<sp/>kZ);</highlight></codeline>
+<codeline lineno="612"><highlight class="normal"><sp/><sp/><sp/><sp/>host_.End();</highlight></codeline>
+<codeline lineno="613"><highlight class="normal"><sp/><sp/>}</highlight></codeline>
+<codeline lineno="614"><highlight class="normal">}</highlight></codeline>
+<codeline lineno="615"><highlight class="normal"></highlight></codeline>
+<codeline lineno="616"><highlight class="normal"></highlight><highlight class="keywordtype">void</highlight><highlight class="normal"><sp/>TextureFilterTests::Test(</highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>FormatTest<sp/>&amp;test)<sp/>{</highlight></codeline>
+<codeline lineno="617"><highlight class="normal"><sp/><sp/>ASSERT(test.num_pairs<sp/>&lt;=<sp/>kMaxPairs<sp/>&amp;&amp;<sp/></highlight><highlight class="stringliteral">&quot;Too<sp/>many<sp/>texel<sp/>pairs&quot;</highlight><highlight class="normal">);</highlight></codeline>
+<codeline lineno="618"><highlight class="normal"></highlight></codeline>
+<codeline lineno="619"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>TextureFormatInfo<sp/>&amp;texture_format<sp/>=<sp/>GetTextureFormatInfo(test.format);</highlight></codeline>
+<codeline lineno="620"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>TextureFormatInfo<sp/>&amp;reference_format<sp/>=</highlight></codeline>
+<codeline lineno="621"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/>GetTextureFormatInfo(texture_format.xbox_swizzled<sp/>?<sp/>NV097_SET_TEXTURE_FORMAT_COLOR_SZ_A8R8G8B8</highlight></codeline>
+<codeline lineno="622"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>:<sp/>NV097_SET_TEXTURE_FORMAT_COLOR_LU_IMAGE_A8R8G8B8);</highlight></codeline>
+<codeline lineno="623"><highlight class="normal"></highlight></codeline>
+<codeline lineno="624"><highlight class="normal"><sp/><sp/>SetCommonState();</highlight></codeline>
+<codeline lineno="625"><highlight class="normal"></highlight></codeline>
+<codeline lineno="626"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">auto</highlight><highlight class="normal"><sp/>&amp;stage<sp/>=<sp/>host_.GetTextureStage(0);</highlight></codeline>
+<codeline lineno="627"><highlight class="normal"><sp/><sp/>stage.SetFormat(texture_format);</highlight></codeline>
+<codeline lineno="628"><highlight class="normal"><sp/><sp/>stage.SetTextureDimensions(kTextureWidth,<sp/>kTextureHeight);</highlight></codeline>
+<codeline lineno="629"><highlight class="normal"><sp/><sp/>stage.SetImageDimensions(kTextureWidth,<sp/>kTextureHeight);</highlight></codeline>
+<codeline lineno="630"><highlight class="normal"><sp/><sp/>stage.SetFilter(0,<sp/>TextureStage::K_QUINCUNX,<sp/>TextureStage::MIN_TENT_LOD0,<sp/>TextureStage::MAG_TENT_LOD0);</highlight></codeline>
+<codeline lineno="631"><highlight class="normal"></highlight></codeline>
+<codeline lineno="632"><highlight class="normal"><sp/><sp/>WriteTexture(texture_format,<sp/>test.pairs,<sp/>test.num_pairs,<sp/>Identity);</highlight></codeline>
+<codeline lineno="633"><highlight class="normal"><sp/><sp/>host_.PrepareDraw(0xFF202020);</highlight></codeline>
+<codeline lineno="634"><highlight class="normal"></highlight></codeline>
+<codeline lineno="635"><highlight class="normal"><sp/><sp/>DrawColumn(texture_format,<sp/>test.num_pairs,<sp/>0,<sp/></highlight><highlight class="keyword">false</highlight><highlight class="normal">);</highlight></codeline>
+<codeline lineno="636"><highlight class="normal"><sp/><sp/>DrawColumn(texture_format,<sp/>test.num_pairs,<sp/>1,<sp/></highlight><highlight class="keyword">true</highlight><highlight class="normal">);</highlight></codeline>
+<codeline lineno="637"><highlight class="normal"></highlight></codeline>
+<codeline lineno="638"><highlight class="normal"><sp/><sp/>WriteTexture(reference_format,<sp/>test.pairs,<sp/>test.num_pairs,<sp/>test.<ref refid="d4/d95/structTextureFilterTests_1_1FormatTest_1ab6d38fa1b62533ecbe357fb951246ca9" kindref="member">decode</ref>);</highlight></codeline>
+<codeline lineno="639"><highlight class="normal"><sp/><sp/>DrawColumn(reference_format,<sp/>test.num_pairs,<sp/>2,<sp/></highlight><highlight class="keyword">false</highlight><highlight class="normal">);</highlight></codeline>
+<codeline lineno="640"><highlight class="normal"><sp/><sp/>DrawColumn(reference_format,<sp/>test.num_pairs,<sp/>3,<sp/></highlight><highlight class="keyword">true</highlight><highlight class="normal">);</highlight></codeline>
+<codeline lineno="641"><highlight class="normal"></highlight></codeline>
+<codeline lineno="642"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">constexpr</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">char</highlight><highlight class="normal"><sp/>*kColumnLabels[]<sp/>=<sp/>{</highlight><highlight class="stringliteral">&quot;Fmt<sp/>rgb&quot;</highlight><highlight class="normal">,<sp/></highlight><highlight class="stringliteral">&quot;Fmt<sp/>a&quot;</highlight><highlight class="normal">,<sp/></highlight><highlight class="stringliteral">&quot;Ref<sp/>rgb&quot;</highlight><highlight class="normal">,<sp/></highlight><highlight class="stringliteral">&quot;Ref<sp/>a&quot;</highlight><highlight class="normal">};</highlight></codeline>
+<codeline lineno="643"><highlight class="normal"><sp/><sp/></highlight><highlight class="keywordflow">for</highlight><highlight class="normal"><sp/>(</highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/>i<sp/>=<sp/>0;<sp/>i<sp/>&lt;<sp/>static_cast&lt;int&gt;(std::size(kColumnLabels));<sp/>++i)<sp/>{</highlight></codeline>
+<codeline lineno="644"><highlight class="normal"><sp/><sp/><sp/><sp/>pb_printat(kHeaderRow,<sp/>kFirstBarCol<sp/>+<sp/>kBarColStep<sp/>*<sp/>i,<sp/>(</highlight><highlight class="keywordtype">char</highlight><highlight class="normal"><sp/>*)</highlight><highlight class="stringliteral">&quot;%s&quot;</highlight><highlight class="normal">,<sp/>kColumnLabels[i]);</highlight></codeline>
+<codeline lineno="645"><highlight class="normal"><sp/><sp/>}</highlight></codeline>
+<codeline lineno="646"><highlight class="normal"></highlight></codeline>
+<codeline lineno="647"><highlight class="normal"><sp/><sp/>pb_printat(0,<sp/>0,<sp/>(</highlight><highlight class="keywordtype">char</highlight><highlight class="normal"><sp/>*)</highlight><highlight class="stringliteral">&quot;%s&quot;</highlight><highlight class="normal">,<sp/>test.name);</highlight></codeline>
+<codeline lineno="648"><highlight class="normal"><sp/><sp/>pb_printat(1,<sp/>0,<sp/>(</highlight><highlight class="keywordtype">char</highlight><highlight class="normal"><sp/>*)</highlight><highlight class="stringliteral">&quot;TENT,<sp/>CLAMP_TO_EDGE.<sp/>Bar:<sp/>u<sp/>from<sp/>texel<sp/>31.5<sp/>to<sp/>32.5&quot;</highlight><highlight class="normal">);</highlight></codeline>
+<codeline lineno="649"><highlight class="normal"><sp/><sp/>pb_printat(kHeaderRow,<sp/>kLabelCol,<sp/>(</highlight><highlight class="keywordtype">char</highlight><highlight class="normal"><sp/>*)</highlight><highlight class="stringliteral">&quot;Texels<sp/>L|R&quot;</highlight><highlight class="normal">);</highlight></codeline>
+<codeline lineno="650"><highlight class="normal"><sp/><sp/></highlight><highlight class="keywordflow">for</highlight><highlight class="normal"><sp/>(uint32_t<sp/>pair_index<sp/>=<sp/>0;<sp/>pair_index<sp/>&lt;<sp/>test.num_pairs;<sp/>++pair_index)<sp/>{</highlight></codeline>
+<codeline lineno="651"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">auto</highlight><highlight class="normal"><sp/>&amp;pair<sp/>=<sp/>test.pairs[pair_index];</highlight></codeline>
+<codeline lineno="652"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/>row<sp/>=<sp/>kFirstPairRow<sp/>+<sp/></highlight><highlight class="keyword">static_cast&lt;</highlight><highlight class="keywordtype">int</highlight><highlight class="keyword">&gt;</highlight><highlight class="normal">(pair_index);</highlight></codeline>
+<codeline lineno="653"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">switch</highlight><highlight class="normal"><sp/>(texture_format.xbox_bpp)<sp/>{</highlight></codeline>
+<codeline lineno="654"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">case</highlight><highlight class="normal"><sp/>8:</highlight></codeline>
+<codeline lineno="655"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>pb_printat(row,<sp/>kLabelCol,<sp/>(</highlight><highlight class="keywordtype">char</highlight><highlight class="normal"><sp/>*)</highlight><highlight class="stringliteral">&quot;%02X|%02X&quot;</highlight><highlight class="normal">,<sp/>pair.left,<sp/>pair.right);</highlight></codeline>
+<codeline lineno="656"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">break</highlight><highlight class="normal">;</highlight></codeline>
+<codeline lineno="657"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">case</highlight><highlight class="normal"><sp/>16:</highlight></codeline>
+<codeline lineno="658"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>pb_printat(row,<sp/>kLabelCol,<sp/>(</highlight><highlight class="keywordtype">char</highlight><highlight class="normal"><sp/>*)</highlight><highlight class="stringliteral">&quot;%04X|%04X&quot;</highlight><highlight class="normal">,<sp/>pair.left,<sp/>pair.right);</highlight></codeline>
+<codeline lineno="659"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">break</highlight><highlight class="normal">;</highlight></codeline>
+<codeline lineno="660"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">default</highlight><highlight class="normal">:</highlight></codeline>
+<codeline lineno="661"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>pb_printat(row,<sp/>kLabelCol,<sp/>(</highlight><highlight class="keywordtype">char</highlight><highlight class="normal"><sp/>*)</highlight><highlight class="stringliteral">&quot;%08X|%08X&quot;</highlight><highlight class="normal">,<sp/>pair.left,<sp/>pair.right);</highlight></codeline>
+<codeline lineno="662"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">break</highlight><highlight class="normal">;</highlight></codeline>
+<codeline lineno="663"><highlight class="normal"><sp/><sp/><sp/><sp/>}</highlight></codeline>
+<codeline lineno="664"><highlight class="normal"><sp/><sp/>}</highlight></codeline>
+<codeline lineno="665"><highlight class="normal"><sp/><sp/>pb_printat(12,<sp/>0,<sp/>(</highlight><highlight class="keywordtype">char</highlight><highlight class="normal"><sp/>*)</highlight><highlight class="stringliteral">&quot;Fmt:<sp/>0x%02X<sp/>%s<sp/>(%s)&quot;</highlight><highlight class="normal">,<sp/>texture_format.xbox_format,<sp/>texture_format.name,</highlight></codeline>
+<codeline lineno="666"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>texture_format.xbox_linear<sp/>?<sp/></highlight><highlight class="stringliteral">&quot;Linear&quot;</highlight><highlight class="normal"><sp/>:<sp/></highlight><highlight class="stringliteral">&quot;Swizzled&quot;</highlight><highlight class="normal">);</highlight></codeline>
+<codeline lineno="667"><highlight class="normal"><sp/><sp/>pb_printat(13,<sp/>0,<sp/>(</highlight><highlight class="keywordtype">char</highlight><highlight class="normal"><sp/>*)</highlight><highlight class="stringliteral">&quot;Ref:<sp/>0x%02X<sp/>A8R8G8B8<sp/>(%s),<sp/>decoded<sp/>texels&quot;</highlight><highlight class="normal">,<sp/>reference_format.xbox_format,</highlight></codeline>
+<codeline lineno="668"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>reference_format.xbox_linear<sp/>?<sp/></highlight><highlight class="stringliteral">&quot;Linear&quot;</highlight><highlight class="normal"><sp/>:<sp/></highlight><highlight class="stringliteral">&quot;Swizzled&quot;</highlight><highlight class="normal">);</highlight></codeline>
+<codeline lineno="669"><highlight class="normal"><sp/><sp/>pb_printat(14,<sp/>0,<sp/>(</highlight><highlight class="keywordtype">char</highlight><highlight class="normal"><sp/>*)</highlight><highlight class="stringliteral">&quot;rgb:<sp/>tex.rgb<sp/><sp/>a:<sp/>tex.a<sp/>as<sp/>grey<sp/><sp/>out<sp/>alpha:<sp/>1&quot;</highlight><highlight class="normal">);</highlight></codeline>
+<codeline lineno="670"><highlight class="normal"><sp/><sp/>pb_draw_text_screen();</highlight></codeline>
+<codeline lineno="671"><highlight class="normal"></highlight></codeline>
+<codeline lineno="672"><highlight class="normal"><sp/><sp/><ref refid="d2/d3e/classTestSuite_1ac2af46c389b567bb3c2aed2829e7450e" kindref="member">FinishDraw</ref>(test.name);</highlight></codeline>
+<codeline lineno="673"><highlight class="normal">}</highlight></codeline>
+<codeline lineno="674"><highlight class="normal"></highlight></codeline>
+<codeline lineno="675"><highlight class="normal"></highlight><highlight class="keywordtype">void</highlight><highlight class="normal"><sp/>TextureFilterTests::DrawTieGroup(</highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>TextureFormatInfo<sp/>&amp;format,<sp/>uint32_t<sp/>num_pairs,<sp/></highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/>first_text_col,</highlight></codeline>
+<codeline lineno="676"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">float</highlight><highlight class="normal"><sp/>band_v)<sp/>{</highlight></codeline>
+<codeline lineno="677"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">constexpr</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">float</highlight><highlight class="normal"><sp/>kZ<sp/>=<sp/>0.f;</highlight></codeline>
+<codeline lineno="678"><highlight class="normal"></highlight></codeline>
+<codeline lineno="679"><highlight class="normal"><sp/><sp/></highlight><highlight class="comment">//<sp/>Linear<sp/>textures<sp/>are<sp/>addressed<sp/>in<sp/>texels,<sp/>swizzled<sp/>textures<sp/>in<sp/>normalized<sp/>coordinates.</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="680"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">float</highlight><highlight class="normal"><sp/>u_scale<sp/>=<sp/>format.xbox_linear<sp/>?<sp/>1.f<sp/>:<sp/>1.f<sp/>/<sp/></highlight><highlight class="keyword">static_cast&lt;</highlight><highlight class="keywordtype">float</highlight><highlight class="keyword">&gt;</highlight><highlight class="normal">(kTextureWidth);</highlight></codeline>
+<codeline lineno="681"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">float</highlight><highlight class="normal"><sp/>v_scale<sp/>=<sp/>format.xbox_linear<sp/>?<sp/>1.f<sp/>:<sp/>1.f<sp/>/<sp/></highlight><highlight class="keyword">static_cast&lt;</highlight><highlight class="keywordtype">float</highlight><highlight class="keyword">&gt;</highlight><highlight class="normal">(kTextureHeight);</highlight></codeline>
+<codeline lineno="682"><highlight class="normal"></highlight></codeline>
+<codeline lineno="683"><highlight class="normal"><sp/><sp/></highlight><highlight class="keywordflow">for</highlight><highlight class="normal"><sp/>(uint32_t<sp/>pair_index<sp/>=<sp/>0;<sp/>pair_index<sp/>&lt;<sp/>num_pairs;<sp/>++pair_index)<sp/>{</highlight></codeline>
+<codeline lineno="684"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">float</highlight><highlight class="normal"><sp/>top<sp/>=<sp/>TextRowY(kTieFirstPairRow<sp/>+<sp/></highlight><highlight class="keyword">static_cast&lt;</highlight><highlight class="keywordtype">int</highlight><highlight class="keyword">&gt;</highlight><highlight class="normal">(pair_index));</highlight></codeline>
+<codeline lineno="685"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">float</highlight><highlight class="normal"><sp/>bottom<sp/>=<sp/>top<sp/>+<sp/>kTiePatchHeight;</highlight></codeline>
+<codeline lineno="686"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">float</highlight><highlight class="normal"><sp/>v<sp/>=<sp/>(</highlight><highlight class="keyword">static_cast&lt;</highlight><highlight class="keywordtype">float</highlight><highlight class="keyword">&gt;</highlight><highlight class="normal">(pair_index<sp/>*<sp/>kBandHeight)<sp/>+<sp/>band_v)<sp/>*<sp/>v_scale;</highlight></codeline>
+<codeline lineno="687"><highlight class="normal"></highlight></codeline>
+<codeline lineno="688"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">for</highlight><highlight class="normal"><sp/>(uint32_t<sp/>i<sp/>=<sp/>0;<sp/>i<sp/>&lt;<sp/>std::size(kTieOffsets);<sp/>++i)<sp/>{</highlight></codeline>
+<codeline lineno="689"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">float</highlight><highlight class="normal"><sp/>u<sp/>=<sp/>(kTieU<sp/>+<sp/></highlight><highlight class="keyword">static_cast&lt;</highlight><highlight class="keywordtype">float</highlight><highlight class="keyword">&gt;</highlight><highlight class="normal">(kTieOffsets[i])<sp/>/<sp/>kTieOffsetDivisor)<sp/>*<sp/>u_scale;</highlight></codeline>
+<codeline lineno="690"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">float</highlight><highlight class="normal"><sp/>left<sp/>=<sp/>TextColX(first_text_col<sp/>+<sp/>kTiePatchColStep<sp/>*<sp/></highlight><highlight class="keyword">static_cast&lt;</highlight><highlight class="keywordtype">int</highlight><highlight class="keyword">&gt;</highlight><highlight class="normal">(i));</highlight></codeline>
+<codeline lineno="691"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">float</highlight><highlight class="normal"><sp/>right<sp/>=<sp/>left<sp/>+<sp/>kTiePatchWidth;</highlight></codeline>
+<codeline lineno="692"><highlight class="normal"></highlight></codeline>
+<codeline lineno="693"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/>host_.Begin(TestHost::PRIMITIVE_QUADS);</highlight></codeline>
+<codeline lineno="694"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/>host_.SetTexCoord0(u,<sp/>v);</highlight></codeline>
+<codeline lineno="695"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/>host_.SetVertex(left,<sp/>top,<sp/>kZ);</highlight></codeline>
+<codeline lineno="696"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/>host_.SetVertex(right,<sp/>top,<sp/>kZ);</highlight></codeline>
+<codeline lineno="697"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/>host_.SetVertex(right,<sp/>bottom,<sp/>kZ);</highlight></codeline>
+<codeline lineno="698"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/>host_.SetVertex(left,<sp/>bottom,<sp/>kZ);</highlight></codeline>
+<codeline lineno="699"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/>host_.End();</highlight></codeline>
+<codeline lineno="700"><highlight class="normal"><sp/><sp/><sp/><sp/>}</highlight></codeline>
+<codeline lineno="701"><highlight class="normal"><sp/><sp/>}</highlight></codeline>
+<codeline lineno="702"><highlight class="normal">}</highlight></codeline>
+<codeline lineno="703"><highlight class="normal"></highlight></codeline>
+<codeline lineno="704"><highlight class="normal"></highlight><highlight class="keywordtype">void</highlight><highlight class="normal"><sp/>TextureFilterTests::TestTie(</highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>TieTest<sp/>&amp;test)<sp/>{</highlight></codeline>
+<codeline lineno="705"><highlight class="normal"><sp/><sp/>ASSERT(test.num_pairs<sp/>&lt;=<sp/>kMaxPairs<sp/>&amp;&amp;<sp/></highlight><highlight class="stringliteral">&quot;Too<sp/>many<sp/>texel<sp/>pairs&quot;</highlight><highlight class="normal">);</highlight></codeline>
+<codeline lineno="706"><highlight class="normal"></highlight></codeline>
+<codeline lineno="707"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>TextureFormatInfo<sp/>&amp;texture_format<sp/>=<sp/>GetTextureFormatInfo(test.format);</highlight></codeline>
+<codeline lineno="708"><highlight class="normal"></highlight></codeline>
+<codeline lineno="709"><highlight class="normal"><sp/><sp/>SetCommonState();</highlight></codeline>
+<codeline lineno="710"><highlight class="normal"></highlight></codeline>
+<codeline lineno="711"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">auto</highlight><highlight class="normal"><sp/>&amp;stage<sp/>=<sp/>host_.GetTextureStage(0);</highlight></codeline>
+<codeline lineno="712"><highlight class="normal"><sp/><sp/>stage.SetFormat(texture_format);</highlight></codeline>
+<codeline lineno="713"><highlight class="normal"><sp/><sp/>stage.SetTextureDimensions(kTextureWidth,<sp/>kTextureHeight);</highlight></codeline>
+<codeline lineno="714"><highlight class="normal"><sp/><sp/>stage.SetImageDimensions(kTextureWidth,<sp/>kTextureHeight);</highlight></codeline>
+<codeline lineno="715"><highlight class="normal"><sp/><sp/>stage.SetFilter(0,<sp/>TextureStage::K_QUINCUNX,<sp/>TextureStage::MIN_TENT_LOD0,<sp/>TextureStage::MAG_TENT_LOD0,<sp/>test.is_signed,</highlight></codeline>
+<codeline lineno="716"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>test.is_signed,<sp/>test.is_signed,<sp/>test.is_signed);</highlight></codeline>
+<codeline lineno="717"><highlight class="normal"><sp/><sp/>host_.SetupTextureStages();</highlight></codeline>
+<codeline lineno="718"><highlight class="normal"></highlight></codeline>
+<codeline lineno="719"><highlight class="normal"><sp/><sp/></highlight><highlight class="keywordflow">if</highlight><highlight class="normal"><sp/>(test.is_signed)<sp/>{</highlight></codeline>
+<codeline lineno="720"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="comment">//<sp/>Output<sp/>(t<sp/>+<sp/>1)<sp/>/<sp/>2<sp/>so<sp/>that<sp/>the<sp/>full<sp/>signed<sp/>range<sp/>of<sp/>each<sp/>channel<sp/>is<sp/>visible.</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="721"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>TestHost::ColorInput<sp/>half(TestHost::SRC_ZERO,<sp/>TestHost::MAP_HALFBIAS_NEGATE);</highlight></codeline>
+<codeline lineno="722"><highlight class="normal"><sp/><sp/><sp/><sp/>host_.SetInputColorCombiner(0,<sp/>TestHost::ColorInput(TestHost::SRC_TEX0,<sp/>TestHost::MAP_SIGNED_IDENTITY),<sp/>half,<sp/>half,</highlight></codeline>
+<codeline lineno="723"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>TestHost::OneInput());</highlight></codeline>
+<codeline lineno="724"><highlight class="normal"><sp/><sp/><sp/><sp/>host_.SetOutputColorCombiner(0,<sp/>TestHost::DST_DISCARD,<sp/>TestHost::DST_DISCARD,<sp/>TestHost::DST_R0);</highlight></codeline>
+<codeline lineno="725"><highlight class="normal"><sp/><sp/><sp/><sp/>host_.SetInputAlphaCombiner(0,<sp/>TestHost::ZeroInput());</highlight></codeline>
+<codeline lineno="726"><highlight class="normal"><sp/><sp/><sp/><sp/>host_.SetOutputAlphaCombiner(0,<sp/>TestHost::DST_DISCARD,<sp/>TestHost::DST_DISCARD,<sp/>TestHost::DST_DISCARD);</highlight></codeline>
+<codeline lineno="727"><highlight class="normal"><sp/><sp/><sp/><sp/>host_.SetFinalCombiner0Just(TestHost::SRC_R0);</highlight></codeline>
+<codeline lineno="728"><highlight class="normal"><sp/><sp/><sp/><sp/>host_.SetFinalCombiner1Just(TestHost::SRC_ZERO,<sp/></highlight><highlight class="keyword">true</highlight><highlight class="normal">,<sp/></highlight><highlight class="keyword">true</highlight><highlight class="normal">);</highlight></codeline>
+<codeline lineno="729"><highlight class="normal"><sp/><sp/>}</highlight></codeline>
+<codeline lineno="730"><highlight class="normal"></highlight></codeline>
+<codeline lineno="731"><highlight class="normal"><sp/><sp/>WriteTexture(texture_format,<sp/>test.pairs,<sp/>test.num_pairs,<sp/>Identity);</highlight></codeline>
+<codeline lineno="732"><highlight class="normal"><sp/><sp/>host_.PrepareDraw(0xFF202020);</highlight></codeline>
+<codeline lineno="733"><highlight class="normal"></highlight></codeline>
+<codeline lineno="734"><highlight class="normal"><sp/><sp/>DrawTieGroup(texture_format,<sp/>test.num_pairs,<sp/>kTieGroupCols[0],<sp/>kTieBandVEdge);</highlight></codeline>
+<codeline lineno="735"><highlight class="normal"><sp/><sp/>DrawTieGroup(texture_format,<sp/>test.num_pairs,<sp/>kTieGroupCols[1],<sp/>kTieBandVCenter);</highlight></codeline>
+<codeline lineno="736"><highlight class="normal"></highlight></codeline>
+<codeline lineno="737"><highlight class="normal"><sp/><sp/>pb_printat(0,<sp/>0,<sp/>(</highlight><highlight class="keywordtype">char</highlight><highlight class="normal"><sp/>*)</highlight><highlight class="stringliteral">&quot;%s&quot;</highlight><highlight class="normal">,<sp/>test.name);</highlight></codeline>
+<codeline lineno="738"><highlight class="normal"><sp/><sp/>pb_printat(1,<sp/>0,<sp/>(</highlight><highlight class="keywordtype">char</highlight><highlight class="normal"><sp/>*)</highlight><highlight class="stringliteral">&quot;TENT,<sp/>CLAMP_TO_EDGE.<sp/>Patch:<sp/>u<sp/>=<sp/>32<sp/>+<sp/>k/256<sp/>texels&quot;</highlight><highlight class="normal">);</highlight></codeline>
+<codeline lineno="739"><highlight class="normal"><sp/><sp/>pb_printat(2,<sp/>kTieGroupCols[0],<sp/>(</highlight><highlight class="keywordtype">char</highlight><highlight class="normal"><sp/>*)</highlight><highlight class="stringliteral">&quot;v=4n+2.0<sp/>(edge)&quot;</highlight><highlight class="normal">);</highlight></codeline>
+<codeline lineno="740"><highlight class="normal"><sp/><sp/>pb_printat(2,<sp/>kTieGroupCols[1],<sp/>(</highlight><highlight class="keywordtype">char</highlight><highlight class="normal"><sp/>*)</highlight><highlight class="stringliteral">&quot;v=4n+1.5<sp/>(center)&quot;</highlight><highlight class="normal">);</highlight></codeline>
+<codeline lineno="741"><highlight class="normal"><sp/><sp/>pb_printat(kTieOffsetRow,<sp/>kLabelCol,<sp/>(</highlight><highlight class="keywordtype">char</highlight><highlight class="normal"><sp/>*)</highlight><highlight class="stringliteral">&quot;Texels<sp/>L|R<sp/><sp/><sp/>k:&quot;</highlight><highlight class="normal">);</highlight></codeline>
+<codeline lineno="742"><highlight class="normal"><sp/><sp/></highlight><highlight class="keywordflow">for</highlight><highlight class="normal"><sp/>(</highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/>col<sp/>:<sp/>kTieGroupCols)<sp/>{</highlight></codeline>
+<codeline lineno="743"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">for</highlight><highlight class="normal"><sp/>(uint32_t<sp/>i<sp/>=<sp/>0;<sp/>i<sp/>&lt;<sp/>std::size(kTieOffsets);<sp/>++i)<sp/>{</highlight></codeline>
+<codeline lineno="744"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/>offset<sp/>=<sp/>kTieOffsets[i];</highlight></codeline>
+<codeline lineno="745"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/>pb_printat(kTieOffsetRow,<sp/>col<sp/>+<sp/>kTiePatchColStep<sp/>*<sp/></highlight><highlight class="keyword">static_cast&lt;</highlight><highlight class="keywordtype">int</highlight><highlight class="keyword">&gt;</highlight><highlight class="normal">(i),<sp/>(</highlight><highlight class="keywordtype">char</highlight><highlight class="normal"><sp/>*)</highlight><highlight class="stringliteral">&quot;%c%d&quot;</highlight><highlight class="normal">,</highlight></codeline>
+<codeline lineno="746"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>offset<sp/>&lt;<sp/>0<sp/>?<sp/></highlight><highlight class="charliteral">&apos;-&apos;</highlight><highlight class="normal"><sp/>:<sp/>(offset<sp/>&gt;<sp/>0<sp/>?<sp/></highlight><highlight class="charliteral">&apos;+&apos;</highlight><highlight class="normal"><sp/>:<sp/></highlight><highlight class="charliteral">&apos;<sp/>&apos;</highlight><highlight class="normal">),<sp/>offset<sp/>&lt;<sp/>0<sp/>?<sp/>-offset<sp/>:<sp/>offset);</highlight></codeline>
+<codeline lineno="747"><highlight class="normal"><sp/><sp/><sp/><sp/>}</highlight></codeline>
+<codeline lineno="748"><highlight class="normal"><sp/><sp/>}</highlight></codeline>
+<codeline lineno="749"><highlight class="normal"><sp/><sp/></highlight><highlight class="keywordflow">for</highlight><highlight class="normal"><sp/>(uint32_t<sp/>pair_index<sp/>=<sp/>0;<sp/>pair_index<sp/>&lt;<sp/>test.num_pairs;<sp/>++pair_index)<sp/>{</highlight></codeline>
+<codeline lineno="750"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">auto</highlight><highlight class="normal"><sp/>&amp;pair<sp/>=<sp/>test.pairs[pair_index];</highlight></codeline>
+<codeline lineno="751"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/>row<sp/>=<sp/>kTieFirstPairRow<sp/>+<sp/></highlight><highlight class="keyword">static_cast&lt;</highlight><highlight class="keywordtype">int</highlight><highlight class="keyword">&gt;</highlight><highlight class="normal">(pair_index);</highlight></codeline>
+<codeline lineno="752"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">if</highlight><highlight class="normal"><sp/>(texture_format.xbox_bpp<sp/>==<sp/>16)<sp/>{</highlight></codeline>
+<codeline lineno="753"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/>pb_printat(row,<sp/>kLabelCol,<sp/>(</highlight><highlight class="keywordtype">char</highlight><highlight class="normal"><sp/>*)</highlight><highlight class="stringliteral">&quot;%04X|%04X&quot;</highlight><highlight class="normal">,<sp/>pair.left,<sp/>pair.right);</highlight></codeline>
+<codeline lineno="754"><highlight class="normal"><sp/><sp/><sp/><sp/>}<sp/></highlight><highlight class="keywordflow">else</highlight><highlight class="normal"><sp/>{</highlight></codeline>
+<codeline lineno="755"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/>pb_printat(row,<sp/>kLabelCol,<sp/>(</highlight><highlight class="keywordtype">char</highlight><highlight class="normal"><sp/>*)</highlight><highlight class="stringliteral">&quot;%08X|%08X&quot;</highlight><highlight class="normal">,<sp/>pair.left,<sp/>pair.right);</highlight></codeline>
+<codeline lineno="756"><highlight class="normal"><sp/><sp/><sp/><sp/>}</highlight></codeline>
+<codeline lineno="757"><highlight class="normal"><sp/><sp/>}</highlight></codeline>
+<codeline lineno="758"><highlight class="normal"><sp/><sp/>pb_printat(12,<sp/>0,<sp/>(</highlight><highlight class="keywordtype">char</highlight><highlight class="normal"><sp/>*)</highlight><highlight class="stringliteral">&quot;Fmt:<sp/>0x%02X<sp/>%s<sp/>(%s)&quot;</highlight><highlight class="normal">,<sp/>texture_format.xbox_format,<sp/>texture_format.name,</highlight></codeline>
+<codeline lineno="759"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>texture_format.xbox_linear<sp/>?<sp/></highlight><highlight class="stringliteral">&quot;Linear&quot;</highlight><highlight class="normal"><sp/>:<sp/></highlight><highlight class="stringliteral">&quot;Swizzled&quot;</highlight><highlight class="normal">);</highlight></codeline>
+<codeline lineno="760"><highlight class="normal"><sp/><sp/>pb_printat(13,<sp/>0,<sp/>(</highlight><highlight class="keywordtype">char</highlight><highlight class="normal"><sp/>*)</highlight><highlight class="stringliteral">&quot;Signed<sp/>channels:<sp/>%s&quot;</highlight><highlight class="normal">,<sp/>test.is_signed<sp/>?<sp/></highlight><highlight class="stringliteral">&quot;A<sp/>R<sp/>G<sp/>B&quot;</highlight><highlight class="normal"><sp/>:<sp/></highlight><highlight class="stringliteral">&quot;none&quot;</highlight><highlight class="normal">);</highlight></codeline>
+<codeline lineno="761"><highlight class="normal"><sp/><sp/></highlight><highlight class="keywordflow">if</highlight><highlight class="normal"><sp/>(test.is_signed)<sp/>{</highlight></codeline>
+<codeline lineno="762"><highlight class="normal"><sp/><sp/><sp/><sp/>pb_printat(14,<sp/>0,<sp/>(</highlight><highlight class="keywordtype">char</highlight><highlight class="normal"><sp/>*)</highlight><highlight class="stringliteral">&quot;rgb:<sp/>(tex.rgb<sp/>+<sp/>1)<sp/>/<sp/>2<sp/><sp/>out<sp/>alpha:<sp/>1&quot;</highlight><highlight class="normal">);</highlight></codeline>
+<codeline lineno="763"><highlight class="normal"><sp/><sp/>}<sp/></highlight><highlight class="keywordflow">else</highlight><highlight class="normal"><sp/>{</highlight></codeline>
+<codeline lineno="764"><highlight class="normal"><sp/><sp/><sp/><sp/>pb_printat(14,<sp/>0,<sp/>(</highlight><highlight class="keywordtype">char</highlight><highlight class="normal"><sp/>*)</highlight><highlight class="stringliteral">&quot;rgb:<sp/>tex.rgb<sp/><sp/>out<sp/>alpha:<sp/>1&quot;</highlight><highlight class="normal">);</highlight></codeline>
+<codeline lineno="765"><highlight class="normal"><sp/><sp/>}</highlight></codeline>
+<codeline lineno="766"><highlight class="normal"><sp/><sp/>pb_printat(15,<sp/>0,<sp/>(</highlight><highlight class="keywordtype">char</highlight><highlight class="normal"><sp/>*)</highlight><highlight class="stringliteral">&quot;n:<sp/>pair<sp/>index.<sp/>k=0:<sp/>both<sp/>texels<sp/>weighted<sp/>1/2&quot;</highlight><highlight class="normal">);</highlight></codeline>
+<codeline lineno="767"><highlight class="normal"><sp/><sp/>pb_draw_text_screen();</highlight></codeline>
+<codeline lineno="768"><highlight class="normal"></highlight></codeline>
+<codeline lineno="769"><highlight class="normal"><sp/><sp/><ref refid="d2/d3e/classTestSuite_1ac2af46c389b567bb3c2aed2829e7450e" kindref="member">FinishDraw</ref>(test.name);</highlight></codeline>
+<codeline lineno="770"><highlight class="normal">}</highlight></codeline>
+<codeline lineno="771"><highlight class="normal"></highlight></codeline>
+<codeline lineno="772"><highlight class="normal"></highlight><highlight class="keywordtype">void</highlight><highlight class="normal"><sp/>TextureFilterTests::TestConvolution2DKernel(</highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">char</highlight><highlight class="normal"><sp/>*name,<sp/>uint32_t<sp/>texel_x,<sp/>uint32_t<sp/>texel_y)<sp/>{</highlight></codeline>
+<codeline lineno="773"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">constexpr</highlight><highlight class="normal"><sp/>uint32_t<sp/>kSize<sp/>=<sp/>16;</highlight></codeline>
+<codeline lineno="774"><highlight class="normal"><sp/><sp/></highlight><highlight class="comment">//<sp/>Sample<sp/>offsets<sp/>from<sp/>the<sp/>center<sp/>of<sp/>the<sp/>impulse<sp/>texel,<sp/>in<sp/>quarter<sp/>texels.</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="775"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">constexpr</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/>kOffsets[]<sp/>=<sp/>{-6,<sp/>-4,<sp/>-2,<sp/>-1,<sp/>0,<sp/>1,<sp/>2,<sp/>4,<sp/>6};</highlight></codeline>
+<codeline lineno="776"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">constexpr</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">float</highlight><highlight class="normal"><sp/>kQuadSize<sp/>=<sp/>20.f;</highlight></codeline>
+<codeline lineno="777"><highlight class="normal"><sp/><sp/></highlight><highlight class="comment">//<sp/>Each<sp/>grid<sp/>column<sp/>spans<sp/>three<sp/>text<sp/>columns<sp/>so<sp/>that<sp/>its<sp/>label<sp/>sits<sp/>directly<sp/>above<sp/>it.</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="778"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">constexpr</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/>kTextColumnsPerQuad<sp/>=<sp/>3;</highlight></codeline>
+<codeline lineno="779"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">constexpr</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/>kGridFirstTextRow<sp/>=<sp/>3;</highlight></codeline>
+<codeline lineno="780"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">constexpr</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/>kGridTextColumns[]<sp/>=<sp/>{4,<sp/>34};</highlight></codeline>
+<codeline lineno="781"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">constexpr</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/>kRowLabelTextColumns[]<sp/>=<sp/>{0,<sp/>31};</highlight></codeline>
+<codeline lineno="782"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">constexpr</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">char</highlight><highlight class="normal"><sp/>*kKernelLabels[]<sp/>=<sp/>{</highlight><highlight class="stringliteral">&quot;K_QUINCUNX&quot;</highlight><highlight class="normal">,<sp/></highlight><highlight class="stringliteral">&quot;K_GAUSSIAN_3&quot;</highlight><highlight class="normal">};</highlight></codeline>
+<codeline lineno="783"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">constexpr</highlight><highlight class="normal"><sp/>TextureStage::ConvolutionKernel<sp/>kKernels[]<sp/>=<sp/>{TextureStage::K_QUINCUNX,<sp/>TextureStage::K_GAUSSIAN_3};</highlight></codeline>
+<codeline lineno="784"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">constexpr</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">float</highlight><highlight class="normal"><sp/>kZ<sp/>=<sp/>0.f;</highlight></codeline>
+<codeline lineno="785"><highlight class="normal"></highlight></codeline>
+<codeline lineno="786"><highlight class="normal"><sp/><sp/>SetCommonState();</highlight></codeline>
+<codeline lineno="787"><highlight class="normal"></highlight></codeline>
+<codeline lineno="788"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">auto</highlight><highlight class="normal"><sp/>&amp;stage<sp/>=<sp/>host_.GetTextureStage(0);</highlight></codeline>
+<codeline lineno="789"><highlight class="normal"><sp/><sp/>stage.SetFormat(GetTextureFormatInfo(NV097_SET_TEXTURE_FORMAT_COLOR_SZ_A8B8G8R8));</highlight></codeline>
+<codeline lineno="790"><highlight class="normal"><sp/><sp/>stage.SetTextureDimensions(kSize,<sp/>kSize);</highlight></codeline>
+<codeline lineno="791"><highlight class="normal"><sp/><sp/>stage.SetImageDimensions(kSize,<sp/>kSize);</highlight></codeline>
+<codeline lineno="792"><highlight class="normal"></highlight></codeline>
+<codeline lineno="793"><highlight class="normal"><sp/><sp/>{</highlight></codeline>
+<codeline lineno="794"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/>uint32_t<sp/>texels[kSize<sp/>*<sp/>kSize];</highlight></codeline>
+<codeline lineno="795"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">for</highlight><highlight class="normal"><sp/>(</highlight><highlight class="keyword">auto</highlight><highlight class="normal"><sp/>&amp;texel<sp/>:<sp/>texels)<sp/>{</highlight></codeline>
+<codeline lineno="796"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/>texel<sp/>=<sp/>0xFF000000;</highlight></codeline>
+<codeline lineno="797"><highlight class="normal"><sp/><sp/><sp/><sp/>}</highlight></codeline>
+<codeline lineno="798"><highlight class="normal"><sp/><sp/><sp/><sp/>texels[texel_y<sp/>*<sp/>kSize<sp/>+<sp/>texel_x]<sp/>=<sp/>0xFFFFFFFF;</highlight></codeline>
+<codeline lineno="799"><highlight class="normal"></highlight></codeline>
+<codeline lineno="800"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="comment">//<sp/>Wait<sp/>for<sp/>any<sp/>pending<sp/>draws<sp/>that<sp/>may<sp/>reference<sp/>the<sp/>current<sp/>texture<sp/>contents.</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="801"><highlight class="normal"><sp/><sp/><sp/><sp/>host_.PBKitBusyWait();</highlight></codeline>
+<codeline lineno="802"><highlight class="normal"><sp/><sp/><sp/><sp/>swizzle_rect(</highlight><highlight class="keyword">reinterpret_cast&lt;</highlight><highlight class="keyword">const<sp/></highlight><highlight class="normal">uint8_t<sp/>*</highlight><highlight class="keyword">&gt;</highlight><highlight class="normal">(texels),<sp/>kSize,<sp/>kSize,<sp/>host_.GetTextureMemoryForStage(0),<sp/>kSize<sp/>*<sp/>4,</highlight></codeline>
+<codeline lineno="803"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>4);</highlight></codeline>
+<codeline lineno="804"><highlight class="normal"><sp/><sp/>}</highlight></codeline>
+<codeline lineno="805"><highlight class="normal"></highlight></codeline>
+<codeline lineno="806"><highlight class="normal"><sp/><sp/>host_.PrepareDraw(0xFE303030);</highlight></codeline>
+<codeline lineno="807"><highlight class="normal"></highlight></codeline>
+<codeline lineno="808"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">auto</highlight><highlight class="normal"><sp/>texel_coordinate<sp/>=<sp/>[](uint32_t<sp/>texel,<sp/></highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/>offset)<sp/>{</highlight></codeline>
+<codeline lineno="809"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/>(</highlight><highlight class="keyword">static_cast&lt;</highlight><highlight class="keywordtype">float</highlight><highlight class="keyword">&gt;</highlight><highlight class="normal">(texel)<sp/>+<sp/>0.5f<sp/>+<sp/></highlight><highlight class="keyword">static_cast&lt;</highlight><highlight class="keywordtype">float</highlight><highlight class="keyword">&gt;</highlight><highlight class="normal">(offset)<sp/>/<sp/>4.f)<sp/>/<sp/></highlight><highlight class="keyword">static_cast&lt;</highlight><highlight class="keywordtype">float</highlight><highlight class="keyword">&gt;</highlight><highlight class="normal">(kSize);</highlight></codeline>
+<codeline lineno="810"><highlight class="normal"><sp/><sp/>};</highlight></codeline>
+<codeline lineno="811"><highlight class="normal"></highlight></codeline>
+<codeline lineno="812"><highlight class="normal"><sp/><sp/></highlight><highlight class="keywordflow">for</highlight><highlight class="normal"><sp/>(uint32_t<sp/>k<sp/>=<sp/>0;<sp/>k<sp/>&lt;<sp/>std::size(kKernels);<sp/>++k)<sp/>{</highlight></codeline>
+<codeline lineno="813"><highlight class="normal"><sp/><sp/><sp/><sp/>stage.SetFilter(0,<sp/>kKernels[k],<sp/>TextureStage::MIN_CONVOLUTION_2D_LOD0,<sp/>TextureStage::MAG_CONVOLUTION_2D_LOD0);</highlight></codeline>
+<codeline lineno="814"><highlight class="normal"><sp/><sp/><sp/><sp/>host_.SetupTextureStages();</highlight></codeline>
+<codeline lineno="815"><highlight class="normal"></highlight></codeline>
+<codeline lineno="816"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">for</highlight><highlight class="normal"><sp/>(uint32_t<sp/>row<sp/>=<sp/>0;<sp/>row<sp/>&lt;<sp/>std::size(kOffsets);<sp/>++row)<sp/>{</highlight></codeline>
+<codeline lineno="817"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">float</highlight><highlight class="normal"><sp/>t<sp/>=<sp/>texel_coordinate(texel_y,<sp/>kOffsets[row]);</highlight></codeline>
+<codeline lineno="818"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">float</highlight><highlight class="normal"><sp/>top<sp/>=<sp/>TextRowY(kGridFirstTextRow<sp/>+<sp/></highlight><highlight class="keyword">static_cast&lt;</highlight><highlight class="keywordtype">int</highlight><highlight class="keyword">&gt;</highlight><highlight class="normal">(row));</highlight></codeline>
+<codeline lineno="819"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">for</highlight><highlight class="normal"><sp/>(uint32_t<sp/>col<sp/>=<sp/>0;<sp/>col<sp/>&lt;<sp/>std::size(kOffsets);<sp/>++col)<sp/>{</highlight></codeline>
+<codeline lineno="820"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">float</highlight><highlight class="normal"><sp/>s<sp/>=<sp/>texel_coordinate(texel_x,<sp/>kOffsets[col]);</highlight></codeline>
+<codeline lineno="821"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">float</highlight><highlight class="normal"><sp/>left<sp/>=<sp/>TextColX(kGridTextColumns[k]<sp/>+<sp/>kTextColumnsPerQuad<sp/>*<sp/></highlight><highlight class="keyword">static_cast&lt;</highlight><highlight class="keywordtype">int</highlight><highlight class="keyword">&gt;</highlight><highlight class="normal">(col));</highlight></codeline>
+<codeline lineno="822"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>host_.Begin(TestHost::PRIMITIVE_QUADS);</highlight></codeline>
+<codeline lineno="823"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>host_.SetTexCoord0(s,<sp/>t);</highlight></codeline>
+<codeline lineno="824"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>host_.SetVertex(left,<sp/>top,<sp/>kZ);</highlight></codeline>
+<codeline lineno="825"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>host_.SetVertex(left<sp/>+<sp/>kQuadSize,<sp/>top,<sp/>kZ);</highlight></codeline>
+<codeline lineno="826"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>host_.SetVertex(left<sp/>+<sp/>kQuadSize,<sp/>top<sp/>+<sp/>kQuadSize,<sp/>kZ);</highlight></codeline>
+<codeline lineno="827"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>host_.SetVertex(left,<sp/>top<sp/>+<sp/>kQuadSize,<sp/>kZ);</highlight></codeline>
+<codeline lineno="828"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>host_.End();</highlight></codeline>
+<codeline lineno="829"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/>}</highlight></codeline>
+<codeline lineno="830"><highlight class="normal"><sp/><sp/><sp/><sp/>}</highlight></codeline>
+<codeline lineno="831"><highlight class="normal"><sp/><sp/>}</highlight></codeline>
+<codeline lineno="832"><highlight class="normal"></highlight></codeline>
+<codeline lineno="833"><highlight class="normal"><sp/><sp/>pb_printat(0,<sp/>0,<sp/>(</highlight><highlight class="keywordtype">char</highlight><highlight class="normal"><sp/>*)</highlight><highlight class="stringliteral">&quot;%s&quot;</highlight><highlight class="normal">,<sp/>name);</highlight></codeline>
+<codeline lineno="834"><highlight class="normal"><sp/><sp/></highlight><highlight class="keywordflow">for</highlight><highlight class="normal"><sp/>(uint32_t<sp/>k<sp/>=<sp/>0;<sp/>k<sp/>&lt;<sp/>std::size(kKernels);<sp/>++k)<sp/>{</highlight></codeline>
+<codeline lineno="835"><highlight class="normal"><sp/><sp/><sp/><sp/>pb_printat(1,<sp/>kGridTextColumns[k],<sp/>(</highlight><highlight class="keywordtype">char</highlight><highlight class="normal"><sp/>*)</highlight><highlight class="stringliteral">&quot;%s&quot;</highlight><highlight class="normal">,<sp/>kKernelLabels[k]);</highlight></codeline>
+<codeline lineno="836"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">for</highlight><highlight class="normal"><sp/>(uint32_t<sp/>i<sp/>=<sp/>0;<sp/>i<sp/>&lt;<sp/>std::size(kOffsets);<sp/>++i)<sp/>{</highlight></codeline>
+<codeline lineno="837"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/>pb_printat(2,<sp/>kGridTextColumns[k]<sp/>+<sp/>kTextColumnsPerQuad<sp/>*<sp/></highlight><highlight class="keyword">static_cast&lt;</highlight><highlight class="keywordtype">int</highlight><highlight class="keyword">&gt;</highlight><highlight class="normal">(i),<sp/>(</highlight><highlight class="keywordtype">char</highlight><highlight class="normal"><sp/>*)</highlight><highlight class="stringliteral">&quot;%2d&quot;</highlight><highlight class="normal">,<sp/>kOffsets[i]);</highlight></codeline>
+<codeline lineno="838"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/>pb_printat(kGridFirstTextRow<sp/>+<sp/></highlight><highlight class="keyword">static_cast&lt;</highlight><highlight class="keywordtype">int</highlight><highlight class="keyword">&gt;</highlight><highlight class="normal">(i),<sp/>kRowLabelTextColumns[k],<sp/>(</highlight><highlight class="keywordtype">char</highlight><highlight class="normal"><sp/>*)</highlight><highlight class="stringliteral">&quot;%2d&quot;</highlight><highlight class="normal">,<sp/>kOffsets[i]);</highlight></codeline>
+<codeline lineno="839"><highlight class="normal"><sp/><sp/><sp/><sp/>}</highlight></codeline>
+<codeline lineno="840"><highlight class="normal"><sp/><sp/>}</highlight></codeline>
+<codeline lineno="841"><highlight class="normal"><sp/><sp/>pb_printat(13,<sp/>0,<sp/>(</highlight><highlight class="keywordtype">char</highlight><highlight class="normal"><sp/>*)</highlight><highlight class="stringliteral">&quot;One<sp/>white<sp/>texel;<sp/>quad<sp/>=<sp/>its<sp/>weight<sp/>at<sp/>offset<sp/>dx,dy&quot;</highlight><highlight class="normal">);</highlight></codeline>
+<codeline lineno="842"><highlight class="normal"><sp/><sp/>pb_printat(14,<sp/>0,<sp/>(</highlight><highlight class="keywordtype">char</highlight><highlight class="normal"><sp/>*)</highlight><highlight class="stringliteral">&quot;dx<sp/>(columns),<sp/>dy<sp/>(rows)<sp/>from<sp/>the<sp/>texel<sp/>center&quot;</highlight><highlight class="normal">);</highlight></codeline>
+<codeline lineno="843"><highlight class="normal"><sp/><sp/>pb_printat(15,<sp/>0,<sp/>(</highlight><highlight class="keywordtype">char</highlight><highlight class="normal"><sp/>*)</highlight><highlight class="stringliteral">&quot;Offsets<sp/>in<sp/>1/4<sp/>texels&quot;</highlight><highlight class="normal">);</highlight></codeline>
+<codeline lineno="844"><highlight class="normal"><sp/><sp/>pb_draw_text_screen();</highlight></codeline>
+<codeline lineno="845"><highlight class="normal"></highlight></codeline>
+<codeline lineno="846"><highlight class="normal"><sp/><sp/><ref refid="d2/d3e/classTestSuite_1ac2af46c389b567bb3c2aed2829e7450e" kindref="member">FinishDraw</ref>(name);</highlight></codeline>
+<codeline lineno="847"><highlight class="normal">}</highlight></codeline>
+    </programlisting>
+    <location file="src/tests/texture_filter_tests.cpp"/>
+  </compounddef>
+</doxygen>

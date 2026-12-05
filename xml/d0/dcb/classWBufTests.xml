@@ -1,0 +1,827 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.15.0" xml:lang="en-US">
+  <compounddef id="d0/dcb/classWBufTests" kind="class" language="C++" prot="public">
+    <compoundname>WBufTests</compoundname>
+    <basecompoundref refid="d2/d3e/classTestSuite" prot="public" virt="non-virtual">TestSuite</basecompoundref>
+    <sectiondef kind="private-type">
+      <memberdef kind="enum" id="d0/dcb/classWBufTests_1aa2993d690b395834583135a24b1607b2" prot="private" static="no" strong="no">
+        <type></type>
+        <name>OffsetRefLayout</name>
+        <qualifiedname>WBufTests::OffsetRefLayout</qualifiedname>
+        <enumvalue id="d0/dcb/classWBufTests_1aa2993d690b395834583135a24b1607b2a886542384249cf891fe4dce27abb8b11" prot="private">
+          <name>OFFSET_REF_CLIP_TOP</name>
+          <briefdescription>
+          </briefdescription>
+          <detaileddescription>
+          </detaileddescription>
+        </enumvalue>
+        <enumvalue id="d0/dcb/classWBufTests_1aa2993d690b395834583135a24b1607b2a5608073b3fec098641c74d606196abec" prot="private">
+          <name>OFFSET_REF_CLIP_LEFT</name>
+          <briefdescription>
+          </briefdescription>
+          <detaileddescription>
+          </detaileddescription>
+        </enumvalue>
+        <briefdescription>
+<para>Edge of the window clip that the OffsetRef triangles&apos; near edges lie outside of. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/wbuf_tests.h" line="21" column="3" bodyfile="src/tests/wbuf_tests.h" bodystart="21" bodyend="24"/>
+      </memberdef>
+    </sectiondef>
+    <sectiondef kind="public-func">
+      <memberdef kind="function" id="d0/dcb/classWBufTests_1a0342b8f265720bae7ba0ac99c0d11f81" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type></type>
+        <definition>WBufTests::WBufTests</definition>
+        <argsstring>(TestHost &amp;host, std::string output_dir, const Config &amp;config)</argsstring>
+        <name>WBufTests</name>
+        <qualifiedname>WBufTests::WBufTests</qualifiedname>
+        <param>
+          <type><ref refid="d6/d80/classTestHost" kindref="compound">TestHost</ref> &amp;</type>
+          <declname>host</declname>
+        </param>
+        <param>
+          <type>std::string</type>
+          <declname>output_dir</declname>
+        </param>
+        <param>
+          <type>const <ref refid="da/d85/structTestSuite_1_1Config" kindref="compound">Config</ref> &amp;</type>
+          <declname>config</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Initializes the test suite and creates test cases.</para>
+<para>Test names other than OffsetRef_* have the form WBuf24D_FloorQuad_V1_ZB0_ZS1, with an optional window clip suffix after the primitive as in WBuf24D_ClipF-150-032_V1_ZB0_ZS1 (clip left 150, clip top 32). The prefix is WBuf or ZBuf, then 16 or 24, then D or F. WBuf sets Z_PERSPECTIVE_ENABLE (w-buffering) and ZBuf clears it. 16 selects a Z16 zeta surface and 24 selects Z24S8. D selects fixed point depth and F floating point depth. V1 draws screen-space vertices through a passthrough program and V0 draws through the fixed-function pipeline. ZB1 sets the polygon offset bias to<orderedlist>
+<listitem><para>ZS1 sets the polygon offset scale factor to 65536 for WBuf and 16 for ZBuf. Polygon offset fill is enabled when either is set.</para>
+</listitem></orderedlist>
+</para>
+<para>Each of these tests draws its primitive textured with a cyan and black checkerboard, with depth test LEQUAL and depth writes enabled, into a zeta buffer cleared to its maximum value. The window clip left edge is at column 150 and its top edge at row 0 unless the name carries a clip suffix. Each &quot;Z=&quot; line prints the zeta value at the end of its yellow line: the raw 16-bit value for Z16 and the Z24S8 value shifted right by 8 for Z24S8. For F formats this is the stored bit pattern.</para>
+<para>The primitives are:</para>
+<para>FloorQuad (V1): A screen-wide quad with its top edge at row -34.3 (z 16809768, w 325.8) and its bottom edge at row 453 (z 16572698, w 58.38), wider at the bottom. Samples run down column 159, rows 0 to 448 every 32.</para>
+<para>RoofQuad: The FloorQuad quad flipped vertically: top edge at row 0 (z 16572698, w 58.38), bottom edge at row 487.3 (z 16809768, w 325.8). Samples run down column 159, rows 0 to 448 every 32.</para>
+<para>WallQuad: The FloorQuad quad turned on its side: right edge at column 637.3 (z 16809768, w 325.8), left edge at column 150 (z 16572698, w 58.38). Samples run along row 5, columns 159 to 635 every 34.</para>
+<para>LargeZ: A full-screen quad with z = w = 16777046 at the top edge and 16777047 at the bottom edge. Samples run down column 159, rows 0 to 448 every 32.</para>
+<para>LineStrip: A line strip from (321, 0.5) to (159.5, 0.5) to (159.5, 448.5) to (321, 448.5), with (z, w) of (16777210, 58.38), (16777210, 325.8), (16572698, 58.38) and (16572698, 325.8) at those vertices. Samples run right to left along row 0 (columns 320, 267, 214, 159), down column 159 every 56 rows, then left to right along row 448 (columns 214, 267, 320).</para>
+<para>TriH: Triangles every 20 columns from column 160, each with a 10 pixel horizontal top edge at z = w = 325 and a third vertex 200 rows below its top left vertex at z = w = 58. Each triangle is 1 row lower than the one to its left. Samples are at the top left vertex of the first 15 triangles.</para>
+<para>TriV: Triangles every 20 rows from row 0, each with a 10 pixel vertical left edge at z = w = 325 and a third vertex 200 columns right of its top left vertex at z = w = 58. Each triangle is 1 column further right than the one above it. Samples are at the top left vertex of the first 15 triangles.</para>
+<para>FloorQuad (V0): A fixed-function quad 30000 units wide in the plane y = 0, from z = -10 to z = 30000, seen from (0, 50, -7) looking at (0, 47, 0) through the XDK default viewport and projection. Samples run down column 159, rows 0 to 448 every 32.</para>
+<para><simplesect kind="remark"><para>ZBuf16D_FloorQuad_V1_ZB0_ZS0 FloorQuad (V1). On hardware, every sample is 0xFFFF.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf16D_RoofQuad_V1_ZB0_ZS0 RoofQuad. On hardware, every sample is 0xFFFF.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf16D_WallQuad_V1_ZB0_ZS0 WallQuad. On hardware, every sample is 0xFFFF.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf16D_LargeZ_V1_ZB0_ZS0 LargeZ. On hardware, every sample is 0xFFFF.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf16D_LineStrip_V1_ZB0_ZS0 LineStrip. On hardware, every sample is 0xFFFF.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf16D_TriH_V1_ZB0_ZS0 TriH. On hardware, every sample is 0x0145.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf16D_TriV_V1_ZB0_ZS0 TriV. On hardware, every sample is 0x0145.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf16D_FloorQuad_V1_ZB0_ZS1 FloorQuad (V1). On hardware, the values match ZBuf16D_FloorQuad_V1_ZB0_ZS0.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf16D_RoofQuad_V1_ZB0_ZS1 RoofQuad. On hardware, the values match ZBuf16D_RoofQuad_V1_ZB0_ZS0.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf16D_WallQuad_V1_ZB0_ZS1 WallQuad. On hardware, the values match ZBuf16D_WallQuad_V1_ZB0_ZS0.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf16D_LargeZ_V1_ZB0_ZS1 LargeZ. On hardware, the values match ZBuf16D_LargeZ_V1_ZB0_ZS0.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf16D_LineStrip_V1_ZB0_ZS1 LineStrip. On hardware, the values match ZBuf16D_LineStrip_V1_ZB0_ZS0.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf16D_TriH_V1_ZB0_ZS1 TriH. On hardware, each sample is 0x15 more than in ZBuf16D_TriH_V1_ZB0_ZS0.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf16D_TriV_V1_ZB0_ZS1 TriV. On hardware, each sample is 0x15 more than in ZBuf16D_TriV_V1_ZB0_ZS0.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf16D_FloorQuad_V1_ZB1_ZS0 FloorQuad (V1). On hardware, the values match ZBuf16D_FloorQuad_V1_ZB0_ZS0.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf16D_RoofQuad_V1_ZB1_ZS0 RoofQuad. On hardware, the values match ZBuf16D_RoofQuad_V1_ZB0_ZS0.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf16D_WallQuad_V1_ZB1_ZS0 WallQuad. On hardware, the values match ZBuf16D_WallQuad_V1_ZB0_ZS0.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf16D_LargeZ_V1_ZB1_ZS0 LargeZ. On hardware, the values match ZBuf16D_LargeZ_V1_ZB0_ZS0.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf16D_LineStrip_V1_ZB1_ZS0 LineStrip. On hardware, the values match ZBuf16D_LineStrip_V1_ZB0_ZS0.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf16D_TriH_V1_ZB1_ZS0 TriH. On hardware, each sample is 0x10 more than in ZBuf16D_TriH_V1_ZB0_ZS0.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf16D_TriV_V1_ZB1_ZS0 TriV. On hardware, each sample is 0x10 more than in ZBuf16D_TriV_V1_ZB0_ZS0.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf16D_FloorQuad_V1_ZB1_ZS1 FloorQuad (V1). On hardware, the values match ZBuf16D_FloorQuad_V1_ZB0_ZS1.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf16D_RoofQuad_V1_ZB1_ZS1 RoofQuad. On hardware, the values match ZBuf16D_RoofQuad_V1_ZB0_ZS1.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf16D_WallQuad_V1_ZB1_ZS1 WallQuad. On hardware, the values match ZBuf16D_WallQuad_V1_ZB0_ZS1.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf16D_LargeZ_V1_ZB1_ZS1 LargeZ. On hardware, the values match ZBuf16D_LargeZ_V1_ZB0_ZS1.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf16D_LineStrip_V1_ZB1_ZS1 LineStrip. On hardware, the values match ZBuf16D_LineStrip_V1_ZB0_ZS1.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf16D_TriH_V1_ZB1_ZS1 TriH. On hardware, each sample is 0x10 more than in ZBuf16D_TriH_V1_ZB0_ZS1.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf16D_TriV_V1_ZB1_ZS1 TriV. On hardware, each sample is 0x10 more than in ZBuf16D_TriV_V1_ZB0_ZS1.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf16F_FloorQuad_V1_ZB0_ZS0 FloorQuad (V1). On hardware, every sample is 0xFFFF.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf16F_RoofQuad_V1_ZB0_ZS0 RoofQuad. On hardware, every sample is 0xFFFF.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf16F_WallQuad_V1_ZB0_ZS0 WallQuad. On hardware, every sample is 0xFFFF.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf16F_LargeZ_V1_ZB0_ZS0 LargeZ. On hardware, every sample is 0xFFFF.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf16F_LineStrip_V1_ZB0_ZS0 LineStrip. On hardware, every sample is 0xFFFF.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf16F_TriH_V1_ZB0_ZS0 TriH. On hardware, every sample is 0xF450.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf16F_TriV_V1_ZB0_ZS0 TriV. On hardware, every sample is 0xF450.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf16F_FloorQuad_V1_ZB0_ZS1 FloorQuad (V1). On hardware, the values match ZBuf16F_FloorQuad_V1_ZB0_ZS0.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf16F_RoofQuad_V1_ZB0_ZS1 RoofQuad. On hardware, the values match ZBuf16F_RoofQuad_V1_ZB0_ZS0.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf16F_WallQuad_V1_ZB0_ZS1 WallQuad. On hardware, the values match ZBuf16F_WallQuad_V1_ZB0_ZS0.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf16F_LargeZ_V1_ZB0_ZS1 LargeZ. On hardware, the values match ZBuf16F_LargeZ_V1_ZB0_ZS0.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf16F_LineStrip_V1_ZB0_ZS1 LineStrip. On hardware, the values match ZBuf16F_LineStrip_V1_ZB0_ZS0.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf16F_TriH_V1_ZB0_ZS1 TriH. On hardware, each sample is 0x156 more than in ZBuf16F_TriH_V1_ZB0_ZS0.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf16F_TriV_V1_ZB0_ZS1 TriV. On hardware, each sample is 0x156 more than in ZBuf16F_TriV_V1_ZB0_ZS0.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf16F_FloorQuad_V1_ZB1_ZS0 FloorQuad (V1). On hardware, the values match ZBuf16F_FloorQuad_V1_ZB0_ZS0.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf16F_RoofQuad_V1_ZB1_ZS0 RoofQuad. On hardware, the values match ZBuf16F_RoofQuad_V1_ZB0_ZS0.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf16F_WallQuad_V1_ZB1_ZS0 WallQuad. On hardware, the values match ZBuf16F_WallQuad_V1_ZB0_ZS0.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf16F_LargeZ_V1_ZB1_ZS0 LargeZ. On hardware, the values match ZBuf16F_LargeZ_V1_ZB0_ZS0.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf16F_LineStrip_V1_ZB1_ZS0 LineStrip. On hardware, the values match ZBuf16F_LineStrip_V1_ZB0_ZS0.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf16F_TriH_V1_ZB1_ZS0 TriH. On hardware, each sample is 0x100 more than in ZBuf16F_TriH_V1_ZB0_ZS0.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf16F_TriV_V1_ZB1_ZS0 TriV. On hardware, each sample is 0x100 more than in ZBuf16F_TriV_V1_ZB0_ZS0.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf16F_FloorQuad_V1_ZB1_ZS1 FloorQuad (V1). On hardware, the values match ZBuf16F_FloorQuad_V1_ZB0_ZS1.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf16F_RoofQuad_V1_ZB1_ZS1 RoofQuad. On hardware, the values match ZBuf16F_RoofQuad_V1_ZB0_ZS1.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf16F_WallQuad_V1_ZB1_ZS1 WallQuad. On hardware, the values match ZBuf16F_WallQuad_V1_ZB0_ZS1.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf16F_LargeZ_V1_ZB1_ZS1 LargeZ. On hardware, the values match ZBuf16F_LargeZ_V1_ZB0_ZS1.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf16F_LineStrip_V1_ZB1_ZS1 LineStrip. On hardware, the values match ZBuf16F_LineStrip_V1_ZB0_ZS1.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf16F_TriH_V1_ZB1_ZS1 TriH. On hardware, each sample is 0x100 more than in ZBuf16F_TriH_V1_ZB0_ZS1.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf16F_TriV_V1_ZB1_ZS1 TriV. On hardware, each sample is 0x100 more than in ZBuf16F_TriV_V1_ZB0_ZS1.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf24D_FloorQuad_V1_ZB0_ZS0 FloorQuad (V1). On hardware, the first 2 samples are 0xFFFFFF, then the samples fall from 0xFFC361 to 0xFCE9A7.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf24D_RoofQuad_V1_ZB0_ZS0 RoofQuad. On hardware, the samples rise from 0xFCE20D to 0xFFF896; the last 1 is 0xFFFFFF.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf24D_WallQuad_V1_ZB0_ZS0 WallQuad. On hardware, the samples rise from 0xFCF327 to 0xFFFA7D; the last 2 are 0xFFFFFF.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf24D_LargeZ_V1_ZB0_ZS0 LargeZ. On hardware, every sample is 0xFFFF56.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf24D_LineStrip_V1_ZB0_ZS0 LineStrip. On hardware, the samples are 0xFFFFFA, 0xFFFFFA, 0xFFFFFA, 0xFFFFFA, 0xFF9C1E, 0xFF3842, 0xFED466, 0xFE708A, 0xFE0CAE, 0xFDA8D1, 0xFD44F5, 0xFFFFFF, 0xFCE11A, 0xFCE11A, 0xFCE11A.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf24D_TriH_V1_ZB0_ZS0 TriH. On hardware, every sample is 0x000145.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf24D_TriV_V1_ZB0_ZS0 TriV. On hardware, every sample is 0x000145.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf24D_FloorQuad_V1_ZB0_ZS1 FloorQuad (V1). On hardware, the first 2 samples are 0xFFFFFF, then the samples fall from 0xFFE1C8 to 0xFD080E.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf24D_RoofQuad_V1_ZB0_ZS1 RoofQuad. On hardware, the samples rise from 0xFD0074 to 0xFFDA2E; the last 2 are 0xFFFFFF.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf24D_WallQuad_V1_ZB0_ZS1 WallQuad. On hardware, the samples rise from 0xFD118E to 0xFFD847; the last 3 are 0xFFFFFF.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf24D_LargeZ_V1_ZB0_ZS1 LargeZ. On hardware, the values match ZBuf24D_LargeZ_V1_ZB0_ZS0.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf24D_LineStrip_V1_ZB0_ZS1 LineStrip. On hardware, the values match ZBuf24D_LineStrip_V1_ZB0_ZS0.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf24D_TriH_V1_ZB0_ZS1 TriH. On hardware, each sample is 0x15 more than in ZBuf24D_TriH_V1_ZB0_ZS0.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf24D_TriV_V1_ZB0_ZS1 TriV. On hardware, each sample is 0x15 more than in ZBuf24D_TriV_V1_ZB0_ZS0.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf24D_FloorQuad_V1_ZB1_ZS0 FloorQuad (V1). On hardware, the first 2 samples are 0xFFFFFF, then the samples fall from 0xFFC371 to 0xFCE9B7.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf24D_RoofQuad_V1_ZB1_ZS0 RoofQuad. On hardware, the samples rise from 0xFCE21D to 0xFFF8A6; the last 1 is 0xFFFFFF.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf24D_WallQuad_V1_ZB1_ZS0 WallQuad. On hardware, the samples rise from 0xFCF337 to 0xFFFA8D; the last 2 are 0xFFFFFF.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf24D_LargeZ_V1_ZB1_ZS0 LargeZ. On hardware, each sample is 0x10 more than in ZBuf24D_LargeZ_V1_ZB0_ZS0.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf24D_LineStrip_V1_ZB1_ZS0 LineStrip. On hardware, the values match ZBuf24D_LineStrip_V1_ZB0_ZS0.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf24D_TriH_V1_ZB1_ZS0 TriH. On hardware, each sample is 0x10 more than in ZBuf24D_TriH_V1_ZB0_ZS0.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf24D_TriV_V1_ZB1_ZS0 TriV. On hardware, each sample is 0x10 more than in ZBuf24D_TriV_V1_ZB0_ZS0.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf24D_FloorQuad_V1_ZB1_ZS1 FloorQuad (V1). On hardware, the first 2 samples are 0xFFFFFF, then the samples fall from 0xFFE1D8 to 0xFD081E.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf24D_RoofQuad_V1_ZB1_ZS1 RoofQuad. On hardware, the samples rise from 0xFD0084 to 0xFFDA3E; the last 2 are 0xFFFFFF.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf24D_WallQuad_V1_ZB1_ZS1 WallQuad. On hardware, the samples rise from 0xFD119E to 0xFFD857; the last 3 are 0xFFFFFF.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf24D_LargeZ_V1_ZB1_ZS1 LargeZ. On hardware, each sample is 0x10 more than in ZBuf24D_LargeZ_V1_ZB0_ZS1.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf24D_LineStrip_V1_ZB1_ZS1 LineStrip. On hardware, the values match ZBuf24D_LineStrip_V1_ZB0_ZS1.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf24D_TriH_V1_ZB1_ZS1 TriH. On hardware, each sample is 0x10 more than in ZBuf24D_TriH_V1_ZB0_ZS1.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf24D_TriV_V1_ZB1_ZS1 TriV. On hardware, each sample is 0x10 more than in ZBuf24D_TriV_V1_ZB0_ZS1.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf24F_FloorQuad_V1_ZB0_ZS0 FloorQuad (V1). On hardware, the samples fall from 0x97003D to 0x96F9D3.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf24F_RoofQuad_V1_ZB0_ZS0 RoofQuad. On hardware, the samples rise from 0x96F9C4 to 0x970035.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf24F_WallQuad_V1_ZB0_ZS0 WallQuad. On hardware, the samples rise from 0x96F9E6 to 0x97007B.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf24F_LargeZ_V1_ZB0_ZS0 LargeZ. On hardware, every sample is 0x96FFFE.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf24F_LineStrip_V1_ZB0_ZS0 LineStrip. On hardware, the samples are 0x96FFFF, 0x96FFFF, 0x96FFFF, 0x96FFFF, 0x96FF38, 0x96FE70, 0x96FDA8, 0x96FCE1, 0x96FC19, 0x96FB51, 0x96FA89, 0xFFFFFF, 0x96F9C2, 0x96F9C2, 0x96F9C2.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf24F_TriH_V1_ZB0_ZS0 TriH. On hardware, every sample is 0x874500.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf24F_TriV_V1_ZB0_ZS0 TriV. On hardware, every sample is 0x874500.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf24F_FloorQuad_V1_ZB0_ZS1 FloorQuad (V1). On hardware, the samples fall from 0x97005B to 0x96FA10.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf24F_RoofQuad_V1_ZB0_ZS1 RoofQuad. On hardware, the samples rise from 0x96FA00 to 0x970053.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf24F_WallQuad_V1_ZB0_ZS1 WallQuad. On hardware, the samples rise from 0x96FA23 to 0x97009A.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf24F_LargeZ_V1_ZB0_ZS1 LargeZ. On hardware, the values match ZBuf24F_LargeZ_V1_ZB0_ZS0.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf24F_LineStrip_V1_ZB0_ZS1 LineStrip. On hardware, the values match ZBuf24F_LineStrip_V1_ZB0_ZS0.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf24F_TriH_V1_ZB0_ZS1 TriH. On hardware, each sample is 0x1569 more than in ZBuf24F_TriH_V1_ZB0_ZS0.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf24F_TriV_V1_ZB0_ZS1 TriV. On hardware, each sample is 0x1569 more than in ZBuf24F_TriV_V1_ZB0_ZS0.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf24F_FloorQuad_V1_ZB1_ZS0 FloorQuad (V1). On hardware, the samples fall from 0x97003D to 0x96F9D3.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf24F_RoofQuad_V1_ZB1_ZS0 RoofQuad. On hardware, the samples rise from 0x96F9C4 to 0x970035.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf24F_WallQuad_V1_ZB1_ZS0 WallQuad. On hardware, the samples rise from 0x96F9E6 to 0x97007B.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf24F_LargeZ_V1_ZB1_ZS0 LargeZ. On hardware, the values match ZBuf24F_LargeZ_V1_ZB0_ZS0.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf24F_LineStrip_V1_ZB1_ZS0 LineStrip. On hardware, the values match ZBuf24F_LineStrip_V1_ZB0_ZS0.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf24F_TriH_V1_ZB1_ZS0 TriH. On hardware, each sample is 0x1000 more than in ZBuf24F_TriH_V1_ZB0_ZS0.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf24F_TriV_V1_ZB1_ZS0 TriV. On hardware, each sample is 0x1000 more than in ZBuf24F_TriV_V1_ZB0_ZS0.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf24F_FloorQuad_V1_ZB1_ZS1 FloorQuad (V1). On hardware, the samples fall from 0x97005B to 0x96FA10.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf24F_RoofQuad_V1_ZB1_ZS1 RoofQuad. On hardware, the samples rise from 0x96FA01 to 0x970053.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf24F_WallQuad_V1_ZB1_ZS1 WallQuad. On hardware, the samples rise from 0x96FA23 to 0x97009A.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf24F_LargeZ_V1_ZB1_ZS1 LargeZ. On hardware, the values match ZBuf24F_LargeZ_V1_ZB0_ZS1.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf24F_LineStrip_V1_ZB1_ZS1 LineStrip. On hardware, the values match ZBuf24F_LineStrip_V1_ZB0_ZS1.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf24F_TriH_V1_ZB1_ZS1 TriH. On hardware, each sample is 0x1000 more than in ZBuf24F_TriH_V1_ZB0_ZS1.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf24F_TriV_V1_ZB1_ZS1 TriV. On hardware, each sample is 0x1000 more than in ZBuf24F_TriV_V1_ZB0_ZS1.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf16D_FloorQuad_V1_ZB0_ZS0 FloorQuad (V1). On hardware, the samples fall from 0x00F5 to 0x003A.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf16D_RoofQuad_V1_ZB0_ZS0 RoofQuad. On hardware, the samples rise from 0x003A to 0x00EE.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf16D_WallQuad_V1_ZB0_ZS0 WallQuad. On hardware, the samples rise from 0x003B to 0x0140.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf16D_LargeZ_V1_ZB0_ZS0 LargeZ. On hardware, every sample is 0xFFFF.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf16D_LineStrip_V1_ZB0_ZS0 LineStrip. On hardware, the samples are 0x003A, 0x0050, 0x007F, 0x0145, 0x00CF, 0x0097, 0x0077, 0x0063, 0x0054, 0x0049, 0x0041, 0xFFFF, 0x0051, 0x0081, 0x0141.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf16D_TriH_V1_ZB0_ZS0 TriH. On hardware, every sample is 0x0145.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf16D_TriV_V1_ZB0_ZS0 TriV. On hardware, every sample is 0x0145.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf16D_FloorQuad_V1_ZB0_ZS1 FloorQuad (V1). On hardware, every sample is 0xFFFF.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf16D_RoofQuad_V1_ZB0_ZS1 RoofQuad. On hardware, the samples rise from 0x197C to 0xAD98.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf16D_WallQuad_V1_ZB0_ZS1 WallQuad. On hardware, the samples rise from 0x197D to 0x1A35; the last 1 is 0xFFFF.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf16D_LargeZ_V1_ZB0_ZS1 LargeZ. On hardware, the values match WBuf16D_LargeZ_V1_ZB0_ZS0.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf16D_LineStrip_V1_ZB0_ZS1 LineStrip. On hardware, the values match WBuf16D_LineStrip_V1_ZB0_ZS0.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf16D_TriH_V1_ZB0_ZS1 TriH. On hardware, each sample is 0xFEBA more than in WBuf16D_TriH_V1_ZB0_ZS0.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf16D_TriV_V1_ZB0_ZS1 TriV. On hardware, each sample is 0xFEBA more than in WBuf16D_TriV_V1_ZB0_ZS0.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf16D_FloorQuad_V1_ZB1_ZS0 FloorQuad (V1). On hardware, each sample is 0x10 more than in WBuf16D_FloorQuad_V1_ZB0_ZS0.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf16D_RoofQuad_V1_ZB1_ZS0 RoofQuad. On hardware, each sample is 0x10 more than in WBuf16D_RoofQuad_V1_ZB0_ZS0.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf16D_WallQuad_V1_ZB1_ZS0 WallQuad. On hardware, each sample is 0x10 more than in WBuf16D_WallQuad_V1_ZB0_ZS0.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf16D_LargeZ_V1_ZB1_ZS0 LargeZ. On hardware, the values match WBuf16D_LargeZ_V1_ZB0_ZS0.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf16D_LineStrip_V1_ZB1_ZS0 LineStrip. On hardware, the values match WBuf16D_LineStrip_V1_ZB0_ZS0.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf16D_TriH_V1_ZB1_ZS0 TriH. On hardware, each sample is 0x10 more than in WBuf16D_TriH_V1_ZB0_ZS0.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf16D_TriV_V1_ZB1_ZS0 TriV. On hardware, each sample is 0x10 more than in WBuf16D_TriV_V1_ZB0_ZS0.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf16D_FloorQuad_V1_ZB1_ZS1 FloorQuad (V1). On hardware, the values match WBuf16D_FloorQuad_V1_ZB0_ZS1.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf16D_RoofQuad_V1_ZB1_ZS1 RoofQuad. On hardware, each sample is 0x10 more than in WBuf16D_RoofQuad_V1_ZB0_ZS1.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf16D_WallQuad_V1_ZB1_ZS1 WallQuad. On hardware, the samples rise from 0x198D to 0x1A45; the last 1 is 0xFFFF.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf16D_LargeZ_V1_ZB1_ZS1 LargeZ. On hardware, the values match WBuf16D_LargeZ_V1_ZB0_ZS1.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf16D_LineStrip_V1_ZB1_ZS1 LineStrip. On hardware, the values match WBuf16D_LineStrip_V1_ZB0_ZS1.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf16D_TriH_V1_ZB1_ZS1 TriH. On hardware, the values match WBuf16D_TriH_V1_ZB0_ZS1.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf16D_TriV_V1_ZB1_ZS1 TriV. On hardware, the values match WBuf16D_TriV_V1_ZB0_ZS1.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf16F_FloorQuad_V1_ZB0_ZS0 FloorQuad (V1). On hardware, the samples fall from 0xEEAF to 0xCD69.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf16F_RoofQuad_V1_ZB0_ZS0 RoofQuad. On hardware, the samples rise from 0xCD36 to 0xEDD6.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf16F_WallQuad_V1_ZB0_ZS0 WallQuad. On hardware, the samples rise from 0xCDAA to 0xF405.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf16F_LargeZ_V1_ZB0_ZS0 LargeZ. On hardware, every sample is 0xFFFF.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf16F_LineStrip_V1_ZB0_ZS0 LineStrip. On hardware, the samples are 0xCD43, 0xD40B, 0xDFD1, 0xF45C, 0xE9E5, 0xE2FC, 0xDDF8, 0xD8C1, 0xD515, 0xD25C, 0xD043, 0xFFFF, 0xD441, 0xE02D, 0xF413.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf16F_TriH_V1_ZB0_ZS0 TriH. On hardware, every sample is 0xF450.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf16F_TriV_V1_ZB0_ZS0 TriV. On hardware, every sample is 0xF450.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf16F_FloorQuad_V1_ZB0_ZS1 FloorQuad (V1). On hardware, every sample is 0xFFFF.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf16F_RoofQuad_V1_ZB0_ZS1 RoofQuad. On hardware, every sample is 0xFFFF.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf16F_WallQuad_V1_ZB0_ZS1 WallQuad. On hardware, every sample is 0xFFFF.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf16F_LargeZ_V1_ZB0_ZS1 LargeZ. On hardware, the values match WBuf16F_LargeZ_V1_ZB0_ZS0.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf16F_LineStrip_V1_ZB0_ZS1 LineStrip. On hardware, the values match WBuf16F_LineStrip_V1_ZB0_ZS0.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf16F_TriH_V1_ZB0_ZS1 TriH. On hardware, each sample is 0xBAF more than in WBuf16F_TriH_V1_ZB0_ZS0.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf16F_TriV_V1_ZB0_ZS1 TriV. On hardware, each sample is 0xBAF more than in WBuf16F_TriV_V1_ZB0_ZS0.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf16F_FloorQuad_V1_ZB1_ZS0 FloorQuad (V1). On hardware, the samples fall from 0xF057 to 0xD2B4.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf16F_RoofQuad_V1_ZB1_ZS0 RoofQuad. On hardware, the samples rise from 0xD29B to 0xEFD6.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf16F_WallQuad_V1_ZB1_ZS0 WallQuad. On hardware, the samples rise from 0xD2D5 to 0xF505.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf16F_LargeZ_V1_ZB1_ZS0 LargeZ. On hardware, the values match WBuf16F_LargeZ_V1_ZB0_ZS0.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf16F_LineStrip_V1_ZB1_ZS0 LineStrip. On hardware, the values match WBuf16F_LineStrip_V1_ZB0_ZS0.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf16F_TriH_V1_ZB1_ZS0 TriH. On hardware, each sample is 0x100 more than in WBuf16F_TriH_V1_ZB0_ZS0.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf16F_TriV_V1_ZB1_ZS0 TriV. On hardware, each sample is 0x100 more than in WBuf16F_TriV_V1_ZB0_ZS0.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf16F_FloorQuad_V1_ZB1_ZS1 FloorQuad (V1). On hardware, the values match WBuf16F_FloorQuad_V1_ZB0_ZS1.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf16F_RoofQuad_V1_ZB1_ZS1 RoofQuad. On hardware, the values match WBuf16F_RoofQuad_V1_ZB0_ZS1.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf16F_WallQuad_V1_ZB1_ZS1 WallQuad. On hardware, the values match WBuf16F_WallQuad_V1_ZB0_ZS1.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf16F_LargeZ_V1_ZB1_ZS1 LargeZ. On hardware, the values match WBuf16F_LargeZ_V1_ZB0_ZS1.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf16F_LineStrip_V1_ZB1_ZS1 LineStrip. On hardware, the values match WBuf16F_LineStrip_V1_ZB0_ZS1.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf16F_TriH_V1_ZB1_ZS1 TriH. On hardware, the values match WBuf16F_TriH_V1_ZB0_ZS1.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf16F_TriV_V1_ZB1_ZS1 TriV. On hardware, the values match WBuf16F_TriV_V1_ZB0_ZS1.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf24D_FloorQuad_V1_ZB0_ZS0 FloorQuad (V1). On hardware, the samples fall from 0x0000F5 to 0x00003A.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf24D_RoofQuad_V1_ZB0_ZS0 RoofQuad. On hardware, the samples rise from 0x00003A to 0x0000EE.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf24D_WallQuad_V1_ZB0_ZS0 WallQuad. On hardware, the samples rise from 0x00003B to 0x000140.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf24D_LargeZ_V1_ZB0_ZS0 LargeZ. On hardware, every sample is 0xFFFF56.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf24D_LineStrip_V1_ZB0_ZS0 LineStrip. On hardware, the samples are 0x00003A, 0x000050, 0x00007F, 0x000145, 0x0000CF, 0x000097, 0x000077, 0x000063, 0x000054, 0x000049, 0x000041, 0xFFFFFF, 0x000051, 0x000081, 0x000141.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf24D_TriH_V1_ZB0_ZS0 TriH. On hardware, every sample is 0x000145.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf24D_TriV_V1_ZB0_ZS0 TriV. On hardware, every sample is 0x000145.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf24D_FloorQuad_V1_ZB0_ZS1 FloorQuad (V1). On hardware, the samples fall from 0x01BAE6 to 0x01BA2B.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf24D_RoofQuad_V1_ZB0_ZS1 RoofQuad. On hardware, the samples rise from 0x00197C to 0x00AD98.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf24D_WallQuad_V1_ZB0_ZS1 WallQuad. On hardware, the samples rise from 0x00197D to 0x030CB5.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf24D_LargeZ_V1_ZB0_ZS1 LargeZ. On hardware, each sample is 0x88 more than in WBuf24D_LargeZ_V1_ZB0_ZS0.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf24D_LineStrip_V1_ZB0_ZS1 LineStrip. On hardware, the values match WBuf24D_LineStrip_V1_ZB0_ZS0.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf24D_TriH_V1_ZB0_ZS1 TriH. On hardware, the samples repeat every 4: 0x06B599, 0x070305, 0x0755CD, 0x07AE73.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf24D_TriV_V1_ZB0_ZS1 TriV. On hardware, the samples repeat every 4: 0x062898, 0x066FA8, 0x06BBA4, 0x070D00.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf24D_FloorQuad_V1_ZB1_ZS0 FloorQuad (V1). On hardware, each sample is 0x10 more than in WBuf24D_FloorQuad_V1_ZB0_ZS0.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf24D_RoofQuad_V1_ZB1_ZS0 RoofQuad. On hardware, each sample is 0x10 more than in WBuf24D_RoofQuad_V1_ZB0_ZS0.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf24D_WallQuad_V1_ZB1_ZS0 WallQuad. On hardware, each sample is 0x10 more than in WBuf24D_WallQuad_V1_ZB0_ZS0.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf24D_LargeZ_V1_ZB1_ZS0 LargeZ. On hardware, each sample is 0x10 more than in WBuf24D_LargeZ_V1_ZB0_ZS0.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf24D_LineStrip_V1_ZB1_ZS0 LineStrip. On hardware, the values match WBuf24D_LineStrip_V1_ZB0_ZS0.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf24D_TriH_V1_ZB1_ZS0 TriH. On hardware, each sample is 0x10 more than in WBuf24D_TriH_V1_ZB0_ZS0.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf24D_TriV_V1_ZB1_ZS0 TriV. On hardware, each sample is 0x10 more than in WBuf24D_TriV_V1_ZB0_ZS0.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf24D_FloorQuad_V1_ZB1_ZS1 FloorQuad (V1). On hardware, each sample is 0x10 more than in WBuf24D_FloorQuad_V1_ZB0_ZS1.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf24D_RoofQuad_V1_ZB1_ZS1 RoofQuad. On hardware, each sample is 0x10 more than in WBuf24D_RoofQuad_V1_ZB0_ZS1.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf24D_WallQuad_V1_ZB1_ZS1 WallQuad. On hardware, each sample is 0x10 more than in WBuf24D_WallQuad_V1_ZB0_ZS1.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf24D_LargeZ_V1_ZB1_ZS1 LargeZ. On hardware, each sample is 0x10 more than in WBuf24D_LargeZ_V1_ZB0_ZS1.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf24D_LineStrip_V1_ZB1_ZS1 LineStrip. On hardware, the values match WBuf24D_LineStrip_V1_ZB0_ZS1.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf24D_TriH_V1_ZB1_ZS1 TriH. On hardware, each sample is 0x10 more than in WBuf24D_TriH_V1_ZB0_ZS1.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf24D_TriV_V1_ZB1_ZS1 TriV. On hardware, each sample is 0x10 more than in WBuf24D_TriV_V1_ZB0_ZS1.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf24F_FloorQuad_V1_ZB0_ZS0 FloorQuad (V1). On hardware, the samples fall from 0x86EAF3 to 0x84D69B.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf24F_RoofQuad_V1_ZB0_ZS0 RoofQuad. On hardware, the samples rise from 0x84D36F to 0x86DD6D.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf24F_WallQuad_V1_ZB0_ZS0 WallQuad. On hardware, the samples rise from 0x84DAA2 to 0x874059.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf24F_LargeZ_V1_ZB0_ZS0 LargeZ. On hardware, every sample is 0x96FFFE.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf24F_LineStrip_V1_ZB0_ZS0 LineStrip. On hardware, the samples are 0x84D43A, 0x8540BA, 0x85FD11, 0x8745CE, 0x869E5A, 0x862FC1, 0x85DF83, 0x858C11, 0x85515C, 0x8525CF, 0x850438, 0xFFFFFF, 0x85441F, 0x8602D5, 0x87413F.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf24F_TriH_V1_ZB0_ZS0 TriH. On hardware, every sample is 0x874500.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf24F_TriV_V1_ZB0_ZS0 TriV. On hardware, every sample is 0x874500.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf24F_FloorQuad_V1_ZB0_ZS1 FloorQuad (V1). On hardware, the samples fall from 0x8FBAE6 to 0x8FBA2B.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf24F_RoofQuad_V1_ZB0_ZS1 RoofQuad. On hardware, the samples rise from 0x8B97C9 to 0x8E5B30.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf24F_WallQuad_V1_ZB0_ZS1 WallQuad. On hardware, the samples rise from 0x8B97D7 to 0x90865A.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf24F_LargeZ_V1_ZB0_ZS1 LargeZ. On hardware, each sample is 0x1 more than in WBuf24F_LargeZ_V1_ZB0_ZS0.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf24F_LineStrip_V1_ZB0_ZS1 LineStrip. On hardware, the values match WBuf24F_LineStrip_V1_ZB0_ZS0.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf24F_TriH_V1_ZB0_ZS1 TriH. On hardware, the samples repeat every 4: 0x91AD66, 0x91C0C1, 0x91D573, 0x91EB9C.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf24F_TriV_V1_ZB0_ZS1 TriV. On hardware, the samples repeat every 4: 0x918A26, 0x919BEA, 0x91AEE9, 0x91C340.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf24F_FloorQuad_V1_ZB1_ZS0 FloorQuad (V1). On hardware, the samples fall from 0x870579 to 0x852B4D.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf24F_RoofQuad_V1_ZB1_ZS0 RoofQuad. On hardware, the samples rise from 0x8529B7 to 0x86FD6D.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf24F_WallQuad_V1_ZB1_ZS0 WallQuad. On hardware, the samples rise from 0x852D51 to 0x875059.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf24F_LargeZ_V1_ZB1_ZS0 LargeZ. On hardware, the values match WBuf24F_LargeZ_V1_ZB0_ZS0.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf24F_LineStrip_V1_ZB1_ZS0 LineStrip. On hardware, the values match WBuf24F_LineStrip_V1_ZB0_ZS0.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf24F_TriH_V1_ZB1_ZS0 TriH. On hardware, each sample is 0x1000 more than in WBuf24F_TriH_V1_ZB0_ZS0.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf24F_TriV_V1_ZB1_ZS0 TriV. On hardware, each sample is 0x1000 more than in WBuf24F_TriV_V1_ZB0_ZS0.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf24F_FloorQuad_V1_ZB1_ZS1 FloorQuad (V1). On hardware, each sample is 0x10 more than in WBuf24F_FloorQuad_V1_ZB0_ZS1.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf24F_RoofQuad_V1_ZB1_ZS1 RoofQuad. On hardware, the samples rise from 0x8B98C9 to 0x8E5B50.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf24F_WallQuad_V1_ZB1_ZS1 WallQuad. On hardware, the samples rise from 0x8B98D7 to 0x908662.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf24F_LargeZ_V1_ZB1_ZS1 LargeZ. On hardware, the values match WBuf24F_LargeZ_V1_ZB0_ZS1.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf24F_LineStrip_V1_ZB1_ZS1 LineStrip. On hardware, the values match WBuf24F_LineStrip_V1_ZB0_ZS1.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf24F_TriH_V1_ZB1_ZS1 TriH. On hardware, each sample is 0x4 more than in WBuf24F_TriH_V1_ZB0_ZS1.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf24F_TriV_V1_ZB1_ZS1 TriV. On hardware, each sample is 0x4 more than in WBuf24F_TriV_V1_ZB0_ZS1.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf16D_FloorQuad_V0_ZB0_ZS0 FloorQuad (V0). On hardware, the first 5 samples are 0xFFFF, then the samples fall from 0xFFE8 to 0xFD8E.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf16D_FloorQuad_V0_ZB0_ZS1 FloorQuad (V0). On hardware, the first 6 samples are 0xFFFF, then the samples fall from 0xFFC7 to 0xFDB0.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf16D_FloorQuad_V0_ZB1_ZS0 FloorQuad (V0). On hardware, the first 5 samples are 0xFFFF, then the samples fall from 0xFFF8 to 0xFD9E.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf16D_FloorQuad_V0_ZB1_ZS1 FloorQuad (V0). On hardware, the first 6 samples are 0xFFFF, then the samples fall from 0xFFD7 to 0xFDC0.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf16F_FloorQuad_V0_ZB0_ZS0 FloorQuad (V0). On hardware, every sample is 0xFFFF.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf16F_FloorQuad_V0_ZB0_ZS1 FloorQuad (V0). On hardware, the values match ZBuf16F_FloorQuad_V0_ZB0_ZS0.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf16F_FloorQuad_V0_ZB1_ZS0 FloorQuad (V0). On hardware, the values match ZBuf16F_FloorQuad_V0_ZB0_ZS0.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf16F_FloorQuad_V0_ZB1_ZS1 FloorQuad (V0). On hardware, the values match ZBuf16F_FloorQuad_V0_ZB0_ZS1.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf24D_FloorQuad_V0_ZB0_ZS0 FloorQuad (V0). On hardware, the first 5 samples are 0xFFFFFF, then the samples fall from 0xFFE9AD to 0xFD8FD6.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf24D_FloorQuad_V0_ZB0_ZS1 FloorQuad (V0). On hardware, the first 6 samples are 0xFFFFFF, then the samples fall from 0xFFC83D to 0xFDB145.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf24D_FloorQuad_V0_ZB1_ZS0 FloorQuad (V0). On hardware, the first 5 samples are 0xFFFFFF, then the samples fall from 0xFFE9BD to 0xFD8FE6.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf24D_FloorQuad_V0_ZB1_ZS1 FloorQuad (V0). On hardware, the first 6 samples are 0xFFFFFF, then the samples fall from 0xFFC84D to 0xFDB155.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf24F_FloorQuad_V0_ZB0_ZS0 FloorQuad (V0). On hardware, the samples fall from 0x970138 to 0x96FB1F.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf24F_FloorQuad_V0_ZB0_ZS1 FloorQuad (V0). On hardware, the samples fall from 0x970159 to 0x96FB62.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf24F_FloorQuad_V0_ZB1_ZS0 FloorQuad (V0). On hardware, the samples fall from 0x970138 to 0x96FB1F.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf24F_FloorQuad_V0_ZB1_ZS1 FloorQuad (V0). On hardware, the samples fall from 0x970159 to 0x96FB62.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf16D_FloorQuad_V0_ZB0_ZS0 FloorQuad (V0). On hardware, the samples fall from 0x0EE4 to 0x0045.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf16D_FloorQuad_V0_ZB0_ZS1 FloorQuad (V0). On hardware, every sample is 0xFFFF.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf16D_FloorQuad_V0_ZB1_ZS0 FloorQuad (V0). On hardware, each sample is 0x10 more than in WBuf16D_FloorQuad_V0_ZB0_ZS0.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf16D_FloorQuad_V0_ZB1_ZS1 FloorQuad (V0). On hardware, the values match WBuf16D_FloorQuad_V0_ZB0_ZS1.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf16F_FloorQuad_V0_ZB0_ZS0 FloorQuad (V0). On hardware, the first 2 samples are 0xFFFF, then the samples fall from 0xFB42 to 0xD145.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf16F_FloorQuad_V0_ZB0_ZS1 FloorQuad (V0). On hardware, every sample is 0xFFFF.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf16F_FloorQuad_V0_ZB1_ZS0 FloorQuad (V0). On hardware, the first 2 samples are 0xFFFF, then the samples fall from 0xFC42 to 0xD545.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf16F_FloorQuad_V0_ZB1_ZS1 FloorQuad (V0). On hardware, the values match WBuf16F_FloorQuad_V0_ZB0_ZS1.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf24D_FloorQuad_V0_ZB0_ZS0 FloorQuad (V0). On hardware, the samples fall from 0x000EE4 to 0x000045.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf24D_FloorQuad_V0_ZB0_ZS1 FloorQuad (V0). On hardware, every sample is 0xFFFFFF.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf24D_FloorQuad_V0_ZB1_ZS0 FloorQuad (V0). On hardware, each sample is 0x10 more than in WBuf24D_FloorQuad_V0_ZB0_ZS0.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf24D_FloorQuad_V0_ZB1_ZS1 FloorQuad (V0). On hardware, the values match WBuf24D_FloorQuad_V0_ZB0_ZS1.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf24F_FloorQuad_V0_ZB0_ZS0 FloorQuad (V0). On hardware, the samples fall from 0x8ADC93 to 0x851451.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf24F_FloorQuad_V0_ZB0_ZS1 FloorQuad (V0). On hardware, the samples fall from 0x979B7A to 0x979B6B.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf24F_FloorQuad_V0_ZB1_ZS0 FloorQuad (V0). On hardware, the samples fall from 0x8ADE93 to 0x855451.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf24F_FloorQuad_V0_ZB1_ZS1 FloorQuad (V0). On hardware, the values match WBuf24F_FloorQuad_V0_ZB0_ZS1.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf24D_Riddick_V1_ZB0_ZS0 One triangle with vertices (-12630.8, 21456.2, z 2889041.5, w 2026.68), (270.4, 266.5, z 16736755, w 668074.8) and (317.25, 262.4, z 16739467, w 714052.2). Samples are at (316, 262), (270, 266), (184, 479) and (150, 463). On hardware, the samples are 0x0ADF7A, 0x0A31AB, 0x025E76, 0x028382.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf24D_Trunc0_V1_ZB0_ZS0 A quad with its top edge at row -1/16 + 0.001 (z 0, w 58.38) and its bottom edge at row 487.3 (z 500000, w 325.8). Samples run down column 159, rows 0 to 448 every 32. On hardware, the samples rise from 0x000201 to 0x070590.</para>
+</simplesect>
+<simplesect kind="remark"><para>ZBuf24D_TruncNeg_V1_ZB0_ZS0 A quad with its top edge at row -1/16 (z 0, w 58.38) and its bottom edge at row 487.3 (z 500000, w 325.8). Samples run down column 159, rows 0 to 448 every 32. On hardware, the samples rise from 0x000241 to 0x070596.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf24D_ClipF-150-032_V1_ZB0_ZS1 FloorQuad (V1) with the window clip top edge at row 32, marked by a red line. On hardware, the first 1 sample is 0xFFFFFF, then the samples fall from 0x01203A to 0x011FAC.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf24D_ClipF-150-128_V1_ZB0_ZS1 FloorQuad (V1) with the window clip top edge at row 128, marked by a red line. On hardware, the first 4 samples are 0xFFFFFF, then the samples fall from 0x0078B3 to 0x00786E.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf24D_ClipF-150-224_V1_ZB0_ZS1 FloorQuad (V1) with the window clip top edge at row 224, marked by a red line. On hardware, the first 7 samples are 0xFFFFFF, then the samples fall from 0x0041FF to 0x0041DB.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf24D_ClipW-159-000_V1_ZB0_ZS1 WallQuad with the window clip left edge at column 159, marked by a red line. On hardware, the samples rise from 0x001A2F to 0x030CB5.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf24D_ClipW-261-000_V1_ZB0_ZS1 WallQuad with the window clip left edge at column 261, marked by a red line. On hardware, the first 3 samples are 0xFFFFFF, then the samples rise from 0x00265C to 0x030CB5.</para>
+</simplesect>
+<simplesect kind="remark"><para>WBuf24D_ClipW-363-000_V1_ZB0_ZS1 WallQuad with the window clip left edge at column 363, marked by a red line. On hardware, the first 6 samples are 0xFFFFFF, then the samples rise from 0x003D94 to 0x030CB5.</para>
+</simplesect>
+The OffsetRef_* tests render into a 24-bit fixed point w-buffer (Z24S8, Z_PERSPECTIVE_ENABLE) through a passthrough program with polygon offset fill enabled and polygon offset bias 0. Each draws 4 triangles whose near edge (10 pixels long, z = w = 325) lies outside the window clip and whose far vertex (z = w = 58) is 100 pixels away, inside the clip. Triangle &quot;V&quot; has its near edge at offset V (0 to 3) from a multiple of 4 pixels. Each triangle is drawn twice: once in yellow with polygon offset scale factor 65536 and once, displaced by a multiple of 4 pixels, in cyan with scale factor 0. The table prints, for each triangle, the 24-bit zeta value (Z24S8 &gt;&gt; 8) of one pixel of the yellow copy (ZS1), of the same pixel of the cyan copy (ZS0), and ZS1 - ZS0.</para>
+<para><simplesect kind="remark"><para>OffsetRef_ClipTop0 Triangles with a horizontal near edge at row 60 + V and the far vertex directly below the near edge&apos;s left end. The window clip top edge is at row 100. Values are read 1 pixel right of the near edge&apos;s left end, at row 104. On hardware, DIFF is 0x1B581, 0x1C37B, 0x1D221 and 0x1E182 for V = 0 to 3.</para>
+</simplesect>
+<simplesect kind="remark"><para>OffsetRef_ClipTop1 As OffsetRef_ClipTop0 with the window clip top edge at row 101 and values read at row 105. On hardware, DIFF matches OffsetRef_ClipTop0 to within 1 for every V.</para>
+</simplesect>
+<simplesect kind="remark"><para>OffsetRef_ClipTop2 As OffsetRef_ClipTop0 with the window clip top edge at row 102 and values read at row 106. On hardware, DIFF matches OffsetRef_ClipTop0 to within 1 for every V.</para>
+</simplesect>
+<simplesect kind="remark"><para>OffsetRef_ClipTop3 As OffsetRef_ClipTop0 with the window clip top edge at row 103 and values read at row 107. On hardware, DIFF matches OffsetRef_ClipTop0 to within 1 for every V.</para>
+</simplesect>
+<simplesect kind="remark"><para>OffsetRef_ClipLeft0 Triangles with a vertical near edge at column 400 + V and the far vertex directly right of the near edge&apos;s top end. The window clip left edge is at column 440. Values are read 1 pixel below the near edge&apos;s top end, at column 444. On hardware, DIFF is 0x1ABD6, 0x1B9F5, 0x1C8C8 and 0x1D85E for V = 0 to 3.</para>
+</simplesect>
+<simplesect kind="remark"><para>OffsetRef_ClipLeft1 As OffsetRef_ClipLeft0 with the window clip left edge at column 441 and values read at column 445. On hardware, DIFF matches OffsetRef_ClipLeft0 to within 1 for every V.</para>
+</simplesect>
+<simplesect kind="remark"><para>OffsetRef_ClipLeft2 As OffsetRef_ClipLeft0 with the window clip left edge at column 442 and values read at column 446. On hardware, DIFF is 0x19190, 0x19E63, 0x1ABD6 and 0x1B9F5 for V = 0 to 3: the V = 2 and 3 values equal the V = 0 and 1 values of OffsetRef_ClipLeft0.</para>
+</simplesect>
+<simplesect kind="remark"><para>OffsetRef_ClipLeft3 As OffsetRef_ClipLeft0 with the window clip left edge at column 443 and values read at column 447. On hardware, DIFF matches OffsetRef_ClipLeft2 to within 1 for every V. </para>
+</simplesect>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/wbuf_tests.h" line="10" column="3" bodyfile="src/tests/wbuf_tests.cpp" bodystart="989" bodyend="1324"/>
+      </memberdef>
+      <memberdef kind="function" id="d0/dcb/classWBufTests_1a92de3ed5855879e41373b2e6cac29f87" prot="public" static="no" const="no" explicit="no" inline="no" virt="virtual">
+        <type>void</type>
+        <definition>void WBufTests::Initialize</definition>
+        <argsstring>() override</argsstring>
+        <name>Initialize</name>
+        <qualifiedname>WBufTests::Initialize</qualifiedname>
+        <reimplements refid="d2/d3e/classTestSuite_1a1c4756eb905d6d4d35e1630107396c38">Initialize</reimplements>
+        <briefdescription>
+<para>Called to initialize the test suite. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/wbuf_tests.h" line="12" column="8" bodyfile="src/tests/wbuf_tests.cpp" bodystart="1326" bodyend="1326"/>
+      </memberdef>
+      <memberdef kind="function" id="d0/dcb/classWBufTests_1a752431f4cc28552667e758aabc88a1b6" prot="public" static="no" const="no" explicit="no" inline="no" virt="virtual">
+        <type>void</type>
+        <definition>void WBufTests::Deinitialize</definition>
+        <argsstring>() override</argsstring>
+        <name>Deinitialize</name>
+        <qualifiedname>WBufTests::Deinitialize</qualifiedname>
+        <reimplements refid="d2/d3e/classTestSuite_1a28742e0a5438926d43d0814c9694836f">Deinitialize</reimplements>
+        <briefdescription>
+<para>Called to tear down the test suite. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/wbuf_tests.h" line="13" column="8" bodyfile="src/tests/wbuf_tests.cpp" bodystart="1328" bodyend="1328"/>
+      </memberdef>
+    </sectiondef>
+    <sectiondef kind="private-func">
+      <memberdef kind="function" id="d0/dcb/classWBufTests_1a4a451b0a63b1bafdf7c53613d5f789f1" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <templateparamlist>
+          <param>
+            <type>typename Func</type>
+          </param>
+        </templateparamlist>
+        <type>void</type>
+        <definition>void WBufTests::Test</definition>
+        <argsstring>(int depthf, bool zbias, bool zslope, bool vsh, const char *prim_name, Func draw_prim, uint32_t clip_left=150, uint32_t clip_top=0)</argsstring>
+        <name>Test</name>
+        <qualifiedname>WBufTests::Test</qualifiedname>
+        <param>
+          <type>int</type>
+          <declname>depthf</declname>
+        </param>
+        <param>
+          <type>bool</type>
+          <declname>zbias</declname>
+        </param>
+        <param>
+          <type>bool</type>
+          <declname>zslope</declname>
+        </param>
+        <param>
+          <type>bool</type>
+          <declname>vsh</declname>
+        </param>
+        <param>
+          <type>const char *</type>
+          <declname>prim_name</declname>
+        </param>
+        <param>
+          <type>Func</type>
+          <declname>draw_prim</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>clip_left</declname>
+          <defval>150</defval>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>clip_top</declname>
+          <defval>0</defval>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/wbuf_tests.h" line="17" column="8" bodyfile="src/tests/wbuf_tests.cpp" bodystart="1331" bodyend="1503"/>
+      </memberdef>
+      <memberdef kind="function" id="d0/dcb/classWBufTests_1a96393497503dfbd1d048c43d2699aded" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void WBufTests::TestOffsetReference</definition>
+        <argsstring>(const std::string &amp;name, OffsetRefLayout layout, uint32_t clip_phase)</argsstring>
+        <name>TestOffsetReference</name>
+        <qualifiedname>WBufTests::TestOffsetReference</qualifiedname>
+        <param>
+          <type>const std::string &amp;</type>
+          <declname>name</declname>
+        </param>
+        <param>
+          <type>OffsetRefLayout</type>
+          <declname>layout</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>clip_phase</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/wbuf_tests.h" line="26" column="8" bodyfile="src/tests/wbuf_tests.cpp" bodystart="1505" bodyend="1644"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <inheritancegraph>
+      <node id="2">
+        <label>TestSuite</label>
+        <link refid="d2/d3e/classTestSuite"/>
+      </node>
+      <node id="1">
+        <label>WBufTests</label>
+        <link refid="d0/dcb/classWBufTests"/>
+        <childnode refid="2" relation="public-inheritance">
+        </childnode>
+      </node>
+    </inheritancegraph>
+    <collaborationgraph>
+      <node id="4">
+        <label>NV2AState</label>
+      </node>
+      <node id="5">
+        <label>PGRAPHDiffToken</label>
+        <link refid="dd/df8/structPGRAPHDiffToken"/>
+      </node>
+      <node id="3">
+        <label>TestHost</label>
+        <link refid="d6/d80/classTestHost"/>
+        <childnode refid="4" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="2">
+        <label>TestSuite</label>
+        <link refid="d2/d3e/classTestSuite"/>
+        <childnode refid="3" relation="usage">
+          <edgelabel>host_</edgelabel>
+        </childnode>
+        <childnode refid="5" relation="usage">
+          <edgelabel>pgraph_diff_</edgelabel>
+        </childnode>
+      </node>
+      <node id="1">
+        <label>WBufTests</label>
+        <link refid="d0/dcb/classWBufTests"/>
+        <childnode refid="2" relation="public-inheritance">
+        </childnode>
+      </node>
+    </collaborationgraph>
+    <location file="src/tests/wbuf_tests.h" line="8" column="1" bodyfile="src/tests/wbuf_tests.h" bodystart="8" bodyend="27"/>
+    <listofallmembers>
+      <member refid="d2/d3e/classTestSuite_1a1bb705ad4344ceb8237e0cb60f1c352d" prot="protected" virt="non-virtual"><scope>WBufTests</scope><name>allow_saving_</name></member>
+      <member refid="d0/dcb/classWBufTests_1a752431f4cc28552667e758aabc88a1b6" prot="public" virt="virtual"><scope>WBufTests</scope><name>Deinitialize</name></member>
+      <member refid="d2/d3e/classTestSuite_1a7ce09368bd59391f6a9685224cdb8a43" prot="protected" virt="non-virtual"><scope>WBufTests</scope><name>delay_milliseconds_between_tests_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a165d9da1dec525ffdd299e2dcfaec2ef" prot="public" virt="non-virtual"><scope>WBufTests</scope><name>DisableTests</name></member>
+      <member refid="d2/d3e/classTestSuite_1ac65ad3a2e3cfa4fe555fc1fa95e0a60b" prot="protected" virt="non-virtual"><scope>WBufTests</scope><name>enable_pgraph_region_diff_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a391930dfd9c57a4e7cbe8734120dfc73" prot="protected" virt="non-virtual"><scope>WBufTests</scope><name>enable_progress_log_</name></member>
+      <member refid="d2/d3e/classTestSuite_1ac2af46c389b567bb3c2aed2829e7450e" prot="protected" virt="non-virtual"><scope>WBufTests</scope><name>FinishDraw</name></member>
+      <member refid="d2/d3e/classTestSuite_1a9208c80e870bdb3e0f7fa6d53053c15a" prot="protected" virt="non-virtual"><scope>WBufTests</scope><name>FinishDrawNoSave</name></member>
+      <member refid="d2/d3e/classTestSuite_1a518ce9987a1a5037f9083651c056c746" prot="protected" virt="non-virtual"><scope>WBufTests</scope><name>ftp_logger_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a7059e61572d914cff83ae22da3ea1957" prot="public" virt="non-virtual"><scope>WBufTests</scope><name>HasEnabledTests</name></member>
+      <member refid="d2/d3e/classTestSuite_1a454f5c2050b66b598a2f2fcffd45ae48" prot="protected" virt="non-virtual"><scope>WBufTests</scope><name>host_</name></member>
+      <member refid="d0/dcb/classWBufTests_1a92de3ed5855879e41373b2e6cac29f87" prot="public" virt="virtual"><scope>WBufTests</scope><name>Initialize</name></member>
+      <member refid="d2/d3e/classTestSuite_1ad87fbc52b4011398c9adb39ab62bb018" prot="protected" virt="non-virtual"><scope>WBufTests</scope><name>interactive_only_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a3158c3988345729a898ef5f9290ad00f" prot="protected" virt="non-virtual"><scope>WBufTests</scope><name>interactive_only_tests_</name></member>
+      <member refid="d2/d3e/classTestSuite_1ac26e1edd73faf7d732c0e41e816d654e" prot="public" virt="non-virtual"><scope>WBufTests</scope><name>IsInteractiveOnly</name></member>
+      <member refid="d2/d3e/classTestSuite_1a15144024801f2f885727f7926c826c87" prot="public" virt="non-virtual"><scope>WBufTests</scope><name>Name</name></member>
+      <member refid="d0/dcb/classWBufTests_1aa2993d690b395834583135a24b1607b2a5608073b3fec098641c74d606196abec" prot="private" virt="non-virtual"><scope>WBufTests</scope><name>OFFSET_REF_CLIP_LEFT</name></member>
+      <member refid="d0/dcb/classWBufTests_1aa2993d690b395834583135a24b1607b2a886542384249cf891fe4dce27abb8b11" prot="private" virt="non-virtual"><scope>WBufTests</scope><name>OFFSET_REF_CLIP_TOP</name></member>
+      <member refid="d0/dcb/classWBufTests_1aa2993d690b395834583135a24b1607b2" prot="private" virt="non-virtual"><scope>WBufTests</scope><name>OffsetRefLayout</name></member>
+      <member refid="d2/d3e/classTestSuite_1a2e81678d3ac733d517616bd67a837465" prot="protected" virt="non-virtual"><scope>WBufTests</scope><name>output_dir_</name></member>
+      <member refid="d2/d3e/classTestSuite_1adc29cb178f12adee9cbabd1451a0d3b1" prot="protected" virt="non-virtual"><scope>WBufTests</scope><name>pgraph_diff_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a2ac26a0f362b04bdf3b29c2e68e24cb9" prot="public" virt="non-virtual"><scope>WBufTests</scope><name>Run</name></member>
+      <member refid="d2/d3e/classTestSuite_1a35c74b1c3e18a066517b885c23323dd9" prot="public" virt="non-virtual"><scope>WBufTests</scope><name>RunAll</name></member>
+      <member refid="d2/d3e/classTestSuite_1a0d580dbb0e1630ecdc989d5c852e8f91" prot="protected" virt="non-virtual"><scope>WBufTests</scope><name>SetDefaultTextureFormat</name></member>
+      <member refid="d2/d3e/classTestSuite_1a94c9bf323dd57396c2768e21690bf0d7" prot="public" virt="non-virtual"><scope>WBufTests</scope><name>SetSavingAllowed</name></member>
+      <member refid="d2/d3e/classTestSuite_1af001b219ae1d7798d9df21b5bb8b9976" prot="public" virt="virtual"><scope>WBufTests</scope><name>SetupTest</name></member>
+      <member refid="d2/d3e/classTestSuite_1ac59f02a9549a146ed62e6185c0acec8b" prot="protected" virt="non-virtual"><scope>WBufTests</scope><name>suite_name_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a92d01e0978cf79ad0883532c73434515" prot="public" virt="non-virtual"><scope>WBufTests</scope><name>TagNV2ATrace</name></member>
+      <member refid="d2/d3e/classTestSuite_1a4a67d49ad17fafd018be9871cc0910c3" prot="public" virt="virtual"><scope>WBufTests</scope><name>TearDownTest</name></member>
+      <member refid="d0/dcb/classWBufTests_1a4a451b0a63b1bafdf7c53613d5f789f1" prot="private" virt="non-virtual"><scope>WBufTests</scope><name>Test</name></member>
+      <member refid="d2/d3e/classTestSuite_1a80f0bc74d8d511547708827e5a549a63" prot="public" virt="non-virtual"><scope>WBufTests</scope><name>TestNames</name></member>
+      <member refid="d0/dcb/classWBufTests_1a96393497503dfbd1d048c43d2699aded" prot="private" virt="non-virtual"><scope>WBufTests</scope><name>TestOffsetReference</name></member>
+      <member refid="d2/d3e/classTestSuite_1a1eaaf3893135b062cd0a09d2a1a2ac0f" prot="protected" virt="non-virtual"><scope>WBufTests</scope><name>tests_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a57b1ed01dd40328456bf0854043ca68b" prot="public" virt="non-virtual"><scope>WBufTests</scope><name>TestSuite</name></member>
+      <member refid="d2/d3e/classTestSuite_1a5957b74827526f04ff525b750decafd7" prot="public" virt="non-virtual"><scope>WBufTests</scope><name>TestSuite</name></member>
+      <member refid="d0/dcb/classWBufTests_1a0342b8f265720bae7ba0ac99c0d11f81" prot="public" virt="non-virtual"><scope>WBufTests</scope><name>WBufTests</name></member>
+      <member refid="d2/d3e/classTestSuite_1a1743f0a04119de901cb819111d51192d" prot="public" virt="virtual"><scope>WBufTests</scope><name>~TestSuite</name></member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>

@@ -1,0 +1,195 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.15.0" xml:lang="en-US">
+  <compounddef id="dc/dcc/structTextureShadowComparatorTests_1_1GridScenario" kind="struct" language="C++" prot="private">
+    <compoundname>TextureShadowComparatorTests::GridScenario</compoundname>
+    <sectiondef kind="public-attrib">
+      <memberdef kind="variable" id="dc/dcc/structTextureShadowComparatorTests_1_1GridScenario_1ae7b2cfa0a92f1c17c43c95d01bbad1a8" prot="public" static="no" mutable="no">
+        <type>const char *</type>
+        <definition>const char* TextureShadowComparatorTests::GridScenario::name</definition>
+        <argsstring></argsstring>
+        <name>name</name>
+        <qualifiedname>TextureShadowComparatorTests::GridScenario::name</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_shadow_comparator_tests.h" line="39" column="16" bodyfile="src/tests/texture_shadow_comparator_tests.h" bodystart="39" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="dc/dcc/structTextureShadowComparatorTests_1_1GridScenario_1a8b632afd93fe5a84a73fa163f6143c7b" prot="public" static="no" mutable="no">
+        <type>const char *</type>
+        <definition>const char* TextureShadowComparatorTests::GridScenario::subtitle</definition>
+        <argsstring></argsstring>
+        <name>subtitle</name>
+        <qualifiedname>TextureShadowComparatorTests::GridScenario::subtitle</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_shadow_comparator_tests.h" line="40" column="16" bodyfile="src/tests/texture_shadow_comparator_tests.h" bodystart="40" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="dc/dcc/structTextureShadowComparatorTests_1_1GridScenario_1a75573971fc58c0d1240bb09a10412308" prot="public" static="no" mutable="no">
+        <type>TexcoordSource</type>
+        <definition>TexcoordSource TextureShadowComparatorTests::GridScenario::source</definition>
+        <argsstring></argsstring>
+        <name>source</name>
+        <qualifiedname>TextureShadowComparatorTests::GridScenario::source</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_shadow_comparator_tests.h" line="41" column="20" bodyfile="src/tests/texture_shadow_comparator_tests.h" bodystart="41" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="dc/dcc/structTextureShadowComparatorTests_1_1GridScenario_1a2d5617d947f4dd34ba5507992cd3c3d4" prot="public" static="no" mutable="no">
+        <type>float</type>
+        <definition>float TextureShadowComparatorTests::GridScenario::u_min</definition>
+        <argsstring></argsstring>
+        <name>u_min</name>
+        <qualifiedname>TextureShadowComparatorTests::GridScenario::u_min</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_shadow_comparator_tests.h" line="42" column="11" bodyfile="src/tests/texture_shadow_comparator_tests.h" bodystart="42" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="dc/dcc/structTextureShadowComparatorTests_1_1GridScenario_1a2839fa3abef31d62a82cd9cef6b54eec" prot="public" static="no" mutable="no">
+        <type>float</type>
+        <definition>float TextureShadowComparatorTests::GridScenario::u_max</definition>
+        <argsstring></argsstring>
+        <name>u_max</name>
+        <qualifiedname>TextureShadowComparatorTests::GridScenario::u_max</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_shadow_comparator_tests.h" line="43" column="11" bodyfile="src/tests/texture_shadow_comparator_tests.h" bodystart="43" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="dc/dcc/structTextureShadowComparatorTests_1_1GridScenario_1a45b3a4eb1ba09738b092651971134a5a" prot="public" static="no" mutable="no">
+        <type>float</type>
+        <definition>float TextureShadowComparatorTests::GridScenario::v_min</definition>
+        <argsstring></argsstring>
+        <name>v_min</name>
+        <qualifiedname>TextureShadowComparatorTests::GridScenario::v_min</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_shadow_comparator_tests.h" line="44" column="11" bodyfile="src/tests/texture_shadow_comparator_tests.h" bodystart="44" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="dc/dcc/structTextureShadowComparatorTests_1_1GridScenario_1a152ef5cf327340d81771bf86ef01469a" prot="public" static="no" mutable="no">
+        <type>float</type>
+        <definition>float TextureShadowComparatorTests::GridScenario::v_max</definition>
+        <argsstring></argsstring>
+        <name>v_max</name>
+        <qualifiedname>TextureShadowComparatorTests::GridScenario::v_max</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_shadow_comparator_tests.h" line="45" column="11" bodyfile="src/tests/texture_shadow_comparator_tests.h" bodystart="45" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="dc/dcc/structTextureShadowComparatorTests_1_1GridScenario_1a365ff5bb001eb27e83f6c92e84bdced4" prot="public" static="no" mutable="no">
+        <type>float</type>
+        <definition>float TextureShadowComparatorTests::GridScenario::r_left</definition>
+        <argsstring></argsstring>
+        <name>r_left</name>
+        <qualifiedname>TextureShadowComparatorTests::GridScenario::r_left</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_shadow_comparator_tests.h" line="46" column="11" bodyfile="src/tests/texture_shadow_comparator_tests.h" bodystart="46" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="dc/dcc/structTextureShadowComparatorTests_1_1GridScenario_1a55ef7e2ce98aeb5888649cdea16bc60e" prot="public" static="no" mutable="no">
+        <type>float</type>
+        <definition>float TextureShadowComparatorTests::GridScenario::r_right</definition>
+        <argsstring></argsstring>
+        <name>r_right</name>
+        <qualifiedname>TextureShadowComparatorTests::GridScenario::r_right</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_shadow_comparator_tests.h" line="47" column="11" bodyfile="src/tests/texture_shadow_comparator_tests.h" bodystart="47" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="dc/dcc/structTextureShadowComparatorTests_1_1GridScenario_1a1c76f5cbd5736a3290adcad62241263d" prot="public" static="no" mutable="no">
+        <type>float</type>
+        <definition>float TextureShadowComparatorTests::GridScenario::q_left</definition>
+        <argsstring></argsstring>
+        <name>q_left</name>
+        <qualifiedname>TextureShadowComparatorTests::GridScenario::q_left</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_shadow_comparator_tests.h" line="48" column="11" bodyfile="src/tests/texture_shadow_comparator_tests.h" bodystart="48" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="dc/dcc/structTextureShadowComparatorTests_1_1GridScenario_1af28cbfe184457f049871d5a881b1cafb" prot="public" static="no" mutable="no">
+        <type>float</type>
+        <definition>float TextureShadowComparatorTests::GridScenario::q_right</definition>
+        <argsstring></argsstring>
+        <name>q_right</name>
+        <qualifiedname>TextureShadowComparatorTests::GridScenario::q_right</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_shadow_comparator_tests.h" line="49" column="11" bodyfile="src/tests/texture_shadow_comparator_tests.h" bodystart="49" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="dc/dcc/structTextureShadowComparatorTests_1_1GridScenario_1a08d5de2c3c2a66d8a621b22fb06ec04f" prot="public" static="no" mutable="no">
+        <type>bool</type>
+        <definition>bool TextureShadowComparatorTests::GridScenario::linear_filter</definition>
+        <argsstring></argsstring>
+        <name>linear_filter</name>
+        <qualifiedname>TextureShadowComparatorTests::GridScenario::linear_filter</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_shadow_comparator_tests.h" line="50" column="10" bodyfile="src/tests/texture_shadow_comparator_tests.h" bodystart="50" bodyend="-1"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <location file="src/tests/texture_shadow_comparator_tests.h" line="38" column="3" bodyfile="src/tests/texture_shadow_comparator_tests.h" bodystart="38" bodyend="51"/>
+    <listofallmembers>
+      <member refid="dc/dcc/structTextureShadowComparatorTests_1_1GridScenario_1a08d5de2c3c2a66d8a621b22fb06ec04f" prot="public" virt="non-virtual"><scope>TextureShadowComparatorTests::GridScenario</scope><name>linear_filter</name></member>
+      <member refid="dc/dcc/structTextureShadowComparatorTests_1_1GridScenario_1ae7b2cfa0a92f1c17c43c95d01bbad1a8" prot="public" virt="non-virtual"><scope>TextureShadowComparatorTests::GridScenario</scope><name>name</name></member>
+      <member refid="dc/dcc/structTextureShadowComparatorTests_1_1GridScenario_1a1c76f5cbd5736a3290adcad62241263d" prot="public" virt="non-virtual"><scope>TextureShadowComparatorTests::GridScenario</scope><name>q_left</name></member>
+      <member refid="dc/dcc/structTextureShadowComparatorTests_1_1GridScenario_1af28cbfe184457f049871d5a881b1cafb" prot="public" virt="non-virtual"><scope>TextureShadowComparatorTests::GridScenario</scope><name>q_right</name></member>
+      <member refid="dc/dcc/structTextureShadowComparatorTests_1_1GridScenario_1a365ff5bb001eb27e83f6c92e84bdced4" prot="public" virt="non-virtual"><scope>TextureShadowComparatorTests::GridScenario</scope><name>r_left</name></member>
+      <member refid="dc/dcc/structTextureShadowComparatorTests_1_1GridScenario_1a55ef7e2ce98aeb5888649cdea16bc60e" prot="public" virt="non-virtual"><scope>TextureShadowComparatorTests::GridScenario</scope><name>r_right</name></member>
+      <member refid="dc/dcc/structTextureShadowComparatorTests_1_1GridScenario_1a75573971fc58c0d1240bb09a10412308" prot="public" virt="non-virtual"><scope>TextureShadowComparatorTests::GridScenario</scope><name>source</name></member>
+      <member refid="dc/dcc/structTextureShadowComparatorTests_1_1GridScenario_1a8b632afd93fe5a84a73fa163f6143c7b" prot="public" virt="non-virtual"><scope>TextureShadowComparatorTests::GridScenario</scope><name>subtitle</name></member>
+      <member refid="dc/dcc/structTextureShadowComparatorTests_1_1GridScenario_1a2839fa3abef31d62a82cd9cef6b54eec" prot="public" virt="non-virtual"><scope>TextureShadowComparatorTests::GridScenario</scope><name>u_max</name></member>
+      <member refid="dc/dcc/structTextureShadowComparatorTests_1_1GridScenario_1a2d5617d947f4dd34ba5507992cd3c3d4" prot="public" virt="non-virtual"><scope>TextureShadowComparatorTests::GridScenario</scope><name>u_min</name></member>
+      <member refid="dc/dcc/structTextureShadowComparatorTests_1_1GridScenario_1a152ef5cf327340d81771bf86ef01469a" prot="public" virt="non-virtual"><scope>TextureShadowComparatorTests::GridScenario</scope><name>v_max</name></member>
+      <member refid="dc/dcc/structTextureShadowComparatorTests_1_1GridScenario_1a45b3a4eb1ba09738b092651971134a5a" prot="public" virt="non-virtual"><scope>TextureShadowComparatorTests::GridScenario</scope><name>v_min</name></member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>

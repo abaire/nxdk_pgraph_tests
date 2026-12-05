@@ -1,0 +1,45 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.15.0" xml:lang="en-US">
+  <compounddef id="d8/d27/structNamedTextureFormat" kind="struct" language="C++" prot="public">
+    <compoundname>NamedTextureFormat</compoundname>
+    <sectiondef kind="public-attrib">
+      <memberdef kind="variable" id="d8/d27/structNamedTextureFormat_1adf75af923349d5abf3bb994b14f144f0" prot="public" static="no" mutable="no">
+        <type>const char *</type>
+        <definition>const char* NamedTextureFormat::name</definition>
+        <argsstring></argsstring>
+        <name>name</name>
+        <qualifiedname>NamedTextureFormat::name</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/pixel_shader_tests.cpp" line="53" column="14" bodyfile="src/tests/pixel_shader_tests.cpp" bodystart="53" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="d8/d27/structNamedTextureFormat_1a6f5151563b02ab340c68841ae4464115" prot="public" static="no" mutable="no">
+        <type>uint32_t</type>
+        <definition>uint32_t NamedTextureFormat::format</definition>
+        <argsstring></argsstring>
+        <name>format</name>
+        <qualifiedname>NamedTextureFormat::format</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/pixel_shader_tests.cpp" line="54" column="12" bodyfile="src/tests/pixel_shader_tests.cpp" bodystart="54" bodyend="-1"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <location file="src/tests/pixel_shader_tests.cpp" line="52" column="1" bodyfile="src/tests/pixel_shader_tests.cpp" bodystart="52" bodyend="55"/>
+    <listofallmembers>
+      <member refid="d8/d27/structNamedTextureFormat_1a6f5151563b02ab340c68841ae4464115" prot="public" virt="non-virtual"><scope>NamedTextureFormat</scope><name>format</name></member>
+      <member refid="d8/d27/structNamedTextureFormat_1adf75af923349d5abf3bb994b14f144f0" prot="public" virt="non-virtual"><scope>NamedTextureFormat</scope><name>name</name></member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>
