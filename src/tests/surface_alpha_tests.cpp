@@ -1,5 +1,6 @@
 #include "surface_alpha_tests.h"
 
+#include "nxdk_ext.h"
 #include "texture_format.h"
 
 struct NamedSurfaceFormat {
@@ -46,6 +47,18 @@ static constexpr NamedSurfaceFormat kAlphaRampFormats[] = {
 static constexpr NamedSurfaceFormat kBackbufferFormats[] = {
     {"X_ZRGB8", TestHost::SCF_X8R8G8B8_Z8R8G8B8},
     {"X_ORGB8", TestHost::SCF_X8R8G8B8_O8R8G8B8},
+};
+
+struct NamedLogicOp {
+  const char *name;
+  uint32_t op;
+};
+
+static constexpr NamedLogicOp kLogicOps[] = {
+    {"COPY", NV097_SET_LOGIC_OP_V_COPY},
+    {"XOR", NV097_SET_LOGIC_OP_V_XOR},
+    {"NOOP", NV097_SET_LOGIC_OP_V_NOOP},
+    {"SET", NV097_SET_LOGIC_OP_V_SET},
 };
 
 static constexpr char kFormatSwitchTestName[] = "FormatSwitch";
@@ -291,6 +304,102 @@ static uint32_t ReadPixel(const uint8_t *surface, TestHost::SurfaceColorFormat f
  *   surfaces are drawn left to right in that order with alpha forced to 1.0.
  *   On hardware, the inset of both A8R8G8B8 surfaces is 0x90A060 and the inset of the X8R8G8B8_Z8R8G8B8 surface is
  *   0xA0C0C0, the inset color at half weight plus the full background color.
+ *
+ * @tc LogicOp_ARGB8
+ *   The CPU fills a 256x128 NV097_SET_SURFACE_FORMAT_COLOR_LE_A8R8G8B8 surface with the pixel word
+ *   0x5A203040. Blending is disabled. Each 64x64 cell is drawn red with alpha 0x80 and the logic op enabled, with
+ *   the ops COPY, XOR, NOOP and SET from left to right. The top row is drawn with all four channels in the color write
+ *   mask, the bottom row with only R, G and B. After the GPU is idle, the CPU reads the stored word at the center of
+ *   each cell and prints it in hex at the bottom of the screen, alpha writes enabled on the left and disabled on the
+ *   right. The left image shows the surface's color channels with alpha forced to 1.0. The right image samples the
+ *   surface as a linear A8R8G8B8 texture and writes the texture's alpha to the color channels, so it is a
+ *   greyscale map of the stored alpha bits.
+ *   On hardware, the words are COPY 0x80FF0000, XOR 0xDADF3040, NOOP 0x5A203040 and SET 0xFFFFFFFF with alpha
+ *   writes enabled, and COPY 0x5AFF0000, XOR 0x5ADF3040, NOOP 0x5A203040 and SET 0x5AFFFFFF with alpha writes
+ *   disabled. The logic op applies to the alpha byte like the color bytes, and the alpha write mask keeps the
+ *   CPU-written 0x5A. The alpha map's grey levels are the printed top bytes.
+ *
+ * @tc LogicOp_XA_O1A7RGB8
+ *   The CPU fills a 256x128 NV097_SET_SURFACE_FORMAT_COLOR_LE_X1A7R8G8B8_O1A7R8G8B8 surface with the pixel word
+ *   0x5A203040 (X bit clear, A7 0x5A). Blending is disabled. Each 64x64 cell is drawn red with alpha 0x80 and the logic
+ * op enabled, with the ops COPY, XOR, NOOP and SET from left to right. The top row is drawn with all four channels in
+ * the color write mask, the bottom row with only R, G and B. After the GPU is idle, the CPU reads the stored word at
+ * the center of each cell and prints it in hex at the bottom of the screen, alpha writes enabled on the left and
+ * disabled on the right. The left image shows the surface's color channels with alpha forced to 1.0. The right image
+ * samples the surface as a linear A8R8G8B8 texture and writes the texture's alpha to the color channels, so it is a
+ *   greyscale map of the stored alpha bits.
+ *   On hardware, the words are COPY 0xC0FF0000, XOR 0x9ADF3040, NOOP 0xDA203040 and SET 0xFFFFFFFF with alpha
+ *   writes enabled, and COPY 0xDAFF0000, XOR 0xDADF3040, NOOP 0xDA203040 and SET 0xDAFFFFFF with alpha writes
+ *   disabled. The top bit is 1 in every cell, including NOOP and the cells drawn with alpha writes disabled. Where
+ *   alpha is written, the low 7 bits are the logic op applied to the source alpha shifted right by one (0x40) and
+ *   the stored 7 bits (0x5A). The alpha map's grey levels are the printed top bytes.
+ *
+ * @tc LogicOp_XA_Z1A7RGB8
+ *   The CPU fills a 256x128 NV097_SET_SURFACE_FORMAT_COLOR_LE_X1A7R8G8B8_Z1A7R8G8B8 surface with the pixel word
+ *   0xDA203040 (X bit set, A7 0x5A). Blending is disabled. Each 64x64 cell is drawn red with alpha 0x80 and the logic
+ * op enabled, with the ops COPY, XOR, NOOP and SET from left to right. The top row is drawn with all four channels in
+ * the color write mask, the bottom row with only R, G and B. After the GPU is idle, the CPU reads the stored word at
+ * the center of each cell and prints it in hex at the bottom of the screen, alpha writes enabled on the left and
+ * disabled on the right. The left image shows the surface's color channels with alpha forced to 1.0. The right image
+ * samples the surface as a linear A8R8G8B8 texture and writes the texture's alpha to the color channels, so it is a
+ *   greyscale map of the stored alpha bits.
+ *   On hardware, the words are COPY 0x40FF0000, XOR 0x1ADF3040, NOOP 0x5A203040 and SET 0x7FFFFFFF with alpha
+ *   writes enabled, and COPY 0x5AFF0000, XOR 0x5ADF3040, NOOP 0x5A203040 and SET 0x5AFFFFFF with alpha writes
+ *   disabled. The top bit is 0 in every cell, including NOOP and the cells drawn with alpha writes disabled. Where
+ *   alpha is written, the low 7 bits are the logic op applied to the source alpha shifted right by one (0x40) and
+ *   the stored 7 bits (0x5A). The alpha map's grey levels are the printed top bytes.
+ *
+ * @tc LogicOp_X_O1RGB5
+ *   The CPU fills a 256x128 NV097_SET_SURFACE_FORMAT_COLOR_LE_X1R5G5B5_O1R5G5B5 surface with the pixel word
+ *   0x10C8 (X bit clear). Blending is disabled. Each 64x64 cell is drawn red with alpha 0x80 and the logic op enabled,
+ * with the ops COPY, XOR, NOOP and SET from left to right. The top row is drawn with all four channels in the color
+ * write mask, the bottom row with only R, G and B. After the GPU is idle, the CPU reads the stored word at the center
+ * of each cell and prints it in hex at the bottom of the screen, alpha writes enabled on the left and disabled on the
+ *   right. The left image shows the surface's color channels with alpha forced to 1.0. The right image samples the
+ *   surface as a linear A1R5G5B5 texture and writes the texture's alpha to the color channels, so it is a
+ *   greyscale map of the stored alpha bits.
+ *   On hardware, both rows store COPY 0xFC00, XOR 0xECC8, NOOP 0x90C8 and SET 0xFFFF. The X bit is 1 in every
+ *   cell, including NOOP and the cells drawn with alpha writes disabled, while the RGB bits follow the logic op. The
+ *   alpha map is white.
+ *
+ * @tc LogicOp_X_ORGB8
+ *   The CPU fills a 256x128 NV097_SET_SURFACE_FORMAT_COLOR_LE_X8R8G8B8_O8R8G8B8 surface with the pixel word
+ *   0x5A203040. Blending is disabled. Each 64x64 cell is drawn red with alpha 0x80 and the logic op enabled, with
+ *   the ops COPY, XOR, NOOP and SET from left to right. The top row is drawn with all four channels in the color write
+ *   mask, the bottom row with only R, G and B. After the GPU is idle, the CPU reads the stored word at the center of
+ *   each cell and prints it in hex at the bottom of the screen, alpha writes enabled on the left and disabled on the
+ *   right. The left image shows the surface's color channels with alpha forced to 1.0. The right image samples the
+ *   surface as a linear A8R8G8B8 texture and writes the texture's alpha to the color channels, so it is a
+ *   greyscale map of the stored alpha bits.
+ *   On hardware, both rows store COPY 0xFFFF0000, XOR 0xFFDF3040, NOOP 0xFF203040 and SET 0xFFFFFFFF. The top
+ *   byte is 0xFF in every cell, including NOOP and the cells drawn with alpha writes disabled, while the RGB bytes
+ *   follow the logic op. The alpha map is white.
+ *
+ * @tc LogicOp_X_Z1RGB5
+ *   The CPU fills a 256x128 NV097_SET_SURFACE_FORMAT_COLOR_LE_X1R5G5B5_Z1R5G5B5 surface with the pixel word
+ *   0x90C8 (X bit set). Blending is disabled. Each 64x64 cell is drawn red with alpha 0x80 and the logic op enabled,
+ * with the ops COPY, XOR, NOOP and SET from left to right. The top row is drawn with all four channels in the color
+ * write mask, the bottom row with only R, G and B. After the GPU is idle, the CPU reads the stored word at the center
+ * of each cell and prints it in hex at the bottom of the screen, alpha writes enabled on the left and disabled on the
+ *   right. The left image shows the surface's color channels with alpha forced to 1.0. The right image samples the
+ *   surface as a linear A1R5G5B5 texture and writes the texture's alpha to the color channels, so it is a
+ *   greyscale map of the stored alpha bits.
+ *   On hardware, both rows store COPY 0x7C00, XOR 0x6CC8, NOOP 0x10C8 and SET 0x7FFF. The X bit is 0 in every
+ *   cell, including NOOP and the cells drawn with alpha writes disabled, while the RGB bits follow the logic op. The
+ *   alpha map is black.
+ *
+ * @tc LogicOp_X_ZRGB8
+ *   The CPU fills a 256x128 NV097_SET_SURFACE_FORMAT_COLOR_LE_X8R8G8B8_Z8R8G8B8 surface with the pixel word
+ *   0x5A203040. Blending is disabled. Each 64x64 cell is drawn red with alpha 0x80 and the logic op enabled, with
+ *   the ops COPY, XOR, NOOP and SET from left to right. The top row is drawn with all four channels in the color write
+ *   mask, the bottom row with only R, G and B. After the GPU is idle, the CPU reads the stored word at the center of
+ *   each cell and prints it in hex at the bottom of the screen, alpha writes enabled on the left and disabled on the
+ *   right. The left image shows the surface's color channels with alpha forced to 1.0. The right image samples the
+ *   surface as a linear A8R8G8B8 texture and writes the texture's alpha to the color channels, so it is a
+ *   greyscale map of the stored alpha bits.
+ *   On hardware, both rows store COPY 0x00FF0000, XOR 0x00DF3040, NOOP 0x00203040 and SET 0x00FFFFFF. The top
+ *   byte is 0x00 in every cell, including NOOP and the cells drawn with alpha writes disabled, while the RGB bytes
+ *   follow the logic op. The alpha map is black.
  *
  * @tc Reinterpret
  *   For each of X8R8G8B8_Z8R8G8B8 (left) and X8R8G8B8_O8R8G8B8 (right), a 128x128 surface with that format is filled
@@ -589,6 +698,11 @@ SurfaceAlphaTests::SurfaceAlphaTests(TestHost &host, std::string output_dir, con
     tests_[name] = [this, name, &test] { TestStored(name, test.format, test.fill_word); };
   }
 
+  for (const auto &test : kStoredTests) {
+    std::string name = std::string("LogicOp_") + test.name;
+    tests_[name] = [this, name, &test] { TestLogicOp(name, test.format, test.fill_word); };
+  }
+
   for (const auto &test : kAlphaRampFormats) {
     std::string name = std::string("AlphaRamp_") + test.name;
     tests_[name] = [this, name, &test] { TestAlphaRamp(name, test.format); };
@@ -615,6 +729,10 @@ void SurfaceAlphaTests::Initialize() {
 }
 
 void SurfaceAlphaTests::ResetState() {
+  Pushbuffer::Begin();
+  Pushbuffer::Push(NV097_SET_LOGIC_OP_ENABLE, false);
+  Pushbuffer::Push(NV097_SET_LOGIC_OP, NV097_SET_LOGIC_OP_V_COPY);
+  Pushbuffer::End();
   host_.SetBlend(false);
   host_.SetColorMask();
   host_.SetFinalCombiner0Just(TestHost::SRC_DIFFUSE);
@@ -843,6 +961,106 @@ void SurfaceAlphaTests::TestStored(const std::string &name, TestHost::SurfaceCol
   print_word(13, 40, bottom_left);
   pb_printat(14, 0, "BR not drawn:");
   print_word(14, 40, bottom_right);
+  pb_draw_text_screen();
+
+  FinishDraw(name);
+}
+
+void SurfaceAlphaTests::TestLogicOp(const std::string &name, TestHost::SurfaceColorFormat surface_format,
+                                    uint32_t fill_word) {
+  ResetState();
+  host_.PrepareDraw(0xFF555555);
+
+  static constexpr uint32_t kNumOps = sizeof(kLogicOps) / sizeof(kLogicOps[0]);
+  static constexpr uint32_t kCellSize = 64;
+  static constexpr uint32_t kSurfaceWidth = kCellSize * kNumOps;
+  static constexpr uint32_t kSurfaceHeight = kCellSize * 2;
+  static constexpr float kCell = kCellSize;
+  static constexpr uint32_t kRGBWriteMask = NV097_SET_COLOR_MASK_RED_WRITE_ENABLE |
+                                            NV097_SET_COLOR_MASK_GREEN_WRITE_ENABLE |
+                                            NV097_SET_COLOR_MASK_BLUE_WRITE_ENABLE;
+
+  const bool is_16_bit = BytesPerPixel(surface_format) == 2;
+  auto *surface = host_.GetTextureMemoryForStage(0);
+  const uint32_t pitch = TestHost::GetSurfaceColorPitch(surface_format, kSurfaceWidth);
+  for (uint32_t y = 0; y < kSurfaceHeight; ++y) {
+    auto *row = surface + y * pitch;
+    for (uint32_t x = 0; x < kSurfaceWidth; ++x) {
+      if (is_16_bit) {
+        reinterpret_cast<uint16_t *>(row)[x] = static_cast<uint16_t>(fill_word);
+      } else {
+        reinterpret_cast<uint32_t *>(row)[x] = fill_word;
+      }
+    }
+  }
+
+  host_.RenderToSurfaceStart(surface, surface_format, kSurfaceWidth, kSurfaceHeight);
+  host_.SetBlend(false);
+  host_.SetFinalCombiner0Just(TestHost::SRC_DIFFUSE);
+  host_.SetFinalCombiner1Just(TestHost::SRC_DIFFUSE, true);
+
+  for (uint32_t row = 0; row < 2; ++row) {
+    host_.SetColorMask(row ? kRGBWriteMask : kRGBWriteMask | NV097_SET_COLOR_MASK_ALPHA_WRITE_ENABLE);
+    for (uint32_t i = 0; i < kNumOps; ++i) {
+      Pushbuffer::Begin();
+      Pushbuffer::Push(NV097_SET_LOGIC_OP_ENABLE, true);
+      Pushbuffer::Push(NV097_SET_LOGIC_OP, kLogicOps[i].op);
+      Pushbuffer::End();
+      const float left = kCell * static_cast<float>(i);
+      const float top = kCell * static_cast<float>(row);
+      FillRect(PackABGR(0x80, 0xFF, 0x00, 0x00), left, top, left + kCell, top + kCell);
+    }
+  }
+
+  Pushbuffer::Begin();
+  Pushbuffer::Push(NV097_SET_LOGIC_OP_ENABLE, false);
+  Pushbuffer::Push(NV097_SET_LOGIC_OP, NV097_SET_LOGIC_OP_V_COPY);
+  Pushbuffer::End();
+  host_.SetColorMask();
+
+  host_.RenderToSurfaceEnd();
+  host_.WaitForGPU();
+  host_.PBKitBusyWait();
+
+  static constexpr uint32_t kCenter = kCellSize / 2;
+  uint32_t words[2][kNumOps];
+  for (uint32_t row = 0; row < 2; ++row) {
+    for (uint32_t i = 0; i < kNumOps; ++i) {
+      words[row][i] =
+          ReadPixel(surface, surface_format, kSurfaceWidth, kCellSize * i + kCenter, kCellSize * row + kCenter);
+    }
+  }
+
+  static constexpr float kTop = 125.f;
+  static constexpr float kColorLeft = 40.f;
+  static constexpr float kAlphaLeft = 340.f;
+  DrawSurface(0, TextureFormatForSurfaceFormat(surface_format, true), kSurfaceWidth, kSurfaceHeight, kColorLeft, kTop);
+  const uint32_t raw_format =
+      is_16_bit ? NV097_SET_TEXTURE_FORMAT_COLOR_LU_IMAGE_A1R5G5B5 : NV097_SET_TEXTURE_FORMAT_COLOR_LU_IMAGE_A8R8G8B8;
+  DrawSurface(0, raw_format, kSurfaceWidth, kSurfaceHeight, kAlphaLeft, kTop, true);
+
+  const char *word_format = is_16_bit ? "0x%04X" : "0x%08X";
+
+  pb_printat(0, 0, "%s", name.c_str());
+  pb_printat(1, 0, "CPU fill ");
+  pb_printat(1, 9, word_format, fill_word);
+  pb_printat(1, 21, "src red A80. Top: RGBA, bottom: RGB");
+  pb_printat(2, 2, "RGB");
+  pb_printat(2, 32, is_16_bit ? "A1R5G5B5 alpha" : "A8R8G8B8 alpha");
+  for (uint32_t i = 0; i < kNumOps; ++i) {
+    const auto label_col = static_cast<int>(2 + (kCellSize * i) / 10);
+    pb_printat(3, label_col, "%s", kLogicOps[i].name);
+    pb_printat(3, label_col + 30, "%s", kLogicOps[i].name);
+  }
+
+  pb_printat(10, 6, "RGBA write");
+  pb_printat(10, 34, "RGB write");
+  for (uint32_t i = 0; i < kNumOps; ++i) {
+    const auto text_row = static_cast<int>(11 + i);
+    pb_printat(text_row, 0, "%s", kLogicOps[i].name);
+    pb_printat(text_row, 6, word_format, words[0][i]);
+    pb_printat(text_row, 34, word_format, words[1][i]);
+  }
   pb_draw_text_screen();
 
   FinishDraw(name);
