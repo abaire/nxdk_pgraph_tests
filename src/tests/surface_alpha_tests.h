@@ -26,6 +26,10 @@ class SurfaceAlphaTests : public TestSuite {
   //! Draws over part of a CPU-filled surface and reads the stored pixel words back with the CPU.
   void TestStored(const std::string &name, TestHost::SurfaceColorFormat surface_format, uint32_t fill_word);
 
+  //! Draws into a CPU-filled surface with several logic ops, with and without alpha writes, and reads the stored
+  //! pixel words back with the CPU.
+  void TestLogicOp(const std::string &name, TestHost::SurfaceColorFormat surface_format, uint32_t fill_word);
+
   //! Blends white with (DST_ALPHA, ZERO) over a dense set of background alphas and reads the stored alpha bytes.
   void TestAlphaRamp(const std::string &name, TestHost::SurfaceColorFormat surface_format);
 
