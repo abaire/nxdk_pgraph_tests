@@ -1,0 +1,77 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.15.0" xml:lang="en-US">
+  <compounddef id="dc/d70/structSmoothingTests_1_1PixelSampleMasks" kind="struct" language="C++" prot="public">
+    <compoundname>SmoothingTests::PixelSampleMasks</compoundname>
+    <includes refid="d8/daa/smoothing__tests_8h" local="no">smoothing_tests.h</includes>
+    <sectiondef kind="public-attrib">
+      <memberdef kind="variable" id="dc/d70/structSmoothingTests_1_1PixelSampleMasks_1a693d01caeb8df4bca97f65b52d2863e5" prot="public" static="no" mutable="no">
+        <type>uint32_t</type>
+        <definition>uint32_t SmoothingTests::PixelSampleMasks::top_left</definition>
+        <argsstring></argsstring>
+        <name>top_left</name>
+        <qualifiedname>SmoothingTests::PixelSampleMasks::top_left</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/smoothing_tests.h" line="57" column="14" bodyfile="src/tests/smoothing_tests.h" bodystart="57" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="dc/d70/structSmoothingTests_1_1PixelSampleMasks_1a62619d5b7c9c750ec33554621fe9624d" prot="public" static="no" mutable="no">
+        <type>uint32_t</type>
+        <definition>uint32_t SmoothingTests::PixelSampleMasks::top_right</definition>
+        <argsstring></argsstring>
+        <name>top_right</name>
+        <qualifiedname>SmoothingTests::PixelSampleMasks::top_right</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/smoothing_tests.h" line="58" column="14" bodyfile="src/tests/smoothing_tests.h" bodystart="58" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="dc/d70/structSmoothingTests_1_1PixelSampleMasks_1aa577dc22f44276e08c53874c6df68854" prot="public" static="no" mutable="no">
+        <type>uint32_t</type>
+        <definition>uint32_t SmoothingTests::PixelSampleMasks::bottom_left</definition>
+        <argsstring></argsstring>
+        <name>bottom_left</name>
+        <qualifiedname>SmoothingTests::PixelSampleMasks::bottom_left</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/smoothing_tests.h" line="59" column="14" bodyfile="src/tests/smoothing_tests.h" bodystart="59" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="dc/d70/structSmoothingTests_1_1PixelSampleMasks_1a1a9ab32420683639ddee7e4e6e7b3b11" prot="public" static="no" mutable="no">
+        <type>uint32_t</type>
+        <definition>uint32_t SmoothingTests::PixelSampleMasks::bottom_right</definition>
+        <argsstring></argsstring>
+        <name>bottom_right</name>
+        <qualifiedname>SmoothingTests::PixelSampleMasks::bottom_right</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/smoothing_tests.h" line="60" column="14" bodyfile="src/tests/smoothing_tests.h" bodystart="60" bodyend="-1"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+<para>4-bit sample write masks for each pixel position within every 2x2 block of pixels. </para>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <location file="src/tests/smoothing_tests.h" line="56" column="3" bodyfile="src/tests/smoothing_tests.h" bodystart="56" bodyend="61"/>
+    <listofallmembers>
+      <member refid="dc/d70/structSmoothingTests_1_1PixelSampleMasks_1aa577dc22f44276e08c53874c6df68854" prot="public" virt="non-virtual"><scope>SmoothingTests::PixelSampleMasks</scope><name>bottom_left</name></member>
+      <member refid="dc/d70/structSmoothingTests_1_1PixelSampleMasks_1a1a9ab32420683639ddee7e4e6e7b3b11" prot="public" virt="non-virtual"><scope>SmoothingTests::PixelSampleMasks</scope><name>bottom_right</name></member>
+      <member refid="dc/d70/structSmoothingTests_1_1PixelSampleMasks_1a693d01caeb8df4bca97f65b52d2863e5" prot="public" virt="non-virtual"><scope>SmoothingTests::PixelSampleMasks</scope><name>top_left</name></member>
+      <member refid="dc/d70/structSmoothingTests_1_1PixelSampleMasks_1a62619d5b7c9c750ec33554621fe9624d" prot="public" virt="non-virtual"><scope>SmoothingTests::PixelSampleMasks</scope><name>top_right</name></member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>

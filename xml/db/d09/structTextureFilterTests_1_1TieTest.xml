@@ -1,0 +1,105 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.15.0" xml:lang="en-US">
+  <compounddef id="db/d09/structTextureFilterTests_1_1TieTest" kind="struct" language="C++" prot="public">
+    <compoundname>TextureFilterTests::TieTest</compoundname>
+    <includes refid="de/dc4/texture__filter__tests_8h" local="no">texture_filter_tests.h</includes>
+    <sectiondef kind="public-attrib">
+      <memberdef kind="variable" id="db/d09/structTextureFilterTests_1_1TieTest_1a59220205f65f17753e276f21a2e68ce3" prot="public" static="no" mutable="no">
+        <type>const char *</type>
+        <definition>const char* TextureFilterTests::TieTest::name</definition>
+        <argsstring></argsstring>
+        <name>name</name>
+        <qualifiedname>TextureFilterTests::TieTest::name</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_filter_tests.h" line="48" column="16" bodyfile="src/tests/texture_filter_tests.h" bodystart="48" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="db/d09/structTextureFilterTests_1_1TieTest_1aad1e0b820a138118cbc7a613c4dd7728" prot="public" static="no" mutable="no">
+        <type>uint32_t</type>
+        <definition>uint32_t TextureFilterTests::TieTest::format</definition>
+        <argsstring></argsstring>
+        <name>format</name>
+        <qualifiedname>TextureFilterTests::TieTest::format</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_filter_tests.h" line="49" column="14" bodyfile="src/tests/texture_filter_tests.h" bodystart="49" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="db/d09/structTextureFilterTests_1_1TieTest_1aa44c0db49e026952bd1d03977f48efde" prot="public" static="no" mutable="no">
+        <type>const <ref refid="dc/db4/structTextureFilterTests_1_1TexelPair" kindref="compound">TexelPair</ref> *</type>
+        <definition>const TexelPair* TextureFilterTests::TieTest::pairs</definition>
+        <argsstring></argsstring>
+        <name>pairs</name>
+        <qualifiedname>TextureFilterTests::TieTest::pairs</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_filter_tests.h" line="50" column="21" bodyfile="src/tests/texture_filter_tests.h" bodystart="50" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="db/d09/structTextureFilterTests_1_1TieTest_1a491d359db5212f9865476596706b890a" prot="public" static="no" mutable="no">
+        <type>uint32_t</type>
+        <definition>uint32_t TextureFilterTests::TieTest::num_pairs</definition>
+        <argsstring></argsstring>
+        <name>num_pairs</name>
+        <qualifiedname>TextureFilterTests::TieTest::num_pairs</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_filter_tests.h" line="51" column="14" bodyfile="src/tests/texture_filter_tests.h" bodystart="51" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="db/d09/structTextureFilterTests_1_1TieTest_1a3f01059694b80054451b11382767baae" prot="public" static="no" mutable="no">
+        <type>bool</type>
+        <definition>bool TextureFilterTests::TieTest::is_signed</definition>
+        <argsstring></argsstring>
+        <name>is_signed</name>
+        <qualifiedname>TextureFilterTests::TieTest::is_signed</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_filter_tests.h" line="52" column="10" bodyfile="src/tests/texture_filter_tests.h" bodystart="52" bodyend="-1"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+<para>Describes a single FilterTie_ test: the format under test, the texel pairs it draws, and whether the texture stage treats every channel as signed. </para>
+    </detaileddescription>
+    <collaborationgraph>
+      <node id="2">
+        <label>TextureFilterTests::TexelPair</label>
+        <link refid="dc/db4/structTextureFilterTests_1_1TexelPair"/>
+      </node>
+      <node id="1">
+        <label>TextureFilterTests::TieTest</label>
+        <link refid="db/d09/structTextureFilterTests_1_1TieTest"/>
+        <childnode refid="2" relation="usage">
+          <edgelabel>pairs</edgelabel>
+        </childnode>
+      </node>
+    </collaborationgraph>
+    <location file="src/tests/texture_filter_tests.h" line="47" column="3" bodyfile="src/tests/texture_filter_tests.h" bodystart="47" bodyend="53"/>
+    <listofallmembers>
+      <member refid="db/d09/structTextureFilterTests_1_1TieTest_1aad1e0b820a138118cbc7a613c4dd7728" prot="public" virt="non-virtual"><scope>TextureFilterTests::TieTest</scope><name>format</name></member>
+      <member refid="db/d09/structTextureFilterTests_1_1TieTest_1a3f01059694b80054451b11382767baae" prot="public" virt="non-virtual"><scope>TextureFilterTests::TieTest</scope><name>is_signed</name></member>
+      <member refid="db/d09/structTextureFilterTests_1_1TieTest_1a59220205f65f17753e276f21a2e68ce3" prot="public" virt="non-virtual"><scope>TextureFilterTests::TieTest</scope><name>name</name></member>
+      <member refid="db/d09/structTextureFilterTests_1_1TieTest_1a491d359db5212f9865476596706b890a" prot="public" virt="non-virtual"><scope>TextureFilterTests::TieTest</scope><name>num_pairs</name></member>
+      <member refid="db/d09/structTextureFilterTests_1_1TieTest_1aa44c0db49e026952bd1d03977f48efde" prot="public" virt="non-virtual"><scope>TextureFilterTests::TieTest</scope><name>pairs</name></member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>

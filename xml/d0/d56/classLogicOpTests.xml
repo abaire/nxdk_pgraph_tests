@@ -1,0 +1,256 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.15.0" xml:lang="en-US">
+  <compounddef id="d0/d56/classLogicOpTests" kind="class" language="C++" prot="public">
+    <compoundname>LogicOpTests</compoundname>
+    <basecompoundref refid="d2/d3e/classTestSuite" prot="public" virt="non-virtual">TestSuite</basecompoundref>
+    <includes refid="de/db0/logic__op__tests_8h" local="no">logic_op_tests.h</includes>
+    <sectiondef kind="public-func">
+      <memberdef kind="function" id="d0/d56/classLogicOpTests_1aed0425ea8f17e576063cb3df49d255e3" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type></type>
+        <definition>LogicOpTests::LogicOpTests</definition>
+        <argsstring>(TestHost &amp;host, std::string output_dir, const Config &amp;config)</argsstring>
+        <name>LogicOpTests</name>
+        <qualifiedname>LogicOpTests::LogicOpTests</qualifiedname>
+        <param>
+          <type><ref refid="d6/d80/classTestHost" kindref="compound">TestHost</ref> &amp;</type>
+          <declname>host</declname>
+        </param>
+        <param>
+          <type>std::string</type>
+          <declname>output_dir</declname>
+        </param>
+        <param>
+          <type>const <ref refid="da/d85/structTestSuite_1_1Config" kindref="compound">Config</ref> &amp;</type>
+          <declname>config</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Each column&apos;s top half is a destination color drawn without a logic op: 0x000000, 0xFFFFFF, 0x3C0F55, 0x9933CC. The background between columns is 0x202020. A source color of 0xF0CCAA is then drawn with the logic op under test across the bottom half of every column and the gaps between them.</para>
+<para><simplesect kind="remark"><para>Op_CLEAR NV097_SET_LOGIC_OP_V_CLEAR (0x1500). On hardware, each pixel becomes 0: the bottom halves are 000000, 000000, 000000, 000000 left to right, and the gaps are 000000.</para>
+</simplesect>
+<simplesect kind="remark"><para>Op_AND NV097_SET_LOGIC_OP_V_AND (0x1501). On hardware, each pixel becomes src AND dst: the bottom halves are 000000, F0CCAA, 300C00, 900088 left to right, and the gaps are 200020.</para>
+</simplesect>
+<simplesect kind="remark"><para>Op_AND_REVERSE NV097_SET_LOGIC_OP_V_AND_REVERSE (0x1502). On hardware, each pixel becomes src AND NOT dst: the bottom halves are F0CCAA, 000000, C0C0AA, 60CC22 left to right, and the gaps are D0CC8A.</para>
+</simplesect>
+<simplesect kind="remark"><para>Op_COPY NV097_SET_LOGIC_OP_V_COPY (0x1503). On hardware, each pixel becomes src: the bottom halves are F0CCAA, F0CCAA, F0CCAA, F0CCAA left to right, and the gaps are F0CCAA.</para>
+</simplesect>
+<simplesect kind="remark"><para>Op_AND_INVERTED NV097_SET_LOGIC_OP_V_AND_INVERTED (0x1504). On hardware, each pixel becomes NOT src AND dst: the bottom halves are 000000, 0F3355, 0C0355, 093344 left to right, and the gaps are 002000.</para>
+</simplesect>
+<simplesect kind="remark"><para>Op_NOOP NV097_SET_LOGIC_OP_V_NOOP (0x1505). On hardware, each pixel becomes dst: the bottom halves are 000000, FFFFFF, 3C0F55, 9933CC left to right, and the gaps are 202020.</para>
+</simplesect>
+<simplesect kind="remark"><para>Op_XOR NV097_SET_LOGIC_OP_V_XOR (0x1506). On hardware, each pixel becomes src XOR dst: the bottom halves are F0CCAA, 0F3355, CCC3FF, 69FF66 left to right, and the gaps are D0EC8A.</para>
+</simplesect>
+<simplesect kind="remark"><para>Op_OR NV097_SET_LOGIC_OP_V_OR (0x1507). On hardware, each pixel becomes src OR dst: the bottom halves are F0CCAA, FFFFFF, FCCFFF, F9FFEE left to right, and the gaps are F0ECAA.</para>
+</simplesect>
+<simplesect kind="remark"><para>Op_NOR NV097_SET_LOGIC_OP_V_NOR (0x1508). On hardware, each pixel becomes NOT (src OR dst): the bottom halves are 0F3355, 000000, 033000, 060011 left to right, and the gaps are 0F1355.</para>
+</simplesect>
+<simplesect kind="remark"><para>Op_EQUIV NV097_SET_LOGIC_OP_V_EQUIV (0x1509). On hardware, each pixel becomes NOT (src XOR dst): the bottom halves are 0F3355, F0CCAA, 333C00, 960099 left to right, and the gaps are 2F1375.</para>
+</simplesect>
+<simplesect kind="remark"><para>Op_INVERT NV097_SET_LOGIC_OP_V_INVERT (0x150A). On hardware, each pixel becomes NOT dst: the bottom halves are FFFFFF, 000000, C3F0AA, 66CC33 left to right, and the gaps are DFDFDF.</para>
+</simplesect>
+<simplesect kind="remark"><para>Op_OR_REVERSE NV097_SET_LOGIC_OP_V_OR_REVERSE (0x150B). On hardware, each pixel becomes src OR NOT dst: the bottom halves are FFFFFF, F0CCAA, F3FCAA, F6CCBB left to right, and the gaps are FFDFFF.</para>
+</simplesect>
+<simplesect kind="remark"><para>Op_COPY_INVERTED NV097_SET_LOGIC_OP_V_COPY_INVERTED (0x150C). On hardware, each pixel becomes NOT src: the bottom halves are 0F3355, 0F3355, 0F3355, 0F3355 left to right, and the gaps are 0F3355.</para>
+</simplesect>
+<simplesect kind="remark"><para>Op_OR_INVERTED NV097_SET_LOGIC_OP_V_OR_INVERTED (0x150D). On hardware, each pixel becomes NOT src OR dst: the bottom halves are 0F3355, FFFFFF, 3F3F55, 9F33DD left to right, and the gaps are 2F3375.</para>
+</simplesect>
+<simplesect kind="remark"><para>Op_NAND NV097_SET_LOGIC_OP_V_NAND (0x150E). On hardware, each pixel becomes NOT (src AND dst): the bottom halves are FFFFFF, 0F3355, CFF3FF, 6FFF77 left to right, and the gaps are DFFFDF.</para>
+</simplesect>
+<simplesect kind="remark"><para>Op_SET NV097_SET_LOGIC_OP_V_SET (0x150F). On hardware, each pixel becomes all ones: the bottom halves are FFFFFF, FFFFFF, FFFFFF, FFFFFF left to right, and the gaps are FFFFFF.</para>
+</simplesect>
+<simplesect kind="remark"><para>BlendPrecedence Three columns with destination 0x3C0F55 in the top half. The source 0xF0CCAA is drawn over the bottom half with, left to right: blending (ONE, ONE, FUNC_ADD) only, the XOR logic op only, and both blending and the XOR logic op. On hardware, the bottom halves are FFDBFF, CCC3FF, and CCC3FF: when both are enabled, the logic op replaces blending.</para>
+</simplesect>
+<simplesect kind="remark"><para>NoopDepthStencil Uses a Z24S8 depth buffer cleared to the maximum depth and stencil 0. Left: a red quad is drawn with the NOOP logic op, the depth test disabled, and the stencil func ALWAYS with a ZPASS operation of INCR. A green quad is then drawn over the bottom half of that area, wider than the red quad, with the logic op disabled and the stencil func EQUAL 1. The top half shows whether the NOOP draw wrote color; green in the bottom half marks pixels whose stencil was incremented. Right: a red quad is drawn with the NOOP logic op, the depth func ALWAYS, and depth writes enabled. A blue quad is then drawn at the same depth over the bottom half of that area, wider than the red quad, with the logic op disabled, the depth func LESS, and depth writes disabled. Blue is hidden where the NOOP draw wrote depth. On hardware, both top halves stay the 0x202020 background, the left bottom half is green, and blue appears only in the margins beside the right region: the NOOP draws write no color but still update stencil and depth. </para>
+</simplesect>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/logic_op_tests.h" line="18" column="3" bodyfile="src/tests/logic_op_tests.cpp" bodystart="151" bodyend="159"/>
+      </memberdef>
+      <memberdef kind="function" id="d0/d56/classLogicOpTests_1a497dc75a8c02558d773136d9537661ef" prot="public" static="no" const="no" explicit="no" inline="no" virt="virtual">
+        <type>void</type>
+        <definition>void LogicOpTests::Initialize</definition>
+        <argsstring>() override</argsstring>
+        <name>Initialize</name>
+        <qualifiedname>LogicOpTests::Initialize</qualifiedname>
+        <reimplements refid="d2/d3e/classTestSuite_1a1c4756eb905d6d4d35e1630107396c38">Initialize</reimplements>
+        <briefdescription>
+<para>Called to initialize the test suite. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/logic_op_tests.h" line="20" column="8" bodyfile="src/tests/logic_op_tests.cpp" bodystart="161" bodyend="165"/>
+      </memberdef>
+      <memberdef kind="function" id="d0/d56/classLogicOpTests_1a4accb8b286313033ea567fb3fd0897ea" prot="public" static="no" const="no" explicit="no" inline="no" virt="virtual">
+        <type>void</type>
+        <definition>void LogicOpTests::Deinitialize</definition>
+        <argsstring>() override</argsstring>
+        <name>Deinitialize</name>
+        <qualifiedname>LogicOpTests::Deinitialize</qualifiedname>
+        <reimplements refid="d2/d3e/classTestSuite_1a28742e0a5438926d43d0814c9694836f">Deinitialize</reimplements>
+        <briefdescription>
+<para>Called to tear down the test suite. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/logic_op_tests.h" line="21" column="8" bodyfile="src/tests/logic_op_tests.cpp" bodystart="167" bodyend="180"/>
+      </memberdef>
+    </sectiondef>
+    <sectiondef kind="private-func">
+      <memberdef kind="function" id="d0/d56/classLogicOpTests_1a481abf5c8bf4e43f8e545bf75845d7e0" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void LogicOpTests::TestOp</definition>
+        <argsstring>(const std::string &amp;name, uint32_t op)</argsstring>
+        <name>TestOp</name>
+        <qualifiedname>LogicOpTests::TestOp</qualifiedname>
+        <param>
+          <type>const std::string &amp;</type>
+          <declname>name</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>op</declname>
+        </param>
+        <briefdescription>
+<para>Draws a source color with the given logic op over a set of destination colors. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/logic_op_tests.h" line="25" column="8" bodyfile="src/tests/logic_op_tests.cpp" bodystart="199" bodyend="221"/>
+      </memberdef>
+      <memberdef kind="function" id="d0/d56/classLogicOpTests_1a7ac836e9c8409c4221416ff2fcdbbbca" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void LogicOpTests::TestBlendPrecedence</definition>
+        <argsstring>(const std::string &amp;name)</argsstring>
+        <name>TestBlendPrecedence</name>
+        <qualifiedname>LogicOpTests::TestBlendPrecedence</qualifiedname>
+        <param>
+          <type>const std::string &amp;</type>
+          <declname>name</declname>
+        </param>
+        <briefdescription>
+<para>Draws with a logic op, with blending, and with both enabled at once. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/logic_op_tests.h" line="28" column="8" bodyfile="src/tests/logic_op_tests.cpp" bodystart="223" bodyend="255"/>
+      </memberdef>
+      <memberdef kind="function" id="d0/d56/classLogicOpTests_1aad043cbcf4f26d3bc91a6b61af84f459" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void LogicOpTests::TestNoopDepthStencil</definition>
+        <argsstring>(const std::string &amp;name)</argsstring>
+        <name>TestNoopDepthStencil</name>
+        <qualifiedname>LogicOpTests::TestNoopDepthStencil</qualifiedname>
+        <param>
+          <type>const std::string &amp;</type>
+          <declname>name</declname>
+        </param>
+        <briefdescription>
+<para>Draws with the NOOP logic op while stencil and depth writes are enabled. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/logic_op_tests.h" line="31" column="8" bodyfile="src/tests/logic_op_tests.cpp" bodystart="257" bodyend="334"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+<para>Tests NV097_SET_LOGIC_OP_ENABLE and NV097_SET_LOGIC_OP.</para>
+<para>Alpha writes are disabled while drawing with a logic op, so the stored images show only the RGB results. </para>
+    </detaileddescription>
+    <inheritancegraph>
+      <node id="1">
+        <label>LogicOpTests</label>
+        <link refid="d0/d56/classLogicOpTests"/>
+        <childnode refid="2" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="2">
+        <label>TestSuite</label>
+        <link refid="d2/d3e/classTestSuite"/>
+      </node>
+    </inheritancegraph>
+    <collaborationgraph>
+      <node id="1">
+        <label>LogicOpTests</label>
+        <link refid="d0/d56/classLogicOpTests"/>
+        <childnode refid="2" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="4">
+        <label>NV2AState</label>
+      </node>
+      <node id="5">
+        <label>PGRAPHDiffToken</label>
+        <link refid="dd/df8/structPGRAPHDiffToken"/>
+      </node>
+      <node id="3">
+        <label>TestHost</label>
+        <link refid="d6/d80/classTestHost"/>
+        <childnode refid="4" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="2">
+        <label>TestSuite</label>
+        <link refid="d2/d3e/classTestSuite"/>
+        <childnode refid="3" relation="usage">
+          <edgelabel>host_</edgelabel>
+        </childnode>
+        <childnode refid="5" relation="usage">
+          <edgelabel>pgraph_diff_</edgelabel>
+        </childnode>
+      </node>
+    </collaborationgraph>
+    <location file="src/tests/logic_op_tests.h" line="16" column="1" bodyfile="src/tests/logic_op_tests.h" bodystart="16" bodyend="32"/>
+    <listofallmembers>
+      <member refid="d2/d3e/classTestSuite_1a1bb705ad4344ceb8237e0cb60f1c352d" prot="protected" virt="non-virtual"><scope>LogicOpTests</scope><name>allow_saving_</name></member>
+      <member refid="d0/d56/classLogicOpTests_1a4accb8b286313033ea567fb3fd0897ea" prot="public" virt="virtual"><scope>LogicOpTests</scope><name>Deinitialize</name></member>
+      <member refid="d2/d3e/classTestSuite_1a7ce09368bd59391f6a9685224cdb8a43" prot="protected" virt="non-virtual"><scope>LogicOpTests</scope><name>delay_milliseconds_between_tests_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a165d9da1dec525ffdd299e2dcfaec2ef" prot="public" virt="non-virtual"><scope>LogicOpTests</scope><name>DisableTests</name></member>
+      <member refid="d2/d3e/classTestSuite_1ac65ad3a2e3cfa4fe555fc1fa95e0a60b" prot="protected" virt="non-virtual"><scope>LogicOpTests</scope><name>enable_pgraph_region_diff_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a391930dfd9c57a4e7cbe8734120dfc73" prot="protected" virt="non-virtual"><scope>LogicOpTests</scope><name>enable_progress_log_</name></member>
+      <member refid="d2/d3e/classTestSuite_1ac2af46c389b567bb3c2aed2829e7450e" prot="protected" virt="non-virtual"><scope>LogicOpTests</scope><name>FinishDraw</name></member>
+      <member refid="d2/d3e/classTestSuite_1a9208c80e870bdb3e0f7fa6d53053c15a" prot="protected" virt="non-virtual"><scope>LogicOpTests</scope><name>FinishDrawNoSave</name></member>
+      <member refid="d2/d3e/classTestSuite_1a518ce9987a1a5037f9083651c056c746" prot="protected" virt="non-virtual"><scope>LogicOpTests</scope><name>ftp_logger_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a7059e61572d914cff83ae22da3ea1957" prot="public" virt="non-virtual"><scope>LogicOpTests</scope><name>HasEnabledTests</name></member>
+      <member refid="d2/d3e/classTestSuite_1a454f5c2050b66b598a2f2fcffd45ae48" prot="protected" virt="non-virtual"><scope>LogicOpTests</scope><name>host_</name></member>
+      <member refid="d0/d56/classLogicOpTests_1a497dc75a8c02558d773136d9537661ef" prot="public" virt="virtual"><scope>LogicOpTests</scope><name>Initialize</name></member>
+      <member refid="d2/d3e/classTestSuite_1ad87fbc52b4011398c9adb39ab62bb018" prot="protected" virt="non-virtual"><scope>LogicOpTests</scope><name>interactive_only_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a3158c3988345729a898ef5f9290ad00f" prot="protected" virt="non-virtual"><scope>LogicOpTests</scope><name>interactive_only_tests_</name></member>
+      <member refid="d2/d3e/classTestSuite_1ac26e1edd73faf7d732c0e41e816d654e" prot="public" virt="non-virtual"><scope>LogicOpTests</scope><name>IsInteractiveOnly</name></member>
+      <member refid="d0/d56/classLogicOpTests_1aed0425ea8f17e576063cb3df49d255e3" prot="public" virt="non-virtual"><scope>LogicOpTests</scope><name>LogicOpTests</name></member>
+      <member refid="d2/d3e/classTestSuite_1a15144024801f2f885727f7926c826c87" prot="public" virt="non-virtual"><scope>LogicOpTests</scope><name>Name</name></member>
+      <member refid="d2/d3e/classTestSuite_1a2e81678d3ac733d517616bd67a837465" prot="protected" virt="non-virtual"><scope>LogicOpTests</scope><name>output_dir_</name></member>
+      <member refid="d2/d3e/classTestSuite_1adc29cb178f12adee9cbabd1451a0d3b1" prot="protected" virt="non-virtual"><scope>LogicOpTests</scope><name>pgraph_diff_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a2ac26a0f362b04bdf3b29c2e68e24cb9" prot="public" virt="non-virtual"><scope>LogicOpTests</scope><name>Run</name></member>
+      <member refid="d2/d3e/classTestSuite_1a35c74b1c3e18a066517b885c23323dd9" prot="public" virt="non-virtual"><scope>LogicOpTests</scope><name>RunAll</name></member>
+      <member refid="d2/d3e/classTestSuite_1a0d580dbb0e1630ecdc989d5c852e8f91" prot="protected" virt="non-virtual"><scope>LogicOpTests</scope><name>SetDefaultTextureFormat</name></member>
+      <member refid="d2/d3e/classTestSuite_1a94c9bf323dd57396c2768e21690bf0d7" prot="public" virt="non-virtual"><scope>LogicOpTests</scope><name>SetSavingAllowed</name></member>
+      <member refid="d2/d3e/classTestSuite_1af001b219ae1d7798d9df21b5bb8b9976" prot="public" virt="virtual"><scope>LogicOpTests</scope><name>SetupTest</name></member>
+      <member refid="d2/d3e/classTestSuite_1ac59f02a9549a146ed62e6185c0acec8b" prot="protected" virt="non-virtual"><scope>LogicOpTests</scope><name>suite_name_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a92d01e0978cf79ad0883532c73434515" prot="public" virt="non-virtual"><scope>LogicOpTests</scope><name>TagNV2ATrace</name></member>
+      <member refid="d2/d3e/classTestSuite_1a4a67d49ad17fafd018be9871cc0910c3" prot="public" virt="virtual"><scope>LogicOpTests</scope><name>TearDownTest</name></member>
+      <member refid="d0/d56/classLogicOpTests_1a7ac836e9c8409c4221416ff2fcdbbbca" prot="private" virt="non-virtual"><scope>LogicOpTests</scope><name>TestBlendPrecedence</name></member>
+      <member refid="d2/d3e/classTestSuite_1a80f0bc74d8d511547708827e5a549a63" prot="public" virt="non-virtual"><scope>LogicOpTests</scope><name>TestNames</name></member>
+      <member refid="d0/d56/classLogicOpTests_1aad043cbcf4f26d3bc91a6b61af84f459" prot="private" virt="non-virtual"><scope>LogicOpTests</scope><name>TestNoopDepthStencil</name></member>
+      <member refid="d0/d56/classLogicOpTests_1a481abf5c8bf4e43f8e545bf75845d7e0" prot="private" virt="non-virtual"><scope>LogicOpTests</scope><name>TestOp</name></member>
+      <member refid="d2/d3e/classTestSuite_1a1eaaf3893135b062cd0a09d2a1a2ac0f" prot="protected" virt="non-virtual"><scope>LogicOpTests</scope><name>tests_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a57b1ed01dd40328456bf0854043ca68b" prot="public" virt="non-virtual"><scope>LogicOpTests</scope><name>TestSuite</name></member>
+      <member refid="d2/d3e/classTestSuite_1a5957b74827526f04ff525b750decafd7" prot="public" virt="non-virtual"><scope>LogicOpTests</scope><name>TestSuite</name></member>
+      <member refid="d2/d3e/classTestSuite_1a1743f0a04119de901cb819111d51192d" prot="public" virt="virtual"><scope>LogicOpTests</scope><name>~TestSuite</name></member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>

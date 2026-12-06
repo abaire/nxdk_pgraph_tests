@@ -1,0 +1,76 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.15.0" xml:lang="en-US">
+  <compounddef id="d1/da1/structDstExpandRow" kind="struct" language="C++" prot="public">
+    <compoundname>DstExpandRow</compoundname>
+    <sectiondef kind="public-attrib">
+      <memberdef kind="variable" id="d1/da1/structDstExpandRow_1aa1d0bc461fd100aca7ce3bb6277e1764" prot="public" static="no" mutable="no">
+        <type>const char *</type>
+        <definition>const char* DstExpandRow::label</definition>
+        <argsstring></argsstring>
+        <name>label</name>
+        <qualifiedname>DstExpandRow::label</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/surface_format_tests.cpp" line="81" column="14" bodyfile="src/tests/surface_format_tests.cpp" bodystart="81" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="d1/da1/structDstExpandRow_1a151e7aed27cb5aeb7a668945cda62714" prot="public" static="no" mutable="no">
+        <type>uint32_t</type>
+        <definition>uint32_t DstExpandRow::sfactor</definition>
+        <argsstring></argsstring>
+        <name>sfactor</name>
+        <qualifiedname>DstExpandRow::sfactor</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/surface_format_tests.cpp" line="82" column="12" bodyfile="src/tests/surface_format_tests.cpp" bodystart="82" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="d1/da1/structDstExpandRow_1af3baa125026f459a01e31c14445ab961" prot="public" static="no" mutable="no">
+        <type>uint32_t</type>
+        <definition>uint32_t DstExpandRow::dfactor</definition>
+        <argsstring></argsstring>
+        <name>dfactor</name>
+        <qualifiedname>DstExpandRow::dfactor</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/surface_format_tests.cpp" line="83" column="12" bodyfile="src/tests/surface_format_tests.cpp" bodystart="83" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="d1/da1/structDstExpandRow_1a61b789e84587b8f747452d1befd8a512" prot="public" static="no" mutable="no">
+        <type>uint32_t</type>
+        <definition>uint32_t DstExpandRow::source</definition>
+        <argsstring></argsstring>
+        <name>source</name>
+        <qualifiedname>DstExpandRow::source</qualifiedname>
+        <briefdescription>
+<para>Source grey level (0-255) of the blended quad. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/surface_format_tests.cpp" line="85" column="12" bodyfile="src/tests/surface_format_tests.cpp" bodystart="85" bodyend="-1"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <location file="src/tests/surface_format_tests.cpp" line="80" column="1" bodyfile="src/tests/surface_format_tests.cpp" bodystart="80" bodyend="86"/>
+    <listofallmembers>
+      <member refid="d1/da1/structDstExpandRow_1af3baa125026f459a01e31c14445ab961" prot="public" virt="non-virtual"><scope>DstExpandRow</scope><name>dfactor</name></member>
+      <member refid="d1/da1/structDstExpandRow_1aa1d0bc461fd100aca7ce3bb6277e1764" prot="public" virt="non-virtual"><scope>DstExpandRow</scope><name>label</name></member>
+      <member refid="d1/da1/structDstExpandRow_1a151e7aed27cb5aeb7a668945cda62714" prot="public" virt="non-virtual"><scope>DstExpandRow</scope><name>sfactor</name></member>
+      <member refid="d1/da1/structDstExpandRow_1a61b789e84587b8f747452d1befd8a512" prot="public" virt="non-virtual"><scope>DstExpandRow</scope><name>source</name></member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>

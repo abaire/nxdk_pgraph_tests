@@ -1,0 +1,60 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.15.0" xml:lang="en-US">
+  <compounddef id="df/d05/structNamedDitherTest" kind="struct" language="C++" prot="public">
+    <compoundname>NamedDitherTest</compoundname>
+    <sectiondef kind="public-attrib">
+      <memberdef kind="variable" id="df/d05/structNamedDitherTest_1a0e8081ce74f3a5a9713bb756df58ffec" prot="public" static="no" mutable="no">
+        <type>const char *</type>
+        <definition>const char* NamedDitherTest::name</definition>
+        <argsstring></argsstring>
+        <name>name</name>
+        <qualifiedname>NamedDitherTest::name</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/surface_format_tests.cpp" line="56" column="14" bodyfile="src/tests/surface_format_tests.cpp" bodystart="56" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="df/d05/structNamedDitherTest_1adab9af8b0b6699b3c1afc9a5b35ccd03" prot="public" static="no" mutable="no">
+        <type>TestHost::SurfaceColorFormat</type>
+        <definition>TestHost::SurfaceColorFormat NamedDitherTest::format</definition>
+        <argsstring></argsstring>
+        <name>format</name>
+        <qualifiedname>NamedDitherTest::format</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/surface_format_tests.cpp" line="57" column="32" bodyfile="src/tests/surface_format_tests.cpp" bodystart="57" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="df/d05/structNamedDitherTest_1aa77bd4c21e7237cdeb680412567797d5" prot="public" static="no" mutable="no">
+        <type>bool</type>
+        <definition>bool NamedDitherTest::dither</definition>
+        <argsstring></argsstring>
+        <name>dither</name>
+        <qualifiedname>NamedDitherTest::dither</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/surface_format_tests.cpp" line="58" column="8" bodyfile="src/tests/surface_format_tests.cpp" bodystart="58" bodyend="-1"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <location file="src/tests/surface_format_tests.cpp" line="55" column="1" bodyfile="src/tests/surface_format_tests.cpp" bodystart="55" bodyend="59"/>
+    <listofallmembers>
+      <member refid="df/d05/structNamedDitherTest_1aa77bd4c21e7237cdeb680412567797d5" prot="public" virt="non-virtual"><scope>NamedDitherTest</scope><name>dither</name></member>
+      <member refid="df/d05/structNamedDitherTest_1adab9af8b0b6699b3c1afc9a5b35ccd03" prot="public" virt="non-virtual"><scope>NamedDitherTest</scope><name>format</name></member>
+      <member refid="df/d05/structNamedDitherTest_1a0e8081ce74f3a5a9713bb756df58ffec" prot="public" virt="non-virtual"><scope>NamedDitherTest</scope><name>name</name></member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>
