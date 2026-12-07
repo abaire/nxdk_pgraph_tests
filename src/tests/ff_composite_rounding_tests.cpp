@@ -75,6 +75,21 @@ float AsFloat(uint32_t bits) {
  *   Strad). The printed value is the zeta word minus 0x800000. A fully IEEE round-to-nearest evaluation gives 0 for
  *   every case with an inexact sum and the exact distance to c is the alternative.
  *
+ * @tc FF_Composite_MatrixLayout
+ *   Checks the matrix convention assumed by the two pages above. One point is drawn with the vertex (2, 3, 5, 8) and a
+ *   composite matrix whose only z entries are m[0][2] = 1, m[1][2] = 16, m[2][2] = 256 and m[3][2] = 4096 (the position
+ *   comes from m[3][0], m[3][1] and m[3][3] = 1/8 so that w stays 1). The zeta word at the point is printed. The
+ *   convention in which the vertex is a row vector multiplied by the matrix (z = sum of vertex[i] * m[i][2]) gives
+ *   2 + 48 + 1280 + 32768 = 34098; other combinations of the entries give different words, which are listed on the
+ * page.
+ *
+ * @tc FF_Composite_PrimitiveDepth
+ *   Checks that a point, a quad and a triangle drawn with the same vertex z get the same depth word on the fixed
+ *   function path (identity matrices, viewport offset (320, 240), flat z). Three rows for z = 1000, 2^23 + 5 and
+ *   2^24 - 1; each row draws a 24 pixel point, a quad and a triangle (a point's depth has been assumed above to equal
+ *   its vertex z). The page prints the zeta word at the center of each shape. Point size is the register value 192 (24
+ *   pixels, see PointSizeTests for the register units).
+ *
  * Each page starts from a cleared color and depth buffer and sets the matrices, depth state and point size itself.
  */
 FFCompositeRoundingTests::FFCompositeRoundingTests(TestHost& host, std::string output_dir, const Config& config)
@@ -85,6 +100,8 @@ FFCompositeRoundingTests::FFCompositeRoundingTests(TestHost& host, std::string o
   tests_["FF_Composite_Sum"] = [this]() {
     Test("FF_Composite_Sum", Mode::SUM, kSumCases, sizeof(kSumCases) / sizeof(kSumCases[0]));
   };
+  tests_["FF_Composite_MatrixLayout"] = [this]() { TestMatrixLayout("FF_Composite_MatrixLayout"); };
+  tests_["FF_Composite_PrimitiveDepth"] = [this]() { TestPrimitiveDepth("FF_Composite_PrimitiveDepth"); };
 }
 
 void FFCompositeRoundingTests::Initialize() { TestSuite::Initialize(); }
@@ -215,4 +232,169 @@ void FFCompositeRoundingTests::Test(const std::string& name, Mode mode, const Ca
                          host_.GetFramebufferHeight());
   host_.SetupControl0();
   host_.SetXDKDefaultViewportAndFixedFunctionMatrices();
+}
+
+void FFCompositeRoundingTests::BeginPage() {
+  host_.SetSurfaceFormat(TestHost::SCF_A8R8G8B8, TestHost::SZF_Z24S8, host_.GetFramebufferWidth(),
+                         host_.GetFramebufferHeight());
+  host_.SetDepthBufferFloatMode(false);
+  host_.SetVertexShaderProgram(nullptr);
+  host_.SetViewportOffset(kViewportOffsetX, kViewportOffsetY, 0, 0);
+  host_.SetViewportScale(0, 0, 0, 0);
+  host_.PrepareDraw(0xFF222222);
+  host_.SetupControl0(false, false);
+
+  Pushbuffer::Begin();
+  Pushbuffer::Push(NV097_SET_CULL_FACE_ENABLE, false);
+  Pushbuffer::Push(NV097_SET_DEPTH_TEST_ENABLE, true);
+  Pushbuffer::Push(NV097_SET_DEPTH_MASK, true);
+  Pushbuffer::Push(NV097_SET_DEPTH_FUNC, NV097_SET_DEPTH_FUNC_V_ALWAYS);
+  Pushbuffer::Push(NV097_SET_COMPRESS_ZBUFFER_EN, false);
+  Pushbuffer::Push(NV097_SET_STENCIL_TEST_ENABLE, false);
+  Pushbuffer::Push(NV097_SET_STENCIL_MASK, 0);
+  Pushbuffer::Push(NV097_SET_ZMIN_MAX_CONTROL, NV097_SET_ZMIN_MAX_CONTROL_ZCLAMP_EN_CLAMP);
+  Pushbuffer::Push(NV097_SET_POINT_PARAMS_ENABLE, false);
+  Pushbuffer::Push(NV097_SET_POINT_SMOOTH_ENABLE, false);
+  Pushbuffer::Push(NV097_SET_POINT_SIZE, kPointSizeEighths);
+  Pushbuffer::PushF(NV097_SET_POLYGON_OFFSET_BIAS, 0.f);
+  Pushbuffer::PushF(NV097_SET_POLYGON_OFFSET_SCALE_FACTOR, 0.f);
+  Pushbuffer::Push(NV097_SET_POLY_OFFSET_FILL_ENABLE, false);
+  Pushbuffer::End();
+  host_.SetDepthClip(0.0f, 16777215.f);
+
+  host_.SetBlend(false);
+  host_.SetTextureStageEnabled(0, false);
+  host_.SetShaderStageProgram(TestHost::STAGE_NONE);
+  host_.SetFinalCombiner0Just(TestHost::SRC_DIFFUSE);
+  host_.SetFinalCombiner1Just(TestHost::SRC_ZERO, true, true);
+}
+
+void FFCompositeRoundingTests::EndPage(const std::string& name) {
+  Pushbuffer::Begin();
+  Pushbuffer::Push(NV097_SET_CULL_FACE_ENABLE, true);
+  Pushbuffer::Push(NV097_SET_DEPTH_TEST_ENABLE, false);
+  Pushbuffer::Push(NV097_SET_DEPTH_FUNC, NV097_SET_DEPTH_FUNC_V_LESS);
+  Pushbuffer::Push(NV097_SET_STENCIL_MASK, 0xFF);
+  Pushbuffer::Push(NV097_SET_ZMIN_MAX_CONTROL, NV097_SET_ZMIN_MAX_CONTROL_CULL_NEAR_FAR_EN_TRUE |
+                                                   NV097_SET_ZMIN_MAX_CONTROL_ZCLAMP_EN_CULL |
+                                                   NV097_SET_ZMIN_MAX_CONTROL_CULL_IGNORE_W_FALSE);
+  Pushbuffer::Push(NV097_SET_POINT_SIZE, 8);
+  Pushbuffer::End();
+
+  pb_printat(0, 0, "%s", name.c_str());
+  pb_draw_text_screen();
+
+  FinishDraw(name, true);
+
+  host_.SetDepthBufferFloatMode(false);
+  host_.SetSurfaceFormat(TestHost::SCF_A8R8G8B8, TestHost::SZF_Z16, host_.GetFramebufferWidth(),
+                         host_.GetFramebufferHeight());
+  host_.SetupControl0();
+  host_.SetXDKDefaultViewportAndFixedFunctionMatrices();
+}
+
+void FFCompositeRoundingTests::TestMatrixLayout(const std::string& name) {
+  BeginPage();
+
+  matrix4_t m;
+  memset(m, 0, sizeof(m));
+  m[0][2] = 1.f;
+  m[1][2] = 16.f;
+  m[2][2] = 256.f;
+  m[3][2] = 4096.f;
+  const float point_x = 200.f;
+  const float point_y = 110.f;
+  m[3][0] = (point_x - kViewportOffsetX) / 8.f;
+  m[3][1] = (point_y - kViewportOffsetY) / 8.f;
+  m[3][3] = 1.f / 8.f;
+  matrix4_t identity;
+  MatrixSetIdentity(identity);
+  host_.SetFixedFunctionModelViewMatrix(identity);
+  host_.SetFixedFunctionProjectionMatrix(m);
+
+  host_.SetDiffuse(0.4f, 0.8f, 0.5f, 1.f);
+  host_.Begin(TestHost::PRIMITIVE_POINTS);
+  host_.SetVertex(2.f, 3.f, 5.f, 8.f);
+  host_.End();
+
+  host_.PBKitBusyWait();
+
+  const uint32_t depth_pitch = pb_depth_stencil_pitch();
+  const uint32_t depth_size = depth_pitch * host_.GetFramebufferHeight();
+  auto depth_buf = static_cast<uint8_t*>(MmAllocateContiguousMemoryEx(depth_size, 0, MAXRAM, 0, PAGE_READWRITE));
+  ASSERT(depth_buf && "Failed to allocate contiguous buffer for depth readback");
+  ASSERT(gpum_copy(depth_buf, pb_depth_stencil_buffer(), depth_size) && "Failed to copy depth buffer with M2M");
+  const uint32_t value = *reinterpret_cast<const uint32_t*>(depth_buf + static_cast<uint32_t>(point_y) * depth_pitch +
+                                                            static_cast<uint32_t>(point_x) * 4);
+  MmFreeContiguousMemory(depth_buf);
+
+  pb_printat(1, 0, "vertex (2, 3, 5, 8); m[i][2] = 1, 16, 256, 4096");
+  pb_printat(3, 0, "Zeta word: %u (0x%06X)", value >> 8, value >> 8);
+  pb_printat(5, 0, "sum v[i] * m[i][2] = 34098");
+  pb_printat(6, 0, "m[2][2] * v[2] only = 1280");
+  pb_printat(7, 0, "0xFFFFFF = nothing drawn");
+
+  EndPage(name);
+}
+
+void FFCompositeRoundingTests::TestPrimitiveDepth(const std::string& name) {
+  static constexpr float kZs[3] = {1000.f, 8388613.f, 16777215.f};
+  static constexpr float kRowY[3] = {100.f, 150.f, 200.f};
+  static constexpr float kShapeX[3] = {120.f, 260.f, 400.f};
+  static constexpr float kHalf = 12.f;
+
+  BeginPage();
+  matrix4_t identity;
+  MatrixSetIdentity(identity);
+  host_.SetFixedFunctionModelViewMatrix(identity);
+  host_.SetFixedFunctionProjectionMatrix(identity);
+
+  for (uint32_t row = 0; row < 3; ++row) {
+    const float z = kZs[row];
+    const float y = kRowY[row] - kViewportOffsetY;
+    for (uint32_t shape = 0; shape < 3; ++shape) {
+      const float x = kShapeX[shape] - kViewportOffsetX;
+      host_.SetDiffuse(0.3f + 0.3f * static_cast<float>(shape), 0.8f - 0.2f * static_cast<float>(row), 0.5f, 1.f);
+      if (shape == 0) {
+        host_.Begin(TestHost::PRIMITIVE_POINTS);
+        host_.SetVertex(x, y, z, 1.f);
+      } else if (shape == 1) {
+        host_.Begin(TestHost::PRIMITIVE_QUADS);
+        host_.SetVertex(x - kHalf, y - kHalf, z, 1.f);
+        host_.SetVertex(x + kHalf, y - kHalf, z, 1.f);
+        host_.SetVertex(x + kHalf, y + kHalf, z, 1.f);
+        host_.SetVertex(x - kHalf, y + kHalf, z, 1.f);
+      } else {
+        host_.Begin(TestHost::PRIMITIVE_TRIANGLES);
+        host_.SetVertex(x - kHalf, y + kHalf, z, 1.f);
+        host_.SetVertex(x - kHalf, y - kHalf, z, 1.f);
+        host_.SetVertex(x + kHalf, y + kHalf, z, 1.f);
+      }
+      host_.End();
+    }
+  }
+
+  host_.PBKitBusyWait();
+
+  const uint32_t depth_pitch = pb_depth_stencil_pitch();
+  const uint32_t depth_size = depth_pitch * host_.GetFramebufferHeight();
+  auto depth_buf = static_cast<uint8_t*>(MmAllocateContiguousMemoryEx(depth_size, 0, MAXRAM, 0, PAGE_READWRITE));
+  ASSERT(depth_buf && "Failed to allocate contiguous buffer for depth readback");
+  ASSERT(gpum_copy(depth_buf, pb_depth_stencil_buffer(), depth_size) && "Failed to copy depth buffer with M2M");
+
+  pb_printat(1, 0, "Shapes left to right: point (24 px), quad, triangle");
+  for (uint32_t row = 0; row < 3; ++row) {
+    pb_printat(8 + row, 0, "z %8.0f", kZs[row]);
+    for (uint32_t shape = 0; shape < 3; ++shape) {
+      // The triangle's lower left is covered; sample slightly inside it.
+      const float sample_x = kShapeX[shape] + (shape == 2 ? -6.f : 0.f);
+      const float sample_y = kRowY[row] + (shape == 2 ? 6.f : 0.f);
+      const uint32_t value = *reinterpret_cast<const uint32_t*>(
+          depth_buf + static_cast<uint32_t>(sample_y) * depth_pitch + static_cast<uint32_t>(sample_x) * 4);
+      pb_printat(8 + row, 12 + 10 * shape, "%06X", value >> 8);
+    }
+  }
+  MmFreeContiguousMemory(depth_buf);
+
+  EndPage(name);
 }

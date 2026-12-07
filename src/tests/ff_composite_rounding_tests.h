@@ -30,6 +30,13 @@ class FFCompositeRoundingTests : public TestSuite {
   enum class Mode { PRODUCT, SUM };
 
   void Test(const std::string& name, Mode mode, const Case* cases, uint32_t num_cases);
+  void TestMatrixLayout(const std::string& name);
+  void TestPrimitiveDepth(const std::string& name);
+
+  //! Sets up a Z24 surface, depth writes, the fixed function pipeline with viewport offset (320, 240) and state used by
+  //! the pages that draw points, quads and triangles.
+  void BeginPage();
+  void EndPage(const std::string& name);
 };
 
 #endif  // NXDK_PGRAPH_TESTS_FF_COMPOSITE_ROUNDING_TESTS_H
