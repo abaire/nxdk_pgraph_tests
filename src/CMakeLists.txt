@@ -271,6 +271,8 @@ add_executable(
         tests/blend_surface_tests.h
         tests/blend_tests.cpp
         tests/blend_tests.h
+        tests/blend_unknown_value_tests.cpp
+        tests/blend_unknown_value_tests.h
         tests/bump_env_lum_tests.cpp
         tests/bump_env_lum_tests.h
         tests/bump_map_tests.cpp
