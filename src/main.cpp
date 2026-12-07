@@ -98,6 +98,7 @@
 #include "tests/point_sprite_tests.h"
 #include "tests/polygon_offset_slope_tests.h"
 #include "tests/pvideo_tests.h"
+#include "tests/screen_z_precision_tests.h"
 #include "tests/set_vertex_data_tests.h"
 #include "tests/shade_model_tests.h"
 #include "tests/smoothing_tests.h"
@@ -558,6 +559,7 @@ static void RegisterSuites(TestHost& host, RuntimeConfig& runtime_config,
   REG_TEST(PointSpriteTests)
   REG_TEST(PolygonOffsetSlopeTests)
   REG_TEST(PvideoTests)
+  REG_TEST(ScreenZPrecisionTests)
   REG_TEST(SetVertexDataTests)
   REG_TEST(ShadeModelTests)
   REG_TEST(SmoothingTests)
