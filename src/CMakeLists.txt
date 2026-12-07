@@ -307,6 +307,8 @@ add_executable(
         tests/dma_corruption_around_surface_tests.h
         tests/edge_flag_tests.cpp
         tests/edge_flag_tests.h
+        tests/ff_w_exceptional_tests.cpp
+        tests/ff_w_exceptional_tests.h
         tests/fog_carryover_tests.cpp
         tests/fog_carryover_tests.h
         tests/fog_exceptional_value_tests.cpp
