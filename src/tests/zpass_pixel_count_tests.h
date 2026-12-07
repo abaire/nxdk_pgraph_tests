@@ -7,6 +7,7 @@
 #include <memory>
 #include <string>
 
+#include "test_host.h"
 #include "test_suite.h"
 
 class TestHost;
@@ -33,6 +34,9 @@ class ZPassPixelCountTests : public TestSuite {
   void Test();
 
   void TestSignedBlend(const char *name, uint32_t blend_equation, const char *equation_name, bool depth_test);
+
+  void TestFixedAlphaSurface(const std::string &name, TestHost::SurfaceColorFormat surface_format,
+                             const char *format_name, bool logic_op);
 
   void TestPointSize(uint32_t point_size);
   void TestPointSizeProgrammable(uint32_t point_size);
