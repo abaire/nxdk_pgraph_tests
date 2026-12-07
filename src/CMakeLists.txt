@@ -66,6 +66,7 @@ generate_nv2a_vshinc_files(
         GENERATION_TARGET_VARIABLE _VERTEX_SHADER_GEN_TARGET
         SOURCES
         shaders/attribute_carryover_tests.vsh
+        shaders/constant_diffuse_specular.vsh
         shaders/fixed_function_approximation_shader.vsh
         shaders/fog_infinite_fogc_test.vsh
         shaders/fog_vec4_unset.vsh
@@ -291,6 +292,8 @@ add_executable(
         tests/color_zeta_overlap_tests.h
         tests/combiner_tests.cpp
         tests/combiner_tests.h
+        tests/constant_diffuse_specular_tests.cpp
+        tests/constant_diffuse_specular_tests.h
         tests/context_switch_tests.cpp
         tests/context_switch_tests.h
         tests/degenerate_begin_end_tests.cpp
