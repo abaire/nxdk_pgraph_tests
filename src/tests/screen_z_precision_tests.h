@@ -21,6 +21,7 @@ class ScreenZPrecisionTests : public TestSuite {
 
  private:
   void Test(const std::string& name, bool fixed_function);
+  void TestFixedFunctionAssumptions(const std::string& name);
 };
 
 #endif  // NXDK_PGRAPH_TESTS_SCREEN_Z_PRECISION_TESTS_H

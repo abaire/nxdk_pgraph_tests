@@ -65,12 +65,25 @@ constexpr float CellLeft(uint32_t cell) { return static_cast<float>(20 + 10 * (1
  * @tc ScreenZ_Precision_Program
  *   As ScreenZ_Precision_FixedFunction using the passthrough vertex program, which outputs the vertex z unchanged.
  *
+ * @tc ScreenZ_FixedFunction_Assumptions
+ *   Checks the assumptions of ScreenZ_Precision_FixedFunction on the fixed function path. Four rows of 8 flat quads at
+ *   z = 2^23 + 0 .. 7 (all exactly representable), each row with its own setup:
+ *   row 1: viewport z scale 0 and a composite z scale of 1 (the baseline);
+ *   row 2: as row 1 with the viewport z scale set to 16777215 (the value ScreenZ_Precision_FixedFunction runs with),
+ * which shows whether the fixed function path multiplies z by the viewport scale; row 3: as row 1 with the viewport z
+ * offset set to 1000, which shows whether the fixed function path adds the viewport z offset; row 4: the composite z
+ * scale is 256 and the vertex z is the listed z divided by 256, which shows whether the composite matrix z row is
+ * applied to the vertex z as written. If the assumptions hold, all four rows read back the same words as row 1.
+ *
  * Each page starts from a cleared color and depth buffer and sets every state it depends on.
  */
 ScreenZPrecisionTests::ScreenZPrecisionTests(TestHost& host, std::string output_dir, const Config& config)
     : TestSuite(host, std::move(output_dir), "Screen z precision", config) {
   tests_["ScreenZ_Precision_FixedFunction"] = [this]() { Test("ScreenZ_Precision_FixedFunction", true); };
   tests_["ScreenZ_Precision_Program"] = [this]() { Test("ScreenZ_Precision_Program", false); };
+  tests_["ScreenZ_FixedFunction_Assumptions"] = [this]() {
+    TestFixedFunctionAssumptions("ScreenZ_FixedFunction_Assumptions");
+  };
 }
 
 void ScreenZPrecisionTests::Initialize() { TestSuite::Initialize(); }
@@ -156,6 +169,126 @@ void ScreenZPrecisionTests::Test(const std::string& name, bool fixed_function) {
 
     for (uint32_t row = 0; row < kNumRows; ++row) {
       pb_printat(LabelTextRow(row), 1, "%s", kRows[row].label);
+      const auto y = static_cast<uint32_t>(CellTop(row) + kCellHeight * 0.5f);
+      for (uint32_t cell = 0; cell < kCellsPerRow; ++cell) {
+        const auto x = static_cast<uint32_t>(CellLeft(cell) + kCellWidth * 0.5f);
+        const uint32_t value = *reinterpret_cast<const uint32_t*>(depth_buf + y * depth_pitch + x * 4);
+        pb_printat(LabelTextRow(row) + 1, 1 + 7 * cell, "%06X", value >> 8);
+      }
+    }
+    MmFreeContiguousMemory(depth_buf);
+  }
+
+  Pushbuffer::Begin();
+  Pushbuffer::Push(NV097_SET_CULL_FACE_ENABLE, true);
+  Pushbuffer::Push(NV097_SET_DEPTH_TEST_ENABLE, false);
+  Pushbuffer::Push(NV097_SET_DEPTH_FUNC, NV097_SET_DEPTH_FUNC_V_LESS);
+  Pushbuffer::Push(NV097_SET_STENCIL_MASK, 0xFF);
+  Pushbuffer::Push(NV097_SET_ZMIN_MAX_CONTROL, NV097_SET_ZMIN_MAX_CONTROL_CULL_NEAR_FAR_EN_TRUE |
+                                                   NV097_SET_ZMIN_MAX_CONTROL_ZCLAMP_EN_CULL |
+                                                   NV097_SET_ZMIN_MAX_CONTROL_CULL_IGNORE_W_FALSE);
+  Pushbuffer::End();
+
+  pb_printat(0, 0, "%s", name.c_str());
+  pb_draw_text_screen();
+
+  FinishDraw(name, true);
+
+  host_.SetDepthBufferFloatMode(false);
+  host_.SetSurfaceFormat(TestHost::SCF_A8R8G8B8, TestHost::SZF_Z16, host_.GetFramebufferWidth(),
+                         host_.GetFramebufferHeight());
+  host_.SetupControl0();
+  host_.SetVertexShaderProgram(nullptr);
+  host_.SetXDKDefaultViewportAndFixedFunctionMatrices();
+}
+
+void ScreenZPrecisionTests::TestFixedFunctionAssumptions(const std::string& name) {
+  struct RowSetup {
+    const char* label;
+    float viewport_scale_z;
+    float viewport_offset_z;
+    float composite_scale_z;
+  };
+  static constexpr RowSetup kSetups[kNumRows] = {
+      {"vp scale 0, composite 1", 0.f, 0.f, 1.f},
+      {"vp scale 16777215, composite 1", 16777215.f, 0.f, 1.f},
+      {"vp offset z 1000, composite 1", 0.f, 1000.f, 1.f},
+      {"vp scale 0, composite 256, z/256", 0.f, 0.f, 256.f},
+  };
+
+  host_.SetSurfaceFormat(TestHost::SCF_A8R8G8B8, TestHost::SZF_Z24S8, host_.GetFramebufferWidth(),
+                         host_.GetFramebufferHeight());
+  host_.SetDepthBufferFloatMode(false);
+  host_.SetVertexShaderProgram(nullptr);
+  host_.SetDefaultViewportAndFixedFunctionMatrices();
+  host_.PrepareDraw(0xFF222222);
+  host_.SetupControl0(false, false);
+
+  Pushbuffer::Begin();
+  Pushbuffer::Push(NV097_SET_CULL_FACE_ENABLE, false);
+  Pushbuffer::Push(NV097_SET_DEPTH_TEST_ENABLE, true);
+  Pushbuffer::Push(NV097_SET_DEPTH_MASK, true);
+  Pushbuffer::Push(NV097_SET_DEPTH_FUNC, NV097_SET_DEPTH_FUNC_V_ALWAYS);
+  Pushbuffer::Push(NV097_SET_COMPRESS_ZBUFFER_EN, false);
+  Pushbuffer::Push(NV097_SET_STENCIL_TEST_ENABLE, false);
+  Pushbuffer::Push(NV097_SET_STENCIL_MASK, 0);
+  Pushbuffer::Push(NV097_SET_ZMIN_MAX_CONTROL, NV097_SET_ZMIN_MAX_CONTROL_ZCLAMP_EN_CLAMP);
+  Pushbuffer::PushF(NV097_SET_POLYGON_OFFSET_BIAS, 0.f);
+  Pushbuffer::PushF(NV097_SET_POLYGON_OFFSET_SCALE_FACTOR, 0.f);
+  Pushbuffer::Push(NV097_SET_POLY_OFFSET_FILL_ENABLE, false);
+  Pushbuffer::End();
+  host_.SetDepthClip(0.0f, kTwo24 * 4.f);
+
+  host_.SetTextureStageEnabled(0, false);
+  host_.SetShaderStageProgram(TestHost::STAGE_NONE);
+  host_.SetFinalCombiner0Just(TestHost::SRC_DIFFUSE);
+  host_.SetFinalCombiner1Just(TestHost::SRC_ZERO, true, true);
+
+  matrix4_t base_projection;
+  MatrixCopyMatrix(base_projection, host_.GetFixedFunctionProjectionMatrix());
+
+  for (uint32_t row = 0; row < kNumRows; ++row) {
+    const RowSetup& setup = kSetups[row];
+    host_.SetViewportScale(320.f, -240.f, setup.viewport_scale_z, 0.f);
+    host_.SetViewportOffset(320.f, 240.f, setup.viewport_offset_z, 0.f);
+    matrix4_t projection;
+    MatrixCopyMatrix(projection, base_projection);
+    projection[2][2] = setup.composite_scale_z;
+    host_.SetFixedFunctionProjectionMatrix(projection);
+
+    for (uint32_t cell = 0; cell < kCellsPerRow; ++cell) {
+      const float z = kTwo23 + static_cast<float>(cell);
+      const float world_z = z / setup.composite_scale_z;
+      const float left = CellLeft(cell);
+      const float top = CellTop(row);
+      const float right = left + kCellWidth;
+      const float bottom = top + kCellHeight;
+
+      host_.SetDiffuse(0.4f + 0.07f * static_cast<float>(cell), 0.3f + 0.15f * static_cast<float>(row), 0.8f, 1.f);
+      host_.Begin(TestHost::PRIMITIVE_QUADS);
+      vector_t world;
+      const float xy[4][2] = {{left, top}, {right, top}, {right, bottom}, {left, bottom}};
+      for (auto& corner : xy) {
+        vector_t screen{corner[0], corner[1], z, 1.f};
+        host_.UnprojectPoint(world, screen, world_z);
+        world[2] = world_z;
+        host_.SetVertex(world);
+      }
+      host_.End();
+    }
+  }
+
+  host_.PBKitBusyWait();
+
+  {
+    const uint32_t depth_pitch = pb_depth_stencil_pitch();
+    const uint32_t depth_size = depth_pitch * host_.GetFramebufferHeight();
+    auto depth_buf = static_cast<uint8_t*>(MmAllocateContiguousMemoryEx(depth_size, 0, MAXRAM, 0, PAGE_READWRITE));
+    ASSERT(depth_buf && "Failed to allocate contiguous buffer for depth readback");
+    ASSERT(gpum_copy(depth_buf, pb_depth_stencil_buffer(), depth_size) && "Failed to copy depth buffer with M2M");
+
+    for (uint32_t row = 0; row < kNumRows; ++row) {
+      pb_printat(LabelTextRow(row), 1, "%s", kSetups[row].label);
       const auto y = static_cast<uint32_t>(CellTop(row) + kCellHeight * 0.5f);
       for (uint32_t cell = 0; cell < kCellsPerRow; ++cell) {
         const auto x = static_cast<uint32_t>(CellLeft(cell) + kCellWidth * 0.5f);
