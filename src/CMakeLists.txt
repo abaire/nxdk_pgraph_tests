@@ -365,6 +365,8 @@ add_executable(
         tests/point_sprite_tests.h
         tests/pvideo_tests.cpp
         tests/pvideo_tests.h
+        tests/screen_z_precision_tests.cpp
+        tests/screen_z_precision_tests.h
         tests/set_vertex_data_tests.cpp
         tests/set_vertex_data_tests.h
         tests/shade_model_tests.cpp
