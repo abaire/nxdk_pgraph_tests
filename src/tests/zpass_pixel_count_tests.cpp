@@ -28,6 +28,24 @@ static constexpr char kSignedAddDepthTestName[] = "ZPassSignedAddDepth";
 static constexpr char kSignedReverseSubtractTestName[] = "ZPassSignedRevSub";
 static constexpr char kSignedReverseSubtractDepthTestName[] = "ZPassSignedRevSubDepth";
 
+struct NamedSurfaceFormat {
+  const char *name;
+  TestHost::SurfaceColorFormat format;
+};
+
+// ARGB8 is the control: it has no forced alpha, so nothing about it should change the count.
+static constexpr NamedSurfaceFormat kFixedAlphaFormats[] = {
+    {"ARGB8", TestHost::SCF_A8R8G8B8},
+    {"X_ZRGB8", TestHost::SCF_X8R8G8B8_Z8R8G8B8},
+    {"X_ORGB8", TestHost::SCF_X8R8G8B8_O8R8G8B8},
+};
+
+static std::string MakeFixedAlphaTestName(const char *format_name, bool logic_op) {
+  char buf[48];
+  snprintf(buf, sizeof(buf), "ZPass%s_%s", logic_op ? "LogicOp" : "Surface", format_name);
+  return buf;
+}
+
 static std::string MakePointSizeTestName(uint32_t point_size, bool programmable = false) {
   char buf[32];
   snprintf(buf, sizeof(buf), "ZPassPointSize%s-0x%04X", programmable ? "VS" : "", point_size);
@@ -50,6 +68,33 @@ static std::string MakeLineWidthTestName(uint32_t point_size) {
  *   is then compared to the report value. Next, without clearing the report, one final quad is rendered partially on
  *   top of the fourth quad and the report is fetched again, confirming that it now contains the result of the entire
  *   draw.
+ *
+ * @tc ZPassSurface_ARGB8
+ *   Sets the framebuffer to NV097_SET_SURFACE_FORMAT_COLOR_LE_A8R8G8B8 and clears it to 0xFF808080. Depth test (LESS)
+ *   and depth writes are enabled with blending disabled. An unblended 32x64 quad is drawn at depth 0 over the left half
+ *   of a 64x64 area without counting. The report is then cleared, counting is enabled and an unblended 64x64 quad is
+ *   drawn at depth 1 over the whole area. The framebuffer format is set back to A8R8G8B8 and the report is printed.
+ *   The report is 2048: only the unoccluded half passes, and each pixel is counted once.
+ *
+ * @tc ZPassSurface_X_ZRGB8
+ *   As ZPassSurface_ARGB8 with the framebuffer in NV097_SET_SURFACE_FORMAT_COLOR_LE_X8R8G8B8_Z8R8G8B8. The report is
+ *   2048. Every pixel of the saved image has alpha 0.
+ *
+ * @tc ZPassSurface_X_ORGB8
+ *   As ZPassSurface_ARGB8 with the framebuffer in NV097_SET_SURFACE_FORMAT_COLOR_LE_X8R8G8B8_O8R8G8B8. The report is
+ *   2048.
+ *
+ * @tc ZPassLogicOp_ARGB8
+ *   As ZPassSurface_ARGB8, but with NV097_SET_LOGIC_OP_ENABLE set and the logic op XOR applied to both the occluder
+ *   and the counted quad. The report is 2048.
+ *
+ * @tc ZPassLogicOp_X_ZRGB8
+ *   As ZPassLogicOp_ARGB8 with the framebuffer in NV097_SET_SURFACE_FORMAT_COLOR_LE_X8R8G8B8_Z8R8G8B8. The report is
+ *   2048. Every pixel of the saved image has alpha 0.
+ *
+ * @tc ZPassLogicOp_X_ORGB8
+ *   As ZPassLogicOp_ARGB8 with the framebuffer in NV097_SET_SURFACE_FORMAT_COLOR_LE_X8R8G8B8_O8R8G8B8. The report is
+ *   2048.
  *
  * @tc ZPassSignedAdd
  *   Fills the framebuffer with 0xFF808080 and disables depth test, stencil test and blending. The report is cleared and
@@ -78,6 +123,13 @@ static std::string MakeLineWidthTestName(uint32_t point_size) {
 ZPassPixelCountTests::ZPassPixelCountTests(TestHost &host, std::string output_dir, const Config &config)
     : TestSuite(host, std::move(output_dir), "ZPass pixel count", config) {
   tests_[kTestName] = [this]() { Test(); };
+
+  for (const auto &fmt : kFixedAlphaFormats) {
+    for (auto logic_op : {false, true}) {
+      auto name = MakeFixedAlphaTestName(fmt.name, logic_op);
+      tests_[name] = [this, name, fmt, logic_op]() { TestFixedAlphaSurface(name, fmt.format, fmt.name, logic_op); };
+    }
+  }
 
   tests_[kSignedAddTestName] = [this]() {
     TestSignedBlend(kSignedAddTestName, NV097_SET_BLEND_EQUATION_V_FUNC_ADD_SIGNED, "ADD_SIGNED", false);
@@ -326,6 +378,85 @@ void ZPassPixelCountTests::TestSignedBlend(const char *name, uint32_t blend_equa
   pb_printat(7, 0, "Report: %u", report_context_object_[0].report);
   pb_printat(9, 0, "Left half:  0x%08X", left_value);
   pb_printat(10, 0, "Right half: 0x%08X", right_value);
+  pb_draw_text_screen();
+
+  FinishDraw(name, true);
+}
+
+void ZPassPixelCountTests::TestFixedAlphaSurface(const std::string &name, TestHost::SurfaceColorFormat surface_format,
+                                                 const char *format_name, bool logic_op) {
+  static constexpr auto kQuadSize = 64.f;
+  static constexpr auto kQuadX = 420.f;
+  static constexpr auto kQuadY = 100.f;
+  static constexpr uint32_t kQuadPixels = kQuadSize * kQuadSize;
+  static constexpr uint32_t kExpectedPixels = kQuadPixels / 2;
+  static constexpr uint32_t kBackground = 0xFF808080;
+
+  host_.SetBlend(false);
+  host_.PrepareDraw(kBackground);
+
+  const auto zeta_format = host_.GetDepthBufferFormat();
+  const auto framebuffer_width = host_.GetFramebufferWidth();
+  const auto framebuffer_height = host_.GetFramebufferHeight();
+  host_.SetSurfaceFormatImmediate(surface_format, zeta_format, framebuffer_width, framebuffer_height);
+  host_.ClearColorRegion(kBackground);
+
+  host_.SetXDKDefaultViewportAndFixedFunctionMatrices();
+  host_.SetFinalCombiner0Just(TestHost::SRC_DIFFUSE);
+  host_.SetFinalCombiner1Just(TestHost::SRC_DIFFUSE, true);
+  host_.SetColorMask();
+
+  Pushbuffer::Begin();
+  Pushbuffer::Push(NV097_SET_CONTEXT_DMA_SEMAPHORE, semaphore_dma_ctx_.ChannelID);
+  Pushbuffer::Push(NV097_SET_CONTEXT_DMA_REPORT, report_dma_ctx_.ChannelID);
+  Pushbuffer::Push(NV097_SET_ZPASS_PIXEL_COUNT_ENABLE, false);
+  Pushbuffer::Push(NV097_SET_DEPTH_TEST_ENABLE, true);
+  Pushbuffer::Push(NV097_SET_DEPTH_MASK, true);
+  Pushbuffer::Push(NV097_SET_DEPTH_FUNC, NV097_SET_DEPTH_FUNC_V_LESS);
+  Pushbuffer::Push(NV097_SET_STENCIL_TEST_ENABLE, false);
+  Pushbuffer::Push(NV097_SET_STENCIL_MASK, false);
+  Pushbuffer::Push(NV097_SET_LOGIC_OP_ENABLE, logic_op);
+  Pushbuffer::Push(NV097_SET_LOGIC_OP, NV097_SET_LOGIC_OP_V_XOR);
+  Pushbuffer::End();
+
+  host_.SetDiffuse(0xFF2040A0);
+  host_.DrawScreenQuad(kQuadX, kQuadY, kQuadX + kQuadSize * 0.5f, kQuadY + kQuadSize, 0.f);
+
+  Pushbuffer::Begin();
+  Pushbuffer::Push(NV097_CLEAR_REPORT_VALUE, NV097_CLEAR_REPORT_VALUE_TYPE_ZPASS_PIXEL_CNT);
+  Pushbuffer::Push(NV097_SET_ZPASS_PIXEL_COUNT_ENABLE, true);
+  Pushbuffer::End();
+
+  host_.SetDiffuse(0xFFA04020);
+  host_.DrawScreenQuad(kQuadX, kQuadY, kQuadX + kQuadSize, kQuadY + kQuadSize, 1.f);
+
+  static constexpr auto kReportOffset = 0;
+  static constexpr auto kSemaphoreReleaseValue = 0xDEF;
+  Pushbuffer::Begin();
+  Pushbuffer::Push(NV097_SET_ZPASS_PIXEL_COUNT_ENABLE, false);
+  Pushbuffer::Push(NV097_GET_REPORT,
+                   SET_MASK(NV097_GET_REPORT_TYPE, NV097_GET_REPORT_TYPE_ZPASS_PIXEL_CNT) | kReportOffset);
+  Pushbuffer::Push(NV097_BACK_END_WRITE_SEMAPHORE_RELEASE, kSemaphoreReleaseValue);
+  Pushbuffer::Push(NV097_SET_DEPTH_TEST_ENABLE, false);
+  Pushbuffer::Push(NV097_SET_LOGIC_OP_ENABLE, false);
+  Pushbuffer::Push(NV097_SET_CONTEXT_DMA_REPORT, kDefaultReportContextChannel);
+  Pushbuffer::Push(NV097_SET_CONTEXT_DMA_SEMAPHORE, kDefaultSemaphoreContextChannel);
+  Pushbuffer::End(true);
+
+  host_.WaitForGPU();
+  for (auto i = 0; i < 32 && *semaphore_context_object_ != kSemaphoreReleaseValue; ++i) {
+    Sleep(1);
+  }
+
+  host_.SetSurfaceFormatImmediate(TestHost::SCF_A8R8G8B8, zeta_format, framebuffer_width, framebuffer_height);
+
+  pb_printat(0, 0, "%s", name.c_str());
+  pb_printat(1, 0, "Framebuffer %s", format_name);
+  pb_printat(2, 0, "Logic op: %s", logic_op ? "XOR" : "off");
+  pb_printat(3, 0, "Depth test: LESS");
+  pb_printat(5, 0, "Quad area: %u", kQuadPixels);
+  pb_printat(6, 0, "Unoccluded: %u", kExpectedPixels);
+  pb_printat(7, 0, "Report: %u", report_context_object_[0].report);
   pb_draw_text_screen();
 
   FinishDraw(name, true);
