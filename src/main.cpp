@@ -54,6 +54,7 @@
 #include "tests/color_space_convert_tests.h"
 #include "tests/color_zeta_disable_tests.h"
 #include "tests/color_zeta_overlap_tests.h"
+#include "tests/combiner_r0_alpha_tests.h"
 #include "tests/combiner_tests.h"
 #include "tests/context_switch_tests.h"
 #include "tests/degenerate_begin_end_tests.h"
@@ -483,6 +484,7 @@ static void RegisterSuites(TestHost& host, RuntimeConfig& runtime_config,
 
   // LightingNormalTests must be the first suite run for valid results. The first test in the suite depends on having a
   // clean initial state.
+  REG_TEST(CombinerR0AlphaTests)
   REG_TEST(LightingNormalTests)
 
   // Remaining tests should be alphabetized.

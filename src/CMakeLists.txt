@@ -289,6 +289,8 @@ add_executable(
         tests/color_zeta_disable_tests.h
         tests/color_zeta_overlap_tests.cpp
         tests/color_zeta_overlap_tests.h
+        tests/combiner_r0_alpha_tests.cpp
+        tests/combiner_r0_alpha_tests.h
         tests/combiner_tests.cpp
         tests/combiner_tests.h
         tests/context_switch_tests.cpp
