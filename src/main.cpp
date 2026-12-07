@@ -62,6 +62,7 @@
 #include "tests/depth_format_tests.h"
 #include "tests/depth_function_tests.h"
 #include "tests/dma_corruption_around_surface_tests.h"
+#include "tests/dot_zw_gradient_tests.h"
 #include "tests/edge_flag_tests.h"
 #include "tests/fog_carryover_tests.h"
 #include "tests/fog_exceptional_value_tests.h"
@@ -483,6 +484,7 @@ static void RegisterSuites(TestHost& host, RuntimeConfig& runtime_config,
 
   // LightingNormalTests must be the first suite run for valid results. The first test in the suite depends on having a
   // clean initial state.
+  REG_TEST(DotZWGradientTests)
   REG_TEST(LightingNormalTests)
 
   // Remaining tests should be alphabetized.
