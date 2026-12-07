@@ -71,6 +71,7 @@
 #include "tests/fog_tests.h"
 #include "tests/front_face_tests.h"
 #include "tests/high_vertex_count_tests.h"
+#include "tests/huge_screen_xy_tests.h"
 #include "tests/image_blit_tests.h"
 #include "tests/inline_array_attribute_alignment_tests.h"
 #include "tests/inline_array_size_mismatch.h"
@@ -483,6 +484,7 @@ static void RegisterSuites(TestHost& host, RuntimeConfig& runtime_config,
 
   // LightingNormalTests must be the first suite run for valid results. The first test in the suite depends on having a
   // clean initial state.
+  REG_TEST(HugeScreenXYTests)
   REG_TEST(LightingNormalTests)
 
   // Remaining tests should be alphabetized.
