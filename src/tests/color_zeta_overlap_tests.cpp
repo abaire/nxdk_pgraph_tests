@@ -31,6 +31,8 @@ static constexpr char kColorMaskedZetaOntoColorTestName[] = "ColorMaskedZetaOnto
 static constexpr char kReadOnlyZetaOntoColorTestName[] = "ReadOnlyZetaOntoColor";
 static constexpr char kColorWriteIntoStencilTestName[] = "ColorWriteIntoStencil";
 static constexpr char kSignedBlendIntoStencilTestName[] = "SignedBlendIntoStencil";
+static constexpr char kColorWriteIntoKeepStencilTestName[] = "ColorWriteIntoKeepStencil";
+static constexpr char kSignedBlendIntoKeepStencilTestName[] = "SignedBlendIntoKeepStencil";
 
 static constexpr float kLeft = -2.75f;
 static constexpr float kRight = 2.75f;
@@ -134,6 +136,22 @@ static constexpr uint32_t kAllColorChannels =
  *   source as a two's complement byte to the stencil byte: the top right of S reads 0xFFFFFF40 (0x80 - 0x40), the
  *   bottom right 0xFFFFFFC0 (0x80 + 0x40), and the left half 0x00000080. The right half of C is green and the left half
  *   remains red.
+ *
+ * @tc ColorWriteIntoKeepStencil
+ *   Identical to ColorWriteIntoStencil, except that the stencil test is enabled while blue is written into S, with
+ *   func ALWAYS, ref 0x80, func mask 0xFF, write mask 0xFF, and all ops (fail, zfail, zpass) KEEP. The stencil test
+ *   does not write back the stencil byte, so the color write persists: the right half of S reads 0xFFFFFF40 and is
+ *   green in C, while the left half reads 0x00000080 and C remains red. Unlike SignedBlendIntoKeepStencil, the color
+ *   write does not read the destination, separating loss of the written value from a stale destination read.
+ *
+ * @tc SignedBlendIntoKeepStencil
+ *   Identical to SignedBlendIntoStencil, except that the stencil test is enabled while the signed sums are written into
+ *   S, with func ALWAYS, ref 0x80, func mask 0xFF, write mask 0xFF, and all ops (fail, zfail, zpass) KEEP. This mirrors
+ *   the shadow volume counting pass in Ed, Edd n Eddy: The Mis-Edventures (xemu #1010). The result matches
+ *   SignedBlendIntoStencil: the stencil test does not write back the stencil byte, so the blended color write persists.
+ *   The top right of S reads 0xFFFFFF40, the bottom right 0xFFFFFFC0, and the left half 0x00000080. The right half of C
+ *   is green and the left half remains red. An emulator that treats a stencil test with a nonzero write mask as a zeta
+ *   write regardless of its ops discards the color write, leaving the right half of S at 0xFFFFFF80 and all of C red.
  */
 ColorZetaOverlapTests::ColorZetaOverlapTests(TestHost& host, std::string output_dir, const Config& config)
     : TestSuite(host, std::move(output_dir), "Color zeta overlap", config) {
@@ -146,6 +164,8 @@ ColorZetaOverlapTests::ColorZetaOverlapTests(TestHost& host, std::string output_
   tests_[kReadOnlyZetaOntoColorTestName] = [this]() { TestReadOnlyZetaOntoColor(); };
   tests_[kColorWriteIntoStencilTestName] = [this]() { TestColorWriteIntoStencil(false); };
   tests_[kSignedBlendIntoStencilTestName] = [this]() { TestColorWriteIntoStencil(true); };
+  tests_[kColorWriteIntoKeepStencilTestName] = [this]() { TestColorWriteIntoStencil(false, true); };
+  tests_[kSignedBlendIntoKeepStencilTestName] = [this]() { TestColorWriteIntoStencil(true, true); };
 
   for (auto swizzle : {false, true}) {
     std::string suffix = swizzle ? "_sz" : "_l";
@@ -490,7 +510,7 @@ void ColorZetaOverlapTests::TestReadOnlyZetaOntoColor() {
   FinishDraw(kReadOnlyZetaOntoColorTestName);
 }
 
-void ColorZetaOverlapTests::TestColorWriteIntoStencil(bool signed_blend) {
+void ColorZetaOverlapTests::TestColorWriteIntoStencil(bool signed_blend, bool stencil_test_during_color_write) {
   static constexpr uint32_t kSurfaceSize = 128;
   static constexpr float kSurfaceSizeF = static_cast<float>(kSurfaceSize);
   static constexpr uint32_t kStencilValue = 0x80;
@@ -500,7 +520,12 @@ void ColorZetaOverlapTests::TestColorWriteIntoStencil(bool signed_blend) {
   static constexpr uint32_t kStencilPassColor = 0xFF33FF33;
   static constexpr float kMidZ = 0.f;
 
-  const char* test_name = signed_blend ? kSignedBlendIntoStencilTestName : kColorWriteIntoStencilTestName;
+  const char* test_name;
+  if (signed_blend) {
+    test_name = stencil_test_during_color_write ? kSignedBlendIntoKeepStencilTestName : kSignedBlendIntoStencilTestName;
+  } else {
+    test_name = stencil_test_during_color_write ? kColorWriteIntoKeepStencilTestName : kColorWriteIntoStencilTestName;
+  }
 
   host_.PrepareDraw(0xFE242424);
 
@@ -527,7 +552,16 @@ void ColorZetaOverlapTests::TestColorWriteIntoStencil(bool signed_blend) {
   }
 
   Pushbuffer::Begin();
-  Pushbuffer::Push(NV097_SET_STENCIL_TEST_ENABLE, false);
+  Pushbuffer::Push(NV097_SET_STENCIL_TEST_ENABLE, stencil_test_during_color_write);
+  if (stencil_test_during_color_write) {
+    Pushbuffer::Push(NV097_SET_STENCIL_FUNC, NV097_SET_STENCIL_FUNC_V_ALWAYS);
+    Pushbuffer::Push(NV097_SET_STENCIL_FUNC_REF, kStencilValue);
+    Pushbuffer::Push(NV097_SET_STENCIL_FUNC_MASK, 0xFF);
+    Pushbuffer::Push(NV097_SET_STENCIL_MASK, 0xFF);
+    Pushbuffer::Push(NV097_SET_STENCIL_OP_FAIL, NV097_SET_STENCIL_OP_V_KEEP);
+    Pushbuffer::Push(NV097_SET_STENCIL_OP_ZFAIL, NV097_SET_STENCIL_OP_V_KEEP);
+    Pushbuffer::Push(NV097_SET_STENCIL_OP_ZPASS, NV097_SET_STENCIL_OP_V_KEEP);
+  }
   Pushbuffer::Push(NV097_SET_DEPTH_TEST_ENABLE, true);
   Pushbuffer::Push(NV097_SET_DEPTH_MASK, false);
   Pushbuffer::Push(NV097_SET_DEPTH_FUNC, NV097_SET_DEPTH_FUNC_V_LESS);
@@ -585,7 +619,12 @@ void ColorZetaOverlapTests::TestColorWriteIntoStencil(bool signed_blend) {
 
   pb_printat(0, 0, "%s", test_name);
   pb_printat(1, 0, "Color writes blue into shared Z24S8 stencil");
-  pb_printat(2, 0, signed_blend ? "ADD_SIGNED 0xC0 top, 0x40 bottom" : "Blue 0x40, no blend");
+  if (stencil_test_during_color_write) {
+    pb_printat(2, 0,
+               signed_blend ? "ADD_SIGNED 0xC0 top, 0x40 bottom, stencil KEEP" : "Blue 0x40, no blend, stencil KEEP");
+  } else {
+    pb_printat(2, 0, signed_blend ? "ADD_SIGNED 0xC0 top, 0x40 bottom" : "Blue 0x40, no blend");
+  }
   pb_printat(14, 10, "Shared TL 0x%08X  TR 0x%08X", top_left, top_right);
   pb_printat(15, 10, "Shared BL 0x%08X  BR 0x%08X", bottom_left, bottom_right);
   pb_draw_text_screen();
