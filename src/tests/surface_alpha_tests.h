@@ -30,6 +30,14 @@ class SurfaceAlphaTests : public TestSuite {
   //! pixel words back with the CPU.
   void TestLogicOp(const std::string &name, TestHost::SurfaceColorFormat surface_format, uint32_t fill_word);
 
+  //! Clears a CPU-filled surface with several subsets of the color channels and reads the stored pixel words back.
+  void TestPartialClear(const std::string &name, TestHost::SurfaceColorFormat surface_format, uint32_t fill_word,
+                        uint32_t clear_value);
+
+  //! Draws with depth writes and a stencil INCR into a CPU-filled surface, with and without a logic op, and reads the
+  //! stored color and zeta words back.
+  void TestDepthStencil(const std::string &name, TestHost::SurfaceColorFormat surface_format, uint32_t fill_word);
+
   //! Blends white with (DST_ALPHA, ZERO) over a dense set of background alphas and reads the stored alpha bytes.
   void TestAlphaRamp(const std::string &name, TestHost::SurfaceColorFormat surface_format);
 

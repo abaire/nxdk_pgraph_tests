@@ -38,6 +38,43 @@ static constexpr StoredTest kStoredTests[] = {
     {"ARGB8", TestHost::SCF_A8R8G8B8, 0x5A203040},
 };
 
+struct PartialClearTest {
+  const char *name;
+  TestHost::SurfaceColorFormat format;
+  uint32_t fill_word;
+  //! NV097_SET_COLOR_CLEAR_VALUE, in the surface's own pixel layout. The X bits are the opposite of what the format
+  //! forces.
+  uint32_t clear_value;
+};
+
+// Clear RGB is 0xFF8040. Only 32-bit formats are covered: on 16-bit color surfaces NV097_CLEAR_SURFACE raises an
+// exception unless the color channel bits are all set or all clear.
+static constexpr PartialClearTest kPartialClearTests[] = {
+    {"X_ZRGB8", TestHost::SCF_X8R8G8B8_Z8R8G8B8, 0x5A203040, 0x80FF8040},
+    {"X_ORGB8", TestHost::SCF_X8R8G8B8_O8R8G8B8, 0x5A203040, 0x40FF8040},
+    {"XA_Z1A7RGB8", TestHost::SCF_X1A7R8G8B8_Z1A7R8G8B8, 0xDA203040, 0xC0FF8040},
+    {"XA_O1A7RGB8", TestHost::SCF_X1A7R8G8B8_O1A7R8G8B8, 0x5A203040, 0x40FF8040},
+    {"ARGB8", TestHost::SCF_A8R8G8B8, 0x5A203040, 0x80FF8040},
+};
+
+struct NamedClearMask {
+  const char *name;
+  uint32_t mask;
+};
+
+static constexpr NamedClearMask kClearMasks[] = {
+    {"RGB", NV097_CLEAR_SURFACE_R | NV097_CLEAR_SURFACE_G | NV097_CLEAR_SURFACE_B},
+    {"R", NV097_CLEAR_SURFACE_R},
+    {"A", NV097_CLEAR_SURFACE_A},
+    {"RGBA", NV097_CLEAR_SURFACE_COLOR},
+};
+
+static constexpr StoredTest kDepthStencilTests[] = {
+    {"X_ZRGB8", TestHost::SCF_X8R8G8B8_Z8R8G8B8, 0x5A203040},
+    {"X_ORGB8", TestHost::SCF_X8R8G8B8_O8R8G8B8, 0x5A203040},
+    {"ARGB8", TestHost::SCF_A8R8G8B8, 0x5A203040},
+};
+
 static constexpr NamedSurfaceFormat kAlphaRampFormats[] = {
     {"XA_Z1A7RGB8", TestHost::SCF_X1A7R8G8B8_Z1A7R8G8B8},
     {"XA_O1A7RGB8", TestHost::SCF_X1A7R8G8B8_O1A7R8G8B8},
@@ -217,6 +254,42 @@ static uint32_t ReadPixel(const uint8_t *surface, TestHost::SurfaceColorFormat f
  *   unchanged. The other bars add the bar color scaled by As to the unchanged destination: over the cleared area they
  *   are 0x808040, 0xC0C040 and 0xFFFF40, and over the band 0x6080C0, 0xA0C0C0 and 0xFFFFC0. Every pixel of the saved
  *   image has alpha 0x00.
+ *
+ * @tc DepthStencil_ARGB8
+ *   The CPU fills a 256x64 NV097_SET_SURFACE_FORMAT_COLOR_LE_A8R8G8B8 surface with the pixel word 0x5A203040 and its
+ *   own Z24S8 zeta surface with 0xFFFFFF00 (depth maximum, stencil 0). Stencil test ALWAYS with ZPASS INCR and write
+ *   mask 0xFF is enabled. A red quad with alpha 0x80 is drawn at depth 0 over each 64x64 quarter. From left to right:
+ *   depth test LESS with depth writes and logic ops disabled; depth test LESS with depth writes and logic op XOR; depth
+ *   test disabled and logic ops disabled; depth test disabled and logic op XOR. After the GPU is idle, the CPU reads
+ *   the color and zeta words at the center of each quarter and prints them in hex. The left image shows the surface's
+ *   color channels with alpha forced to 1.0, the right image is a greyscale map of the stored alpha byte.
+ *   On hardware, the color words are 0x80FF0000, 0xDADF3040, 0x80FF0000 and 0xDADF3040, and the zeta words are
+ *   0xDC87FC01 where the depth test is enabled and 0xFFFFFF01 where it is not. The stencil is incremented exactly once
+ * in every quarter.
+ *
+ * @tc DepthStencil_X_ORGB8
+ *   The CPU fills a 256x64 NV097_SET_SURFACE_FORMAT_COLOR_LE_X8R8G8B8_O8R8G8B8 surface with the pixel word 0x5A203040
+ * and its own Z24S8 zeta surface with 0xFFFFFF00 (depth maximum, stencil 0). Stencil test ALWAYS with ZPASS INCR and
+ * write mask 0xFF is enabled. A red quad with alpha 0x80 is drawn at depth 0 over each 64x64 quarter. From left to
+ * right: depth test LESS with depth writes and logic ops disabled; depth test LESS with depth writes and logic op XOR;
+ * depth test disabled and logic ops disabled; depth test disabled and logic op XOR. After the GPU is idle, the CPU
+ * reads the color and zeta words at the center of each quarter and prints them in hex. The left image shows the
+ * surface's color channels with alpha forced to 1.0, the right image is a greyscale map of the stored alpha byte.
+ *   On hardware, the color words are 0xFFFF0000, 0xFFDF3040, 0xFFFF0000 and 0xFFDF3040: the RGB bytes follow the
+ *   logic op and the top byte is 0xFF in every quarter. The zeta words are 0xDC87FC01 where the depth test is enabled
+ *   and 0xFFFFFF01 where it is not. The stencil is incremented exactly once in every quarter.
+ *
+ * @tc DepthStencil_X_ZRGB8
+ *   The CPU fills a 256x64 NV097_SET_SURFACE_FORMAT_COLOR_LE_X8R8G8B8_Z8R8G8B8 surface with the pixel word 0x5A203040
+ * and its own Z24S8 zeta surface with 0xFFFFFF00 (depth maximum, stencil 0). Stencil test ALWAYS with ZPASS INCR and
+ * write mask 0xFF is enabled. A red quad with alpha 0x80 is drawn at depth 0 over each 64x64 quarter. From left to
+ * right: depth test LESS with depth writes and logic ops disabled; depth test LESS with depth writes and logic op XOR;
+ * depth test disabled and logic ops disabled; depth test disabled and logic op XOR. After the GPU is idle, the CPU
+ * reads the color and zeta words at the center of each quarter and prints them in hex. The left image shows the
+ * surface's color channels with alpha forced to 1.0, the right image is a greyscale map of the stored alpha byte.
+ *   On hardware, the color words are 0x00FF0000, 0x00DF3040, 0x00FF0000 and 0x00DF3040: the RGB bytes follow the
+ *   logic op and the top byte is 0x00 in every quarter. The zeta words are 0xDC87FC01 where the depth test is enabled
+ *   and 0xFFFFFF01 where it is not. The stencil is incremented exactly once in every quarter.
  *
  * @tc DstAlphaAsDst_ARGB8
  *   Renders four 128x128 cells into a NV097_SET_SURFACE_FORMAT_COLOR_LE_A8R8G8B8 surface. Each cell is first filled
@@ -400,6 +473,51 @@ static uint32_t ReadPixel(const uint8_t *surface, TestHost::SurfaceColorFormat f
  *   On hardware, both rows store COPY 0x00FF0000, XOR 0x00DF3040, NOOP 0x00203040 and SET 0x00FFFFFF. The top
  *   byte is 0x00 in every cell, including NOOP and the cells drawn with alpha writes disabled, while the RGB bytes
  *   follow the logic op. The alpha map is black.
+ *
+ * @tc PartialClear_ARGB8
+ *   The CPU fills a 256x64 NV097_SET_SURFACE_FORMAT_COLOR_LE_A8R8G8B8 surface with the pixel word 0x5A203040. The color
+ *   clear value is set to 0x80FF8040 and each 64x64 quarter is cleared with NV097_CLEAR_SURFACE using, from left to
+ * right, the channel masks R|G|B, R, A and R|G|B|A. After the GPU is idle, the CPU reads the stored word at the center
+ * of each quarter and prints it in hex. The left image shows the surface's color channels with alpha forced to 1.0, the
+ *   right image is a greyscale map of the stored alpha byte.
+ *   On hardware, the words are RGB 0x5AFF8040, R 0x5AFF3040, A 0x80203040 and RGBA 0x80FF8040. Each mask changes
+ * exactly the channels it names.
+ *
+ * @tc PartialClear_XA_O1A7RGB8
+ *   The CPU fills a 256x64 NV097_SET_SURFACE_FORMAT_COLOR_LE_X1A7R8G8B8_O1A7R8G8B8 surface with the pixel word
+ * 0x5A203040. The color clear value is set to 0x40FF8040 and each 64x64 quarter is cleared with NV097_CLEAR_SURFACE
+ * using, from left to right, the channel masks R|G|B, R, A and R|G|B|A. After the GPU is idle, the CPU reads the stored
+ * word at the center of each quarter and prints it in hex. The left image shows the surface's color channels with alpha
+ * forced to 1.0, the right image is a greyscale map of the stored alpha byte. On hardware, the words are RGB
+ * 0x5AFF8040, R 0x5AFF3040, A 0xC0203040 and RGBA 0xC0FF8040. The X bit is set only by the masks that include A, which
+ * also store the A7 bits of the clear value. Without A the top byte keeps the CPU-written 0x5A.
+ *
+ * @tc PartialClear_XA_Z1A7RGB8
+ *   The CPU fills a 256x64 NV097_SET_SURFACE_FORMAT_COLOR_LE_X1A7R8G8B8_Z1A7R8G8B8 surface with the pixel word
+ * 0xDA203040. The color clear value is set to 0xC0FF8040 and each 64x64 quarter is cleared with NV097_CLEAR_SURFACE
+ * using, from left to right, the channel masks R|G|B, R, A and R|G|B|A. After the GPU is idle, the CPU reads the stored
+ * word at the center of each quarter and prints it in hex. The left image shows the surface's color channels with alpha
+ * forced to 1.0, the right image is a greyscale map of the stored alpha byte. On hardware, the words are RGB
+ * 0xDAFF8040, R 0xDAFF3040, A 0x40203040 and RGBA 0x40FF8040. The X bit is cleared only by the masks that include A,
+ * which also store the A7 bits of the clear value. Without A the top byte keeps the CPU-written 0xDA.
+ *
+ * @tc PartialClear_X_ORGB8
+ *   The CPU fills a 256x64 NV097_SET_SURFACE_FORMAT_COLOR_LE_X8R8G8B8_O8R8G8B8 surface with the pixel word 0x5A203040.
+ * The color clear value is set to 0x40FF8040 and each 64x64 quarter is cleared with NV097_CLEAR_SURFACE using, from
+ * left to right, the channel masks R|G|B, R, A and R|G|B|A. After the GPU is idle, the CPU reads the stored word at the
+ * center of each quarter and prints it in hex. The left image shows the surface's color channels with alpha forced
+ * to 1.0, the right image is a greyscale map of the stored alpha byte. On hardware, the words are RGB 0x5AFF8040, R
+ * 0x5AFF3040, A 0xFF203040 and RGBA 0xFFFF8040. The masks that include A set the top byte to 0xFF regardless of the
+ * clear value. Without A the top byte keeps the CPU-written 0x5A.
+ *
+ * @tc PartialClear_X_ZRGB8
+ *   The CPU fills a 256x64 NV097_SET_SURFACE_FORMAT_COLOR_LE_X8R8G8B8_Z8R8G8B8 surface with the pixel word 0x5A203040.
+ * The color clear value is set to 0x80FF8040 and each 64x64 quarter is cleared with NV097_CLEAR_SURFACE using, from
+ * left to right, the channel masks R|G|B, R, A and R|G|B|A. After the GPU is idle, the CPU reads the stored word at the
+ * center of each quarter and prints it in hex. The left image shows the surface's color channels with alpha forced
+ * to 1.0, the right image is a greyscale map of the stored alpha byte. On hardware, the words are RGB 0x5AFF8040, R
+ * 0x5AFF3040, A 0x00203040 and RGBA 0x00FF8040. The masks that include A set the top byte to 0x00 regardless of the
+ * clear value. Without A the top byte keeps the CPU-written 0x5A.
  *
  * @tc Reinterpret
  *   For each of X8R8G8B8_Z8R8G8B8 (left) and X8R8G8B8_O8R8G8B8 (right), a 128x128 surface with that format is filled
@@ -701,6 +819,16 @@ SurfaceAlphaTests::SurfaceAlphaTests(TestHost &host, std::string output_dir, con
   for (const auto &test : kStoredTests) {
     std::string name = std::string("LogicOp_") + test.name;
     tests_[name] = [this, name, &test] { TestLogicOp(name, test.format, test.fill_word); };
+  }
+
+  for (const auto &test : kPartialClearTests) {
+    std::string name = std::string("PartialClear_") + test.name;
+    tests_[name] = [this, name, &test] { TestPartialClear(name, test.format, test.fill_word, test.clear_value); };
+  }
+
+  for (const auto &test : kDepthStencilTests) {
+    std::string name = std::string("DepthStencil_") + test.name;
+    tests_[name] = [this, name, &test] { TestDepthStencil(name, test.format, test.fill_word); };
   }
 
   for (const auto &test : kAlphaRampFormats) {
@@ -1060,6 +1188,202 @@ void SurfaceAlphaTests::TestLogicOp(const std::string &name, TestHost::SurfaceCo
     pb_printat(text_row, 0, "%s", kLogicOps[i].name);
     pb_printat(text_row, 6, word_format, words[0][i]);
     pb_printat(text_row, 34, word_format, words[1][i]);
+  }
+  pb_draw_text_screen();
+
+  FinishDraw(name);
+}
+
+//! Fills the first height rows of a surface of the given width with fill_word.
+static void FillSurface(uint8_t *surface, TestHost::SurfaceColorFormat format, uint32_t width, uint32_t height,
+                        uint32_t fill_word) {
+  const bool is_16_bit = BytesPerPixel(format) == 2;
+  const uint32_t pitch = TestHost::GetSurfaceColorPitch(format, width);
+  for (uint32_t y = 0; y < height; ++y) {
+    auto *row = surface + y * pitch;
+    for (uint32_t x = 0; x < width; ++x) {
+      if (is_16_bit) {
+        reinterpret_cast<uint16_t *>(row)[x] = static_cast<uint16_t>(fill_word);
+      } else {
+        reinterpret_cast<uint32_t *>(row)[x] = fill_word;
+      }
+    }
+  }
+}
+
+void SurfaceAlphaTests::TestPartialClear(const std::string &name, TestHost::SurfaceColorFormat surface_format,
+                                         uint32_t fill_word, uint32_t clear_value) {
+  ResetState();
+  host_.PrepareDraw(0xFF555555);
+
+  static constexpr uint32_t kNumMasks = sizeof(kClearMasks) / sizeof(kClearMasks[0]);
+  static constexpr uint32_t kCellSize = 64;
+  static constexpr uint32_t kSurfaceWidth = kCellSize * kNumMasks;
+  static constexpr uint32_t kSurfaceHeight = kCellSize;
+
+  auto *surface = host_.GetTextureMemoryForStage(0);
+  FillSurface(surface, surface_format, kSurfaceWidth, kSurfaceHeight, fill_word);
+
+  host_.RenderToSurfaceStart(surface, surface_format, kSurfaceWidth, kSurfaceHeight);
+
+  Pushbuffer::Begin();
+  Pushbuffer::Push(NV097_SET_COLOR_CLEAR_VALUE, clear_value);
+  Pushbuffer::Push(NV097_SET_CLEAR_RECT_VERTICAL, (kSurfaceHeight - 1) << 16);
+  Pushbuffer::End();
+  for (uint32_t i = 0; i < kNumMasks; ++i) {
+    const uint32_t left = kCellSize * i;
+    const uint32_t right = left + kCellSize;
+    Pushbuffer::Begin();
+    Pushbuffer::Push(NV097_SET_CLEAR_RECT_HORIZONTAL, ((right - 1) << 16) | left);
+    Pushbuffer::Push(NV097_CLEAR_SURFACE, kClearMasks[i].mask);
+    Pushbuffer::End();
+  }
+
+  host_.RenderToSurfaceEnd();
+  host_.WaitForGPU();
+  host_.PBKitBusyWait();
+
+  static constexpr uint32_t kCenter = kCellSize / 2;
+  uint32_t words[kNumMasks];
+  for (uint32_t i = 0; i < kNumMasks; ++i) {
+    words[i] = ReadPixel(surface, surface_format, kSurfaceWidth, kCellSize * i + kCenter, kCenter);
+  }
+
+  static constexpr float kColorLeft = 40.f;
+  static constexpr float kAlphaLeft = 340.f;
+  static constexpr float kTop = 125.f;
+  DrawSurface(0, TextureFormatForSurfaceFormat(surface_format, true), kSurfaceWidth, kSurfaceHeight, kColorLeft, kTop);
+  DrawSurface(0, NV097_SET_TEXTURE_FORMAT_COLOR_LU_IMAGE_A8R8G8B8, kSurfaceWidth, kSurfaceHeight, kAlphaLeft, kTop,
+              true);
+
+  pb_printat(0, 0, "%s", name.c_str());
+  pb_printat(1, 0, "CPU fill 0x%08X, clear value 0x%08X", fill_word, clear_value);
+  pb_printat(2, 2, "RGB");
+  pb_printat(2, 32, "A8R8G8B8 alpha");
+  for (uint32_t i = 0; i < kNumMasks; ++i) {
+    const auto label_col = static_cast<int>(2 + (kCellSize * i) / 10);
+    pb_printat(3, label_col, "%s", kClearMasks[i].name);
+    pb_printat(3, label_col + 30, "%s", kClearMasks[i].name);
+  }
+
+  for (uint32_t i = 0; i < kNumMasks; ++i) {
+    const auto text_row = static_cast<int>(11 + i);
+    pb_printat(text_row, 0, "Clear %s:", kClearMasks[i].name);
+    pb_printat(text_row, 12, "0x%08X", words[i]);
+  }
+  pb_draw_text_screen();
+
+  FinishDraw(name);
+}
+
+void SurfaceAlphaTests::TestDepthStencil(const std::string &name, TestHost::SurfaceColorFormat surface_format,
+                                         uint32_t fill_word) {
+  ResetState();
+  host_.PrepareDraw(0xFF555555);
+
+  struct Cell {
+    const char *label;
+    bool depth_test;
+    bool logic_op;
+  };
+  static constexpr Cell kCells[] = {
+      {"Z LESS:", true, false},
+      {"Z LESS, XOR:", true, true},
+      {"No Z:", false, false},
+      {"No Z, XOR:", false, true},
+  };
+  static constexpr uint32_t kNumCells = sizeof(kCells) / sizeof(kCells[0]);
+  static constexpr uint32_t kCellSize = 64;
+  static constexpr uint32_t kSurfaceWidth = kCellSize * kNumCells;
+  static constexpr uint32_t kSurfaceHeight = kCellSize;
+  static constexpr uint32_t kZetaFill = 0xFFFFFF00;
+
+  auto *surface = host_.GetTextureMemoryForStage(0);
+  auto *zeta = host_.GetTextureMemoryForStage(1);
+  FillSurface(surface, surface_format, kSurfaceWidth, kSurfaceHeight, fill_word);
+  FillSurface(zeta, TestHost::SCF_A8R8G8B8, kSurfaceWidth, kSurfaceHeight, kZetaFill);
+
+  // The zeta overload of RenderToSurfaceStart leaves Z24S8 as the host's depth format, which no longer matches the
+  // framebuffer's zeta buffer once RenderToSurfaceEnd rebinds it.
+  const auto framebuffer_color_format = host_.GetColorBufferFormat();
+  const auto framebuffer_zeta_format = host_.GetDepthBufferFormat();
+  host_.RenderToSurfaceStart(surface, surface_format, zeta, TestHost::SZF_Z24S8, kSurfaceWidth, kSurfaceHeight);
+  host_.SetFinalCombiner0Just(TestHost::SRC_DIFFUSE);
+  host_.SetFinalCombiner1Just(TestHost::SRC_DIFFUSE, true);
+  host_.SetBlend(false);
+  host_.SetColorMask();
+
+  Pushbuffer::Begin();
+  Pushbuffer::Push(NV097_SET_DEPTH_MASK, true);
+  Pushbuffer::Push(NV097_SET_DEPTH_FUNC, NV097_SET_DEPTH_FUNC_V_LESS);
+  Pushbuffer::Push(NV097_SET_STENCIL_TEST_ENABLE, true);
+  Pushbuffer::Push(NV097_SET_STENCIL_MASK, 0xFF);
+  Pushbuffer::Push(NV097_SET_STENCIL_FUNC_MASK, 0xFF);
+  Pushbuffer::Push(NV097_SET_STENCIL_FUNC_REF, 0);
+  Pushbuffer::Push(NV097_SET_STENCIL_FUNC, NV097_SET_STENCIL_FUNC_V_ALWAYS);
+  Pushbuffer::Push(NV097_SET_STENCIL_OP_FAIL, NV097_SET_STENCIL_OP_V_KEEP);
+  Pushbuffer::Push(NV097_SET_STENCIL_OP_ZFAIL, NV097_SET_STENCIL_OP_V_KEEP);
+  Pushbuffer::Push(NV097_SET_STENCIL_OP_ZPASS, NV097_SET_STENCIL_OP_V_INCR);
+  Pushbuffer::Push(NV097_SET_LOGIC_OP, NV097_SET_LOGIC_OP_V_XOR);
+  Pushbuffer::End();
+
+  host_.SetDiffuse(PackABGR(0x80, 0xFF, 0x00, 0x00));
+  for (uint32_t i = 0; i < kNumCells; ++i) {
+    Pushbuffer::Begin();
+    Pushbuffer::Push(NV097_SET_DEPTH_TEST_ENABLE, kCells[i].depth_test);
+    Pushbuffer::Push(NV097_SET_LOGIC_OP_ENABLE, kCells[i].logic_op);
+    Pushbuffer::End();
+    const float left = static_cast<float>(kCellSize * i);
+    host_.DrawScreenQuad(left, 0.f, left + kCellSize, kSurfaceHeight, 0.f);
+  }
+
+  Pushbuffer::Begin();
+  Pushbuffer::Push(NV097_SET_LOGIC_OP_ENABLE, false);
+  Pushbuffer::Push(NV097_SET_LOGIC_OP, NV097_SET_LOGIC_OP_V_COPY);
+  Pushbuffer::Push(NV097_SET_STENCIL_TEST_ENABLE, false);
+  Pushbuffer::Push(NV097_SET_STENCIL_OP_ZPASS, NV097_SET_STENCIL_OP_V_KEEP);
+  Pushbuffer::Push(NV097_SET_DEPTH_TEST_ENABLE, false);
+  Pushbuffer::End();
+
+  host_.RenderToSurfaceEnd();
+  host_.SetSurfaceFormatImmediate(framebuffer_color_format, framebuffer_zeta_format, host_.GetFramebufferWidth(),
+                                  host_.GetFramebufferHeight());
+  host_.WaitForGPU();
+  host_.PBKitBusyWait();
+
+  static constexpr uint32_t kCenter = kCellSize / 2;
+  uint32_t color_words[kNumCells];
+  uint32_t zeta_words[kNumCells];
+  for (uint32_t i = 0; i < kNumCells; ++i) {
+    color_words[i] = ReadPixel(surface, surface_format, kSurfaceWidth, kCellSize * i + kCenter, kCenter);
+    zeta_words[i] = ReadPixel(zeta, TestHost::SCF_A8R8G8B8, kSurfaceWidth, kCellSize * i + kCenter, kCenter);
+  }
+
+  static constexpr float kColorLeft = 40.f;
+  static constexpr float kAlphaLeft = 340.f;
+  static constexpr float kTop = 125.f;
+  DrawSurface(0, TextureFormatForSurfaceFormat(surface_format, true), kSurfaceWidth, kSurfaceHeight, kColorLeft, kTop);
+  DrawSurface(0, NV097_SET_TEXTURE_FORMAT_COLOR_LU_IMAGE_A8R8G8B8, kSurfaceWidth, kSurfaceHeight, kAlphaLeft, kTop,
+              true);
+
+  pb_printat(0, 0, "%s", name.c_str());
+  pb_printat(1, 0, "CPU fill 0x%08X, zeta 0x%08X", fill_word, kZetaFill);
+  pb_printat(2, 2, "RGB");
+  pb_printat(2, 32, "A8R8G8B8 alpha");
+  for (uint32_t i = 0; i < kNumCells; ++i) {
+    const auto label_col = static_cast<int>(2 + (kCellSize * i) / 10);
+    pb_printat(3, label_col, "%u", i + 1);
+    pb_printat(3, label_col + 30, "%u", i + 1);
+  }
+
+  pb_printat(10, 0, "red A80, Z write, stencil ALWAYS ZPASS INCR");
+  pb_printat(11, 18, "color");
+  pb_printat(11, 32, "zeta");
+  for (uint32_t i = 0; i < kNumCells; ++i) {
+    const auto text_row = static_cast<int>(12 + i);
+    pb_printat(text_row, 0, "%u %s", i + 1, kCells[i].label);
+    pb_printat(text_row, 16, "0x%08X", color_words[i]);
+    pb_printat(text_row, 30, "0x%08X", zeta_words[i]);
   }
   pb_draw_text_screen();
 
