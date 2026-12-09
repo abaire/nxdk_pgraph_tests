@@ -43,17 +43,19 @@ static const AttributeCarryoverTests::TestConfig kTestConfigs[] = {
 
 static TestHost::VertexAttribute TestAttributeToVertexAttribute(AttributeCarryoverTests::Attribute attribute);
 
-// Each test value decodes to roughly (0.88, 0.5, 0.125, 1.0), with distinct R and B so that a channel swap is visible,
-// except for S32K which is not normalized and so uses (1, 1, 0, 1). Leading values decode to opaque green.
+// UB test values decode to roughly (0.88, 0.5, 0.125, 1.0), with distinct R and B so that a channel swap is visible.
+// Signed test values decode to (0.88, 0.5, -1.0, 1.0), except for S32K which is not normalized and so uses
+// (1, 1, -1, 1). The negative B clamps to 0 in oD0, but becomes ~1 if the sign is lost. Leading values decode to opaque
+// green.
 static const AttributeCarryoverTests::PackedAttributeTest kPackedAttributeTests[] = {
     {"D3DColor", NV097_SET_VERTEX_DATA_ARRAY_FORMAT_TYPE_UB_D3D, 4, 4, {0xFFE08020, 0}, {0xFF00FF00, 0}},
     {"OGLColor", NV097_SET_VERTEX_DATA_ARRAY_FORMAT_TYPE_UB_OGL, 4, 4, {0xFF2080E0, 0}, {0xFF00FF00, 0}},
-    {"S1Color", NV097_SET_VERTEX_DATA_ARRAY_FORMAT_TYPE_S1, 4, 8, {0x40407060, 0x7FFF1010}, {0x7FFF0000, 0x7FFF0000}},
-    {"S32KColor", NV097_SET_VERTEX_DATA_ARRAY_FORMAT_TYPE_S32K, 4, 8, {0x10001, 0x10000}, {0x10000, 0x10000}},
+    {"S1Color", NV097_SET_VERTEX_DATA_ARRAY_FORMAT_TYPE_S1, 4, 8, {0x40407060, 0x7FFF8000}, {0x7FFF0000, 0x7FFF0000}},
+    {"S32KColor", NV097_SET_VERTEX_DATA_ARRAY_FORMAT_TYPE_S32K, 4, 8, {0x10001, 0x1FFFF}, {0x10000, 0x10000}},
     // 11:11:10 signed normalized x, y, z with w defaulting to 1.
-    {"CMPColor", NV097_SET_VERTEX_DATA_ARRAY_FORMAT_TYPE_CMP, 1, 4, {0x10100380, 0}, {0x001FF800, 0}},
+    {"CMPColor", NV097_SET_VERTEX_DATA_ARRAY_FORMAT_TYPE_CMP, 1, 4, {0x80100380, 0}, {0x001FF800, 0}},
 };
-static constexpr uint32_t kPackedAttributeCount = 3;
+static constexpr uint32_t kBleedVertexCount = 3;
 static constexpr uint32_t kPackedAttributeMaxStride = 8;
 
 static constexpr char kSquashedDrawArraysTest[] = "SquashedDrawArrays";
@@ -90,47 +92,53 @@ static void DrawRawArrays(TestHost::DrawPrimitive primitive, uint32_t count) {
  * @tc D3DColor-da
  *  Renders a triangle whose diffuse color comes from a UB_D3D vertex array (green for the first two vertices,
  *  0xFFE08020 for the last), then renders a test triangle on the right that only provides positions. The left triangle
- *  should be a green to orange gradient. The test triangle should be solid orange (the carried value retains the
- *  shader-visible BGRA order); blue indicates the raw memory byte order was carried instead.
+ *  should be a green to orange gradient. The test triangle should be solid orange (224, 128, 32), as the carried value
+ *  retains the shader-visible BGRA order.
  *
  * @tc D3DColor-stride0
  *  As D3DColor-da, but the UB_D3D diffuse array has a stride of 0 so element 0 (0xFFE08020) is used for every vertex.
- *  Both triangles should be solid orange; any green indicates the stride was not treated as 0.
+ *  Both triangles should be solid orange (224, 128, 32).
  *
  * @tc OGLColor-da
  *  As D3DColor-da, but the diffuse array is UB_OGL (bytes in RGBA order) with the last vertex set to 0xE0, 0x80, 0x20,
- *  0xFF. The left triangle should be a green to orange gradient and the test triangle should be solid orange; blue
- *  indicates a channel swap.
+ *  0xFF. The left triangle should be a green to orange gradient and the test triangle should be solid orange
+ *  (224, 128, 32), identical to D3DColor-da.
  *
  * @tc OGLColor-stride0
- *  As OGLColor-da, but the diffuse array has a stride of 0 so element 0 (orange) is used for every vertex. Both
- *  triangles should be solid orange.
+ *  As OGLColor-da, but the diffuse array has a stride of 0 so element 0 is used for every vertex. Both triangles should
+ *  be solid orange (224, 128, 32).
  *
  * @tc S1Color-da
  *  As D3DColor-da, but the diffuse array is S1 (four signed normalized shorts) with the last vertex set to 0x7060,
- *  0x4040, 0x1010, 0x7FFF. The test triangle should be solid orange, matching the last vertex of the left triangle.
+ *  0x4040, 0x8000, 0x7FFF. The negative blue clamps to 0, so the left triangle should be a green to orange gradient and
+ *  the test triangle should be solid orange (224, 128, 0), matching the last vertex of the left triangle. If the
+ *  sign of the carried value is lost, blue becomes 1 and the test triangle is (224, 128, 255).
  *
  * @tc S1Color-stride0
- *  As S1Color-da, but the diffuse array has a stride of 0 so element 0 (orange) is used for every vertex. Both
- *  triangles should be solid orange.
+ *  As S1Color-da, but the diffuse array has a stride of 0 so element 0 is used for every vertex. Both triangles should
+ *  be solid orange (224, 128, 0).
  *
  * @tc S32KColor-da
  *  As D3DColor-da, but the diffuse array is S32K (four unnormalized signed shorts) with the leading vertices set to
- *  (0, 1, 0, 1) and the last vertex to (1, 1, 0, 1). The left triangle should be a green to yellow gradient and the
- *  test triangle should be solid yellow.
+ *  (0, 1, 0, 1) and the last vertex to (1, 1, -1, 1). The negative blue clamps to 0, so the left triangle should be a
+ *  green to yellow gradient and the test triangle should be solid yellow (255, 255, 0). If the sign of the
+ *  carried value is lost, blue becomes 1 and the test triangle is white.
  *
  * @tc S32KColor-stride0
- *  As S32KColor-da, but the diffuse array has a stride of 0 so element 0 (yellow) is used for every vertex. Both
- *  triangles should be solid yellow.
+ *  As S32KColor-da, but the diffuse array has a stride of 0 so element 0 is used for every vertex. Both
+ *  triangles should be solid yellow (255, 255, 0).
  *
  * @tc CMPColor-da
  *  As D3DColor-da, but the diffuse array is CMP (11:11:10 signed normalized x, y, z packed into 32 bits) with the last
- *  vertex set to 0x10100380 (x = 0x380, y = 0x200, z = 0x040). The test triangle should be solid orange with alpha 1,
- *  matching the last vertex of the left triangle.
+ *  vertex set to 0x80100380 (x = 0x380, y = 0x200, z = 0x200, i.e., z = -1). The negative blue clamps to 0 and the
+ *  missing w defaults to 1, so the left triangle should be an opaque green to orange gradient and the test triangle
+ *  should be solid opaque orange (223, 128, 0), matching the last vertex of the left triangle. Red is 223 rather than
+ *  224 because 0x380 / 1023 is slightly below 0xE0 / 255. If the sign of the carried value is lost, blue becomes 1 and
+ *  the test triangle is (223, 128, 255).
  *
  * @tc CMPColor-stride0
- *  As CMPColor-da, but the diffuse array has a stride of 0 so element 0 (orange) is used for every vertex. Both
- *  triangles should be solid orange.
+ *  As CMPColor-da, but the diffuse array has a stride of 0 so element 0 is used for every vertex. Both triangles should
+ *  be solid opaque orange (223, 128, 0).
  *
  * @tc SquashedDrawArrays
  *  Renders two triangles from a single vertex buffer using back-to-back BEGIN/DRAW_ARRAYS/END sequences with no other
@@ -568,7 +576,7 @@ void AttributeCarryoverTests::Initialize() {
   host_.SetVertexShaderProgram(shader);
 
   packed_attributes_ = static_cast<uint32_t *>(MmAllocateContiguousMemoryEx(
-      kPackedAttributeCount * kPackedAttributeMaxStride, 0, MAXRAM, 0x1000, PAGE_WRITECOMBINE | PAGE_READWRITE));
+      kBleedVertexCount * kPackedAttributeMaxStride, 0, MAXRAM, 0x1000, PAGE_WRITECOMBINE | PAGE_READWRITE));
 }
 
 void AttributeCarryoverTests::Deinitialize() {
@@ -830,9 +838,9 @@ void AttributeCarryoverTests::TestPackedAttribute(const PackedAttributeTest &tes
   shader->SetUniformF(0, ATTR_DIFFUSE);
   host_.PrepareDraw(kBackgroundColor);
 
-  const uint32_t test_vertex = zero_stride ? 0 : kPackedAttributeCount - 1;
+  const uint32_t test_vertex = zero_stride ? 0 : kBleedVertexCount - 1;
   const uint32_t words_per_element = test.stride / sizeof(uint32_t);
-  for (uint32_t i = 0; i < kPackedAttributeCount; ++i) {
+  for (uint32_t i = 0; i < kBleedVertexCount; ++i) {
     const uint32_t *value = i == test_vertex ? test.test_value : test.leading_value;
     memcpy(packed_attributes_ + i * words_per_element, value, test.stride);
   }
