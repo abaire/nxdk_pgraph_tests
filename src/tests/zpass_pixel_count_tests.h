@@ -44,10 +44,8 @@ class ZPassPixelCountTests : public TestSuite {
   void TestLineWidth(uint32_t line_width);
 
  private:
-  struct s_CtxDma semaphore_dma_ctx_{};
   struct s_CtxDma report_dma_ctx_{};
 
-  uint32_t *semaphore_context_object_{nullptr};
   ZPassReport *report_context_object_{nullptr};
 };
 
