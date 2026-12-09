@@ -1,0 +1,251 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.15.0" xml:lang="en-US">
+  <compounddef id="de/db7/classLightingAccumulationTests" kind="class" language="C++" prot="public">
+    <compoundname>LightingAccumulationTests</compoundname>
+    <basecompoundref refid="d2/d3e/classTestSuite" prot="public" virt="non-virtual">TestSuite</basecompoundref>
+    <includes refid="d9/d57/lighting__accumulation__tests_8h" local="no">lighting_accumulation_tests.h</includes>
+    <innerclass refid="d1/d0a/structLightingAccumulationTests_1_1ColorPrecisionColumn" prot="private">LightingAccumulationTests::ColorPrecisionColumn</innerclass>
+    <sectiondef kind="private-attrib">
+      <memberdef kind="variable" id="de/db7/classLightingAccumulationTests_1a05faf539e7a85fad63756ee3f8b85791" prot="private" static="no" mutable="no">
+        <type>std::shared_ptr&lt; VertexBuffer &gt;</type>
+        <definition>std::shared_ptr&lt;VertexBuffer&gt; LightingAccumulationTests::vertex_buffer_mesh_</definition>
+        <argsstring></argsstring>
+        <name>vertex_buffer_mesh_</name>
+        <qualifiedname>LightingAccumulationTests::vertex_buffer_mesh_</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/lighting_accumulation_tests.h" line="50" column="19" bodyfile="src/tests/lighting_accumulation_tests.h" bodystart="50" bodyend="-1"/>
+      </memberdef>
+    </sectiondef>
+    <sectiondef kind="public-func">
+      <memberdef kind="function" id="de/db7/classLightingAccumulationTests_1a5888abe968ce377da9344d2b9544b208" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type></type>
+        <definition>LightingAccumulationTests::LightingAccumulationTests</definition>
+        <argsstring>(TestHost &amp;host, std::string output_dir, const Config &amp;config)</argsstring>
+        <name>LightingAccumulationTests</name>
+        <qualifiedname>LightingAccumulationTests::LightingAccumulationTests</qualifiedname>
+        <param>
+          <type><ref refid="d6/d80/classTestHost" kindref="compound">TestHost</ref> &amp;</type>
+          <declname>host</declname>
+        </param>
+        <param>
+          <type>std::string</type>
+          <declname>output_dir</declname>
+        </param>
+        <param>
+          <type>const <ref refid="da/d85/structTestSuite_1_1Config" kindref="compound">Config</ref> &amp;</type>
+          <declname>config</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Initializes the test suite and creates test cases.</para>
+<para><simplesect kind="remark"><para>ColorPrecision-Base00 Lighting is enabled with one directional light whose ambient, diffuse and specular colors are 0, so the lit diffuse color is the scene ambient color. The scene ambient color is set to k/1024 (k = 0..8, one column each) in all channels. Each column is a quad of constant color. Rows: &quot;x1&quot; shows the diffuse color as is; &quot;x4&quot; and &quot;x16&quot; show 4 * (diffuse - base) and 16 * (diffuse - base) using combiner OP_SHIFT_LEFT_2 stages, with base (combiner C0) = 0. On hardware the x1 row is 0x00 for k = 0..2, 0x01 for k = 3..6 and 0x02 for k = 7..8. The x4 row is 0x00, 0x04 and 0x08, and the x16 row is 0x00, 0x10 and 0x20, over the same columns. The lit color is rounded to the nearest 1/255 and no finer steps appear in the scaled rows.</para>
+</simplesect>
+<simplesect kind="remark"><para>ColorPrecision-Base80 As ColorPrecision-Base00, but the scene ambient color is 128/255 + k/1024 and base (C0) = 0x80, so the x4 and x16 rows show the amount above 0x80. On hardware the x1 row is 0x80 for k = 0..2, 0x81 for k = 3..6 and 0x82 for k = 7..8. The x4 and x16 rows match ColorPrecision-Base00.</para>
+</simplesect>
+<simplesect kind="remark"><para>ColorPrecision-HalfStep As ColorPrecision-Base00, but the scene ambient color is c/255 with c = 0.4375, 0.5, 0.5625, 1.4375, 1.5, 1.5625, 2.4375, 2.5 and 2.5625 (one column each): exactly half an 8-bit step past 0, 1 and 2, each with 1/16 of a step below and above. On hardware the x1 row is 0x00, 0x00, 0x01, 0x01, 0x01, 0x02, 0x02, 0x02 and 0x03 across the columns: each exact half step gives the lower value and 1/16 of a step above it gives the upper one. The x4 and x16 rows are the same steps times 4 and 16 (up to 0x0C and 0x30), with no finer steps. </para>
+</simplesect>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/lighting_accumulation_tests.h" line="26" column="3" bodyfile="src/tests/lighting_accumulation_tests.cpp" bodystart="77" bodyend="175"/>
+      </memberdef>
+      <memberdef kind="function" id="de/db7/classLightingAccumulationTests_1aa244ce9638b9b655030f19a237463112" prot="public" static="no" const="no" explicit="no" inline="no" virt="virtual">
+        <type>void</type>
+        <definition>void LightingAccumulationTests::Deinitialize</definition>
+        <argsstring>() override</argsstring>
+        <name>Deinitialize</name>
+        <qualifiedname>LightingAccumulationTests::Deinitialize</qualifiedname>
+        <reimplements refid="d2/d3e/classTestSuite_1a28742e0a5438926d43d0814c9694836f">Deinitialize</reimplements>
+        <briefdescription>
+<para>Called to tear down the test suite. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/lighting_accumulation_tests.h" line="28" column="8" bodyfile="src/tests/lighting_accumulation_tests.cpp" bodystart="177" bodyend="177"/>
+      </memberdef>
+      <memberdef kind="function" id="de/db7/classLightingAccumulationTests_1a0c575a2be0be34b4bc37015e16b1b82e" prot="public" static="no" const="no" explicit="no" inline="no" virt="virtual">
+        <type>void</type>
+        <definition>void LightingAccumulationTests::Initialize</definition>
+        <argsstring>() override</argsstring>
+        <name>Initialize</name>
+        <qualifiedname>LightingAccumulationTests::Initialize</qualifiedname>
+        <reimplements refid="d2/d3e/classTestSuite_1a1c4756eb905d6d4d35e1630107396c38">Initialize</reimplements>
+        <briefdescription>
+<para>Called to initialize the test suite. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/lighting_accumulation_tests.h" line="29" column="8" bodyfile="src/tests/lighting_accumulation_tests.cpp" bodystart="208" bodyend="229"/>
+      </memberdef>
+    </sectiondef>
+    <sectiondef kind="private-func">
+      <memberdef kind="function" id="de/db7/classLightingAccumulationTests_1a533ea65d105ecadf9c9c09e29df12691" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void LightingAccumulationTests::Test</definition>
+        <argsstring>(const std::string &amp;name, std::vector&lt; std::shared_ptr&lt; Light &gt; &gt; light)</argsstring>
+        <name>Test</name>
+        <qualifiedname>LightingAccumulationTests::Test</qualifiedname>
+        <param>
+          <type>const std::string &amp;</type>
+          <declname>name</declname>
+        </param>
+        <param>
+          <type>std::vector&lt; std::shared_ptr&lt; Light &gt; &gt;</type>
+          <declname>light</declname>
+        </param>
+        <briefdescription>
+<para>Tests the behavior of multiple lights on a mesh. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/lighting_accumulation_tests.h" line="33" column="8" bodyfile="src/tests/lighting_accumulation_tests.cpp" bodystart="231" bodyend="279"/>
+      </memberdef>
+      <memberdef kind="function" id="de/db7/classLightingAccumulationTests_1aff62c5fd674bbc64c061a662c5c76e43" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void LightingAccumulationTests::TestColorPrecision</definition>
+        <argsstring>(const std::string &amp;name, uint32_t base, const std::vector&lt; ColorPrecisionColumn &gt; &amp;columns, const char *offset_description)</argsstring>
+        <name>TestColorPrecision</name>
+        <qualifiedname>LightingAccumulationTests::TestColorPrecision</qualifiedname>
+        <param>
+          <type>const std::string &amp;</type>
+          <declname>name</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>base</declname>
+        </param>
+        <param>
+          <type>const std::vector&lt; ColorPrecisionColumn &gt; &amp;</type>
+          <declname>columns</declname>
+        </param>
+        <param>
+          <type>const char *</type>
+          <declname>offset_description</declname>
+        </param>
+        <briefdescription>
+<para>Tests the precision of the lit diffuse color as seen by the combiners. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/lighting_accumulation_tests.h" line="44" column="8" bodyfile="src/tests/lighting_accumulation_tests.cpp" bodystart="281" bodyend="379"/>
+      </memberdef>
+      <memberdef kind="function" id="de/db7/classLightingAccumulationTests_1af76c70214208afba14bc2da250d46d41" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void LightingAccumulationTests::CreateGeometry</definition>
+        <argsstring>()</argsstring>
+        <name>CreateGeometry</name>
+        <qualifiedname>LightingAccumulationTests::CreateGeometry</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/lighting_accumulation_tests.h" line="47" column="8" bodyfile="src/tests/lighting_accumulation_tests.cpp" bodystart="179" bodyend="187"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+<para>Tests the effects of multiple lights.</para>
+<para>Each test renders a grid mesh in the center and renders multiple lights with low color multipliers in order to evaluate how they are accumulated into final pixel colors. </para>
+    </detaileddescription>
+    <inheritancegraph>
+      <node id="1">
+        <label>LightingAccumulationTests</label>
+        <link refid="de/db7/classLightingAccumulationTests"/>
+        <childnode refid="2" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="2">
+        <label>TestSuite</label>
+        <link refid="d2/d3e/classTestSuite"/>
+      </node>
+    </inheritancegraph>
+    <collaborationgraph>
+      <node id="1">
+        <label>LightingAccumulationTests</label>
+        <link refid="de/db7/classLightingAccumulationTests"/>
+        <childnode refid="2" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="4">
+        <label>NV2AState</label>
+      </node>
+      <node id="5">
+        <label>PGRAPHDiffToken</label>
+        <link refid="dd/df8/structPGRAPHDiffToken"/>
+      </node>
+      <node id="3">
+        <label>TestHost</label>
+        <link refid="d6/d80/classTestHost"/>
+        <childnode refid="4" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="2">
+        <label>TestSuite</label>
+        <link refid="d2/d3e/classTestSuite"/>
+        <childnode refid="3" relation="usage">
+          <edgelabel>host_</edgelabel>
+        </childnode>
+        <childnode refid="5" relation="usage">
+          <edgelabel>pgraph_diff_</edgelabel>
+        </childnode>
+      </node>
+    </collaborationgraph>
+    <location file="src/tests/lighting_accumulation_tests.h" line="24" column="1" bodyfile="src/tests/lighting_accumulation_tests.h" bodystart="24" bodyend="51"/>
+    <listofallmembers>
+      <member refid="d2/d3e/classTestSuite_1a1bb705ad4344ceb8237e0cb60f1c352d" prot="protected" virt="non-virtual"><scope>LightingAccumulationTests</scope><name>allow_saving_</name></member>
+      <member refid="de/db7/classLightingAccumulationTests_1af76c70214208afba14bc2da250d46d41" prot="private" virt="non-virtual"><scope>LightingAccumulationTests</scope><name>CreateGeometry</name></member>
+      <member refid="de/db7/classLightingAccumulationTests_1aa244ce9638b9b655030f19a237463112" prot="public" virt="virtual"><scope>LightingAccumulationTests</scope><name>Deinitialize</name></member>
+      <member refid="d2/d3e/classTestSuite_1a7ce09368bd59391f6a9685224cdb8a43" prot="protected" virt="non-virtual"><scope>LightingAccumulationTests</scope><name>delay_milliseconds_between_tests_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a165d9da1dec525ffdd299e2dcfaec2ef" prot="public" virt="non-virtual"><scope>LightingAccumulationTests</scope><name>DisableTests</name></member>
+      <member refid="d2/d3e/classTestSuite_1ac65ad3a2e3cfa4fe555fc1fa95e0a60b" prot="protected" virt="non-virtual"><scope>LightingAccumulationTests</scope><name>enable_pgraph_region_diff_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a391930dfd9c57a4e7cbe8734120dfc73" prot="protected" virt="non-virtual"><scope>LightingAccumulationTests</scope><name>enable_progress_log_</name></member>
+      <member refid="d2/d3e/classTestSuite_1ac2af46c389b567bb3c2aed2829e7450e" prot="protected" virt="non-virtual"><scope>LightingAccumulationTests</scope><name>FinishDraw</name></member>
+      <member refid="d2/d3e/classTestSuite_1a9208c80e870bdb3e0f7fa6d53053c15a" prot="protected" virt="non-virtual"><scope>LightingAccumulationTests</scope><name>FinishDrawNoSave</name></member>
+      <member refid="d2/d3e/classTestSuite_1a518ce9987a1a5037f9083651c056c746" prot="protected" virt="non-virtual"><scope>LightingAccumulationTests</scope><name>ftp_logger_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a7059e61572d914cff83ae22da3ea1957" prot="public" virt="non-virtual"><scope>LightingAccumulationTests</scope><name>HasEnabledTests</name></member>
+      <member refid="d2/d3e/classTestSuite_1a454f5c2050b66b598a2f2fcffd45ae48" prot="protected" virt="non-virtual"><scope>LightingAccumulationTests</scope><name>host_</name></member>
+      <member refid="de/db7/classLightingAccumulationTests_1a0c575a2be0be34b4bc37015e16b1b82e" prot="public" virt="virtual"><scope>LightingAccumulationTests</scope><name>Initialize</name></member>
+      <member refid="d2/d3e/classTestSuite_1ad87fbc52b4011398c9adb39ab62bb018" prot="protected" virt="non-virtual"><scope>LightingAccumulationTests</scope><name>interactive_only_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a3158c3988345729a898ef5f9290ad00f" prot="protected" virt="non-virtual"><scope>LightingAccumulationTests</scope><name>interactive_only_tests_</name></member>
+      <member refid="d2/d3e/classTestSuite_1ac26e1edd73faf7d732c0e41e816d654e" prot="public" virt="non-virtual"><scope>LightingAccumulationTests</scope><name>IsInteractiveOnly</name></member>
+      <member refid="de/db7/classLightingAccumulationTests_1a5888abe968ce377da9344d2b9544b208" prot="public" virt="non-virtual"><scope>LightingAccumulationTests</scope><name>LightingAccumulationTests</name></member>
+      <member refid="d2/d3e/classTestSuite_1a15144024801f2f885727f7926c826c87" prot="public" virt="non-virtual"><scope>LightingAccumulationTests</scope><name>Name</name></member>
+      <member refid="d2/d3e/classTestSuite_1a2e81678d3ac733d517616bd67a837465" prot="protected" virt="non-virtual"><scope>LightingAccumulationTests</scope><name>output_dir_</name></member>
+      <member refid="d2/d3e/classTestSuite_1adc29cb178f12adee9cbabd1451a0d3b1" prot="protected" virt="non-virtual"><scope>LightingAccumulationTests</scope><name>pgraph_diff_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a2ac26a0f362b04bdf3b29c2e68e24cb9" prot="public" virt="non-virtual"><scope>LightingAccumulationTests</scope><name>Run</name></member>
+      <member refid="d2/d3e/classTestSuite_1a35c74b1c3e18a066517b885c23323dd9" prot="public" virt="non-virtual"><scope>LightingAccumulationTests</scope><name>RunAll</name></member>
+      <member refid="d2/d3e/classTestSuite_1a0d580dbb0e1630ecdc989d5c852e8f91" prot="protected" virt="non-virtual"><scope>LightingAccumulationTests</scope><name>SetDefaultTextureFormat</name></member>
+      <member refid="d2/d3e/classTestSuite_1a94c9bf323dd57396c2768e21690bf0d7" prot="public" virt="non-virtual"><scope>LightingAccumulationTests</scope><name>SetSavingAllowed</name></member>
+      <member refid="d2/d3e/classTestSuite_1af001b219ae1d7798d9df21b5bb8b9976" prot="public" virt="virtual"><scope>LightingAccumulationTests</scope><name>SetupTest</name></member>
+      <member refid="d2/d3e/classTestSuite_1ac59f02a9549a146ed62e6185c0acec8b" prot="protected" virt="non-virtual"><scope>LightingAccumulationTests</scope><name>suite_name_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a92d01e0978cf79ad0883532c73434515" prot="public" virt="non-virtual"><scope>LightingAccumulationTests</scope><name>TagNV2ATrace</name></member>
+      <member refid="d2/d3e/classTestSuite_1a4a67d49ad17fafd018be9871cc0910c3" prot="public" virt="virtual"><scope>LightingAccumulationTests</scope><name>TearDownTest</name></member>
+      <member refid="de/db7/classLightingAccumulationTests_1a533ea65d105ecadf9c9c09e29df12691" prot="private" virt="non-virtual"><scope>LightingAccumulationTests</scope><name>Test</name></member>
+      <member refid="de/db7/classLightingAccumulationTests_1aff62c5fd674bbc64c061a662c5c76e43" prot="private" virt="non-virtual"><scope>LightingAccumulationTests</scope><name>TestColorPrecision</name></member>
+      <member refid="d2/d3e/classTestSuite_1a80f0bc74d8d511547708827e5a549a63" prot="public" virt="non-virtual"><scope>LightingAccumulationTests</scope><name>TestNames</name></member>
+      <member refid="d2/d3e/classTestSuite_1a1eaaf3893135b062cd0a09d2a1a2ac0f" prot="protected" virt="non-virtual"><scope>LightingAccumulationTests</scope><name>tests_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a57b1ed01dd40328456bf0854043ca68b" prot="public" virt="non-virtual"><scope>LightingAccumulationTests</scope><name>TestSuite</name></member>
+      <member refid="d2/d3e/classTestSuite_1a5957b74827526f04ff525b750decafd7" prot="public" virt="non-virtual"><scope>LightingAccumulationTests</scope><name>TestSuite</name></member>
+      <member refid="de/db7/classLightingAccumulationTests_1a05faf539e7a85fad63756ee3f8b85791" prot="private" virt="non-virtual"><scope>LightingAccumulationTests</scope><name>vertex_buffer_mesh_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a1743f0a04119de901cb819111d51192d" prot="public" virt="virtual"><scope>LightingAccumulationTests</scope><name>~TestSuite</name></member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>

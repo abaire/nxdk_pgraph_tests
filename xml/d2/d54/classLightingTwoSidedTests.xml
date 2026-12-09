@@ -1,0 +1,240 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.15.0" xml:lang="en-US">
+  <compounddef id="d2/d54/classLightingTwoSidedTests" kind="class" language="C++" prot="public">
+    <compoundname>LightingTwoSidedTests</compoundname>
+    <basecompoundref refid="d2/d3e/classTestSuite" prot="public" virt="non-virtual">TestSuite</basecompoundref>
+    <includes refid="df/dc1/lighting__two__sided__tests_8h" local="no">lighting_two_sided_tests.h</includes>
+    <sectiondef kind="private-attrib">
+      <memberdef kind="variable" id="d2/d54/classLightingTwoSidedTests_1a57f87b222892f0ebf8fd6989fca69366" prot="private" static="no" mutable="no">
+        <type>std::shared_ptr&lt; VertexBuffer &gt;</type>
+        <definition>std::shared_ptr&lt;VertexBuffer&gt; LightingTwoSidedTests::vertex_buffer_</definition>
+        <argsstring></argsstring>
+        <name>vertex_buffer_</name>
+        <qualifiedname>LightingTwoSidedTests::vertex_buffer_</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/lighting_two_sided_tests.h" line="32" column="19" bodyfile="src/tests/lighting_two_sided_tests.h" bodystart="32" bodyend="-1"/>
+      </memberdef>
+    </sectiondef>
+    <sectiondef kind="public-func">
+      <memberdef kind="function" id="d2/d54/classLightingTwoSidedTests_1adeaba604517c28d29f06c0a616fa78f9" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type></type>
+        <definition>LightingTwoSidedTests::LightingTwoSidedTests</definition>
+        <argsstring>(TestHost &amp;host, std::string output_dir, const Config &amp;config)</argsstring>
+        <name>LightingTwoSidedTests</name>
+        <qualifiedname>LightingTwoSidedTests::LightingTwoSidedTests</qualifiedname>
+        <param>
+          <type><ref refid="d6/d80/classTestHost" kindref="compound">TestHost</ref> &amp;</type>
+          <declname>host</declname>
+        </param>
+        <param>
+          <type>std::string</type>
+          <declname>output_dir</declname>
+        </param>
+        <param>
+          <type>const <ref refid="da/d85/structTestSuite_1_1Config" kindref="compound">Config</ref> &amp;</type>
+          <declname>config</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Initializes the test suite and creates test cases.</para>
+<para><simplesect kind="remark"><para>TwoSidedLighting Renders four quads with fixed function lighting, culling disabled, and a single infinite light shining along +Z with diffuse (1.0, 0.0, 0.25), back ambient (0.0, 0.0, 0.25) and back diffuse (0.0, 0.75, 0.35). All material colors come from the material, the scene ambient is 0.031373, the material alpha is 1.0 and the back material alpha is 0.5. In each row, the left quad is front facing with normal (0, 0, 1) and the right quad is back facing with normal (0, 0, -1). The upper row is drawn with NV097_SET_LIGHT_TWO_SIDE_ENABLE true and the lower row with it false. Both front facing quads are opaque red (0xFF, 0x08, 0x48). With two-sided lighting enabled, the back facing quad is lit using the back light colors with the normal negated, giving (0.0, 0.75, 0.6) at half transparency, and appears teal (0x21, 0x81, 0x6E) over the background. With it disabled, the back facing quad receives only the scene ambient and is nearly black (0x08, 0x08, 0x08).</para>
+</simplesect>
+<simplesect kind="remark"><para>TwoSidedVertexShader Renders four quads with a passthrough vertex shader, fixed function lighting disabled, culling disabled, a red diffuse color (1.0, 0.2, 0.2) and a blue back diffuse color (0.2, 0.2, 1.0). In each row, the left quad&apos;s vertices are submitted clockwise on screen (front facing) and the right quad&apos;s counterclockwise (back facing). The upper row is drawn with NV097_SET_LIGHT_TWO_SIDE_ENABLE true and the lower row with it false. With two-sided lighting enabled the back facing quad uses the back diffuse color and is blue; all other quads are red.</para>
+</simplesect>
+<simplesect kind="remark"><para>BackMaterialSource Renders a grid of back facing quads with fixed function lighting, NV097_SET_LIGHT_TWO_SIDE_ENABLE true, culling disabled, specular enabled with separate specular, and a single infinite light shining along +Z with half vector (0, 0, 1). All quads have normal (0, 0, -1). The pixel shader outputs diffuse + specular. The vertex diffuse color is green (0, 0.75, 0), vertex specular is red (0.75, 0, 0), vertex back diffuse is blue (0, 0, 0.75) and vertex back specular is magenta (0.75, 0, 0.75), all with alpha 1.0. Front light colors, scene ambient and material emission are 0, front color material sources are all from material, and the back material alpha is 1.0. Each row isolates one back lighting term; all other back light colors, the back scene ambient and the back material emission are 0: Emissive: back scene ambient (0.25, 0.25, 0.25) and back material emission (0.5, 0.5, 0.5). Ambient: back light ambient (0.5, 0.5, 0.5). Diffuse: back light diffuse (0.5, 0.5, 0.5). Specular: back light specular (0.5, 0.5, 0.5). Each column sets the row&apos;s back SET_COLOR_MATERIAL field (bits 8-15) to: material, vertex diffuse, vertex specular. All other back fields are from material. Vertex sources select the front vertex diffuse and specular colors; the vertex back colors are not used. In the Emissive row, the material cell is dark gray (0x40, 0x40, 0x40), the vertex diffuse cell is light green (0x40, 0x9F, 0x40) and the vertex specular cell is light red (0x9F, 0x40, 0x40). In the other rows, the material cells are gray (0x80, 0x80, 0x80 for Ambient and Diffuse; 0x7F, 0x7F, 0x7F for Specular), the vertex diffuse cells are green (0x00, 0x60, 0x00) and the vertex specular cells are red (0x60, 0x00, 0x00).</para>
+</simplesect>
+<simplesect kind="remark"><para>BackMaterialSourceAlpha Renders three back facing quads with fixed function lighting, NV097_SET_LIGHT_TWO_SIDE_ENABLE true, culling disabled, and a single infinite light shining along +Z. All quads have normal (0, 0, -1). The pixel shader outputs the diffuse alpha replicated into the color channels. All light colors, scene ambient colors and material emissions are 0, and front color material sources are all from material. The back material alpha is 0.1. The vertex diffuse alpha is 0.3, vertex specular alpha is 0.5, vertex back diffuse alpha is 0.7 and vertex back specular alpha is 0.9. From left to right, the back diffuse SET_COLOR_MATERIAL field (bits 12-13) is set to: material, vertex diffuse, vertex specular. All other back fields are from material. The quads are gray levels matching the back material alpha (0x19), the vertex diffuse alpha (0x4C) and the vertex specular alpha (0x80); the vertex back alphas are not used. </para>
+</simplesect>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/lighting_two_sided_tests.h" line="20" column="3" bodyfile="src/tests/lighting_two_sided_tests.cpp" bodystart="69" bodyend="75"/>
+      </memberdef>
+      <memberdef kind="function" id="d2/d54/classLightingTwoSidedTests_1a99e3a93c96ceab7ac952cc157f97a7c2" prot="public" static="no" const="no" explicit="no" inline="no" virt="virtual">
+        <type>void</type>
+        <definition>void LightingTwoSidedTests::Initialize</definition>
+        <argsstring>() override</argsstring>
+        <name>Initialize</name>
+        <qualifiedname>LightingTwoSidedTests::Initialize</qualifiedname>
+        <reimplements refid="d2/d3e/classTestSuite_1a1c4756eb905d6d4d35e1630107396c38">Initialize</reimplements>
+        <briefdescription>
+<para>Called to initialize the test suite. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/lighting_two_sided_tests.h" line="22" column="8" bodyfile="src/tests/lighting_two_sided_tests.cpp" bodystart="128" bodyend="151"/>
+      </memberdef>
+      <memberdef kind="function" id="d2/d54/classLightingTwoSidedTests_1add833a785d8596c69eb4e8b7c6148f0a" prot="public" static="no" const="no" explicit="no" inline="no" virt="virtual">
+        <type>void</type>
+        <definition>void LightingTwoSidedTests::Deinitialize</definition>
+        <argsstring>() override</argsstring>
+        <name>Deinitialize</name>
+        <qualifiedname>LightingTwoSidedTests::Deinitialize</qualifiedname>
+        <reimplements refid="d2/d3e/classTestSuite_1a28742e0a5438926d43d0814c9694836f">Deinitialize</reimplements>
+        <briefdescription>
+<para>Called to tear down the test suite. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/lighting_two_sided_tests.h" line="23" column="8" bodyfile="src/tests/lighting_two_sided_tests.cpp" bodystart="160" bodyend="163"/>
+      </memberdef>
+    </sectiondef>
+    <sectiondef kind="private-func">
+      <memberdef kind="function" id="d2/d54/classLightingTwoSidedTests_1a462d8a598e209ff8596146dac3be41b0" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void LightingTwoSidedTests::Test</definition>
+        <argsstring>()</argsstring>
+        <name>Test</name>
+        <qualifiedname>LightingTwoSidedTests::Test</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/lighting_two_sided_tests.h" line="26" column="8" bodyfile="src/tests/lighting_two_sided_tests.cpp" bodystart="165" bodyend="277"/>
+      </memberdef>
+      <memberdef kind="function" id="d2/d54/classLightingTwoSidedTests_1a2cd69d7ac782a0cce972705c2ef4fbb5" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void LightingTwoSidedTests::TestVertexShader</definition>
+        <argsstring>()</argsstring>
+        <name>TestVertexShader</name>
+        <qualifiedname>LightingTwoSidedTests::TestVertexShader</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/lighting_two_sided_tests.h" line="27" column="8" bodyfile="src/tests/lighting_two_sided_tests.cpp" bodystart="279" bodyend="337"/>
+      </memberdef>
+      <memberdef kind="function" id="d2/d54/classLightingTwoSidedTests_1a0abf74488f364224c34cb5c7419eb07c" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void LightingTwoSidedTests::TestBackMaterialSource</definition>
+        <argsstring>()</argsstring>
+        <name>TestBackMaterialSource</name>
+        <qualifiedname>LightingTwoSidedTests::TestBackMaterialSource</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/lighting_two_sided_tests.h" line="28" column="8" bodyfile="src/tests/lighting_two_sided_tests.cpp" bodystart="367" bodyend="463"/>
+      </memberdef>
+      <memberdef kind="function" id="d2/d54/classLightingTwoSidedTests_1ac364a23a6437372060cf4f6ffa213ab6" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void LightingTwoSidedTests::TestBackMaterialSourceAlpha</definition>
+        <argsstring>()</argsstring>
+        <name>TestBackMaterialSourceAlpha</name>
+        <qualifiedname>LightingTwoSidedTests::TestBackMaterialSourceAlpha</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/lighting_two_sided_tests.h" line="29" column="8" bodyfile="src/tests/lighting_two_sided_tests.cpp" bodystart="465" bodyend="534"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+<para>Tests two-sided lighting. </para>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <inheritancegraph>
+      <node id="1">
+        <label>LightingTwoSidedTests</label>
+        <link refid="d2/d54/classLightingTwoSidedTests"/>
+        <childnode refid="2" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="2">
+        <label>TestSuite</label>
+        <link refid="d2/d3e/classTestSuite"/>
+      </node>
+    </inheritancegraph>
+    <collaborationgraph>
+      <node id="1">
+        <label>LightingTwoSidedTests</label>
+        <link refid="d2/d54/classLightingTwoSidedTests"/>
+        <childnode refid="2" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="4">
+        <label>NV2AState</label>
+      </node>
+      <node id="5">
+        <label>PGRAPHDiffToken</label>
+        <link refid="dd/df8/structPGRAPHDiffToken"/>
+      </node>
+      <node id="3">
+        <label>TestHost</label>
+        <link refid="d6/d80/classTestHost"/>
+        <childnode refid="4" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="2">
+        <label>TestSuite</label>
+        <link refid="d2/d3e/classTestSuite"/>
+        <childnode refid="3" relation="usage">
+          <edgelabel>host_</edgelabel>
+        </childnode>
+        <childnode refid="5" relation="usage">
+          <edgelabel>pgraph_diff_</edgelabel>
+        </childnode>
+      </node>
+    </collaborationgraph>
+    <location file="src/tests/lighting_two_sided_tests.h" line="18" column="1" bodyfile="src/tests/lighting_two_sided_tests.h" bodystart="18" bodyend="33"/>
+    <listofallmembers>
+      <member refid="d2/d3e/classTestSuite_1a1bb705ad4344ceb8237e0cb60f1c352d" prot="protected" virt="non-virtual"><scope>LightingTwoSidedTests</scope><name>allow_saving_</name></member>
+      <member refid="d2/d54/classLightingTwoSidedTests_1add833a785d8596c69eb4e8b7c6148f0a" prot="public" virt="virtual"><scope>LightingTwoSidedTests</scope><name>Deinitialize</name></member>
+      <member refid="d2/d3e/classTestSuite_1a7ce09368bd59391f6a9685224cdb8a43" prot="protected" virt="non-virtual"><scope>LightingTwoSidedTests</scope><name>delay_milliseconds_between_tests_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a165d9da1dec525ffdd299e2dcfaec2ef" prot="public" virt="non-virtual"><scope>LightingTwoSidedTests</scope><name>DisableTests</name></member>
+      <member refid="d2/d3e/classTestSuite_1ac65ad3a2e3cfa4fe555fc1fa95e0a60b" prot="protected" virt="non-virtual"><scope>LightingTwoSidedTests</scope><name>enable_pgraph_region_diff_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a391930dfd9c57a4e7cbe8734120dfc73" prot="protected" virt="non-virtual"><scope>LightingTwoSidedTests</scope><name>enable_progress_log_</name></member>
+      <member refid="d2/d3e/classTestSuite_1ac2af46c389b567bb3c2aed2829e7450e" prot="protected" virt="non-virtual"><scope>LightingTwoSidedTests</scope><name>FinishDraw</name></member>
+      <member refid="d2/d3e/classTestSuite_1a9208c80e870bdb3e0f7fa6d53053c15a" prot="protected" virt="non-virtual"><scope>LightingTwoSidedTests</scope><name>FinishDrawNoSave</name></member>
+      <member refid="d2/d3e/classTestSuite_1a518ce9987a1a5037f9083651c056c746" prot="protected" virt="non-virtual"><scope>LightingTwoSidedTests</scope><name>ftp_logger_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a7059e61572d914cff83ae22da3ea1957" prot="public" virt="non-virtual"><scope>LightingTwoSidedTests</scope><name>HasEnabledTests</name></member>
+      <member refid="d2/d3e/classTestSuite_1a454f5c2050b66b598a2f2fcffd45ae48" prot="protected" virt="non-virtual"><scope>LightingTwoSidedTests</scope><name>host_</name></member>
+      <member refid="d2/d54/classLightingTwoSidedTests_1a99e3a93c96ceab7ac952cc157f97a7c2" prot="public" virt="virtual"><scope>LightingTwoSidedTests</scope><name>Initialize</name></member>
+      <member refid="d2/d3e/classTestSuite_1ad87fbc52b4011398c9adb39ab62bb018" prot="protected" virt="non-virtual"><scope>LightingTwoSidedTests</scope><name>interactive_only_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a3158c3988345729a898ef5f9290ad00f" prot="protected" virt="non-virtual"><scope>LightingTwoSidedTests</scope><name>interactive_only_tests_</name></member>
+      <member refid="d2/d3e/classTestSuite_1ac26e1edd73faf7d732c0e41e816d654e" prot="public" virt="non-virtual"><scope>LightingTwoSidedTests</scope><name>IsInteractiveOnly</name></member>
+      <member refid="d2/d54/classLightingTwoSidedTests_1adeaba604517c28d29f06c0a616fa78f9" prot="public" virt="non-virtual"><scope>LightingTwoSidedTests</scope><name>LightingTwoSidedTests</name></member>
+      <member refid="d2/d3e/classTestSuite_1a15144024801f2f885727f7926c826c87" prot="public" virt="non-virtual"><scope>LightingTwoSidedTests</scope><name>Name</name></member>
+      <member refid="d2/d3e/classTestSuite_1a2e81678d3ac733d517616bd67a837465" prot="protected" virt="non-virtual"><scope>LightingTwoSidedTests</scope><name>output_dir_</name></member>
+      <member refid="d2/d3e/classTestSuite_1adc29cb178f12adee9cbabd1451a0d3b1" prot="protected" virt="non-virtual"><scope>LightingTwoSidedTests</scope><name>pgraph_diff_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a2ac26a0f362b04bdf3b29c2e68e24cb9" prot="public" virt="non-virtual"><scope>LightingTwoSidedTests</scope><name>Run</name></member>
+      <member refid="d2/d3e/classTestSuite_1a35c74b1c3e18a066517b885c23323dd9" prot="public" virt="non-virtual"><scope>LightingTwoSidedTests</scope><name>RunAll</name></member>
+      <member refid="d2/d3e/classTestSuite_1a0d580dbb0e1630ecdc989d5c852e8f91" prot="protected" virt="non-virtual"><scope>LightingTwoSidedTests</scope><name>SetDefaultTextureFormat</name></member>
+      <member refid="d2/d3e/classTestSuite_1a94c9bf323dd57396c2768e21690bf0d7" prot="public" virt="non-virtual"><scope>LightingTwoSidedTests</scope><name>SetSavingAllowed</name></member>
+      <member refid="d2/d3e/classTestSuite_1af001b219ae1d7798d9df21b5bb8b9976" prot="public" virt="virtual"><scope>LightingTwoSidedTests</scope><name>SetupTest</name></member>
+      <member refid="d2/d3e/classTestSuite_1ac59f02a9549a146ed62e6185c0acec8b" prot="protected" virt="non-virtual"><scope>LightingTwoSidedTests</scope><name>suite_name_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a92d01e0978cf79ad0883532c73434515" prot="public" virt="non-virtual"><scope>LightingTwoSidedTests</scope><name>TagNV2ATrace</name></member>
+      <member refid="d2/d3e/classTestSuite_1a4a67d49ad17fafd018be9871cc0910c3" prot="public" virt="virtual"><scope>LightingTwoSidedTests</scope><name>TearDownTest</name></member>
+      <member refid="d2/d54/classLightingTwoSidedTests_1a462d8a598e209ff8596146dac3be41b0" prot="private" virt="non-virtual"><scope>LightingTwoSidedTests</scope><name>Test</name></member>
+      <member refid="d2/d54/classLightingTwoSidedTests_1a0abf74488f364224c34cb5c7419eb07c" prot="private" virt="non-virtual"><scope>LightingTwoSidedTests</scope><name>TestBackMaterialSource</name></member>
+      <member refid="d2/d54/classLightingTwoSidedTests_1ac364a23a6437372060cf4f6ffa213ab6" prot="private" virt="non-virtual"><scope>LightingTwoSidedTests</scope><name>TestBackMaterialSourceAlpha</name></member>
+      <member refid="d2/d3e/classTestSuite_1a80f0bc74d8d511547708827e5a549a63" prot="public" virt="non-virtual"><scope>LightingTwoSidedTests</scope><name>TestNames</name></member>
+      <member refid="d2/d3e/classTestSuite_1a1eaaf3893135b062cd0a09d2a1a2ac0f" prot="protected" virt="non-virtual"><scope>LightingTwoSidedTests</scope><name>tests_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a57b1ed01dd40328456bf0854043ca68b" prot="public" virt="non-virtual"><scope>LightingTwoSidedTests</scope><name>TestSuite</name></member>
+      <member refid="d2/d3e/classTestSuite_1a5957b74827526f04ff525b750decafd7" prot="public" virt="non-virtual"><scope>LightingTwoSidedTests</scope><name>TestSuite</name></member>
+      <member refid="d2/d54/classLightingTwoSidedTests_1a2cd69d7ac782a0cce972705c2ef4fbb5" prot="private" virt="non-virtual"><scope>LightingTwoSidedTests</scope><name>TestVertexShader</name></member>
+      <member refid="d2/d54/classLightingTwoSidedTests_1a57f87b222892f0ebf8fd6989fca69366" prot="private" virt="non-virtual"><scope>LightingTwoSidedTests</scope><name>vertex_buffer_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a1743f0a04119de901cb819111d51192d" prot="public" virt="virtual"><scope>LightingTwoSidedTests</scope><name>~TestSuite</name></member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>

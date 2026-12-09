@@ -1,0 +1,5 @@
+<map id="TextureFilterTests::FormatTest" name="TextureFilterTests::FormatTest">
+<area shape="rect" id="Node000001" title="Describes a single test: the format under test, the texel pairs it draws, and how texels decode to A8..." alt="" coords="5,123,141,168"/>
+<area shape="rect" id="Node000002" href="$dc/db4/structTextureFilterTests_1_1TexelPair.html" title="Raw texel values of two horizontally adjacent texels." alt="" coords="5,5,141,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="75,64,76,123,70,122,71,68"/>
+</map>

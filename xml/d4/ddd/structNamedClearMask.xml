@@ -1,0 +1,45 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.15.0" xml:lang="en-US">
+  <compounddef id="d4/ddd/structNamedClearMask" kind="struct" language="C++" prot="public">
+    <compoundname>NamedClearMask</compoundname>
+    <sectiondef kind="public-attrib">
+      <memberdef kind="variable" id="d4/ddd/structNamedClearMask_1a59dfbbd14f570acd7cadd7e989c428ff" prot="public" static="no" mutable="no">
+        <type>const char *</type>
+        <definition>const char* NamedClearMask::name</definition>
+        <argsstring></argsstring>
+        <name>name</name>
+        <qualifiedname>NamedClearMask::name</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/surface_alpha_tests.cpp" line="61" column="14" bodyfile="src/tests/surface_alpha_tests.cpp" bodystart="61" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="d4/ddd/structNamedClearMask_1a56fae8d2ec9d339c3f36f33ee6de2fc0" prot="public" static="no" mutable="no">
+        <type>uint32_t</type>
+        <definition>uint32_t NamedClearMask::mask</definition>
+        <argsstring></argsstring>
+        <name>mask</name>
+        <qualifiedname>NamedClearMask::mask</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/surface_alpha_tests.cpp" line="62" column="12" bodyfile="src/tests/surface_alpha_tests.cpp" bodystart="62" bodyend="-1"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <location file="src/tests/surface_alpha_tests.cpp" line="60" column="1" bodyfile="src/tests/surface_alpha_tests.cpp" bodystart="60" bodyend="63"/>
+    <listofallmembers>
+      <member refid="d4/ddd/structNamedClearMask_1a56fae8d2ec9d339c3f36f33ee6de2fc0" prot="public" virt="non-virtual"><scope>NamedClearMask</scope><name>mask</name></member>
+      <member refid="d4/ddd/structNamedClearMask_1a59dfbbd14f570acd7cadd7e989c428ff" prot="public" virt="non-virtual"><scope>NamedClearMask</scope><name>name</name></member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>

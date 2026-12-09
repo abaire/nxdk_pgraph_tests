@@ -1,0 +1,437 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.15.0" xml:lang="en-US">
+  <compounddef id="d3/dd1/classColorSpaceConvertTests" kind="class" language="C++" prot="public">
+    <compoundname>ColorSpaceConvertTests</compoundname>
+    <basecompoundref refid="d2/d3e/classTestSuite" prot="public" virt="non-virtual">TestSuite</basecompoundref>
+    <includes refid="d3/d5b/color__space__convert__tests_8h" local="no">color_space_convert_tests.h</includes>
+    <sectiondef kind="public-func">
+      <memberdef kind="function" id="d3/dd1/classColorSpaceConvertTests_1a9f89087892fecc921da4ed14ab26c0ad" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type></type>
+        <definition>ColorSpaceConvertTests::ColorSpaceConvertTests</definition>
+        <argsstring>(TestHost &amp;host, std::string output_dir, const Config &amp;config)</argsstring>
+        <name>ColorSpaceConvertTests</name>
+        <qualifiedname>ColorSpaceConvertTests::ColorSpaceConvertTests</qualifiedname>
+        <param>
+          <type><ref refid="d6/d80/classTestHost" kindref="compound">TestHost</ref> &amp;</type>
+          <declname>host</declname>
+        </param>
+        <param>
+          <type>std::string</type>
+          <declname>output_dir</declname>
+        </param>
+        <param>
+          <type>const <ref refid="da/d85/structTestSuite_1_1Config" kindref="compound">Config</ref> &amp;</type>
+          <declname>config</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Initializes the test suite and creates test cases.</para>
+<para><simplesect kind="remark"><para>Diffuse_OffVsOn Draws 8 untextured swatches of raw (Y, Cb, Cr) values via vertex diffuse with COLOR_SPACE_CONVERT disabled (top row) and enabled as CRYCB_TO_RGB (bottom row). Top row displays raw (R=Y, G=Cb, B=Cr); bottom row converts them to BT.601 studio-swing RGB (studio black/white, primaries, sub-black clamp, and super-white chroma extremes).</para>
+</simplesect>
+<simplesect kind="remark"><para>YUY2_OffVsOn Samples a linear YUY2 (LC_IMAGE_CR8YB8CB8YA8) 8-swatch texture through a passthrough combiner with COLOR_SPACE_CONVERT disabled (top row) and enabled (bottom row). Top row displays raw (R=Y, G=Cb, B=Cr), confirming YUV texels are not converted on fetch; bottom row converts them to RGB.</para>
+</simplesect>
+<simplesect kind="remark"><para>UYVY_OffVsOn Samples a linear UYVY (LC_IMAGE_YB8CR8YA8CB8) 8-swatch texture through a passthrough combiner with COLOR_SPACE_CONVERT disabled (top row) and enabled (bottom row). Top row displays raw (R=Y, G=Cb, B=Cr), confirming UYVY texels are not converted on fetch; bottom row converts them to RGB.</para>
+</simplesect>
+<simplesect kind="remark"><para>BreakdownCombiner_YUY2 Reproduces the Breakdown FMV combiner chain on a linear YUY2 8-swatch texture with COLOR_SPACE_CONVERT enabled: scales Cb by 0.80 and Cr by 0.647 around 0.5 (top row) and by 0.00 to desaturate (bottom row). Neutral swatches (Blk, Wht, Gry, Y0) remain untinted gray/black/white and the bottom row renders pure grayscale.</para>
+</simplesect>
+<simplesect kind="remark"><para>BreakdownCombiner_UYVY Reproduces the Breakdown FMV combiner chain on a linear UYVY 8-swatch texture with COLOR_SPACE_CONVERT enabled: scales Cb by 0.80 and Cr by 0.647 around 0.5 (top row) and by 0.00 to desaturate (bottom row). Neutral swatches remain untinted and the bottom row renders pure grayscale.</para>
+</simplesect>
+<simplesect kind="remark"><para>Stage1_YUV_WithStage0_RGB Binds an A8R8G8B8 swizzled texture on stage 0 and a linear YUY2 texture on stage 1 (both encoding the same 8 raw Y, Cb, Cr swatches), testing each stage individually with COLOR_SPACE_CONVERT disabled (left) and enabled (right). Both stages produce identical raw output when CSC=0 and identical RGB output when CSC=1.</para>
+</simplesect>
+<simplesect kind="remark"><para>YUY2_FilterPreConvert Bilinearly filters across a sharp step in a linear YUY2 texture from (255, 128, 255) to (16, 128, 128) with COLOR_SPACE_CONVERT disabled (top row) and enabled (bottom row). At the midpoint, YCbCr filtering yields (136, 128, 192), which converts to saturated red-pink (241, 88, 139).</para>
+</simplesect>
+<simplesect kind="remark"><para>YUV_MacropixelLuma Samples 4 texels (2 macropixels, u = 62..66) with distinct even/odd luma (Y0 != Y1) in both linear YUY2 (top row) and linear UYVY (bottom row) under nearest (left) and tent (right) filtering with COLOR_SPACE_CONVERT enabled. The left macropixel holds neutral chroma (Cb=128, Cr=128) with Y0=235 and Y1=16; the right macropixel holds blue chroma (Cb=240, Cr=110) with Y0=41 and Y1=200. Both formats produce identical output: nearest shows four vertical bands (254, 255, 254), (0, 0, 0), (0, 3, 253), and (183, 188, 255), confirming YA8/YB8 ordering; tent ramps smoothly across intra-macropixel luma ((125, 126, 125) at u=63, (93, 98, 255) at u=65) and cross-macropixel chroma ((0, 1, 128) at u=64).</para>
+</simplesect>
+<simplesect kind="remark"><para>PipelineOrder_FogBlendAlpha Tests pipeline stage ordering relative to COLOR_SPACE_CONVERT: Top band: fog blends studio white diffuse toward studio black fog color (f=0, 0.5, 1) with CSC=0 and CSC=1, producing (0, 0, 0), (126, 127, 126), and (254, 255, 254) when CSC=1 (conversion occurs after fog). Middle band: 50% alpha-blended YCbCr red over an opaque blue (0, 0, 255) backdrop with CSC=0 and CSC=1, producing purple (127, 1, 127) over blue when CSC=1 (conversion occurs before framebuffer blending). Bottom band: alpha test &gt; 0x80 with CSC=1 on alpha 0x40, 0x80, 0xC0, discarding the first two and keeping 0xC0 (confirming alpha is preserved unmodified through CSC).</para>
+</simplesect>
+<simplesect kind="remark"><para>FullRangeCrYCb Draws 8 swatches comparing CRYCB_TO_RGB (mode 1, studio swing) and FULL_RANGE_CRYCB_TO_RGB (mode 2, full-range BT.601 with unsigned chroma centered at 128). Top row: mode 1 on studio swatches. Middle row: mode 2 on studio swatches (Blk=(16,16,16), Wht=(235,235,235)). Bottom row: mode 2 on full-range swatches, producing (0,0,0) black, (255,255,255) white, (128,128,128) gray, and full primaries. </para>
+</simplesect>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/color_space_convert_tests.h" line="16" column="3" bodyfile="src/tests/color_space_convert_tests.cpp" bodystart="191" bodyend="211"/>
+      </memberdef>
+      <memberdef kind="function" id="d3/dd1/classColorSpaceConvertTests_1ac2f6f9b289008dec571292801b240792" prot="public" static="no" const="no" explicit="no" inline="no" virt="virtual">
+        <type>void</type>
+        <definition>void ColorSpaceConvertTests::Initialize</definition>
+        <argsstring>() override</argsstring>
+        <name>Initialize</name>
+        <qualifiedname>ColorSpaceConvertTests::Initialize</qualifiedname>
+        <reimplements refid="d2/d3e/classTestSuite_1a1c4756eb905d6d4d35e1630107396c38">Initialize</reimplements>
+        <briefdescription>
+<para>Called to initialize the test suite. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/color_space_convert_tests.h" line="18" column="8" bodyfile="src/tests/color_space_convert_tests.cpp" bodystart="213" bodyend="220"/>
+      </memberdef>
+      <memberdef kind="function" id="d3/dd1/classColorSpaceConvertTests_1a83786fc5144bf6942757aa7b83d35ec2" prot="public" static="no" const="no" explicit="no" inline="no" virt="virtual">
+        <type>void</type>
+        <definition>void ColorSpaceConvertTests::Deinitialize</definition>
+        <argsstring>() override</argsstring>
+        <name>Deinitialize</name>
+        <qualifiedname>ColorSpaceConvertTests::Deinitialize</qualifiedname>
+        <reimplements refid="d2/d3e/classTestSuite_1a28742e0a5438926d43d0814c9694836f">Deinitialize</reimplements>
+        <briefdescription>
+<para>Called to tear down the test suite. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/color_space_convert_tests.h" line="19" column="8" bodyfile="src/tests/color_space_convert_tests.cpp" bodystart="222" bodyend="226"/>
+      </memberdef>
+      <memberdef kind="function" id="d3/dd1/classColorSpaceConvertTests_1a924d63ea2f13200d301cc7002ae5692c" prot="public" static="no" const="no" explicit="no" inline="no" virt="virtual">
+        <type>void</type>
+        <definition>void ColorSpaceConvertTests::TearDownTest</definition>
+        <argsstring>() override</argsstring>
+        <name>TearDownTest</name>
+        <qualifiedname>ColorSpaceConvertTests::TearDownTest</qualifiedname>
+        <reimplements refid="d2/d3e/classTestSuite_1a4a67d49ad17fafd018be9871cc0910c3">TearDownTest</reimplements>
+        <briefdescription>
+<para>Called after running an individual test within this suite. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/color_space_convert_tests.h" line="20" column="8" bodyfile="src/tests/color_space_convert_tests.cpp" bodystart="228" bodyend="231"/>
+      </memberdef>
+    </sectiondef>
+    <sectiondef kind="private-func">
+      <memberdef kind="function" id="d3/dd1/classColorSpaceConvertTests_1ae7f822f8a35543fc51ce5388f3738c0e" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void ColorSpaceConvertTests::TestDiffuseOffVsOn</definition>
+        <argsstring>()</argsstring>
+        <name>TestDiffuseOffVsOn</name>
+        <qualifiedname>ColorSpaceConvertTests::TestDiffuseOffVsOn</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/color_space_convert_tests.h" line="23" column="8" bodyfile="src/tests/color_space_convert_tests.cpp" bodystart="291" bodyend="315"/>
+      </memberdef>
+      <memberdef kind="function" id="d3/dd1/classColorSpaceConvertTests_1afae169c1498711b1796251642b6c9019" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void ColorSpaceConvertTests::TestYUVFormatOffVsOn</definition>
+        <argsstring>(const std::string &amp;name, uint32_t xbox_format)</argsstring>
+        <name>TestYUVFormatOffVsOn</name>
+        <qualifiedname>ColorSpaceConvertTests::TestYUVFormatOffVsOn</qualifiedname>
+        <param>
+          <type>const std::string &amp;</type>
+          <declname>name</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>xbox_format</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/color_space_convert_tests.h" line="24" column="8" bodyfile="src/tests/color_space_convert_tests.cpp" bodystart="317" bodyend="345"/>
+      </memberdef>
+      <memberdef kind="function" id="d3/dd1/classColorSpaceConvertTests_1a7487ac6a5281e7034fc8fc8fbac335b6" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void ColorSpaceConvertTests::TestBreakdownCombiner</definition>
+        <argsstring>(const std::string &amp;name, uint32_t xbox_format)</argsstring>
+        <name>TestBreakdownCombiner</name>
+        <qualifiedname>ColorSpaceConvertTests::TestBreakdownCombiner</qualifiedname>
+        <param>
+          <type>const std::string &amp;</type>
+          <declname>name</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>xbox_format</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/color_space_convert_tests.h" line="25" column="8" bodyfile="src/tests/color_space_convert_tests.cpp" bodystart="347" bodyend="413"/>
+      </memberdef>
+      <memberdef kind="function" id="d3/dd1/classColorSpaceConvertTests_1ac2db4c94cb3101e83f325be69ac1ec0a" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void ColorSpaceConvertTests::TestStage1YUVWithStage0RGB</definition>
+        <argsstring>()</argsstring>
+        <name>TestStage1YUVWithStage0RGB</name>
+        <qualifiedname>ColorSpaceConvertTests::TestStage1YUVWithStage0RGB</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/color_space_convert_tests.h" line="26" column="8" bodyfile="src/tests/color_space_convert_tests.cpp" bodystart="415" bodyend="474"/>
+      </memberdef>
+      <memberdef kind="function" id="d3/dd1/classColorSpaceConvertTests_1aafe3fd0d86a6f14bc6ba00a0f8389d33" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void ColorSpaceConvertTests::TestYUY2FilterPreConvert</definition>
+        <argsstring>()</argsstring>
+        <name>TestYUY2FilterPreConvert</name>
+        <qualifiedname>ColorSpaceConvertTests::TestYUY2FilterPreConvert</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/color_space_convert_tests.h" line="27" column="8" bodyfile="src/tests/color_space_convert_tests.cpp" bodystart="476" bodyend="504"/>
+      </memberdef>
+      <memberdef kind="function" id="d3/dd1/classColorSpaceConvertTests_1a611350c9492238c24319ca32cef1cedb" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void ColorSpaceConvertTests::TestYUVMacropixelLuma</definition>
+        <argsstring>()</argsstring>
+        <name>TestYUVMacropixelLuma</name>
+        <qualifiedname>ColorSpaceConvertTests::TestYUVMacropixelLuma</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/color_space_convert_tests.h" line="28" column="8" bodyfile="src/tests/color_space_convert_tests.cpp" bodystart="506" bodyend="573"/>
+      </memberdef>
+      <memberdef kind="function" id="d3/dd1/classColorSpaceConvertTests_1a0c10cc1cd7a7538d91d4aca06ad86b0b" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void ColorSpaceConvertTests::TestPipelineOrderFogBlendAlpha</definition>
+        <argsstring>()</argsstring>
+        <name>TestPipelineOrderFogBlendAlpha</name>
+        <qualifiedname>ColorSpaceConvertTests::TestPipelineOrderFogBlendAlpha</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/color_space_convert_tests.h" line="29" column="8" bodyfile="src/tests/color_space_convert_tests.cpp" bodystart="575" bodyend="655"/>
+      </memberdef>
+      <memberdef kind="function" id="d3/dd1/classColorSpaceConvertTests_1a8258bc1fd5f19357817a2a402c4ff2cf" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void ColorSpaceConvertTests::TestFullRangeCrYCb</definition>
+        <argsstring>()</argsstring>
+        <name>TestFullRangeCrYCb</name>
+        <qualifiedname>ColorSpaceConvertTests::TestFullRangeCrYCb</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/color_space_convert_tests.h" line="30" column="8" bodyfile="src/tests/color_space_convert_tests.cpp" bodystart="657" bodyend="695"/>
+      </memberdef>
+      <memberdef kind="function" id="d3/dd1/classColorSpaceConvertTests_1aa12e11f3ed19111006642b723e8365f7" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void ColorSpaceConvertTests::ResetState</definition>
+        <argsstring>()</argsstring>
+        <name>ResetState</name>
+        <qualifiedname>ColorSpaceConvertTests::ResetState</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/color_space_convert_tests.h" line="32" column="8" bodyfile="src/tests/color_space_convert_tests.cpp" bodystart="233" bodyend="262"/>
+      </memberdef>
+      <memberdef kind="function" id="d3/dd1/classColorSpaceConvertTests_1ab8941866d58e3b678baab0ef841fdc43" prot="private" static="no" const="yes" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void ColorSpaceConvertTests::DrawDiffuseQuad</definition>
+        <argsstring>(float left, float top, float right, float bottom, uint8_t r, uint8_t g, uint8_t b, uint8_t a=0xFF) const</argsstring>
+        <name>DrawDiffuseQuad</name>
+        <qualifiedname>ColorSpaceConvertTests::DrawDiffuseQuad</qualifiedname>
+        <param>
+          <type>float</type>
+          <declname>left</declname>
+        </param>
+        <param>
+          <type>float</type>
+          <declname>top</declname>
+        </param>
+        <param>
+          <type>float</type>
+          <declname>right</declname>
+        </param>
+        <param>
+          <type>float</type>
+          <declname>bottom</declname>
+        </param>
+        <param>
+          <type>uint8_t</type>
+          <declname>r</declname>
+        </param>
+        <param>
+          <type>uint8_t</type>
+          <declname>g</declname>
+        </param>
+        <param>
+          <type>uint8_t</type>
+          <declname>b</declname>
+        </param>
+        <param>
+          <type>uint8_t</type>
+          <declname>a</declname>
+          <defval>0xFF</defval>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/color_space_convert_tests.h" line="33" column="8" bodyfile="src/tests/color_space_convert_tests.cpp" bodystart="264" bodyend="274"/>
+      </memberdef>
+      <memberdef kind="function" id="d3/dd1/classColorSpaceConvertTests_1a5f596fe40e179495912b8bccd2cd4ebb" prot="private" static="no" const="yes" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void ColorSpaceConvertTests::DrawTexturedQuad</definition>
+        <argsstring>(float left, float top, float right, float bottom, float u0, float v0, float u1, float v1) const</argsstring>
+        <name>DrawTexturedQuad</name>
+        <qualifiedname>ColorSpaceConvertTests::DrawTexturedQuad</qualifiedname>
+        <param>
+          <type>float</type>
+          <declname>left</declname>
+        </param>
+        <param>
+          <type>float</type>
+          <declname>top</declname>
+        </param>
+        <param>
+          <type>float</type>
+          <declname>right</declname>
+        </param>
+        <param>
+          <type>float</type>
+          <declname>bottom</declname>
+        </param>
+        <param>
+          <type>float</type>
+          <declname>u0</declname>
+        </param>
+        <param>
+          <type>float</type>
+          <declname>v0</declname>
+        </param>
+        <param>
+          <type>float</type>
+          <declname>u1</declname>
+        </param>
+        <param>
+          <type>float</type>
+          <declname>v1</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/color_space_convert_tests.h" line="35" column="8" bodyfile="src/tests/color_space_convert_tests.cpp" bodystart="276" bodyend="289"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+<para>Tests handling of NV097_SET_CONTROL0_COLOR_SPACE_CONVERT (bits 31:28) and raw YUV 4:2:2 texture sampling. </para>
+    </detaileddescription>
+    <inheritancegraph>
+      <node id="1">
+        <label>ColorSpaceConvertTests</label>
+        <link refid="d3/dd1/classColorSpaceConvertTests"/>
+        <childnode refid="2" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="2">
+        <label>TestSuite</label>
+        <link refid="d2/d3e/classTestSuite"/>
+      </node>
+    </inheritancegraph>
+    <collaborationgraph>
+      <node id="1">
+        <label>ColorSpaceConvertTests</label>
+        <link refid="d3/dd1/classColorSpaceConvertTests"/>
+        <childnode refid="2" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="4">
+        <label>NV2AState</label>
+      </node>
+      <node id="5">
+        <label>PGRAPHDiffToken</label>
+        <link refid="dd/df8/structPGRAPHDiffToken"/>
+      </node>
+      <node id="3">
+        <label>TestHost</label>
+        <link refid="d6/d80/classTestHost"/>
+        <childnode refid="4" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="2">
+        <label>TestSuite</label>
+        <link refid="d2/d3e/classTestSuite"/>
+        <childnode refid="3" relation="usage">
+          <edgelabel>host_</edgelabel>
+        </childnode>
+        <childnode refid="5" relation="usage">
+          <edgelabel>pgraph_diff_</edgelabel>
+        </childnode>
+      </node>
+    </collaborationgraph>
+    <location file="src/tests/color_space_convert_tests.h" line="14" column="1" bodyfile="src/tests/color_space_convert_tests.h" bodystart="14" bodyend="36"/>
+    <listofallmembers>
+      <member refid="d2/d3e/classTestSuite_1a1bb705ad4344ceb8237e0cb60f1c352d" prot="protected" virt="non-virtual"><scope>ColorSpaceConvertTests</scope><name>allow_saving_</name></member>
+      <member refid="d3/dd1/classColorSpaceConvertTests_1a9f89087892fecc921da4ed14ab26c0ad" prot="public" virt="non-virtual"><scope>ColorSpaceConvertTests</scope><name>ColorSpaceConvertTests</name></member>
+      <member refid="d3/dd1/classColorSpaceConvertTests_1a83786fc5144bf6942757aa7b83d35ec2" prot="public" virt="virtual"><scope>ColorSpaceConvertTests</scope><name>Deinitialize</name></member>
+      <member refid="d2/d3e/classTestSuite_1a7ce09368bd59391f6a9685224cdb8a43" prot="protected" virt="non-virtual"><scope>ColorSpaceConvertTests</scope><name>delay_milliseconds_between_tests_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a165d9da1dec525ffdd299e2dcfaec2ef" prot="public" virt="non-virtual"><scope>ColorSpaceConvertTests</scope><name>DisableTests</name></member>
+      <member refid="d3/dd1/classColorSpaceConvertTests_1ab8941866d58e3b678baab0ef841fdc43" prot="private" virt="non-virtual"><scope>ColorSpaceConvertTests</scope><name>DrawDiffuseQuad</name></member>
+      <member refid="d3/dd1/classColorSpaceConvertTests_1a5f596fe40e179495912b8bccd2cd4ebb" prot="private" virt="non-virtual"><scope>ColorSpaceConvertTests</scope><name>DrawTexturedQuad</name></member>
+      <member refid="d2/d3e/classTestSuite_1ac65ad3a2e3cfa4fe555fc1fa95e0a60b" prot="protected" virt="non-virtual"><scope>ColorSpaceConvertTests</scope><name>enable_pgraph_region_diff_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a391930dfd9c57a4e7cbe8734120dfc73" prot="protected" virt="non-virtual"><scope>ColorSpaceConvertTests</scope><name>enable_progress_log_</name></member>
+      <member refid="d2/d3e/classTestSuite_1ac2af46c389b567bb3c2aed2829e7450e" prot="protected" virt="non-virtual"><scope>ColorSpaceConvertTests</scope><name>FinishDraw</name></member>
+      <member refid="d2/d3e/classTestSuite_1a9208c80e870bdb3e0f7fa6d53053c15a" prot="protected" virt="non-virtual"><scope>ColorSpaceConvertTests</scope><name>FinishDrawNoSave</name></member>
+      <member refid="d2/d3e/classTestSuite_1a518ce9987a1a5037f9083651c056c746" prot="protected" virt="non-virtual"><scope>ColorSpaceConvertTests</scope><name>ftp_logger_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a7059e61572d914cff83ae22da3ea1957" prot="public" virt="non-virtual"><scope>ColorSpaceConvertTests</scope><name>HasEnabledTests</name></member>
+      <member refid="d2/d3e/classTestSuite_1a454f5c2050b66b598a2f2fcffd45ae48" prot="protected" virt="non-virtual"><scope>ColorSpaceConvertTests</scope><name>host_</name></member>
+      <member refid="d3/dd1/classColorSpaceConvertTests_1ac2f6f9b289008dec571292801b240792" prot="public" virt="virtual"><scope>ColorSpaceConvertTests</scope><name>Initialize</name></member>
+      <member refid="d2/d3e/classTestSuite_1ad87fbc52b4011398c9adb39ab62bb018" prot="protected" virt="non-virtual"><scope>ColorSpaceConvertTests</scope><name>interactive_only_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a3158c3988345729a898ef5f9290ad00f" prot="protected" virt="non-virtual"><scope>ColorSpaceConvertTests</scope><name>interactive_only_tests_</name></member>
+      <member refid="d2/d3e/classTestSuite_1ac26e1edd73faf7d732c0e41e816d654e" prot="public" virt="non-virtual"><scope>ColorSpaceConvertTests</scope><name>IsInteractiveOnly</name></member>
+      <member refid="d2/d3e/classTestSuite_1a15144024801f2f885727f7926c826c87" prot="public" virt="non-virtual"><scope>ColorSpaceConvertTests</scope><name>Name</name></member>
+      <member refid="d2/d3e/classTestSuite_1a2e81678d3ac733d517616bd67a837465" prot="protected" virt="non-virtual"><scope>ColorSpaceConvertTests</scope><name>output_dir_</name></member>
+      <member refid="d2/d3e/classTestSuite_1adc29cb178f12adee9cbabd1451a0d3b1" prot="protected" virt="non-virtual"><scope>ColorSpaceConvertTests</scope><name>pgraph_diff_</name></member>
+      <member refid="d3/dd1/classColorSpaceConvertTests_1aa12e11f3ed19111006642b723e8365f7" prot="private" virt="non-virtual"><scope>ColorSpaceConvertTests</scope><name>ResetState</name></member>
+      <member refid="d2/d3e/classTestSuite_1a2ac26a0f362b04bdf3b29c2e68e24cb9" prot="public" virt="non-virtual"><scope>ColorSpaceConvertTests</scope><name>Run</name></member>
+      <member refid="d2/d3e/classTestSuite_1a35c74b1c3e18a066517b885c23323dd9" prot="public" virt="non-virtual"><scope>ColorSpaceConvertTests</scope><name>RunAll</name></member>
+      <member refid="d2/d3e/classTestSuite_1a0d580dbb0e1630ecdc989d5c852e8f91" prot="protected" virt="non-virtual"><scope>ColorSpaceConvertTests</scope><name>SetDefaultTextureFormat</name></member>
+      <member refid="d2/d3e/classTestSuite_1a94c9bf323dd57396c2768e21690bf0d7" prot="public" virt="non-virtual"><scope>ColorSpaceConvertTests</scope><name>SetSavingAllowed</name></member>
+      <member refid="d2/d3e/classTestSuite_1af001b219ae1d7798d9df21b5bb8b9976" prot="public" virt="virtual"><scope>ColorSpaceConvertTests</scope><name>SetupTest</name></member>
+      <member refid="d2/d3e/classTestSuite_1ac59f02a9549a146ed62e6185c0acec8b" prot="protected" virt="non-virtual"><scope>ColorSpaceConvertTests</scope><name>suite_name_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a92d01e0978cf79ad0883532c73434515" prot="public" virt="non-virtual"><scope>ColorSpaceConvertTests</scope><name>TagNV2ATrace</name></member>
+      <member refid="d3/dd1/classColorSpaceConvertTests_1a924d63ea2f13200d301cc7002ae5692c" prot="public" virt="virtual"><scope>ColorSpaceConvertTests</scope><name>TearDownTest</name></member>
+      <member refid="d3/dd1/classColorSpaceConvertTests_1a7487ac6a5281e7034fc8fc8fbac335b6" prot="private" virt="non-virtual"><scope>ColorSpaceConvertTests</scope><name>TestBreakdownCombiner</name></member>
+      <member refid="d3/dd1/classColorSpaceConvertTests_1ae7f822f8a35543fc51ce5388f3738c0e" prot="private" virt="non-virtual"><scope>ColorSpaceConvertTests</scope><name>TestDiffuseOffVsOn</name></member>
+      <member refid="d3/dd1/classColorSpaceConvertTests_1a8258bc1fd5f19357817a2a402c4ff2cf" prot="private" virt="non-virtual"><scope>ColorSpaceConvertTests</scope><name>TestFullRangeCrYCb</name></member>
+      <member refid="d2/d3e/classTestSuite_1a80f0bc74d8d511547708827e5a549a63" prot="public" virt="non-virtual"><scope>ColorSpaceConvertTests</scope><name>TestNames</name></member>
+      <member refid="d3/dd1/classColorSpaceConvertTests_1a0c10cc1cd7a7538d91d4aca06ad86b0b" prot="private" virt="non-virtual"><scope>ColorSpaceConvertTests</scope><name>TestPipelineOrderFogBlendAlpha</name></member>
+      <member refid="d2/d3e/classTestSuite_1a1eaaf3893135b062cd0a09d2a1a2ac0f" prot="protected" virt="non-virtual"><scope>ColorSpaceConvertTests</scope><name>tests_</name></member>
+      <member refid="d3/dd1/classColorSpaceConvertTests_1ac2db4c94cb3101e83f325be69ac1ec0a" prot="private" virt="non-virtual"><scope>ColorSpaceConvertTests</scope><name>TestStage1YUVWithStage0RGB</name></member>
+      <member refid="d2/d3e/classTestSuite_1a57b1ed01dd40328456bf0854043ca68b" prot="public" virt="non-virtual"><scope>ColorSpaceConvertTests</scope><name>TestSuite</name></member>
+      <member refid="d2/d3e/classTestSuite_1a5957b74827526f04ff525b750decafd7" prot="public" virt="non-virtual"><scope>ColorSpaceConvertTests</scope><name>TestSuite</name></member>
+      <member refid="d3/dd1/classColorSpaceConvertTests_1afae169c1498711b1796251642b6c9019" prot="private" virt="non-virtual"><scope>ColorSpaceConvertTests</scope><name>TestYUVFormatOffVsOn</name></member>
+      <member refid="d3/dd1/classColorSpaceConvertTests_1a611350c9492238c24319ca32cef1cedb" prot="private" virt="non-virtual"><scope>ColorSpaceConvertTests</scope><name>TestYUVMacropixelLuma</name></member>
+      <member refid="d3/dd1/classColorSpaceConvertTests_1aafe3fd0d86a6f14bc6ba00a0f8389d33" prot="private" virt="non-virtual"><scope>ColorSpaceConvertTests</scope><name>TestYUY2FilterPreConvert</name></member>
+      <member refid="d2/d3e/classTestSuite_1a1743f0a04119de901cb819111d51192d" prot="public" virt="virtual"><scope>ColorSpaceConvertTests</scope><name>~TestSuite</name></member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>

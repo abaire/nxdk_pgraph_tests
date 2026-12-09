@@ -1,0 +1,453 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.15.0" xml:lang="en-US">
+  <compounddef id="d4/d9c/alpha__test__stencil__tests_8cpp" kind="file" language="C++">
+    <compoundname>alpha_test_stencil_tests.cpp</compoundname>
+    <includes refid="dc/d93/alpha__test__stencil__tests_8h" local="yes">alpha_test_stencil_tests.h</includes>
+    <includes local="no">pbkit/pbkit.h</includes>
+    <includes local="yes">nxdk_ext.h</includes>
+    <includes refid="d7/d31/pbkit__ext_8h" local="yes">pbkit_ext.h</includes>
+    <includes refid="df/d43/test__host_8h" local="yes">test_host.h</includes>
+    <incdepgraph>
+      <node id="12">
+        <label>debug_output.h</label>
+        <link refid="d3/dc0/debug__output_8h_source"/>
+        <childnode refid="13" relation="include">
+        </childnode>
+        <childnode refid="4" relation="include">
+        </childnode>
+        <childnode refid="14" relation="include">
+        </childnode>
+      </node>
+      <node id="6">
+        <label>ftp_logger.h</label>
+        <link refid="d0/dad/ftp__logger_8h_source"/>
+        <childnode refid="7" relation="include">
+        </childnode>
+        <childnode refid="3" relation="include">
+        </childnode>
+        <childnode refid="8" relation="include">
+        </childnode>
+        <childnode refid="4" relation="include">
+        </childnode>
+        <childnode refid="9" relation="include">
+        </childnode>
+        <childnode refid="10" relation="include">
+        </childnode>
+      </node>
+      <node id="28">
+        <label>pbkit_ext.h</label>
+        <link refid="d7/d31/pbkit__ext_8h_source"/>
+        <childnode refid="3" relation="include">
+        </childnode>
+        <childnode refid="29" relation="include">
+        </childnode>
+      </node>
+      <node id="27">
+        <label>pgraph_diff_token.h</label>
+        <link refid="d3/d11/pgraph__diff__token_8h_source"/>
+        <childnode refid="28" relation="include">
+        </childnode>
+      </node>
+      <node id="11">
+        <label>test_host.h</label>
+        <link refid="df/d43/test__host_8h_source"/>
+        <childnode refid="12" relation="include">
+        </childnode>
+        <childnode refid="6" relation="include">
+        </childnode>
+        <childnode refid="15" relation="include">
+        </childnode>
+        <childnode refid="14" relation="include">
+        </childnode>
+        <childnode refid="3" relation="include">
+        </childnode>
+        <childnode refid="16" relation="include">
+        </childnode>
+        <childnode refid="17" relation="include">
+        </childnode>
+        <childnode refid="18" relation="include">
+        </childnode>
+        <childnode refid="19" relation="include">
+        </childnode>
+        <childnode refid="4" relation="include">
+        </childnode>
+        <childnode refid="20" relation="include">
+        </childnode>
+        <childnode refid="21" relation="include">
+        </childnode>
+        <childnode refid="22" relation="include">
+        </childnode>
+        <childnode refid="23" relation="include">
+        </childnode>
+      </node>
+      <node id="1">
+        <label>src/tests/alpha_test_stencil_tests.cpp</label>
+        <link refid="d4/d9c/alpha__test__stencil__tests_8cpp"/>
+        <childnode refid="2" relation="include">
+        </childnode>
+        <childnode refid="15" relation="include">
+        </childnode>
+        <childnode refid="18" relation="include">
+        </childnode>
+        <childnode refid="28" relation="include">
+        </childnode>
+        <childnode refid="11" relation="include">
+        </childnode>
+      </node>
+      <node id="2">
+        <label>alpha_test_stencil_tests.h</label>
+        <link refid="dc/d93/alpha__test__stencil__tests_8h_source"/>
+        <childnode refid="3" relation="include">
+        </childnode>
+        <childnode refid="4" relation="include">
+        </childnode>
+        <childnode refid="5" relation="include">
+        </childnode>
+      </node>
+      <node id="5">
+        <label>test_suite.h</label>
+        <link refid="d6/d7a/test__suite_8h_source"/>
+        <childnode refid="6" relation="include">
+        </childnode>
+        <childnode refid="11" relation="include">
+        </childnode>
+        <childnode refid="24" relation="include">
+        </childnode>
+        <childnode refid="8" relation="include">
+        </childnode>
+        <childnode refid="25" relation="include">
+        </childnode>
+        <childnode refid="26" relation="include">
+        </childnode>
+        <childnode refid="4" relation="include">
+        </childnode>
+        <childnode refid="10" relation="include">
+        </childnode>
+        <childnode refid="27" relation="include">
+        </childnode>
+      </node>
+      <node id="7">
+        <label>atomic</label>
+      </node>
+      <node id="24">
+        <label>chrono</label>
+      </node>
+      <node id="3">
+        <label>cstdint</label>
+      </node>
+      <node id="8">
+        <label>functional</label>
+      </node>
+      <node id="29">
+        <label>list</label>
+      </node>
+      <node id="25">
+        <label>map</label>
+      </node>
+      <node id="16">
+        <label>memory</label>
+      </node>
+      <node id="17">
+        <label>nv2astate.h</label>
+      </node>
+      <node id="18">
+        <label>nxdk_ext.h</label>
+      </node>
+      <node id="15">
+        <label>pbkit/pbkit.h</label>
+      </node>
+      <node id="14">
+        <label>printf/printf.h</label>
+      </node>
+      <node id="19">
+        <label>pushbuffer.h</label>
+      </node>
+      <node id="26">
+        <label>set</label>
+      </node>
+      <node id="4">
+        <label>string</label>
+      </node>
+      <node id="20">
+        <label>texture_format.h</label>
+      </node>
+      <node id="21">
+        <label>texture_stage.h</label>
+      </node>
+      <node id="9">
+        <label>thread</label>
+      </node>
+      <node id="10">
+        <label>vector</label>
+      </node>
+      <node id="22">
+        <label>vertex_buffer.h</label>
+      </node>
+      <node id="13">
+        <label>windows.h</label>
+      </node>
+      <node id="23">
+        <label>xbox_math_types.h</label>
+      </node>
+    </incdepgraph>
+    <innerclass refid="d0/dfe/structAlphaTestPatch" prot="public">AlphaTestPatch</innerclass>
+    <sectiondef kind="var">
+      <memberdef kind="variable" id="d4/d9c/alpha__test__stencil__tests_8cpp_1a1746a3ea6b104050e3d24fa3b29697ff" prot="public" static="yes" constexpr="yes" mutable="no">
+        <type>uint32_t</type>
+        <definition>uint32_t kAlphaRef</definition>
+        <argsstring></argsstring>
+        <name>kAlphaRef</name>
+        <initializer>= 0x10</initializer>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/alpha_test_stencil_tests.cpp" line="9" column="27" bodyfile="src/tests/alpha_test_stencil_tests.cpp" bodystart="9" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="d4/d9c/alpha__test__stencil__tests_8cpp_1a828dcf40b93a27436726f9fa04bec925" prot="public" static="yes" constexpr="yes" mutable="no">
+        <type><ref refid="d0/dfe/structAlphaTestPatch" kindref="compound">AlphaTestPatch</ref></type>
+        <definition>AlphaTestPatch kPatches[]</definition>
+        <argsstring>[]</argsstring>
+        <name>kPatches</name>
+        <initializer>= {
+    {&quot;Off a=00&quot;, false, NV097_SET_ALPHA_FUNC_V_ALWAYS, 0x00}, {&quot;GT a=00&quot;, true, NV097_SET_ALPHA_FUNC_V_GREATER, 0x00},
+    {&quot;GT a=08&quot;, true, NV097_SET_ALPHA_FUNC_V_GREATER, 0x08},  {&quot;GT a=40&quot;, true, NV097_SET_ALPHA_FUNC_V_GREATER, 0x40},
+    {&quot;Never&quot;, true, NV097_SET_ALPHA_FUNC_V_NEVER, 0xFF},
+}</initializer>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/alpha_test_stencil_tests.cpp" line="18" column="33" bodyfile="src/tests/alpha_test_stencil_tests.cpp" bodystart="18" bodyend="22"/>
+      </memberdef>
+      <memberdef kind="variable" id="d4/d9c/alpha__test__stencil__tests_8cpp_1aaa76c76efc08e4c0058990d363a05f71" prot="public" static="yes" constexpr="yes" mutable="no">
+        <type>float</type>
+        <definition>float kPatchLeft</definition>
+        <argsstring></argsstring>
+        <name>kPatchLeft</name>
+        <initializer>= 40.f</initializer>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/alpha_test_stencil_tests.cpp" line="24" column="24" bodyfile="src/tests/alpha_test_stencil_tests.cpp" bodystart="24" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="d4/d9c/alpha__test__stencil__tests_8cpp_1a8240a70fd346714a08df440d08d4f095" prot="public" static="yes" constexpr="yes" mutable="no">
+        <type>float</type>
+        <definition>float kPatchWidth</definition>
+        <argsstring></argsstring>
+        <name>kPatchWidth</name>
+        <initializer>= 100.f</initializer>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/alpha_test_stencil_tests.cpp" line="25" column="24" bodyfile="src/tests/alpha_test_stencil_tests.cpp" bodystart="25" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="d4/d9c/alpha__test__stencil__tests_8cpp_1adaba71d28904e28f89a2fbc64d0e01b4" prot="public" static="yes" constexpr="yes" mutable="no">
+        <type>float</type>
+        <definition>float kPatchStride</definition>
+        <argsstring></argsstring>
+        <name>kPatchStride</name>
+        <initializer>= 115.f</initializer>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/alpha_test_stencil_tests.cpp" line="26" column="24" bodyfile="src/tests/alpha_test_stencil_tests.cpp" bodystart="26" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="d4/d9c/alpha__test__stencil__tests_8cpp_1a3ebfbc2b056a7688d25203800d1527ce" prot="public" static="yes" constexpr="yes" mutable="no">
+        <type>float</type>
+        <definition>float kPatchTop</definition>
+        <argsstring></argsstring>
+        <name>kPatchTop</name>
+        <initializer>= 150.f</initializer>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/alpha_test_stencil_tests.cpp" line="27" column="24" bodyfile="src/tests/alpha_test_stencil_tests.cpp" bodystart="27" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="d4/d9c/alpha__test__stencil__tests_8cpp_1a3526b4368f8ead15914c3735af81a28f" prot="public" static="yes" constexpr="yes" mutable="no">
+        <type>float</type>
+        <definition>float kPatchBottom</definition>
+        <argsstring></argsstring>
+        <name>kPatchBottom</name>
+        <initializer>= 330.f</initializer>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/alpha_test_stencil_tests.cpp" line="28" column="24" bodyfile="src/tests/alpha_test_stencil_tests.cpp" bodystart="28" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="d4/d9c/alpha__test__stencil__tests_8cpp_1a8491f3810572c9d89ebef953d2e58648" prot="public" static="yes" constexpr="yes" mutable="no">
+        <type>int</type>
+        <definition>int kPatchTextColumn[]</definition>
+        <argsstring>[]</argsstring>
+        <name>kPatchTextColumn</name>
+        <initializer>= {2, 14, 25, 37, 48}</initializer>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/alpha_test_stencil_tests.cpp" line="29" column="22" bodyfile="src/tests/alpha_test_stencil_tests.cpp" bodystart="29" bodyend="29"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <programlisting>
+<codeline lineno="1"><highlight class="preprocessor">#include<sp/>&quot;alpha_test_stencil_tests.h&quot;</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="2"><highlight class="normal"></highlight></codeline>
+<codeline lineno="3"><highlight class="normal"></highlight><highlight class="preprocessor">#include<sp/>&lt;pbkit/pbkit.h&gt;</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="4"><highlight class="normal"></highlight></codeline>
+<codeline lineno="5"><highlight class="normal"></highlight><highlight class="preprocessor">#include<sp/>&quot;nxdk_ext.h&quot;</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="6"><highlight class="normal"></highlight><highlight class="preprocessor">#include<sp/>&quot;pbkit_ext.h&quot;</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="7"><highlight class="normal"></highlight><highlight class="preprocessor">#include<sp/>&quot;test_host.h&quot;</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="8"><highlight class="normal"></highlight></codeline>
+<codeline lineno="9"><highlight class="normal"></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">constexpr</highlight><highlight class="normal"><sp/>uint32_t<sp/>kAlphaRef<sp/>=<sp/>0x10;</highlight></codeline>
+<codeline lineno="10"><highlight class="normal"></highlight></codeline>
+<codeline lineno="11" refid="d0/dfe/structAlphaTestPatch" refkind="compound"><highlight class="normal"></highlight><highlight class="keyword">struct<sp/></highlight><highlight class="normal"><ref refid="d0/dfe/structAlphaTestPatch" kindref="compound">AlphaTestPatch</ref><sp/>{</highlight></codeline>
+<codeline lineno="12"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">char</highlight><highlight class="normal"><sp/>*label;</highlight></codeline>
+<codeline lineno="13"><highlight class="normal"><sp/><sp/></highlight><highlight class="keywordtype">bool</highlight><highlight class="normal"><sp/>alpha_test_enabled;</highlight></codeline>
+<codeline lineno="14"><highlight class="normal"><sp/><sp/>uint32_t<sp/>alpha_func;</highlight></codeline>
+<codeline lineno="15"><highlight class="normal"><sp/><sp/>uint32_t<sp/>alpha;</highlight></codeline>
+<codeline lineno="16"><highlight class="normal">};</highlight></codeline>
+<codeline lineno="17"><highlight class="normal"></highlight></codeline>
+<codeline lineno="18"><highlight class="normal"></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">constexpr</highlight><highlight class="normal"><sp/><ref refid="d0/dfe/structAlphaTestPatch" kindref="compound">AlphaTestPatch</ref><sp/>kPatches[]<sp/>=<sp/>{</highlight></codeline>
+<codeline lineno="19"><highlight class="normal"><sp/><sp/><sp/><sp/>{</highlight><highlight class="stringliteral">&quot;Off<sp/>a=00&quot;</highlight><highlight class="normal">,<sp/></highlight><highlight class="keyword">false</highlight><highlight class="normal">,<sp/>NV097_SET_ALPHA_FUNC_V_ALWAYS,<sp/>0x00},<sp/>{</highlight><highlight class="stringliteral">&quot;GT<sp/>a=00&quot;</highlight><highlight class="normal">,<sp/></highlight><highlight class="keyword">true</highlight><highlight class="normal">,<sp/>NV097_SET_ALPHA_FUNC_V_GREATER,<sp/>0x00},</highlight></codeline>
+<codeline lineno="20"><highlight class="normal"><sp/><sp/><sp/><sp/>{</highlight><highlight class="stringliteral">&quot;GT<sp/>a=08&quot;</highlight><highlight class="normal">,<sp/></highlight><highlight class="keyword">true</highlight><highlight class="normal">,<sp/>NV097_SET_ALPHA_FUNC_V_GREATER,<sp/>0x08},<sp/><sp/>{</highlight><highlight class="stringliteral">&quot;GT<sp/>a=40&quot;</highlight><highlight class="normal">,<sp/></highlight><highlight class="keyword">true</highlight><highlight class="normal">,<sp/>NV097_SET_ALPHA_FUNC_V_GREATER,<sp/>0x40},</highlight></codeline>
+<codeline lineno="21"><highlight class="normal"><sp/><sp/><sp/><sp/>{</highlight><highlight class="stringliteral">&quot;Never&quot;</highlight><highlight class="normal">,<sp/></highlight><highlight class="keyword">true</highlight><highlight class="normal">,<sp/>NV097_SET_ALPHA_FUNC_V_NEVER,<sp/>0xFF},</highlight></codeline>
+<codeline lineno="22"><highlight class="normal">};</highlight></codeline>
+<codeline lineno="23"><highlight class="normal"></highlight></codeline>
+<codeline lineno="24"><highlight class="normal"></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">constexpr</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">float</highlight><highlight class="normal"><sp/>kPatchLeft<sp/>=<sp/>40.f;</highlight></codeline>
+<codeline lineno="25"><highlight class="normal"></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">constexpr</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">float</highlight><highlight class="normal"><sp/>kPatchWidth<sp/>=<sp/>100.f;</highlight></codeline>
+<codeline lineno="26"><highlight class="normal"></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">constexpr</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">float</highlight><highlight class="normal"><sp/>kPatchStride<sp/>=<sp/>115.f;</highlight></codeline>
+<codeline lineno="27"><highlight class="normal"></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">constexpr</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">float</highlight><highlight class="normal"><sp/>kPatchTop<sp/>=<sp/>150.f;</highlight></codeline>
+<codeline lineno="28"><highlight class="normal"></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">constexpr</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">float</highlight><highlight class="normal"><sp/>kPatchBottom<sp/>=<sp/>330.f;</highlight></codeline>
+<codeline lineno="29"><highlight class="normal"></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">constexpr</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/>kPatchTextColumn[]<sp/>=<sp/>{2,<sp/>14,<sp/>25,<sp/>37,<sp/>48};</highlight></codeline>
+<codeline lineno="30"><highlight class="normal"></highlight></codeline>
+<codeline lineno="53"><highlight class="normal"><ref refid="d5/d68/classAlphaTestStencilTests_1af58e2990d3d9c3367d22028c7e7ab715" kindref="member">AlphaTestStencilTests::AlphaTestStencilTests</ref>(<ref refid="d6/d80/classTestHost" kindref="compound">TestHost</ref><sp/>&amp;host,<sp/>std::string<sp/>output_dir,<sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>Config<sp/>&amp;config)</highlight></codeline>
+<codeline lineno="54"><highlight class="normal"><sp/><sp/><sp/><sp/>:<sp/><ref refid="d2/d3e/classTestSuite" kindref="compound">TestSuite</ref>(host,<sp/>std::move(output_dir),<sp/></highlight><highlight class="stringliteral">&quot;Alpha<sp/>test<sp/>stencil&quot;</highlight><highlight class="normal">,<sp/>config)<sp/>{</highlight></codeline>
+<codeline lineno="55"><highlight class="normal"><sp/><sp/>tests_[</highlight><highlight class="stringliteral">&quot;DepthOff_ZPass&quot;</highlight><highlight class="normal">]<sp/>=<sp/>[</highlight><highlight class="keyword">this</highlight><highlight class="normal">]()<sp/>{<sp/>Test(</highlight><highlight class="stringliteral">&quot;DepthOff_ZPass&quot;</highlight><highlight class="normal">,<sp/>DepthMode::kOff);<sp/>};</highlight></codeline>
+<codeline lineno="56"><highlight class="normal"><sp/><sp/>tests_[</highlight><highlight class="stringliteral">&quot;DepthPass_ZPass&quot;</highlight><highlight class="normal">]<sp/>=<sp/>[</highlight><highlight class="keyword">this</highlight><highlight class="normal">]()<sp/>{<sp/>Test(</highlight><highlight class="stringliteral">&quot;DepthPass_ZPass&quot;</highlight><highlight class="normal">,<sp/>DepthMode::kPass);<sp/>};</highlight></codeline>
+<codeline lineno="57"><highlight class="normal"><sp/><sp/>tests_[</highlight><highlight class="stringliteral">&quot;DepthFail_ZFail&quot;</highlight><highlight class="normal">]<sp/>=<sp/>[</highlight><highlight class="keyword">this</highlight><highlight class="normal">]()<sp/>{<sp/>Test(</highlight><highlight class="stringliteral">&quot;DepthFail_ZFail&quot;</highlight><highlight class="normal">,<sp/>DepthMode::kFail);<sp/>};</highlight></codeline>
+<codeline lineno="58"><highlight class="normal">}</highlight></codeline>
+<codeline lineno="59"><highlight class="normal"></highlight></codeline>
+<codeline lineno="60"><highlight class="normal"></highlight><highlight class="keywordtype">void</highlight><highlight class="normal"><sp/><ref refid="d5/d68/classAlphaTestStencilTests_1ac2bd30912f783702039fa9b0c770796f" kindref="member">AlphaTestStencilTests::Initialize</ref>()<sp/>{</highlight></codeline>
+<codeline lineno="61"><highlight class="normal"><sp/><sp/><ref refid="d2/d3e/classTestSuite_1a1c4756eb905d6d4d35e1630107396c38" kindref="member">TestSuite::Initialize</ref>();</highlight></codeline>
+<codeline lineno="62"><highlight class="normal"><sp/><sp/>host_.SetVertexShaderProgram(</highlight><highlight class="keyword">nullptr</highlight><highlight class="normal">);</highlight></codeline>
+<codeline lineno="63"><highlight class="normal"><sp/><sp/>host_.SetXDKDefaultViewportAndFixedFunctionMatrices();</highlight></codeline>
+<codeline lineno="64"><highlight class="normal">}</highlight></codeline>
+<codeline lineno="65"><highlight class="normal"></highlight></codeline>
+<codeline lineno="66"><highlight class="normal"></highlight><highlight class="keywordtype">void</highlight><highlight class="normal"><sp/><ref refid="d5/d68/classAlphaTestStencilTests_1a521b0575d256f78bf7caeec65d44ac45" kindref="member">AlphaTestStencilTests::Deinitialize</ref>()<sp/>{</highlight></codeline>
+<codeline lineno="67"><highlight class="normal"><sp/><sp/>host_.SetAlphaFunc(</highlight><highlight class="keyword">false</highlight><highlight class="normal">,<sp/>NV097_SET_ALPHA_FUNC_V_ALWAYS);</highlight></codeline>
+<codeline lineno="68"><highlight class="normal"></highlight></codeline>
+<codeline lineno="69"><highlight class="normal"><sp/><sp/>Pushbuffer::Begin();</highlight></codeline>
+<codeline lineno="70"><highlight class="normal"><sp/><sp/>Pushbuffer::Push(NV097_SET_STENCIL_TEST_ENABLE,<sp/></highlight><highlight class="keyword">false</highlight><highlight class="normal">);</highlight></codeline>
+<codeline lineno="71"><highlight class="normal"><sp/><sp/>Pushbuffer::Push(NV097_SET_STENCIL_OP_FAIL,<sp/>NV097_SET_STENCIL_OP_V_KEEP);</highlight></codeline>
+<codeline lineno="72"><highlight class="normal"><sp/><sp/>Pushbuffer::Push(NV097_SET_STENCIL_OP_ZFAIL,<sp/>NV097_SET_STENCIL_OP_V_KEEP);</highlight></codeline>
+<codeline lineno="73"><highlight class="normal"><sp/><sp/>Pushbuffer::Push(NV097_SET_STENCIL_OP_ZPASS,<sp/>NV097_SET_STENCIL_OP_V_KEEP);</highlight></codeline>
+<codeline lineno="74"><highlight class="normal"><sp/><sp/>Pushbuffer::Push(NV097_SET_DEPTH_TEST_ENABLE,<sp/></highlight><highlight class="keyword">false</highlight><highlight class="normal">);</highlight></codeline>
+<codeline lineno="75"><highlight class="normal"><sp/><sp/>Pushbuffer::Push(NV097_SET_DEPTH_MASK,<sp/></highlight><highlight class="keyword">true</highlight><highlight class="normal">);</highlight></codeline>
+<codeline lineno="76"><highlight class="normal"><sp/><sp/>Pushbuffer::End();</highlight></codeline>
+<codeline lineno="77"><highlight class="normal"></highlight></codeline>
+<codeline lineno="78"><highlight class="normal"><sp/><sp/><ref refid="d2/d3e/classTestSuite_1a28742e0a5438926d43d0814c9694836f" kindref="member">TestSuite::Deinitialize</ref>();</highlight></codeline>
+<codeline lineno="79"><highlight class="normal">}</highlight></codeline>
+<codeline lineno="80"><highlight class="normal"></highlight></codeline>
+<codeline lineno="81"><highlight class="normal"></highlight><highlight class="keywordtype">void</highlight><highlight class="normal"><sp/>AlphaTestStencilTests::Test(</highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>std::string<sp/>&amp;name,<sp/>DepthMode<sp/>depth_mode)<sp/>{</highlight></codeline>
+<codeline lineno="82"><highlight class="normal"><sp/><sp/>host_.SetSurfaceFormat(host_.GetColorBufferFormat(),</highlight></codeline>
+<codeline lineno="83"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">static_cast&lt;</highlight><highlight class="normal">TestHost::SurfaceZetaFormat</highlight><highlight class="keyword">&gt;</highlight><highlight class="normal">(NV097_SET_SURFACE_FORMAT_ZETA_Z24S8),</highlight></codeline>
+<codeline lineno="84"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>host_.GetFramebufferWidth(),<sp/>host_.GetFramebufferHeight());</highlight></codeline>
+<codeline lineno="85"><highlight class="normal"></highlight></codeline>
+<codeline lineno="86"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>uint32_t<sp/>depth_clear<sp/>=<sp/>depth_mode<sp/>==<sp/><ref refid="d5/d68/classAlphaTestStencilTests_1a8d11c5de544c277d4fef6c66f4575488a36f2a6ba7a5a19d5ab451e08bc7a7745" kindref="member">DepthMode::kFail</ref><sp/>?<sp/>0<sp/>:<sp/>0xFFFFFFFF;</highlight></codeline>
+<codeline lineno="87"><highlight class="normal"><sp/><sp/>host_.PrepareDraw(0xFF000060,<sp/>depth_clear,<sp/>0);</highlight></codeline>
+<codeline lineno="88"><highlight class="normal"></highlight></codeline>
+<codeline lineno="89"><highlight class="normal"><sp/><sp/></highlight><highlight class="comment">//<sp/>Disable<sp/>color/zeta<sp/>limit<sp/>errors.</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="90"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">auto</highlight><highlight class="normal"><sp/>crash_register<sp/>=<sp/></highlight><highlight class="keyword">reinterpret_cast&lt;</highlight><highlight class="keyword">volatile<sp/></highlight><highlight class="normal">uint32_t<sp/>*</highlight><highlight class="keyword">&gt;</highlight><highlight class="normal">(PGRAPH_REGISTER_BASE<sp/>+<sp/>0x880);</highlight></codeline>
+<codeline lineno="91"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">auto</highlight><highlight class="normal"><sp/>crash_register_pre_test<sp/>=<sp/>*crash_register;</highlight></codeline>
+<codeline lineno="92"><highlight class="normal"><sp/><sp/>*crash_register<sp/>=<sp/>crash_register_pre_test<sp/>&amp;<sp/>(~0x800);</highlight></codeline>
+<codeline lineno="93"><highlight class="normal"></highlight></codeline>
+<codeline lineno="94"><highlight class="normal"><sp/><sp/>host_.SetBlend(</highlight><highlight class="keyword">false</highlight><highlight class="normal">);</highlight></codeline>
+<codeline lineno="95"><highlight class="normal"><sp/><sp/>host_.SetColorMask();</highlight></codeline>
+<codeline lineno="96"><highlight class="normal"><sp/><sp/>host_.SetFinalCombiner0Just(TestHost::SRC_DIFFUSE);</highlight></codeline>
+<codeline lineno="97"><highlight class="normal"><sp/><sp/>host_.SetFinalCombiner1Just(TestHost::SRC_DIFFUSE,<sp/></highlight><highlight class="keyword">true</highlight><highlight class="normal">);</highlight></codeline>
+<codeline lineno="98"><highlight class="normal"></highlight></codeline>
+<codeline lineno="99"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>uint32_t<sp/>zpass_op<sp/>=<sp/>depth_mode<sp/>==<sp/><ref refid="d5/d68/classAlphaTestStencilTests_1a8d11c5de544c277d4fef6c66f4575488a36f2a6ba7a5a19d5ab451e08bc7a7745" kindref="member">DepthMode::kFail</ref><sp/>?<sp/>NV097_SET_STENCIL_OP_V_KEEP<sp/>:<sp/>NV097_SET_STENCIL_OP_V_INCR;</highlight></codeline>
+<codeline lineno="100"><highlight class="normal"><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>uint32_t<sp/>zfail_op<sp/>=<sp/>depth_mode<sp/>==<sp/><ref refid="d5/d68/classAlphaTestStencilTests_1a8d11c5de544c277d4fef6c66f4575488a36f2a6ba7a5a19d5ab451e08bc7a7745" kindref="member">DepthMode::kFail</ref><sp/>?<sp/>NV097_SET_STENCIL_OP_V_INCR<sp/>:<sp/>NV097_SET_STENCIL_OP_V_KEEP;</highlight></codeline>
+<codeline lineno="101"><highlight class="normal"></highlight></codeline>
+<codeline lineno="102"><highlight class="normal"><sp/><sp/>Pushbuffer::Begin();</highlight></codeline>
+<codeline lineno="103"><highlight class="normal"><sp/><sp/>Pushbuffer::Push(NV097_SET_LIGHTING_ENABLE,<sp/></highlight><highlight class="keyword">false</highlight><highlight class="normal">);</highlight></codeline>
+<codeline lineno="104"><highlight class="normal"><sp/><sp/>Pushbuffer::Push(NV097_SET_FOG_ENABLE,<sp/></highlight><highlight class="keyword">false</highlight><highlight class="normal">);</highlight></codeline>
+<codeline lineno="105"><highlight class="normal"><sp/><sp/>Pushbuffer::Push(NV097_SET_DEPTH_TEST_ENABLE,<sp/>depth_mode<sp/>!=<sp/><ref refid="d5/d68/classAlphaTestStencilTests_1a8d11c5de544c277d4fef6c66f4575488acc9ab5e60ac2a9a675ba64bf4bb49dc8" kindref="member">DepthMode::kOff</ref>);</highlight></codeline>
+<codeline lineno="106"><highlight class="normal"><sp/><sp/>Pushbuffer::Push(NV097_SET_DEPTH_FUNC,<sp/>NV097_SET_DEPTH_FUNC_V_LEQUAL);</highlight></codeline>
+<codeline lineno="107"><highlight class="normal"><sp/><sp/>Pushbuffer::Push(NV097_SET_DEPTH_MASK,<sp/></highlight><highlight class="keyword">false</highlight><highlight class="normal">);</highlight></codeline>
+<codeline lineno="108"><highlight class="normal"><sp/><sp/>Pushbuffer::Push(NV097_SET_STENCIL_TEST_ENABLE,<sp/></highlight><highlight class="keyword">true</highlight><highlight class="normal">);</highlight></codeline>
+<codeline lineno="109"><highlight class="normal"><sp/><sp/>Pushbuffer::Push(NV097_SET_STENCIL_MASK,<sp/>0xFF);</highlight></codeline>
+<codeline lineno="110"><highlight class="normal"><sp/><sp/>Pushbuffer::Push(NV097_SET_STENCIL_FUNC_MASK,<sp/>0xFF);</highlight></codeline>
+<codeline lineno="111"><highlight class="normal"><sp/><sp/>Pushbuffer::Push(NV097_SET_STENCIL_FUNC_REF,<sp/>0);</highlight></codeline>
+<codeline lineno="112"><highlight class="normal"><sp/><sp/>Pushbuffer::Push(NV097_SET_STENCIL_FUNC,<sp/>NV097_SET_STENCIL_FUNC_V_ALWAYS);</highlight></codeline>
+<codeline lineno="113"><highlight class="normal"><sp/><sp/>Pushbuffer::Push(NV097_SET_STENCIL_OP_FAIL,<sp/>NV097_SET_STENCIL_OP_V_KEEP);</highlight></codeline>
+<codeline lineno="114"><highlight class="normal"><sp/><sp/>Pushbuffer::Push(NV097_SET_STENCIL_OP_ZFAIL,<sp/>zfail_op);</highlight></codeline>
+<codeline lineno="115"><highlight class="normal"><sp/><sp/>Pushbuffer::Push(NV097_SET_STENCIL_OP_ZPASS,<sp/>zpass_op);</highlight></codeline>
+<codeline lineno="116"><highlight class="normal"><sp/><sp/>Pushbuffer::Push(NV097_SET_ALPHA_REF,<sp/>kAlphaRef);</highlight></codeline>
+<codeline lineno="117"><highlight class="normal"><sp/><sp/>Pushbuffer::End();</highlight></codeline>
+<codeline lineno="118"><highlight class="normal"></highlight></codeline>
+<codeline lineno="119"><highlight class="normal"><sp/><sp/></highlight><highlight class="keywordtype">float</highlight><highlight class="normal"><sp/>left<sp/>=<sp/>kPatchLeft;</highlight></codeline>
+<codeline lineno="120"><highlight class="normal"><sp/><sp/></highlight><highlight class="keywordflow">for</highlight><highlight class="normal"><sp/>(</highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">auto</highlight><highlight class="normal"><sp/>&amp;patch<sp/>:<sp/>kPatches)<sp/>{</highlight></codeline>
+<codeline lineno="121"><highlight class="normal"><sp/><sp/><sp/><sp/>host_.SetAlphaFunc(patch.alpha_test_enabled,<sp/>patch.alpha_func);</highlight></codeline>
+<codeline lineno="122"><highlight class="normal"><sp/><sp/><sp/><sp/>host_.SetDiffuse(1.f,<sp/>0.f,<sp/>0.f,<sp/></highlight><highlight class="keyword">static_cast&lt;</highlight><highlight class="keywordtype">float</highlight><highlight class="keyword">&gt;</highlight><highlight class="normal">(patch.alpha)<sp/>/<sp/>255.f);</highlight></codeline>
+<codeline lineno="123"><highlight class="normal"><sp/><sp/><sp/><sp/>host_.DrawScreenQuad(left,<sp/>kPatchTop,<sp/>left<sp/>+<sp/>kPatchWidth,<sp/>kPatchBottom,<sp/>1.f);</highlight></codeline>
+<codeline lineno="124"><highlight class="normal"><sp/><sp/><sp/><sp/>left<sp/>+=<sp/>kPatchStride;</highlight></codeline>
+<codeline lineno="125"><highlight class="normal"><sp/><sp/>}</highlight></codeline>
+<codeline lineno="126"><highlight class="normal"></highlight></codeline>
+<codeline lineno="127"><highlight class="normal"><sp/><sp/>host_.SetAlphaFunc(</highlight><highlight class="keyword">false</highlight><highlight class="normal">,<sp/>NV097_SET_ALPHA_FUNC_V_ALWAYS);</highlight></codeline>
+<codeline lineno="128"><highlight class="normal"><sp/><sp/>Pushbuffer::Begin();</highlight></codeline>
+<codeline lineno="129"><highlight class="normal"><sp/><sp/>Pushbuffer::Push(NV097_SET_DEPTH_TEST_ENABLE,<sp/></highlight><highlight class="keyword">false</highlight><highlight class="normal">);</highlight></codeline>
+<codeline lineno="130"><highlight class="normal"><sp/><sp/>Pushbuffer::Push(NV097_SET_STENCIL_OP_ZFAIL,<sp/>NV097_SET_STENCIL_OP_V_KEEP);</highlight></codeline>
+<codeline lineno="131"><highlight class="normal"><sp/><sp/>Pushbuffer::Push(NV097_SET_STENCIL_OP_ZPASS,<sp/>NV097_SET_STENCIL_OP_V_KEEP);</highlight></codeline>
+<codeline lineno="132"><highlight class="normal"><sp/><sp/>Pushbuffer::Push(NV097_SET_STENCIL_FUNC_REF,<sp/>1);</highlight></codeline>
+<codeline lineno="133"><highlight class="normal"><sp/><sp/>Pushbuffer::Push(NV097_SET_STENCIL_FUNC,<sp/>NV097_SET_STENCIL_FUNC_V_EQUAL);</highlight></codeline>
+<codeline lineno="134"><highlight class="normal"><sp/><sp/>Pushbuffer::End();</highlight></codeline>
+<codeline lineno="135"><highlight class="normal"></highlight></codeline>
+<codeline lineno="136"><highlight class="normal"><sp/><sp/>host_.SetDiffuse(0.f,<sp/>0.75f,<sp/>0.f,<sp/>1.f);</highlight></codeline>
+<codeline lineno="137"><highlight class="normal"><sp/><sp/>host_.DrawScreenQuad(kPatchLeft<sp/>-<sp/>10.f,<sp/>kPatchTop<sp/>-<sp/>10.f,<sp/>left<sp/>-<sp/>kPatchStride<sp/>+<sp/>kPatchWidth<sp/>+<sp/>10.f,</highlight></codeline>
+<codeline lineno="138"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>kPatchBottom<sp/>+<sp/>10.f,<sp/>1.f);</highlight></codeline>
+<codeline lineno="139"><highlight class="normal"></highlight></codeline>
+<codeline lineno="140"><highlight class="normal"><sp/><sp/>Pushbuffer::Begin();</highlight></codeline>
+<codeline lineno="141"><highlight class="normal"><sp/><sp/>Pushbuffer::Push(NV097_SET_STENCIL_TEST_ENABLE,<sp/></highlight><highlight class="keyword">false</highlight><highlight class="normal">);</highlight></codeline>
+<codeline lineno="142"><highlight class="normal"><sp/><sp/>Pushbuffer::Push(NV097_SET_DEPTH_MASK,<sp/></highlight><highlight class="keyword">true</highlight><highlight class="normal">);</highlight></codeline>
+<codeline lineno="143"><highlight class="normal"><sp/><sp/>Pushbuffer::End();</highlight></codeline>
+<codeline lineno="144"><highlight class="normal"></highlight></codeline>
+<codeline lineno="145"><highlight class="normal"><sp/><sp/>*crash_register<sp/>=<sp/>crash_register_pre_test;</highlight></codeline>
+<codeline lineno="146"><highlight class="normal"></highlight></codeline>
+<codeline lineno="147"><highlight class="normal"><sp/><sp/>pb_printat(0,<sp/>0,<sp/></highlight><highlight class="stringliteral">&quot;%s&quot;</highlight><highlight class="normal">,<sp/>name.c_str());</highlight></codeline>
+<codeline lineno="148"><highlight class="normal"><sp/><sp/></highlight><highlight class="keywordflow">for</highlight><highlight class="normal"><sp/>(uint32_t<sp/>i<sp/>=<sp/>0;<sp/>i<sp/>&lt;<sp/>5;<sp/>++i)<sp/>{</highlight></codeline>
+<codeline lineno="149"><highlight class="normal"><sp/><sp/><sp/><sp/>pb_printat(4,<sp/>kPatchTextColumn[i],<sp/></highlight><highlight class="stringliteral">&quot;%s&quot;</highlight><highlight class="normal">,<sp/>kPatches[i].label);</highlight></codeline>
+<codeline lineno="150"><highlight class="normal"><sp/><sp/>}</highlight></codeline>
+<codeline lineno="151"><highlight class="normal"><sp/><sp/>pb_printat(14,<sp/>2,<sp/></highlight><highlight class="stringliteral">&quot;Green:<sp/>stencil<sp/>incremented.<sp/>Blue:<sp/>unchanged.&quot;</highlight><highlight class="normal">);</highlight></codeline>
+<codeline lineno="152"><highlight class="normal"><sp/><sp/>pb_draw_text_screen();</highlight></codeline>
+<codeline lineno="153"><highlight class="normal"></highlight></codeline>
+<codeline lineno="154"><highlight class="normal"><sp/><sp/><ref refid="d2/d3e/classTestSuite_1ac2af46c389b567bb3c2aed2829e7450e" kindref="member">FinishDraw</ref>(name);</highlight></codeline>
+<codeline lineno="155"><highlight class="normal">}</highlight></codeline>
+    </programlisting>
+    <location file="src/tests/alpha_test_stencil_tests.cpp"/>
+  </compounddef>
+</doxygen>

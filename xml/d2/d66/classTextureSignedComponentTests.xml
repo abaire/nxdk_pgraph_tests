@@ -1,0 +1,889 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.15.0" xml:lang="en-US">
+  <compounddef id="d2/d66/classTextureSignedComponentTests" kind="class" language="C++" prot="public">
+    <compoundname>TextureSignedComponentTests</compoundname>
+    <basecompoundref refid="d2/d3e/classTestSuite" prot="public" virt="non-virtual">TestSuite</basecompoundref>
+    <sectiondef kind="public-type">
+      <memberdef kind="enum" id="d2/d66/classTextureSignedComponentTests_1abdb5cb6e750ed6f3941893851d71c48e" prot="public" static="no" strong="yes">
+        <type></type>
+        <name>Readout</name>
+        <qualifiedname>TextureSignedComponentTests::Readout</qualifiedname>
+        <enumvalue id="d2/d66/classTextureSignedComponentTests_1abdb5cb6e750ed6f3941893851d71c48ea8380e7c1775dadaca643d59844c84bb3" prot="public">
+          <name>kHalfBias</name>
+          <briefdescription>
+<para>Renders (t + 1) / 2, making the full signed range visible. </para>
+          </briefdescription>
+          <detaileddescription>
+          </detaileddescription>
+        </enumvalue>
+        <enumvalue id="d2/d66/classTextureSignedComponentTests_1abdb5cb6e750ed6f3941893851d71c48eafe449700ac27fbd09863263d74e7735f" prot="public">
+          <name>kPositive</name>
+          <briefdescription>
+<para>Renders max(0, t). </para>
+          </briefdescription>
+          <detaileddescription>
+          </detaileddescription>
+        </enumvalue>
+        <enumvalue id="d2/d66/classTextureSignedComponentTests_1abdb5cb6e750ed6f3941893851d71c48ea25b105cbe0fd4622cdb36360c85e89c3" prot="public">
+          <name>kNegative</name>
+          <briefdescription>
+<para>Renders max(0, -t). </para>
+          </briefdescription>
+          <detaileddescription>
+          </detaileddescription>
+        </enumvalue>
+        <briefdescription>
+<para>Selects how a combiner input value <computeroutput>t</computeroutput> is mapped to the rendered color. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_signed_component_tests.h" line="18" column="3" bodyfile="src/tests/texture_signed_component_tests.h" bodystart="18" bodyend="25"/>
+      </memberdef>
+    </sectiondef>
+    <sectiondef kind="public-func">
+      <memberdef kind="function" id="d2/d66/classTextureSignedComponentTests_1a34d5d83265da084745ea9a4d475a5ffb" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type></type>
+        <definition>TextureSignedComponentTests::TextureSignedComponentTests</definition>
+        <argsstring>(TestHost &amp;host, std::string output_dir, const Config &amp;config)</argsstring>
+        <name>TextureSignedComponentTests</name>
+        <qualifiedname>TextureSignedComponentTests::TextureSignedComponentTests</qualifiedname>
+        <param>
+          <type><ref refid="d6/d80/classTestHost" kindref="compound">TestHost</ref> &amp;</type>
+          <declname>host</declname>
+        </param>
+        <param>
+          <type>std::string</type>
+          <declname>output_dir</declname>
+        </param>
+        <param>
+          <type>const <ref refid="da/d85/structTestSuite_1_1Config" kindref="compound">Config</ref> &amp;</type>
+          <declname>config</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Initializes the test suite and creates test cases.</para>
+<para>Unless otherwise noted, the tests below render screen-space quads (&quot;patches&quot;) using a passthrough vertex shader with blending and alpha test disabled. Each patch samples a 16x16 texture on stage 0 in which every texel holds the same raw value, using MIN_BOX_LOD0/MAG_BOX_LOD0 filtering. Combiner stage 0 reads the texture value <computeroutput>t</computeroutput> and writes R0 which is passed directly to the final combiner with alpha forced to 1. Three readouts are used: &quot;h&quot;: (t + 1) / 2, computed as t * 0.5 + 0.5 using SIGNED_IDENTITY for t and ZERO with HALFBIAS_NEGATE for the 0.5 constants. &quot;+&quot;: max(0, t), computed using UNSIGNED_IDENTITY for t. &quot;-&quot;: max(0, -t), computed using SIGNED_NEGATE for t. When an alpha readout is used, t is the texel alpha replicated into RGB.</para>
+<para><simplesect kind="remark"><para>NegativeEncoding Renders a grid of patches. Each column uses an A8R8G8B8 texture whose four bytes all hold the value printed above the column (00, 01, 40, 7F, 80, 81, C0, FE, FF). Each row sets different sign flags and readout: U+: no channels signed, RGB &quot;+&quot; readout. S+, S-, Sh: R, G, and B signed, RGB &quot;+&quot;, &quot;-&quot;, and &quot;h&quot; readouts respectively. A+, A-, Ah: only alpha signed, alpha &quot;+&quot;, &quot;-&quot;, and &quot;h&quot; readouts respectively. A signed byte reads as its two&apos;s complement value times 2/255, and alpha behaves the same as RGB. The &quot;+&quot; readout gives 0, 2, 128, and 254 for 00, 01, 40, and 7F, and 0 for 80 through FF. The &quot;-&quot; readout gives 255, 254, 128, 4, and 2 for 80, 81, C0, FE, and FF, and 0 for 00 through 7F. The &quot;h&quot; readout gives 128, 129, 192, 255, 0, 1, 64, 126, and 127 across the columns. U+ reads each byte unchanged.</para>
+</simplesect>
+<simplesect kind="remark"><para>FilterDomain Renders horizontal bars that magnify two adjacent texels using MIN_TENT_LOD0/MAG_TENT_LOD0 filtering. The texture is a 16x4 LU_IMAGE_A8R8G8B8 texture whose left 8 columns hold the left value of the pair in all four bytes and whose right 8 columns hold the right value. Each bar spans u = 7.5 (center of the last left texel) at its left edge to u = 8.5 (center of the first right texel) at its right edge with v = 2.0. Four value pairs are drawn (7F/81, FF/01, 80/7F, C0/40), each with three bars: U: no channels signed, RGB &quot;h&quot; readout. S: R, G, and B signed, RGB &quot;h&quot; readout. A: only alpha signed, alpha &quot;h&quot; readout. The S and A bars are identical, and each is a linear ramp between the signed values of its two texels: 7F/81 runs from 253 to 4, 80/7F from 2 to 252, C0/40 from 65 to 191, and FF/01 stays at 127-129 across the whole bar. The U bars are linear ramps between the unsigned values (e.g. C0/40 runs from 224 to 161).</para>
+</simplesect>
+<simplesect kind="remark"><para>AlphaKill Renders a grid of patches on a green background with texture alpha kill enabled or disabled. Each column uses an A8R8G8B8 texture with R, G, and B bytes of 0x40 and the alpha byte printed above the column (00, 01, 7F, 80, 81, FF). Every patch uses the alpha &quot;h&quot; readout. Rows: AK0 S: alpha kill disabled, alpha signed. AK1 U: alpha kill enabled, no channels signed. AK1 S: alpha kill enabled, alpha signed. Only the 00 column is killed, in both AK1 rows. Signed alpha bytes 80, 81, and FF, which read as negative, are not killed. With alpha kill disabled, the 00 patch is drawn.</para>
+</simplesect>
+<simplesect kind="remark"><para>ColorKey Renders a grid of patches on a green background with the stage 0 color key mode set to CKM_KILL_TEXEL. Each column is labeled TT/KK: the A8R8G8B8 texture holds TT in all four bytes and NV097_SET_COLOR_KEY_COLOR for stage 0 is set to KK in all four bytes (80/80, 7F/7F, FF/FF, 01/01, 80/00, FF/7F, 7F/FF, 80/81). Every patch uses the RGB &quot;h&quot; readout. Rows: U: no channels signed. RGB: R, G, and B signed. ARGB: all channels signed. In every row the texels whose bytes equal the key bytes (80/80, 7F/7F, FF/FF, 01/01) are killed and the others are drawn, so the sign flags do not change which texels match the key.</para>
+</simplesect>
+<simplesect kind="remark"><para>DotST Renders a grid of patches using PS_TEXTUREMODES_DOT_ST. Stage 0 is a 2D_PROJECTIVE A8R8G8B8 texture with red set to the value printed above the column (00, 01, 40, 7F, 80, 81, C0, FF), green and blue set to 0 and alpha set to FF. Stage 1 is DOT_PRODUCT with constant texture coordinates (1, 0, 0, 1). Stage 2 is DOT_ST with constant texture coordinates (-1, 0, 0, 1) and samples a 256x256 swizzled A8R8G8B8 texture whose texel (x, y) has red = x, green = y, blue = 0, using point sampling and clamp to edge. The final combiner outputs stage 2&apos;s RGB. Rows pair each NV097_SET_DOT_RGBMAPPING value applied to all stages (01 = 0x000 zero_to_one, D3 = 0x111 minus1_to_1_d3d, GL = 0x222 minus1_to_1_gl, -1 = 0x333 minus1_to_1) with RSIGNED clear (U) or set (S) on stage 0. For every mapping the U and S rows are identical, so RSIGNED on stage 0 does not change the dot product input. For example, with zero_to_one both rows read red 0, 1, 64, 127, 128, 129, 192, and 255.</para>
+</simplesect>
+<simplesect kind="remark"><para>Fmt_Y8 Renders a grid of patches using a swizzled 16x16 texture of the named format. Each column group uses texels in which every channel field holds one bit pattern, written MSB first for the field width: Z = all 0, P = 0 followed by all 1, N = 1 followed by all 0, Q = 11 followed by all 0, F = all 1. The raw field values for each field width are printed at the bottom of the screen. Each group has two patches: the RGB &quot;h&quot; readout and the alpha &quot;h&quot; readout. Rows set no sign flags (none), only alpha (A), only red (R), only green (G), only blue (B), or all four (ARGB). Each flag changes only its own output channel: with only R, G, or B signed, the replicated luminance reads signed in that channel and unsigned in the other two (e.g. N reads 0,192,192 in the R row). The ARGB row reads 128, 255, 0, 64, and 127 for Z, P, N, Q, and F. The texture&apos;s alpha is 1.0 and reads 255 unsigned and 127 with alpha signed, matching a signed FF byte.</para>
+</simplesect>
+<simplesect kind="remark"><para>Fmt_AY8 As Fmt_Y8 with SZ_AY8. As in Fmt_Y8, each flag changes only its own channel. The alpha patches read 128, 192, 192, 224, and 255 unsigned and 128, 255, 0, 64, and 127 with alpha signed.</para>
+</simplesect>
+<simplesect kind="remark"><para>Fmt_A8 As Fmt_Y8 with SZ_A8. The texture&apos;s RGB is 1.0 and reads 255 unsigned and 127 in each signed channel, matching a signed FF byte. The alpha patches read 128, 255, 0, 64, and 127 with alpha signed.</para>
+</simplesect>
+<simplesect kind="remark"><para>Fmt_A8Y8 As Fmt_Y8 with SZ_A8Y8. Both bytes of each texel hold the same 8-bit pattern. Each flag changes only its own channel, and signed channels read as in Fmt_AY8.</para>
+</simplesect>
+<simplesect kind="remark"><para>Fmt_G8B8 As Fmt_Y8 with SZ_G8B8. Both bytes of each texel hold the same 8-bit pattern. Each flag changes only its own channel, and signed channels read as in Fmt_AY8.</para>
+</simplesect>
+<simplesect kind="remark"><para>Fmt_R8B8 As Fmt_Y8 with SZ_R8B8. Both bytes of each texel hold the same 8-bit pattern. Each flag changes only its own channel, and signed channels read as in Fmt_AY8.</para>
+</simplesect>
+<simplesect kind="remark"><para>Fmt_X8R8G8B8 As Fmt_Y8 with SZ_X8R8G8B8. All four bytes of each texel, including the X byte, hold the same 8-bit pattern. RGB reads as in Fmt_Y8. The alpha patches read 255 unsigned and 127 with alpha signed for every pattern.</para>
+</simplesect>
+<simplesect kind="remark"><para>Fmt_R5G6B5 As Fmt_Y8 with SZ_R5G6B5. The 5-bit and 6-bit fields each hold the pattern for their own width. Each flag changes only its own channel. A signed field reads as the field expanded to 8 bits by repeating its high bits, taken as a signed byte: in the ARGB row, red and blue read 251, 4, and 70 for P, N, and Q (bytes 7B, 84, C6) and green reads 253, 2, and 67 (bytes 7D, 82, C3). Z reads 128 and F reads 127. Alpha reads 255 unsigned and 127 with alpha signed.</para>
+</simplesect>
+<simplesect kind="remark"><para>Fmt_A1R5G5B5 As Fmt_Y8 with SZ_A1R5G5B5. The 1-bit alpha field holds 0 for Z and P and 1 for N, Q, and F. RGB reads as the red and blue channels of Fmt_R5G6B5. Signed alpha reads 128 for a 0 bit and 127 for a 1 bit, matching signed 00 and FF bytes.</para>
+</simplesect>
+<simplesect kind="remark"><para>Fmt_A4R4G4B4 As Fmt_Y8 with SZ_A4R4G4B4. Each flag changes only its own channel. Signed channels, including alpha, read 128, 247, 8, 76, and 127 for Z, P, N, Q, and F, matching the 4-bit field repeated into a byte (00, 77, 88, CC, FF) taken as a signed byte.</para>
+</simplesect>
+<simplesect kind="remark"><para>Fmt_DXT1 As Fmt_Y8 with L_DXT1_A1R5G5B5. Every 4x4 block has color0 set to an R5G6B5 value built as in Fmt_R5G6B5, color1 set to 0, and all indices set to 0. Each flag changes only its own channel. The ARGB row reads 251,252,250 for P, 3,0,2 for N, and 67,68,66 for Q, within 4 of Fmt_R5G6B5. Alpha reads 255 unsigned and 127 with alpha signed.</para>
+</simplesect>
+<simplesect kind="remark"><para>Fmt_Y16 As Fmt_Y8 with SZ_Y16. Each texel holds the 16-bit pattern (Z = 0000, P = 7FFF, N = 8000, Q = C000, F = FFFF). Unsigned, red and alpha read 1.0, green reads the high byte and blue reads the low byte (e.g. P reads 255,192,255). Each flag changes only its own channel and treats that channel as a signed byte: with G signed, green reads 128, 255, 0, 64, and 127 for Z, P, N, Q, and F; with B signed, blue reads 127 for P and F. Signed red and alpha read 127, matching a signed FF byte.</para>
+</simplesect>
+<simplesect kind="remark"><para>Fmt_R16B16 As Fmt_Y8 with SZ_YB_16_YA_16. Both 16-bit fields of each texel hold the same 16-bit pattern as in Fmt_Y16. Unsigned, red and blue read the low byte and green and alpha read the high byte (e.g. P reads 255,192,255 with alpha 192). Each flag changes only its own channel and treats that channel as a signed byte: with ARGB signed, P reads 127,255,127 with alpha 255, N reads 128,0,128 with alpha 0, and Q reads 128,64,128 with alpha 64.</para>
+</simplesect>
+<simplesect kind="remark"><para>SignedFilter_Y16 Renders horizontal bars that magnify two adjacent texels using MIN_TENT_LOD0/MAG_TENT_LOD0 filtering, as in FilterDomain, with a 32x4 LU_IMAGE_Y16 (0x35) texture. The left 16 columns hold the left 16-bit value of the pair and the right 16 columns hold the right value. Each bar spans u = 15.5 (center of the last left texel) at its left edge to u = 16.5 (center of the first right texel) at its right edge with v = 2.0. Five 16-bit value pairs are drawn (0000|0100, 0000|FFFF, 7FFF|8000, C000|4000, 5A3C|5A3C), each with three bars: U: no channels signed, RGB &quot;h&quot; readout. S: R, G, and B signed, RGB &quot;h&quot; readout. A: only alpha signed, alpha &quot;h&quot; readout. Green shows the high byte and blue the low byte. Red and alpha are constant: 255 in the U bars, 127 when signed. The U bars filter the unsigned 16-bit value, as in the Texture filter suite&apos;s Filter_Y16: in 0000|0100 blue ramps from 128 to 255 while green stays 128, and in C000|4000 green ramps from 224 to 161 while blue alternates between 128 and 192. The S bars filter the 16-bit value as a signed 16-bit integer, then read each of its bytes as a signed byte: 0000|0100: green stays 128; blue ramps from 129 to 255 over the left half, drops to 1 at the middle, and ramps to 126. 0000|FFFF (0 to -1): green and blue are 128 on the left half and 127 on the right half. 7FFF|8000 (32767 to -32768): green ramps smoothly from 254 to 2 through 128 at the middle; blue is 127 on the left half and 128 on the right half. C000|4000 (-16384 to 16384): green ramps smoothly from 64 to 191 through 127-128 at the middle; blue alternates between 0 and 128 along the bar. 5A3C|5A3C: constant 127, 218, 188. The A bars are constant 127.</para>
+</simplesect>
+<simplesect kind="remark"><para>SignedFilter_R16B16 As SignedFilter_Y16, with a 32x4 LU_IMAGE_YB16YA16 (0x36) texture in which every texel holds the 16-bit value in both YA (bits 0-15) and YB (bits 16-31). Red and blue show the low byte and green and alpha the high byte. The U and S bars match the green and blue channels of SignedFilter_Y16 in every channel, with red equal to blue. The A bars, with only alpha signed, match the S bars&apos; green channel: YB is filtered as a signed 16-bit integer with only its high byte&apos;s flag set (e.g. 0000|FFFF is 128 then 127, and 7FFF|8000 ramps smoothly from 254 to 2).</para>
+</simplesect>
+<simplesect kind="remark"><para>AlphaKillFiltered Renders horizontal bars on a green background with texture alpha kill enabled and MIN_TENT_LOD0/MAG_TENT_LOD0 filtering that magnify two adjacent texels as in FilterDomain. The texture is a 16x4 LU_IMAGE_A8R8G8B8 texture whose left 8 columns hold the left alpha of the pair in the alpha byte and whose right 8 columns hold the right alpha, with 40 in the R, G, and B bytes. Each bar is 400 pixels wide starting at x = 100 and spans u = 7.5 at its left edge to u = 8.5 at its right edge with v = 2.0, so the pixel at x = 100 + i samples u = 7.5 + (i + 0.5) / 400. Every bar uses the alpha &quot;h&quot; readout. Six alpha pairs are drawn (01/FF, 7F/81, 00/00, 00/80, 80/00, 00/7F), each with two bars: U: no channels signed. S: only alpha signed. Tick labels below the bars mark 0, 25, 50, 75, and 100 percent of the bar width. Both 00/00 bars are fully killed. 01/FF U is not killed; 01/FF S is killed from x = 202 to 401, the middle half of the bar. 7F/81 U is not killed; 7F/81 S is killed at x = 300 and 301. 00/80 is killed at x = 100-101 (U) and 100-102 (S), 00/7F at x = 100-102 in both bars, and 80/00 only at x = 498-499 in the S bar. The surviving pixels show the filtered alpha.</para>
+</simplesect>
+<simplesect kind="remark"><para>ColorKeyFiltered Renders horizontal bars on a green background with the stage 0 color key mode set to CKM_KILL_TEXEL and MIN_TENT_LOD0/MAG_TENT_LOD0 filtering that magnify two adjacent texels as in FilterDomain. The texture is a 16x4 LU_IMAGE_A8R8G8B8 texture whose left 8 columns hold the left value of the case in all four bytes and whose right 8 columns hold the right value. NV097_SET_COLOR_KEY_COLOR for stage 0 is set to the key of the case in all four bytes. Each bar is 400 pixels wide starting at x = 170 and spans u = 7.5 at its left edge to u = 8.5 at its right edge with v = 2.0. Every bar uses the RGB &quot;h&quot; readout. Four cases are drawn, labeled LL/RR Kkk (80/40 K80, 40/80 K80, 00/FF K80, FF/01 K00), each with three bars: U: no channels signed. RGB: R, G, and B signed. ARGB: all channels signed. Tick labels below the bars mark 0, 25, 50, 75, and 100 percent of the bar width. The result is the same for all three sign settings. The 80/40 K80 bars are fully killed. The 40/80 K80 bars are killed except at x = 170 and 171. The 00/FF K80 and FF/01 K00 bars are not killed anywhere, although their filtered values pass through the key (U rows run from 128 to 255 and from 255 to 129).</para>
+</simplesect>
+<simplesect kind="remark"><para>BorderSigned Renders horizontal bars magnifying the left edge of a 16x4 LU_IMAGE_A8R8G8B8 texture whose texels all hold 40 in every byte, using the address mode BORDER for U and V and NV097_SET_TEXTURE_BORDER_COLOR as the border source. The border color holds the value printed at the left of each bar (00, 7F, 80, FF) in all four bytes. Each bar spans u = -1.5 at its left edge to u = 1.5 at its right edge with v = 2.0, so the texture edge is at the middle of the bar. The bars in the left group are 240 pixels wide starting at x = 70 and use MIN_BOX_LOD0/MAG_BOX_LOD0. The bars in the right group are 240 pixels wide starting at x = 380 and use MIN_TENT_LOD0/MAG_TENT_LOD0. Rows per border value: U: no channels signed, RGB &quot;h&quot; readout. S: R, G, and B signed, RGB &quot;h&quot; readout. A: only alpha signed, alpha &quot;h&quot; readout. The texel side reads 160 (U) and 192 (S, A). The border side reads as follows, with S and A identical: border 00: 128 (U), 0 (S, A); border 7F: 192 (U), 127 (S, A); border 80: 192 (U), 128 (S, A); border FF: 255 in all rows. With TENT the bars ramp linearly between the border and texel values over the middle 100 pixels (e.g. border 00 S reads 0, 37, 97, 157, 192 at x = 450, 475, 500, 525, 550).</para>
+</simplesect>
+<simplesect kind="remark"><para>ConvolutionDomain Renders horizontal bars magnifying the edge between two halves of a 16x16 swizzled SZ_A8R8G8B8 texture whose left 8 columns hold the left value of the pair in all four bytes and whose right 8 columns hold the right value. Each bar is 400 pixels wide starting at x = 120 and spans u = 5.5 / 16 at its left edge to u = 10.5 / 16 at its right edge with v = 0.5. Every bar uses the RGB &quot;h&quot; readout. Two value pairs are drawn (7F/81, C0/40), each with five bars: Q U: MIN_CONVOLUTION_2D_LOD0 and MAG_CONVOLUTION_2D_LOD0 with K_QUINCUNX, no channels signed. Q S: as Q U with R, G, and B signed. G U: as Q U with K_GAUSSIAN_3. G S: as G U with R, G, and B signed. T S: MIN_TENT_LOD0 and MAG_TENT_LOD0 with R, G, and B signed. Tick labels below the bars mark u = 5.5, 7.5, 8.0, and 10.5. The quincunx and gaussian bars are identical. Each shows four flat 80 pixel steps; reading at x = 160, 280, 360, and 480: 7F/81 U 192, 192, 193, 193; 7F/81 S 255, 192, 65, 1; C0/40 U 224, 208, 176, 160; C0/40 S 64, 96, 160,<orderedlist>
+<listitem><para>The T S bars switch between the two signed texel values around x = 320 (7F/81: 255 to 1; C0/40: 64 to 192).</para>
+</listitem></orderedlist>
+</para>
+</simplesect>
+<simplesect kind="remark"><para>MipmapDomain Renders a grid of 64x44 pixel patches sampling a 64x64 swizzled A8R8G8B8 texture with 7 mip levels, using MIN_TENT_TENT_LOD and MAG_TENT_LOD0. Every texel of a level holds one value in all four bytes: C0 for level 0 (64x64), 40 for level 1, 7F for level 2, 81 for level 3, and 00 for levels 4 through 6. The texture coordinates map texels to pixels 1:1 (u = 0 to 1 across the patch, v = 0 to 44 / 64 down the patch). Each column sets the LOD bias to the value printed above it (0, 0.25, 0.5, 0.75, 1). Rows: U: no channels signed, RGB &quot;h&quot; readout. S: R, G, and B signed, RGB &quot;h&quot; readout. A: only alpha signed, alpha &quot;h&quot; readout. Across the LOD bias columns, U reads 224, 208, 192, 176, and 160 and both S and A read 64, 96, 128, 160, and 192.</para>
+</simplesect>
+<simplesect kind="remark"><para>PaletteSigned Renders patches using a swizzled 16x16 SZ_I8_A8R8G8B8 texture with a 32 entry palette. Palette entries 0 through 7 hold 00, 01, 40, 7F, 80, 81, C0, and FF in all four bytes and the remaining entries are 0. In the top grid each column uses a texture in which every texel is the index of the entry printed above the column. The rows set no sign flags (U), R, G, and B signed (S), or only alpha signed (A), using the RGB &quot;h&quot; readout for U and S and the alpha &quot;h&quot; readout for A. The three bars at the bottom magnify two adjacent texels as in FilterDomain using MIN_TENT_LOD0/MAG_TENT_LOD0 and the same sign flags and readouts as the grid rows. The texture holds index 3 (7F) in its left 8 columns and index 5 (81) in its right 8 columns. Each bar is 400 pixels wide starting at x = 100 and spans u = 7.5 / 16 at its left edge to u = 8.5 / 16 at its right edge with v = 0.5. The grid matches NegativeEncoding for the same values: U reads 128, 129, 160, 192, 192, 193, 224, and 255 and both S and A read 128, 129, 192, 255, 0, 1, 64, and 127. The U bar stays at 192-193. The S and A bars are linear ramps from 254 to 2, reading 254, 192, 128, 65, and 2 at x = 102, 200, 300, 400, and 498.</para>
+</simplesect>
+<simplesect kind="remark"><para>RenderToTexture Renders horizontal bars magnifying two adjacent texels of a 32x16 texture whose left 16 columns hold 7F in all four bytes and whose right 16 columns hold 81, using MIN_TENT_LOD0/MAG_TENT_LOD0. Each bar is 400 pixels wide starting at x = 120 and spans the centers of the last left texel and the first right texel at the vertical center of the texture. The texture memory is cleared to 0 before each render. The texture is produced in one of three ways, with three bars per way: CPU L: written by the CPU to a linear LU_IMAGE_A8R8G8B8 texture. RTT L: two flat colored quads rendered with blending disabled into a linear A8R8G8B8 surface that is then sampled as an LU_IMAGE_A8R8G8B8 texture. RTT S: as RTT L rendered into a swizzled A8R8G8B8 surface with a Z24S8 zeta buffer, sampled as an SZ_A8R8G8B8 texture. Rows per way: U: no channels signed, RGB &quot;h&quot; readout. S: R, G, and B signed, RGB &quot;h&quot; readout. A: only alpha signed, alpha &quot;h&quot; readout. All three ways give the same bars. U stays at 192-193; S and A are linear ramps reading 254, 192, 128, 65, and 2 at x = 122, 220, 320, 420, and 518.</para>
+</simplesect>
+<simplesect kind="remark"><para>BumpEnvDecode Renders patches using PS_TEXTUREMODES_BUMPENVMAP on stage 1 with a constant texture coordinate of (128.5, 128.5) / 256, NV097_SET_TEXTURE_SET_BUMP_ENV_SCALE of 1 and NV097_SET_TEXTURE_SET_BUMP_ENV_OFFSET of 0. Stage 0 is a swizzled 16x16 A8R8G8B8 texture in which one byte holds a test value, the other color bytes are 0 and alpha is FF, using point sampling. Stage 1 is a 256x256 swizzled A8R8G8B8 texture whose texel (x, y) has red = x, green = y, blue = 0, using point sampling and clamp to edge. Every patch outputs stage 1 unmodified. NV097_SET_TEXTURE_SET_BUMP_ENV_MAT is 0.25 on the diagonal (mat00 and mat11) and 0 elsewhere. Each column uses the value printed above it (00, 01, 40, 7F, 80, 81, C0, FF). Rows: B u: value in B, no channels signed. B s: value in B, only B signed. G u: value in G, no channels signed. G s: value in G, only G signed. Green reads 128 in every patch. The B u, B s, G u, and G s rows are identical, with red reading 128, 129, 160, 192, 64, 65, 96, and 128 across the columns, so the lookup moves along x by half the column value taken as a signed byte, whether or not the channel is signed.</para>
+</simplesect>
+<simplesect kind="remark"><para>BumpEnvFiltered Renders horizontal bars using PS_TEXTUREMODES_BUMPENVMAP on stage 1 with a constant stage 1 texture coordinate of (128.5, 128.5) / 256, NV097_SET_TEXTURE_SET_BUMP_ENV_SCALE of 1 and NV097_SET_TEXTURE_SET_BUMP_ENV_OFFSET of 0. Stage 0 is a 16x4 LU_IMAGE_A8R8G8B8 texture using MIN_TENT_LOD0/MAG_TENT_LOD0 whose left 8 columns hold the left value of the pair and whose right 8 columns hold the right value, in one byte, with the other color bytes 0 and alpha FF. Each bar is 240 pixels wide and spans u = 7.5 (center of the last left texel) at its left edge to u = 8.5 (center of the first right texel) at its right edge with v = 2.0, so the pixel at x = left + i samples u = 7.5 + (i + 0.5) / 240. Stage 1 is a 256x256 swizzled A8R8G8B8 texture whose texel (x, y) has red = x, green = y, blue = 0, using point sampling and clamp to edge. Every bar outputs stage 1 unmodified. Bars in the left column start at x = 100, hold the pair in B, and set only mat00 of NV097_SET_TEXTURE_SET_BUMP_ENV_MAT (m00 as passed to TextureStage::SetBumpEnv) to 0.25. Bars in the right column start at x = 360, hold the pair in G, and set only mat10 (m10) to 0.25. Six pairs are drawn (00/40, 7F/81, FF/01, 80/7F, C0/40, 00/80), each with two rows: u: no channels signed. s: only B signed (left column) or only G signed (right column). The left column&apos;s red and the right column&apos;s green read the same values. The 00/40 rows ramp from 128 to 160 in both u and s. The s rows are linear ramps between the two values taken as signed bytes: 7F/81 runs from 192 to 65, 80/7F from 64 to 191, C0/40 from 96 to 160, 00/80 from 128 down to 65, and FF/01 stays at 128-129. The u rows ramp between the two values taken as unsigned bytes and wrap where the ramp crosses 80: 7F/81 reads 192 at the left end and 64-65 from about a quarter of the way along; FF/01 falls from 128 to 64 at the middle, then reads 176 and falls to 129; 80/7F reads 64 for the left half and 192 for the right half; C0/40 falls from 96 to 64 at the middle, then reads 184 and falls to 161; 00/80 rises from 128 to 184 and reads 64 at the right end.</para>
+</simplesect>
+<simplesect kind="remark"><para>BumpEnvLuminance Renders a grid of patches using PS_TEXTUREMODES_BUMPENVMAP_LUM on stage 1 with a constant texture coordinate of (0.5, 0.5), a bump environment matrix of all zeros, and stage 1 sampling a solid white 256x256 A8R8G8B8 texture. Stage 0 is a swizzled A8R8G8B8 texture with R set to the value printed above the column (00, 01, 40, 7F, 80, 81, C0, FF), B and G set to 0 and alpha set to FF. Every patch outputs stage 1 unmodified. Rows set the stage 1 NV097_SET_TEXTURE_SET_BUMP_ENV_SCALE and NV097_SET_TEXTURE_SET_BUMP_ENV_OFFSET to 1 and 0 (s1 o0) or 0.5 and 0.5 (s.5 o.5) with no sign flags (U) or only RSIGNED (R) set on stage 0. The U and R rows are identical. s1 o0 reads 0, 1, 64, 127, 128, 129, 192, and 255 across the columns, and s.5 o.5 reads 127, 128, 159, 191, 191, 192, 223, and 255.</para>
+</simplesect>
+<simplesect kind="remark"><para>BumpEnvLuminanceYB16YA16 Renders a grid of patches using PS_TEXTUREMODES_BUMPENVMAP_LUM on stage 1 with a constant texture coordinate of (0.5, 0.5) for both stages and a bump environment matrix of all zeros. Stage 1 samples a solid 16x16 texture whose every 32-bit texel is 0xE15A7B26 (YB = E15A in the high 16 bits, YA = 7B26 in the low 16 bits; bytes 26, 7B, 5A, E1 in memory), using point sampling, clamp to edge, and no sign flags. Stage 0 is a swizzled 16x16 A8R8G8B8 texture with no sign flags, R set to the value printed above the column group (00, 80, FF), B and G set to 0 and alpha set to FF. Each column group has two patches: stage 1&apos;s RGB (&quot;RGB&quot;) and stage 1&apos;s alpha replicated into RGB (&quot;A&quot;), both read with UNSIGNED_IDENTITY and output alpha forced to 1. Rows: SZ s1 o0: stage 1 is SZ_YB_16_YA_16, NV097_SET_TEXTURE_SET_BUMP_ENV_SCALE 1 and NV097_SET_TEXTURE_SET_BUMP_ENV_OFFSET 0. SZ s.5 o.5: as SZ s1 o0 with scale 0.5 and offset 0.5. LU s1 o0: as SZ s1 o0 with stage 1 LU_IMAGE_YB16YA16. LU s.5 o.5: as LU s1 o0 with scale 0.5 and offset 0.5. The SZ and LU rows are identical. The A patches read E1 in every row and column. The RGB patches read 5A7B26 (R = YB low byte, G = YA high byte, B = YA low byte) wherever scale * L + offset is 1 (FF column, and s.5 o.5 with L FF). Elsewhere each RGB byte is scaled individually: s1 o0 reads 000000 at L 00 and 2D3D13 at L 80; s.5 o.5 reads 2D3D13 at L 00 and 435C1C at L 80. </para>
+</simplesect>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_signed_component_tests.h" line="28" column="3" bodyfile="src/tests/texture_signed_component_tests.cpp" bodystart="448" bodyend="501"/>
+      </memberdef>
+      <memberdef kind="function" id="d2/d66/classTextureSignedComponentTests_1ad2048576dcf1e7744397b8669980c97d" prot="public" static="no" const="no" explicit="no" inline="no" virt="virtual">
+        <type>void</type>
+        <definition>void TextureSignedComponentTests::Initialize</definition>
+        <argsstring>() override</argsstring>
+        <name>Initialize</name>
+        <qualifiedname>TextureSignedComponentTests::Initialize</qualifiedname>
+        <reimplements refid="d2/d3e/classTestSuite_1a1c4756eb905d6d4d35e1630107396c38">Initialize</reimplements>
+        <briefdescription>
+<para>Called to initialize the test suite. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_signed_component_tests.h" line="30" column="8" bodyfile="src/tests/texture_signed_component_tests.cpp" bodystart="503" bodyend="506"/>
+      </memberdef>
+    </sectiondef>
+    <sectiondef kind="private-func">
+      <memberdef kind="function" id="d2/d66/classTextureSignedComponentTests_1ae06bf9160ddc47487a55efc623bdda3c" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void TextureSignedComponentTests::CreateGeometry</definition>
+        <argsstring>()</argsstring>
+        <name>CreateGeometry</name>
+        <qualifiedname>TextureSignedComponentTests::CreateGeometry</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_signed_component_tests.h" line="33" column="8" bodyfile="src/tests/texture_signed_component_tests.cpp" bodystart="548" bodyend="552"/>
+      </memberdef>
+      <memberdef kind="function" id="d2/d66/classTextureSignedComponentTests_1a0eb1bc9aecc06e38f762298d450a7771" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void TextureSignedComponentTests::ConfigureCommonState</definition>
+        <argsstring>()</argsstring>
+        <name>ConfigureCommonState</name>
+        <qualifiedname>TextureSignedComponentTests::ConfigureCommonState</qualifiedname>
+        <briefdescription>
+<para>Sets all texture, combiner, and raster state observed by the tests in this suite to a known baseline. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_signed_component_tests.h" line="36" column="8" bodyfile="src/tests/texture_signed_component_tests.cpp" bodystart="508" bodyend="540"/>
+      </memberdef>
+      <memberdef kind="function" id="d2/d66/classTextureSignedComponentTests_1a361f3a1cad356514e16908515d57fc57" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void TextureSignedComponentTests::Test</definition>
+        <argsstring>(const TextureFormatInfo &amp;texture_format, uint32_t signed_flags, const std::string &amp;test_name)</argsstring>
+        <name>Test</name>
+        <qualifiedname>TextureSignedComponentTests::Test</qualifiedname>
+        <param>
+          <type>const TextureFormatInfo &amp;</type>
+          <declname>texture_format</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>signed_flags</declname>
+        </param>
+        <param>
+          <type>const std::string &amp;</type>
+          <declname>test_name</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_signed_component_tests.h" line="38" column="8" bodyfile="src/tests/texture_signed_component_tests.cpp" bodystart="554" bodyend="590"/>
+      </memberdef>
+      <memberdef kind="function" id="d2/d66/classTextureSignedComponentTests_1a4d54cc2e3b8a827e133f2c303d6b173e" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void TextureSignedComponentTests::TestGradients</definition>
+        <argsstring>(const std::string &amp;name, const TextureFormatInfo &amp;texture_format, uint32_t blend_op)</argsstring>
+        <name>TestGradients</name>
+        <qualifiedname>TextureSignedComponentTests::TestGradients</qualifiedname>
+        <param>
+          <type>const std::string &amp;</type>
+          <declname>name</declname>
+        </param>
+        <param>
+          <type>const TextureFormatInfo &amp;</type>
+          <declname>texture_format</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>blend_op</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_signed_component_tests.h" line="39" column="8" bodyfile="src/tests/texture_signed_component_tests.cpp" bodystart="592" bodyend="708"/>
+      </memberdef>
+      <memberdef kind="function" id="d2/d66/classTextureSignedComponentTests_1ae8e91bbb2a3f8e82a1b56c860cf1df5f" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void TextureSignedComponentTests::TestNegativeEncoding</definition>
+        <argsstring>(const std::string &amp;name)</argsstring>
+        <name>TestNegativeEncoding</name>
+        <qualifiedname>TextureSignedComponentTests::TestNegativeEncoding</qualifiedname>
+        <param>
+          <type>const std::string &amp;</type>
+          <declname>name</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_signed_component_tests.h" line="41" column="8" bodyfile="src/tests/texture_signed_component_tests.cpp" bodystart="817" bodyend="879"/>
+      </memberdef>
+      <memberdef kind="function" id="d2/d66/classTextureSignedComponentTests_1ab72b9ffaa15785a853e6d68de4aa93d8" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void TextureSignedComponentTests::TestFilterDomain</definition>
+        <argsstring>(const std::string &amp;name)</argsstring>
+        <name>TestFilterDomain</name>
+        <qualifiedname>TextureSignedComponentTests::TestFilterDomain</qualifiedname>
+        <param>
+          <type>const std::string &amp;</type>
+          <declname>name</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_signed_component_tests.h" line="42" column="8" bodyfile="src/tests/texture_signed_component_tests.cpp" bodystart="881" bodyend="945"/>
+      </memberdef>
+      <memberdef kind="function" id="d2/d66/classTextureSignedComponentTests_1aebcd1fdfb696f36bf0b8a3fda5a3ce53" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void TextureSignedComponentTests::TestAlphaKill</definition>
+        <argsstring>(const std::string &amp;name)</argsstring>
+        <name>TestAlphaKill</name>
+        <qualifiedname>TextureSignedComponentTests::TestAlphaKill</qualifiedname>
+        <param>
+          <type>const std::string &amp;</type>
+          <declname>name</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_signed_component_tests.h" line="43" column="8" bodyfile="src/tests/texture_signed_component_tests.cpp" bodystart="1037" bodyend="1104"/>
+      </memberdef>
+      <memberdef kind="function" id="d2/d66/classTextureSignedComponentTests_1abc32f5de2aff9ed45336ca19568826a1" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void TextureSignedComponentTests::TestColorKey</definition>
+        <argsstring>(const std::string &amp;name)</argsstring>
+        <name>TestColorKey</name>
+        <qualifiedname>TextureSignedComponentTests::TestColorKey</qualifiedname>
+        <param>
+          <type>const std::string &amp;</type>
+          <declname>name</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_signed_component_tests.h" line="44" column="8" bodyfile="src/tests/texture_signed_component_tests.cpp" bodystart="1106" bodyend="1184"/>
+      </memberdef>
+      <memberdef kind="function" id="d2/d66/classTextureSignedComponentTests_1ade0e164d6094eecd0fd8ad730862cf28" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void TextureSignedComponentTests::TestFormat</definition>
+        <argsstring>(const std::string &amp;name, const TextureFormatInfo &amp;texture_format)</argsstring>
+        <name>TestFormat</name>
+        <qualifiedname>TextureSignedComponentTests::TestFormat</qualifiedname>
+        <param>
+          <type>const std::string &amp;</type>
+          <declname>name</declname>
+        </param>
+        <param>
+          <type>const TextureFormatInfo &amp;</type>
+          <declname>texture_format</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_signed_component_tests.h" line="45" column="8" bodyfile="src/tests/texture_signed_component_tests.cpp" bodystart="1292" bodyend="1369"/>
+      </memberdef>
+      <memberdef kind="function" id="d2/d66/classTextureSignedComponentTests_1acb60c876962697fba29d940fec64c953" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void TextureSignedComponentTests::TestDotST</definition>
+        <argsstring>(const std::string &amp;name)</argsstring>
+        <name>TestDotST</name>
+        <qualifiedname>TextureSignedComponentTests::TestDotST</qualifiedname>
+        <param>
+          <type>const std::string &amp;</type>
+          <declname>name</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_signed_component_tests.h" line="46" column="8" bodyfile="src/tests/texture_signed_component_tests.cpp" bodystart="1371" bodyend="1484"/>
+      </memberdef>
+      <memberdef kind="function" id="d2/d66/classTextureSignedComponentTests_1a2c6f03198417ddcadcb528d6e3fd2ee0" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void TextureSignedComponentTests::TestAlphaKillFiltered</definition>
+        <argsstring>(const std::string &amp;name)</argsstring>
+        <name>TestAlphaKillFiltered</name>
+        <qualifiedname>TextureSignedComponentTests::TestAlphaKillFiltered</qualifiedname>
+        <param>
+          <type>const std::string &amp;</type>
+          <declname>name</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_signed_component_tests.h" line="47" column="8" bodyfile="src/tests/texture_signed_component_tests.cpp" bodystart="1486" bodyend="1551"/>
+      </memberdef>
+      <memberdef kind="function" id="d2/d66/classTextureSignedComponentTests_1ade7f90462316548a75a45090ea8cede9" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void TextureSignedComponentTests::TestColorKeyFiltered</definition>
+        <argsstring>(const std::string &amp;name)</argsstring>
+        <name>TestColorKeyFiltered</name>
+        <qualifiedname>TextureSignedComponentTests::TestColorKeyFiltered</qualifiedname>
+        <param>
+          <type>const std::string &amp;</type>
+          <declname>name</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_signed_component_tests.h" line="48" column="8" bodyfile="src/tests/texture_signed_component_tests.cpp" bodystart="1553" bodyend="1625"/>
+      </memberdef>
+      <memberdef kind="function" id="d2/d66/classTextureSignedComponentTests_1abd16fe214634bf89dc10eb625173a0fa" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void TextureSignedComponentTests::TestBorderSigned</definition>
+        <argsstring>(const std::string &amp;name)</argsstring>
+        <name>TestBorderSigned</name>
+        <qualifiedname>TextureSignedComponentTests::TestBorderSigned</qualifiedname>
+        <param>
+          <type>const std::string &amp;</type>
+          <declname>name</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_signed_component_tests.h" line="49" column="8" bodyfile="src/tests/texture_signed_component_tests.cpp" bodystart="1627" bodyend="1697"/>
+      </memberdef>
+      <memberdef kind="function" id="d2/d66/classTextureSignedComponentTests_1ac49c9a42c9108e1ddcd6b28dc9820c0f" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void TextureSignedComponentTests::TestConvolutionDomain</definition>
+        <argsstring>(const std::string &amp;name)</argsstring>
+        <name>TestConvolutionDomain</name>
+        <qualifiedname>TextureSignedComponentTests::TestConvolutionDomain</qualifiedname>
+        <param>
+          <type>const std::string &amp;</type>
+          <declname>name</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_signed_component_tests.h" line="50" column="8" bodyfile="src/tests/texture_signed_component_tests.cpp" bodystart="1699" bodyend="1784"/>
+      </memberdef>
+      <memberdef kind="function" id="d2/d66/classTextureSignedComponentTests_1a6dd57d4c512a1590b7c8b568c9885f83" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void TextureSignedComponentTests::TestMipmapDomain</definition>
+        <argsstring>(const std::string &amp;name)</argsstring>
+        <name>TestMipmapDomain</name>
+        <qualifiedname>TextureSignedComponentTests::TestMipmapDomain</qualifiedname>
+        <param>
+          <type>const std::string &amp;</type>
+          <declname>name</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+<para>Value of every texel in each mip level, from level 0 (64x64) down to level 6 (1x1).</para>
+        </inbodydescription>
+        <location file="src/tests/texture_signed_component_tests.h" line="51" column="8" bodyfile="src/tests/texture_signed_component_tests.cpp" bodystart="1786" bodyend="1872"/>
+      </memberdef>
+      <memberdef kind="function" id="d2/d66/classTextureSignedComponentTests_1a10aff7a5240a5e2544928244ec8b458a" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void TextureSignedComponentTests::TestPaletteSigned</definition>
+        <argsstring>(const std::string &amp;name)</argsstring>
+        <name>TestPaletteSigned</name>
+        <qualifiedname>TextureSignedComponentTests::TestPaletteSigned</qualifiedname>
+        <param>
+          <type>const std::string &amp;</type>
+          <declname>name</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+<para>Palette indices of the values used on each side of the bars.</para>
+        </inbodydescription>
+        <location file="src/tests/texture_signed_component_tests.h" line="52" column="8" bodyfile="src/tests/texture_signed_component_tests.cpp" bodystart="1874" bodyend="1985"/>
+      </memberdef>
+      <memberdef kind="function" id="d2/d66/classTextureSignedComponentTests_1a8170b02bab1cb9a80228c99770db4bd6" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void TextureSignedComponentTests::TestRenderToTexture</definition>
+        <argsstring>(const std::string &amp;name)</argsstring>
+        <name>TestRenderToTexture</name>
+        <qualifiedname>TextureSignedComponentTests::TestRenderToTexture</qualifiedname>
+        <param>
+          <type>const std::string &amp;</type>
+          <declname>name</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_signed_component_tests.h" line="53" column="8" bodyfile="src/tests/texture_signed_component_tests.cpp" bodystart="1987" bodyend="2104"/>
+      </memberdef>
+      <memberdef kind="function" id="d2/d66/classTextureSignedComponentTests_1a876721564d757dadf7337cd9cee006a4" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void TextureSignedComponentTests::TestBumpEnvDecode</definition>
+        <argsstring>(const std::string &amp;name)</argsstring>
+        <name>TestBumpEnvDecode</name>
+        <qualifiedname>TextureSignedComponentTests::TestBumpEnvDecode</qualifiedname>
+        <param>
+          <type>const std::string &amp;</type>
+          <declname>name</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+<para>Byte offsets of each channel within an A8R8G8B8 texel in memory.</para>
+<para>Byte of the stage 0 texel that holds the column value. All other color bytes are 0 and alpha is FF.</para>
+<para>Normalized coordinate of the center of the lookup texel (128, 128).</para>
+        </inbodydescription>
+        <location file="src/tests/texture_signed_component_tests.h" line="54" column="8" bodyfile="src/tests/texture_signed_component_tests.cpp" bodystart="2106" bodyend="2205"/>
+      </memberdef>
+      <memberdef kind="function" id="d2/d66/classTextureSignedComponentTests_1a40559c7dd55774e1a1ec2df31760b5db" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void TextureSignedComponentTests::TestBumpEnvFiltered</definition>
+        <argsstring>(const std::string &amp;name)</argsstring>
+        <name>TestBumpEnvFiltered</name>
+        <qualifiedname>TextureSignedComponentTests::TestBumpEnvFiltered</qualifiedname>
+        <param>
+          <type>const std::string &amp;</type>
+          <declname>name</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+<para>Bit position of the bump source channel within an A8R8G8B8 texel.</para>
+<para>Normalized coordinate of the center of the lookup texel (128, 128).</para>
+        </inbodydescription>
+        <location file="src/tests/texture_signed_component_tests.h" line="55" column="8" bodyfile="src/tests/texture_signed_component_tests.cpp" bodystart="2207" bodyend="2313"/>
+      </memberdef>
+      <memberdef kind="function" id="d2/d66/classTextureSignedComponentTests_1ad374ae687da7d4abfd2b49f10b3329f6" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void TextureSignedComponentTests::TestBumpEnvLuminance</definition>
+        <argsstring>(const std::string &amp;name)</argsstring>
+        <name>TestBumpEnvLuminance</name>
+        <qualifiedname>TextureSignedComponentTests::TestBumpEnvLuminance</qualifiedname>
+        <param>
+          <type>const std::string &amp;</type>
+          <declname>name</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_signed_component_tests.h" line="56" column="8" bodyfile="src/tests/texture_signed_component_tests.cpp" bodystart="2315" bodyend="2415"/>
+      </memberdef>
+      <memberdef kind="function" id="d2/d66/classTextureSignedComponentTests_1a3fb36cc6e8e861b4e249660234c659a7" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void TextureSignedComponentTests::TestBumpEnvLuminanceYB16YA16</definition>
+        <argsstring>(const std::string &amp;name)</argsstring>
+        <name>TestBumpEnvLuminanceYB16YA16</name>
+        <qualifiedname>TextureSignedComponentTests::TestBumpEnvLuminanceYB16YA16</qualifiedname>
+        <param>
+          <type>const std::string &amp;</type>
+          <declname>name</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+<para>YB in the high 16 bits, YA in the low 16 bits. All four bytes differ so a misplaced byte is visible.</para>
+        </inbodydescription>
+        <location file="src/tests/texture_signed_component_tests.h" line="57" column="8" bodyfile="src/tests/texture_signed_component_tests.cpp" bodystart="2417" bodyend="2533"/>
+      </memberdef>
+      <memberdef kind="function" id="d2/d66/classTextureSignedComponentTests_1ab93e5ad24be53c887f84fc2720f8d3f2" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void TextureSignedComponentTests::TestSigned16Filter</definition>
+        <argsstring>(const std::string &amp;name, const TextureFormatInfo &amp;texture_format)</argsstring>
+        <name>TestSigned16Filter</name>
+        <qualifiedname>TextureSignedComponentTests::TestSigned16Filter</qualifiedname>
+        <param>
+          <type>const std::string &amp;</type>
+          <declname>name</declname>
+        </param>
+        <param>
+          <type>const TextureFormatInfo &amp;</type>
+          <declname>texture_format</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_signed_component_tests.h" line="58" column="8" bodyfile="src/tests/texture_signed_component_tests.cpp" bodystart="947" bodyend="1035"/>
+      </memberdef>
+      <memberdef kind="function" id="d2/d66/classTextureSignedComponentTests_1aa7df4faa635bd3e8e83f21c9371a7c2b" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void TextureSignedComponentTests::ConfigurePatchTestState</definition>
+        <argsstring>()</argsstring>
+        <name>ConfigurePatchTestState</name>
+        <qualifiedname>TextureSignedComponentTests::ConfigurePatchTestState</qualifiedname>
+        <briefdescription>
+<para>Prepares state shared by the tests that render screen-space patches with a passthrough vertex shader. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_signed_component_tests.h" line="61" column="8" bodyfile="src/tests/texture_signed_component_tests.cpp" bodystart="542" bodyend="546"/>
+      </memberdef>
+      <memberdef kind="function" id="d2/d66/classTextureSignedComponentTests_1a891ac6b26041fe31960c6b5887d2a731" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void TextureSignedComponentTests::SetReadoutCombiner</definition>
+        <argsstring>(TestHost::CombinerSource source, bool alpha, Readout readout)</argsstring>
+        <name>SetReadoutCombiner</name>
+        <qualifiedname>TextureSignedComponentTests::SetReadoutCombiner</qualifiedname>
+        <param>
+          <type>TestHost::CombinerSource</type>
+          <declname>source</declname>
+        </param>
+        <param>
+          <type>bool</type>
+          <declname>alpha</declname>
+        </param>
+        <param>
+          <type><ref refid="d2/d66/classTextureSignedComponentTests_1abdb5cb6e750ed6f3941893851d71c48e" kindref="member">Readout</ref></type>
+          <declname>readout</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Sets combiner stage 0 and the final combiner to render <computeroutput>source</computeroutput> (or its alpha replicated to RGB if <computeroutput>alpha</computeroutput> is true) using the given readout mapping, with opaque output alpha. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_signed_component_tests.h" line="65" column="8" bodyfile="src/tests/texture_signed_component_tests.cpp" bodystart="718" bodyend="744"/>
+      </memberdef>
+      <memberdef kind="function" id="d2/d66/classTextureSignedComponentTests_1a4004e41c07974d311ab3b4dee42d9dd8" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void TextureSignedComponentTests::SetSolidTexture</definition>
+        <argsstring>(const TextureFormatInfo &amp;texture_format, const uint8_t *texel, uint32_t texel_size)</argsstring>
+        <name>SetSolidTexture</name>
+        <qualifiedname>TextureSignedComponentTests::SetSolidTexture</qualifiedname>
+        <param>
+          <type>const TextureFormatInfo &amp;</type>
+          <declname>texture_format</declname>
+        </param>
+        <param>
+          <type>const uint8_t *</type>
+          <declname>texel</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>texel_size</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Fills texture stage 0 with a 16x16 texture of the given format where every texel (or compressed block) is <computeroutput>texel</computeroutput>. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_signed_component_tests.h" line="69" column="8" bodyfile="src/tests/texture_signed_component_tests.cpp" bodystart="746" bodyend="761"/>
+      </memberdef>
+      <memberdef kind="function" id="d2/d66/classTextureSignedComponentTests_1a8d904adc30455b4dc4ebad7ebe717e65" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void TextureSignedComponentTests::SetEdgeTexture</definition>
+        <argsstring>(uint32_t left_texel, uint32_t right_texel, uint32_t width=16, uint32_t height=4)</argsstring>
+        <name>SetEdgeTexture</name>
+        <qualifiedname>TextureSignedComponentTests::SetEdgeTexture</qualifiedname>
+        <param>
+          <type>uint32_t</type>
+          <declname>left_texel</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>right_texel</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>width</declname>
+          <defval>16</defval>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>height</declname>
+          <defval>4</defval>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Fills texture stage 0 with a linear A8R8G8B8 texture of the given size in which the left half of every row holds <computeroutput>left_texel</computeroutput> and the right half holds <computeroutput>right_texel</computeroutput>. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_signed_component_tests.h" line="73" column="8" bodyfile="src/tests/texture_signed_component_tests.cpp" bodystart="763" bodyend="779"/>
+      </memberdef>
+      <memberdef kind="function" id="d2/d66/classTextureSignedComponentTests_1a1e0fd8883f9a87d5c503ed548abd22f1" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void TextureSignedComponentTests::SetXYLookupTexture</definition>
+        <argsstring>(uint32_t stage)</argsstring>
+        <name>SetXYLookupTexture</name>
+        <qualifiedname>TextureSignedComponentTests::SetXYLookupTexture</qualifiedname>
+        <param>
+          <type>uint32_t</type>
+          <declname>stage</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Fills the given texture stage with a 256x256 swizzled A8R8G8B8 texture whose texel (x, y) has red = x, green = y, blue = 0, and alpha = 0xFF. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_signed_component_tests.h" line="77" column="8" bodyfile="src/tests/texture_signed_component_tests.cpp" bodystart="781" bodyend="800"/>
+      </memberdef>
+      <memberdef kind="function" id="d2/d66/classTextureSignedComponentTests_1a80c566a70f5eb9ebb388e61cb392a81d" prot="private" static="no" const="yes" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void TextureSignedComponentTests::DrawQuad</definition>
+        <argsstring>(float left, float top, float right, float bottom, float u0=0.f, float v0=0.f, float u1=1.f, float v1=1.f) const</argsstring>
+        <name>DrawQuad</name>
+        <qualifiedname>TextureSignedComponentTests::DrawQuad</qualifiedname>
+        <param>
+          <type>float</type>
+          <declname>left</declname>
+        </param>
+        <param>
+          <type>float</type>
+          <declname>top</declname>
+        </param>
+        <param>
+          <type>float</type>
+          <declname>right</declname>
+        </param>
+        <param>
+          <type>float</type>
+          <declname>bottom</declname>
+        </param>
+        <param>
+          <type>float</type>
+          <declname>u0</declname>
+          <defval>0.f</defval>
+        </param>
+        <param>
+          <type>float</type>
+          <declname>v0</declname>
+          <defval>0.f</defval>
+        </param>
+        <param>
+          <type>float</type>
+          <declname>u1</declname>
+          <defval>1.f</defval>
+        </param>
+        <param>
+          <type>float</type>
+          <declname>v1</declname>
+          <defval>1.f</defval>
+        </param>
+        <briefdescription>
+<para>Draws a screen-space quad with the given texture coordinates for stage 0. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_signed_component_tests.h" line="80" column="8" bodyfile="src/tests/texture_signed_component_tests.cpp" bodystart="802" bodyend="815"/>
+      </memberdef>
+    </sectiondef>
+    <sectiondef kind="private-static-func">
+      <memberdef kind="function" id="d2/d66/classTextureSignedComponentTests_1ac9921af4627f07e7bbd2f6d9237d6160" prot="private" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>std::string</type>
+        <definition>std::string TextureSignedComponentTests::MakeTestName</definition>
+        <argsstring>(const TextureFormatInfo &amp;texture_format, uint32_t signed_flags)</argsstring>
+        <name>MakeTestName</name>
+        <qualifiedname>TextureSignedComponentTests::MakeTestName</qualifiedname>
+        <param>
+          <type>const TextureFormatInfo &amp;</type>
+          <declname>texture_format</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>signed_flags</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_signed_component_tests.h" line="83" column="22" bodyfile="src/tests/texture_signed_component_tests.cpp" bodystart="2535" bodyend="2546"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <inheritancegraph>
+      <node id="2">
+        <label>TestSuite</label>
+        <link refid="d2/d3e/classTestSuite"/>
+      </node>
+      <node id="1">
+        <label>TextureSignedComponentTests</label>
+        <link refid="d2/d66/classTextureSignedComponentTests"/>
+        <childnode refid="2" relation="public-inheritance">
+        </childnode>
+      </node>
+    </inheritancegraph>
+    <collaborationgraph>
+      <node id="4">
+        <label>NV2AState</label>
+      </node>
+      <node id="5">
+        <label>PGRAPHDiffToken</label>
+        <link refid="dd/df8/structPGRAPHDiffToken"/>
+      </node>
+      <node id="3">
+        <label>TestHost</label>
+        <link refid="d6/d80/classTestHost"/>
+        <childnode refid="4" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="2">
+        <label>TestSuite</label>
+        <link refid="d2/d3e/classTestSuite"/>
+        <childnode refid="3" relation="usage">
+          <edgelabel>host_</edgelabel>
+        </childnode>
+        <childnode refid="5" relation="usage">
+          <edgelabel>pgraph_diff_</edgelabel>
+        </childnode>
+      </node>
+      <node id="1">
+        <label>TextureSignedComponentTests</label>
+        <link refid="d2/d66/classTextureSignedComponentTests"/>
+        <childnode refid="2" relation="public-inheritance">
+        </childnode>
+      </node>
+    </collaborationgraph>
+    <location file="src/tests/texture_signed_component_tests.h" line="15" column="1" bodyfile="src/tests/texture_signed_component_tests.h" bodystart="15" bodyend="84"/>
+    <listofallmembers>
+      <member refid="d2/d3e/classTestSuite_1a1bb705ad4344ceb8237e0cb60f1c352d" prot="protected" virt="non-virtual"><scope>TextureSignedComponentTests</scope><name>allow_saving_</name></member>
+      <member refid="d2/d66/classTextureSignedComponentTests_1a0eb1bc9aecc06e38f762298d450a7771" prot="private" virt="non-virtual"><scope>TextureSignedComponentTests</scope><name>ConfigureCommonState</name></member>
+      <member refid="d2/d66/classTextureSignedComponentTests_1aa7df4faa635bd3e8e83f21c9371a7c2b" prot="private" virt="non-virtual"><scope>TextureSignedComponentTests</scope><name>ConfigurePatchTestState</name></member>
+      <member refid="d2/d66/classTextureSignedComponentTests_1ae06bf9160ddc47487a55efc623bdda3c" prot="private" virt="non-virtual"><scope>TextureSignedComponentTests</scope><name>CreateGeometry</name></member>
+      <member refid="d2/d3e/classTestSuite_1a28742e0a5438926d43d0814c9694836f" prot="public" virt="virtual"><scope>TextureSignedComponentTests</scope><name>Deinitialize</name></member>
+      <member refid="d2/d3e/classTestSuite_1a7ce09368bd59391f6a9685224cdb8a43" prot="protected" virt="non-virtual"><scope>TextureSignedComponentTests</scope><name>delay_milliseconds_between_tests_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a165d9da1dec525ffdd299e2dcfaec2ef" prot="public" virt="non-virtual"><scope>TextureSignedComponentTests</scope><name>DisableTests</name></member>
+      <member refid="d2/d66/classTextureSignedComponentTests_1a80c566a70f5eb9ebb388e61cb392a81d" prot="private" virt="non-virtual"><scope>TextureSignedComponentTests</scope><name>DrawQuad</name></member>
+      <member refid="d2/d3e/classTestSuite_1ac65ad3a2e3cfa4fe555fc1fa95e0a60b" prot="protected" virt="non-virtual"><scope>TextureSignedComponentTests</scope><name>enable_pgraph_region_diff_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a391930dfd9c57a4e7cbe8734120dfc73" prot="protected" virt="non-virtual"><scope>TextureSignedComponentTests</scope><name>enable_progress_log_</name></member>
+      <member refid="d2/d3e/classTestSuite_1ac2af46c389b567bb3c2aed2829e7450e" prot="protected" virt="non-virtual"><scope>TextureSignedComponentTests</scope><name>FinishDraw</name></member>
+      <member refid="d2/d3e/classTestSuite_1a9208c80e870bdb3e0f7fa6d53053c15a" prot="protected" virt="non-virtual"><scope>TextureSignedComponentTests</scope><name>FinishDrawNoSave</name></member>
+      <member refid="d2/d3e/classTestSuite_1a518ce9987a1a5037f9083651c056c746" prot="protected" virt="non-virtual"><scope>TextureSignedComponentTests</scope><name>ftp_logger_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a7059e61572d914cff83ae22da3ea1957" prot="public" virt="non-virtual"><scope>TextureSignedComponentTests</scope><name>HasEnabledTests</name></member>
+      <member refid="d2/d3e/classTestSuite_1a454f5c2050b66b598a2f2fcffd45ae48" prot="protected" virt="non-virtual"><scope>TextureSignedComponentTests</scope><name>host_</name></member>
+      <member refid="d2/d66/classTextureSignedComponentTests_1ad2048576dcf1e7744397b8669980c97d" prot="public" virt="virtual"><scope>TextureSignedComponentTests</scope><name>Initialize</name></member>
+      <member refid="d2/d3e/classTestSuite_1ad87fbc52b4011398c9adb39ab62bb018" prot="protected" virt="non-virtual"><scope>TextureSignedComponentTests</scope><name>interactive_only_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a3158c3988345729a898ef5f9290ad00f" prot="protected" virt="non-virtual"><scope>TextureSignedComponentTests</scope><name>interactive_only_tests_</name></member>
+      <member refid="d2/d3e/classTestSuite_1ac26e1edd73faf7d732c0e41e816d654e" prot="public" virt="non-virtual"><scope>TextureSignedComponentTests</scope><name>IsInteractiveOnly</name></member>
+      <member refid="d2/d66/classTextureSignedComponentTests_1ac9921af4627f07e7bbd2f6d9237d6160" prot="private" virt="non-virtual"><scope>TextureSignedComponentTests</scope><name>MakeTestName</name></member>
+      <member refid="d2/d3e/classTestSuite_1a15144024801f2f885727f7926c826c87" prot="public" virt="non-virtual"><scope>TextureSignedComponentTests</scope><name>Name</name></member>
+      <member refid="d2/d3e/classTestSuite_1a2e81678d3ac733d517616bd67a837465" prot="protected" virt="non-virtual"><scope>TextureSignedComponentTests</scope><name>output_dir_</name></member>
+      <member refid="d2/d3e/classTestSuite_1adc29cb178f12adee9cbabd1451a0d3b1" prot="protected" virt="non-virtual"><scope>TextureSignedComponentTests</scope><name>pgraph_diff_</name></member>
+      <member refid="d2/d66/classTextureSignedComponentTests_1abdb5cb6e750ed6f3941893851d71c48e" prot="public" virt="non-virtual"><scope>TextureSignedComponentTests</scope><name>Readout</name></member>
+      <member refid="d2/d3e/classTestSuite_1a2ac26a0f362b04bdf3b29c2e68e24cb9" prot="public" virt="non-virtual"><scope>TextureSignedComponentTests</scope><name>Run</name></member>
+      <member refid="d2/d3e/classTestSuite_1a35c74b1c3e18a066517b885c23323dd9" prot="public" virt="non-virtual"><scope>TextureSignedComponentTests</scope><name>RunAll</name></member>
+      <member refid="d2/d3e/classTestSuite_1a0d580dbb0e1630ecdc989d5c852e8f91" prot="protected" virt="non-virtual"><scope>TextureSignedComponentTests</scope><name>SetDefaultTextureFormat</name></member>
+      <member refid="d2/d66/classTextureSignedComponentTests_1a8d904adc30455b4dc4ebad7ebe717e65" prot="private" virt="non-virtual"><scope>TextureSignedComponentTests</scope><name>SetEdgeTexture</name></member>
+      <member refid="d2/d66/classTextureSignedComponentTests_1a891ac6b26041fe31960c6b5887d2a731" prot="private" virt="non-virtual"><scope>TextureSignedComponentTests</scope><name>SetReadoutCombiner</name></member>
+      <member refid="d2/d3e/classTestSuite_1a94c9bf323dd57396c2768e21690bf0d7" prot="public" virt="non-virtual"><scope>TextureSignedComponentTests</scope><name>SetSavingAllowed</name></member>
+      <member refid="d2/d66/classTextureSignedComponentTests_1a4004e41c07974d311ab3b4dee42d9dd8" prot="private" virt="non-virtual"><scope>TextureSignedComponentTests</scope><name>SetSolidTexture</name></member>
+      <member refid="d2/d3e/classTestSuite_1af001b219ae1d7798d9df21b5bb8b9976" prot="public" virt="virtual"><scope>TextureSignedComponentTests</scope><name>SetupTest</name></member>
+      <member refid="d2/d66/classTextureSignedComponentTests_1a1e0fd8883f9a87d5c503ed548abd22f1" prot="private" virt="non-virtual"><scope>TextureSignedComponentTests</scope><name>SetXYLookupTexture</name></member>
+      <member refid="d2/d3e/classTestSuite_1ac59f02a9549a146ed62e6185c0acec8b" prot="protected" virt="non-virtual"><scope>TextureSignedComponentTests</scope><name>suite_name_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a92d01e0978cf79ad0883532c73434515" prot="public" virt="non-virtual"><scope>TextureSignedComponentTests</scope><name>TagNV2ATrace</name></member>
+      <member refid="d2/d3e/classTestSuite_1a4a67d49ad17fafd018be9871cc0910c3" prot="public" virt="virtual"><scope>TextureSignedComponentTests</scope><name>TearDownTest</name></member>
+      <member refid="d2/d66/classTextureSignedComponentTests_1a361f3a1cad356514e16908515d57fc57" prot="private" virt="non-virtual"><scope>TextureSignedComponentTests</scope><name>Test</name></member>
+      <member refid="d2/d66/classTextureSignedComponentTests_1aebcd1fdfb696f36bf0b8a3fda5a3ce53" prot="private" virt="non-virtual"><scope>TextureSignedComponentTests</scope><name>TestAlphaKill</name></member>
+      <member refid="d2/d66/classTextureSignedComponentTests_1a2c6f03198417ddcadcb528d6e3fd2ee0" prot="private" virt="non-virtual"><scope>TextureSignedComponentTests</scope><name>TestAlphaKillFiltered</name></member>
+      <member refid="d2/d66/classTextureSignedComponentTests_1abd16fe214634bf89dc10eb625173a0fa" prot="private" virt="non-virtual"><scope>TextureSignedComponentTests</scope><name>TestBorderSigned</name></member>
+      <member refid="d2/d66/classTextureSignedComponentTests_1a876721564d757dadf7337cd9cee006a4" prot="private" virt="non-virtual"><scope>TextureSignedComponentTests</scope><name>TestBumpEnvDecode</name></member>
+      <member refid="d2/d66/classTextureSignedComponentTests_1a40559c7dd55774e1a1ec2df31760b5db" prot="private" virt="non-virtual"><scope>TextureSignedComponentTests</scope><name>TestBumpEnvFiltered</name></member>
+      <member refid="d2/d66/classTextureSignedComponentTests_1ad374ae687da7d4abfd2b49f10b3329f6" prot="private" virt="non-virtual"><scope>TextureSignedComponentTests</scope><name>TestBumpEnvLuminance</name></member>
+      <member refid="d2/d66/classTextureSignedComponentTests_1a3fb36cc6e8e861b4e249660234c659a7" prot="private" virt="non-virtual"><scope>TextureSignedComponentTests</scope><name>TestBumpEnvLuminanceYB16YA16</name></member>
+      <member refid="d2/d66/classTextureSignedComponentTests_1abc32f5de2aff9ed45336ca19568826a1" prot="private" virt="non-virtual"><scope>TextureSignedComponentTests</scope><name>TestColorKey</name></member>
+      <member refid="d2/d66/classTextureSignedComponentTests_1ade7f90462316548a75a45090ea8cede9" prot="private" virt="non-virtual"><scope>TextureSignedComponentTests</scope><name>TestColorKeyFiltered</name></member>
+      <member refid="d2/d66/classTextureSignedComponentTests_1ac49c9a42c9108e1ddcd6b28dc9820c0f" prot="private" virt="non-virtual"><scope>TextureSignedComponentTests</scope><name>TestConvolutionDomain</name></member>
+      <member refid="d2/d66/classTextureSignedComponentTests_1acb60c876962697fba29d940fec64c953" prot="private" virt="non-virtual"><scope>TextureSignedComponentTests</scope><name>TestDotST</name></member>
+      <member refid="d2/d66/classTextureSignedComponentTests_1ab72b9ffaa15785a853e6d68de4aa93d8" prot="private" virt="non-virtual"><scope>TextureSignedComponentTests</scope><name>TestFilterDomain</name></member>
+      <member refid="d2/d66/classTextureSignedComponentTests_1ade0e164d6094eecd0fd8ad730862cf28" prot="private" virt="non-virtual"><scope>TextureSignedComponentTests</scope><name>TestFormat</name></member>
+      <member refid="d2/d66/classTextureSignedComponentTests_1a4d54cc2e3b8a827e133f2c303d6b173e" prot="private" virt="non-virtual"><scope>TextureSignedComponentTests</scope><name>TestGradients</name></member>
+      <member refid="d2/d66/classTextureSignedComponentTests_1a6dd57d4c512a1590b7c8b568c9885f83" prot="private" virt="non-virtual"><scope>TextureSignedComponentTests</scope><name>TestMipmapDomain</name></member>
+      <member refid="d2/d3e/classTestSuite_1a80f0bc74d8d511547708827e5a549a63" prot="public" virt="non-virtual"><scope>TextureSignedComponentTests</scope><name>TestNames</name></member>
+      <member refid="d2/d66/classTextureSignedComponentTests_1ae8e91bbb2a3f8e82a1b56c860cf1df5f" prot="private" virt="non-virtual"><scope>TextureSignedComponentTests</scope><name>TestNegativeEncoding</name></member>
+      <member refid="d2/d66/classTextureSignedComponentTests_1a10aff7a5240a5e2544928244ec8b458a" prot="private" virt="non-virtual"><scope>TextureSignedComponentTests</scope><name>TestPaletteSigned</name></member>
+      <member refid="d2/d66/classTextureSignedComponentTests_1a8170b02bab1cb9a80228c99770db4bd6" prot="private" virt="non-virtual"><scope>TextureSignedComponentTests</scope><name>TestRenderToTexture</name></member>
+      <member refid="d2/d3e/classTestSuite_1a1eaaf3893135b062cd0a09d2a1a2ac0f" prot="protected" virt="non-virtual"><scope>TextureSignedComponentTests</scope><name>tests_</name></member>
+      <member refid="d2/d66/classTextureSignedComponentTests_1ab93e5ad24be53c887f84fc2720f8d3f2" prot="private" virt="non-virtual"><scope>TextureSignedComponentTests</scope><name>TestSigned16Filter</name></member>
+      <member refid="d2/d3e/classTestSuite_1a57b1ed01dd40328456bf0854043ca68b" prot="public" virt="non-virtual"><scope>TextureSignedComponentTests</scope><name>TestSuite</name></member>
+      <member refid="d2/d3e/classTestSuite_1a5957b74827526f04ff525b750decafd7" prot="public" virt="non-virtual"><scope>TextureSignedComponentTests</scope><name>TestSuite</name></member>
+      <member refid="d2/d66/classTextureSignedComponentTests_1a34d5d83265da084745ea9a4d475a5ffb" prot="public" virt="non-virtual"><scope>TextureSignedComponentTests</scope><name>TextureSignedComponentTests</name></member>
+      <member refid="d2/d3e/classTestSuite_1a1743f0a04119de901cb819111d51192d" prot="public" virt="virtual"><scope>TextureSignedComponentTests</scope><name>~TestSuite</name></member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>

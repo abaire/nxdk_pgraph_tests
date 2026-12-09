@@ -1,0 +1,109 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.15.0" xml:lang="en-US">
+  <compounddef id="d3/dbd/structAttributeCarryoverTests_1_1PackedAttributeTest" kind="struct" language="C++" prot="public">
+    <compoundname>AttributeCarryoverTests::PackedAttributeTest</compoundname>
+    <includes refid="dc/db4/attribute__carryover__tests_8h" local="no">attribute_carryover_tests.h</includes>
+    <sectiondef kind="public-attrib">
+      <memberdef kind="variable" id="d3/dbd/structAttributeCarryoverTests_1_1PackedAttributeTest_1aa0b327c8208d43e52718b06e2523c05a" prot="public" static="no" mutable="no">
+        <type>const char *</type>
+        <definition>const char* AttributeCarryoverTests::PackedAttributeTest::name</definition>
+        <argsstring></argsstring>
+        <name>name</name>
+        <qualifiedname>AttributeCarryoverTests::PackedAttributeTest::name</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/attribute_carryover_tests.h" line="66" column="16" bodyfile="src/tests/attribute_carryover_tests.h" bodystart="66" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="d3/dbd/structAttributeCarryoverTests_1_1PackedAttributeTest_1a872c37b23f62ebd191d898dde53b2b62" prot="public" static="no" mutable="no">
+        <type>uint32_t</type>
+        <definition>uint32_t AttributeCarryoverTests::PackedAttributeTest::format</definition>
+        <argsstring></argsstring>
+        <name>format</name>
+        <qualifiedname>AttributeCarryoverTests::PackedAttributeTest::format</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/attribute_carryover_tests.h" line="67" column="14" bodyfile="src/tests/attribute_carryover_tests.h" bodystart="67" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="d3/dbd/structAttributeCarryoverTests_1_1PackedAttributeTest_1a20a5db3e9a5470cc992b8a3e0f1c6280" prot="public" static="no" mutable="no">
+        <type>uint32_t</type>
+        <definition>uint32_t AttributeCarryoverTests::PackedAttributeTest::size</definition>
+        <argsstring></argsstring>
+        <name>size</name>
+        <qualifiedname>AttributeCarryoverTests::PackedAttributeTest::size</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/attribute_carryover_tests.h" line="68" column="14" bodyfile="src/tests/attribute_carryover_tests.h" bodystart="68" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="d3/dbd/structAttributeCarryoverTests_1_1PackedAttributeTest_1a9ec994b64650d576bfb581e182bfc472" prot="public" static="no" mutable="no">
+        <type>uint32_t</type>
+        <definition>uint32_t AttributeCarryoverTests::PackedAttributeTest::stride</definition>
+        <argsstring></argsstring>
+        <name>stride</name>
+        <qualifiedname>AttributeCarryoverTests::PackedAttributeTest::stride</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/attribute_carryover_tests.h" line="69" column="14" bodyfile="src/tests/attribute_carryover_tests.h" bodystart="69" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="d3/dbd/structAttributeCarryoverTests_1_1PackedAttributeTest_1af4e42582180f1c7364ed33c0d987e109" prot="public" static="no" mutable="no">
+        <type>uint32_t</type>
+        <definition>uint32_t AttributeCarryoverTests::PackedAttributeTest::test_value[2]</definition>
+        <argsstring>[2]</argsstring>
+        <name>test_value</name>
+        <qualifiedname>AttributeCarryoverTests::PackedAttributeTest::test_value</qualifiedname>
+        <briefdescription>
+<para>Little-endian element contents for the vertex whose value should be carried over. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/attribute_carryover_tests.h" line="71" column="14" bodyfile="src/tests/attribute_carryover_tests.h" bodystart="71" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="d3/dbd/structAttributeCarryoverTests_1_1PackedAttributeTest_1aa97ba4be9ab791da35897f9a86192e0f" prot="public" static="no" mutable="no">
+        <type>uint32_t</type>
+        <definition>uint32_t AttributeCarryoverTests::PackedAttributeTest::leading_value[2]</definition>
+        <argsstring>[2]</argsstring>
+        <name>leading_value</name>
+        <qualifiedname>AttributeCarryoverTests::PackedAttributeTest::leading_value</qualifiedname>
+        <briefdescription>
+<para>Little-endian element contents for the other bleed vertices. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/attribute_carryover_tests.h" line="73" column="14" bodyfile="src/tests/attribute_carryover_tests.h" bodystart="73" bodyend="-1"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+<para>A diffuse array format whose carried-over value is checked against the array path. </para>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <location file="src/tests/attribute_carryover_tests.h" line="65" column="3" bodyfile="src/tests/attribute_carryover_tests.h" bodystart="65" bodyend="74"/>
+    <listofallmembers>
+      <member refid="d3/dbd/structAttributeCarryoverTests_1_1PackedAttributeTest_1a872c37b23f62ebd191d898dde53b2b62" prot="public" virt="non-virtual"><scope>AttributeCarryoverTests::PackedAttributeTest</scope><name>format</name></member>
+      <member refid="d3/dbd/structAttributeCarryoverTests_1_1PackedAttributeTest_1aa97ba4be9ab791da35897f9a86192e0f" prot="public" virt="non-virtual"><scope>AttributeCarryoverTests::PackedAttributeTest</scope><name>leading_value</name></member>
+      <member refid="d3/dbd/structAttributeCarryoverTests_1_1PackedAttributeTest_1aa0b327c8208d43e52718b06e2523c05a" prot="public" virt="non-virtual"><scope>AttributeCarryoverTests::PackedAttributeTest</scope><name>name</name></member>
+      <member refid="d3/dbd/structAttributeCarryoverTests_1_1PackedAttributeTest_1a20a5db3e9a5470cc992b8a3e0f1c6280" prot="public" virt="non-virtual"><scope>AttributeCarryoverTests::PackedAttributeTest</scope><name>size</name></member>
+      <member refid="d3/dbd/structAttributeCarryoverTests_1_1PackedAttributeTest_1a9ec994b64650d576bfb581e182bfc472" prot="public" virt="non-virtual"><scope>AttributeCarryoverTests::PackedAttributeTest</scope><name>stride</name></member>
+      <member refid="d3/dbd/structAttributeCarryoverTests_1_1PackedAttributeTest_1af4e42582180f1c7364ed33c0d987e109" prot="public" virt="non-virtual"><scope>AttributeCarryoverTests::PackedAttributeTest</scope><name>test_value</name></member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>

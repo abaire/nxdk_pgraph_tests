@@ -1,0 +1,75 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.15.0" xml:lang="en-US">
+  <compounddef id="d4/d32/structSignFlags" kind="struct" language="C++" prot="public">
+    <compoundname>SignFlags</compoundname>
+    <sectiondef kind="public-attrib">
+      <memberdef kind="variable" id="d4/d32/structSignFlags_1a47dea85a512c8fc1f0a538544c089644" prot="public" static="no" mutable="no">
+        <type>bool</type>
+        <definition>bool SignFlags::alpha</definition>
+        <argsstring></argsstring>
+        <name>alpha</name>
+        <qualifiedname>SignFlags::alpha</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_signed_component_tests.cpp" line="76" column="8" bodyfile="src/tests/texture_signed_component_tests.cpp" bodystart="76" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="d4/d32/structSignFlags_1ae89a1b8d4e6b186b7a2ba61ef6424730" prot="public" static="no" mutable="no">
+        <type>bool</type>
+        <definition>bool SignFlags::red</definition>
+        <argsstring></argsstring>
+        <name>red</name>
+        <qualifiedname>SignFlags::red</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_signed_component_tests.cpp" line="77" column="8" bodyfile="src/tests/texture_signed_component_tests.cpp" bodystart="77" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="d4/d32/structSignFlags_1a28babe1959aa5e11b95bbb0760671553" prot="public" static="no" mutable="no">
+        <type>bool</type>
+        <definition>bool SignFlags::green</definition>
+        <argsstring></argsstring>
+        <name>green</name>
+        <qualifiedname>SignFlags::green</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_signed_component_tests.cpp" line="78" column="8" bodyfile="src/tests/texture_signed_component_tests.cpp" bodystart="78" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="d4/d32/structSignFlags_1a37f90bc152bd31e84e677a5f78bf99df" prot="public" static="no" mutable="no">
+        <type>bool</type>
+        <definition>bool SignFlags::blue</definition>
+        <argsstring></argsstring>
+        <name>blue</name>
+        <qualifiedname>SignFlags::blue</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_signed_component_tests.cpp" line="79" column="8" bodyfile="src/tests/texture_signed_component_tests.cpp" bodystart="79" bodyend="-1"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <location file="src/tests/texture_signed_component_tests.cpp" line="75" column="1" bodyfile="src/tests/texture_signed_component_tests.cpp" bodystart="75" bodyend="80"/>
+    <listofallmembers>
+      <member refid="d4/d32/structSignFlags_1a47dea85a512c8fc1f0a538544c089644" prot="public" virt="non-virtual"><scope>SignFlags</scope><name>alpha</name></member>
+      <member refid="d4/d32/structSignFlags_1a37f90bc152bd31e84e677a5f78bf99df" prot="public" virt="non-virtual"><scope>SignFlags</scope><name>blue</name></member>
+      <member refid="d4/d32/structSignFlags_1a28babe1959aa5e11b95bbb0760671553" prot="public" virt="non-virtual"><scope>SignFlags</scope><name>green</name></member>
+      <member refid="d4/d32/structSignFlags_1ae89a1b8d4e6b186b7a2ba61ef6424730" prot="public" virt="non-virtual"><scope>SignFlags</scope><name>red</name></member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>
