@@ -7,6 +7,7 @@
 #include "pbkit_ext.h"
 #include "shaders/passthrough_vertex_shader.h"
 #include "test_host.h"
+#include "texture_generator.h"
 #include "vertex_buffer.h"
 
 static constexpr char kTestName[] = "ZPass";
@@ -23,6 +24,8 @@ static constexpr char kSignedAddTestName[] = "ZPassSignedAdd";
 static constexpr char kSignedAddDepthTestName[] = "ZPassSignedAddDepth";
 static constexpr char kSignedReverseSubtractTestName[] = "ZPassSignedRevSub";
 static constexpr char kSignedReverseSubtractDepthTestName[] = "ZPassSignedRevSubDepth";
+static constexpr char kPointSpriteTestName[] = "ZPassPointSprite";
+static constexpr char kPointSpriteAlphaTestTestName[] = "ZPassPointSpriteAlphaTest";
 
 struct NamedSurfaceFormat {
   const char *name;
@@ -115,6 +118,20 @@ static std::string MakeLineWidthTestName(uint32_t point_size) {
  * @tc ZPassSignedRevSubDepth
  *   Identical to ZPassSignedAddDepth, except that the blend equation is V_FUNC_REVERSE_SUBTRACT_SIGNED. The report is
  *   2048. The occluded half reads 0xFFA04020 and the unoccluded half reads 0xFD827E82.
+ *
+ * @tc ZPassPointSprite
+ *   Clears the framebuffer to 0xFF333333 and enables depth test (LESS) and depth writes. A 32x32 swizzled A8R8G8B8
+ *   texture is bound to stage 3 containing a 2x2 checkerboard of 16x16 texel cells, alternating opaque white
+ *   (0xFFFFFFFF) and fully transparent white (0x00FFFFFF), sampled with nearest filtering.
+ *   NV097_SET_POINT_SMOOTH_ENABLE is set, point params are disabled and the point size is 32 pixels. The final
+ *   combiner outputs texture 3 color and alpha, and blending is enabled with SRC_ALPHA / ONE_MINUS_SRC_ALPHA. The
+ *   report is cleared, counting is enabled and a single point is drawn. The report is 1024: every pixel covered by the
+ *   point is counted, including the 512 whose texels are fully transparent. The image shows a 32x32 sprite with white
+ *   upper-left and lower-right quadrants, and the depth buffer is written across the entire 32x32 point.
+ *
+ * @tc ZPassPointSpriteAlphaTest
+ *   As ZPassPointSprite, with alpha testing enabled (GREATER than 0x7F) so that fragments from transparent texels are
+ *   discarded. The report is 512, and the depth buffer is only written in the upper-left and lower-right quadrants.
  */
 ZPassPixelCountTests::ZPassPixelCountTests(TestHost &host, std::string output_dir, const Config &config)
     : TestSuite(host, std::move(output_dir), "ZPass pixel count", config) {
@@ -147,6 +164,9 @@ ZPassPixelCountTests::ZPassPixelCountTests(TestHost &host, std::string output_di
     tests_[MakePointSizeTestName(point_size)] = [this, point_size]() { TestPointSize(point_size); };
     tests_[MakePointSizeTestName(point_size, true)] = [this, point_size]() { TestPointSizeProgrammable(point_size); };
   }
+
+  tests_[kPointSpriteTestName] = [this]() { TestPointSprite(kPointSpriteTestName, false); };
+  tests_[kPointSpriteAlphaTestTestName] = [this]() { TestPointSprite(kPointSpriteAlphaTestTestName, true); };
 
   static constexpr uint32_t kLineWidthTests[] = {0, 1, 4, 8, 15, 16, 64, 255, 504};
   for (auto line_width : kLineWidthTests) {
@@ -702,4 +722,103 @@ void ZPassPixelCountTests::TestLineWidth(uint32_t line_width) {
   pb_draw_text_screen();
 
   FinishDraw(test_name, true);
+}
+
+void ZPassPixelCountTests::TestPointSprite(const char *name, bool alpha_test) {
+  static constexpr uint32_t kTextureSize = 32;
+  static constexpr uint32_t kCheckerSize = kTextureSize / 2;
+  static constexpr uint32_t kPointSize = kTextureSize;
+
+  GenerateSwizzledRGBACheckerboard(host_.GetTextureMemoryForStage(3), 0, 0, kTextureSize, kTextureSize,
+                                   kTextureSize * 4, 0xFFFFFFFF, 0x00FFFFFF, kCheckerSize);
+
+  host_.PrepareDraw(0xFF333333);
+  host_.SetXDKDefaultViewportAndFixedFunctionMatrices();
+
+  // Only stage 3 receives generated point sprite texture coordinates.
+  auto &texture_stage = host_.GetTextureStage(3);
+  texture_stage.SetFormat(GetTextureFormatInfo(NV097_SET_TEXTURE_FORMAT_COLOR_SZ_A8R8G8B8));
+  texture_stage.SetEnabled(true);
+  texture_stage.SetTextureDimensions(kTextureSize, kTextureSize);
+  texture_stage.SetUWrap(TextureStage::WRAP_CLAMP_TO_EDGE, false);
+  texture_stage.SetVWrap(TextureStage::WRAP_CLAMP_TO_EDGE, false);
+  texture_stage.SetFilter();
+  host_.SetupTextureStages();
+  host_.SetShaderStageProgram(TestHost::STAGE_NONE, TestHost::STAGE_NONE, TestHost::STAGE_NONE,
+                              TestHost::STAGE_2D_PROJECTIVE);
+
+  host_.SetFinalCombiner0Just(TestHost::SRC_TEX3);
+  host_.SetFinalCombiner1Just(TestHost::SRC_TEX3, true);
+
+  host_.SetPointSize(static_cast<float>(kPointSize));
+
+  Pushbuffer::Begin();
+  Pushbuffer::Push(NV097_SET_POINT_SMOOTH_ENABLE, true);
+  Pushbuffer::Push(NV097_SET_POINT_PARAMS_ENABLE, false);
+
+  Pushbuffer::Push(NV097_SET_CONTEXT_DMA_REPORT, report_dma_ctx_.ChannelID);
+
+  Pushbuffer::Push(NV097_SET_DEPTH_TEST_ENABLE, true);
+  Pushbuffer::Push(NV097_SET_DEPTH_MASK, true);
+  Pushbuffer::Push(NV097_SET_DEPTH_FUNC, NV097_SET_DEPTH_FUNC_V_LESS);
+  Pushbuffer::Push(NV097_SET_STENCIL_TEST_ENABLE, false);
+  Pushbuffer::Push(NV097_SET_STENCIL_MASK, false);
+  Pushbuffer::End();
+
+  host_.SetBlend(true);
+  if (alpha_test) {
+    host_.SetAlphaFunc(true, NV097_SET_ALPHA_FUNC_V_GREATER);
+    host_.SetAlphaReference(0x7F);
+  }
+
+  Pushbuffer::Begin();
+  Pushbuffer::Push(NV097_CLEAR_REPORT_VALUE, NV097_CLEAR_REPORT_VALUE_TYPE_ZPASS_PIXEL_CNT);
+  Pushbuffer::Push(NV097_SET_ZPASS_PIXEL_COUNT_ENABLE, true);
+  Pushbuffer::End();
+
+  host_.SetDiffuse(0xFFFFFFFF);
+  host_.Begin(TestHost::PRIMITIVE_POINTS);
+  host_.SetScreenVertex(host_.GetFramebufferWidthF() * 0.5f, 380.f, 0.f);
+  host_.End();
+
+  static constexpr auto kReportOffset = 0;
+  static constexpr auto kSemaphoreReleaseValue = 0xCBA;
+  Pushbuffer::Begin();
+  Pushbuffer::Push(NV097_SET_ZPASS_PIXEL_COUNT_ENABLE, false);
+  Pushbuffer::Push(NV097_GET_REPORT,
+                   SET_MASK(NV097_GET_REPORT_TYPE, NV097_GET_REPORT_TYPE_ZPASS_PIXEL_CNT) | kReportOffset);
+  Pushbuffer::Push(NV097_SET_DEPTH_TEST_ENABLE, false);
+  Pushbuffer::Push(NV097_SET_POINT_SMOOTH_ENABLE, false);
+
+  Pushbuffer::Push(NV097_SET_CONTEXT_DMA_REPORT, kDefaultReportContextChannel);
+  Pushbuffer::End(true);
+
+  GPUFence::SignalAndWait(kSemaphoreReleaseValue, GPUFence::kDefaultTimeoutMilliseconds);
+
+  host_.SetBlend(false);
+  host_.SetAlphaFunc(false);
+  host_.SetPointSize(1.f);
+  texture_stage.SetEnabled(false);
+  host_.SetupTextureStages();
+  host_.SetShaderStageProgram(TestHost::STAGE_NONE);
+
+  static constexpr uint32_t kAllPixels = kPointSize * kPointSize;
+  static constexpr uint32_t kOpaquePixels = kAllPixels / 2;
+
+  // Without alpha testing, fragments from fully transparent texels still pass and are counted.
+  const uint32_t expected_pass_pixels = alpha_test ? kOpaquePixels : kAllPixels;
+
+  const auto &report = report_context_object_[0];
+  pb_print("%s\n", name);
+  pb_print("\n");
+  pb_print("SEMAPHORE = 0x%X [%s]\n", GPUFence::Read(), GPUFence::Read() == kSemaphoreReleaseValue ? "PASS" : "FAIL");
+  pb_print("\n");
+  pb_print("All point pixels: %u\n", kAllPixels);
+  pb_print("Opaque texel pixels: %u\n", kOpaquePixels);
+  pb_print(".report: 0x%X (%u) =? %u [%s]\n", report.report, report.report, expected_pass_pixels,
+           (report.report == expected_pass_pixels) ? "PASS" : "FAIL");
+
+  pb_draw_text_screen();
+
+  FinishDraw(name, true);
 }

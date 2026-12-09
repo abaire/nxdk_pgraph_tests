@@ -43,6 +43,8 @@ class ZPassPixelCountTests : public TestSuite {
 
   void TestLineWidth(uint32_t line_width);
 
+  void TestPointSprite(const char *name, bool alpha_test);
+
  private:
   struct s_CtxDma report_dma_ctx_{};
 
