@@ -61,6 +61,18 @@ class AttributeCarryoverTests : public TestSuite {
     float attribute_value[4];
   };
 
+  //! A diffuse array format whose carried-over value is checked against the array path.
+  struct PackedAttributeTest {
+    const char *name;
+    uint32_t format;
+    uint32_t size;
+    uint32_t stride;
+    //! Little-endian element contents for the vertex whose value should be carried over.
+    uint32_t test_value[2];
+    //! Little-endian element contents for the other bleed vertices.
+    uint32_t leading_value[2];
+  };
+
  public:
   AttributeCarryoverTests(TestHost &host, std::string output_dir, const Config &config);
 
@@ -70,7 +82,7 @@ class AttributeCarryoverTests : public TestSuite {
  private:
   void CreateGeometry(TestHost::DrawPrimitive primitive);
   void Test(TestHost::DrawPrimitive primitive, Attribute test_attribute, const TestConfig &config);
-  void TestD3DColor(bool zero_stride);
+  void TestPackedAttribute(const PackedAttributeTest &test, bool zero_stride);
   void TestSquashedDrawArrays();
 
   static std::string MakeTestName(TestHost::DrawPrimitive primitive, Attribute test_attribute,
@@ -86,8 +98,8 @@ class AttributeCarryoverTests : public TestSuite {
 
   std::vector<uint32_t> index_buffer_;
 
-  // Contiguous memory holding one D3DCOLOR per bleed vertex.
-  uint32_t *d3d_colors_{nullptr};
+  // Contiguous memory holding one packed attribute element per bleed vertex.
+  uint32_t *packed_attributes_{nullptr};
 };
 
 #endif  // NXDK_PGRAPH_TESTS_ATTRIBUTE_CARRYOVER_TESTS_H
