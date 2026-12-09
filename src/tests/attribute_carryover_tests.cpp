@@ -2,6 +2,8 @@
 
 #include <pbkit/pbkit.h>
 
+#include <cstring>
+
 #include "debug_output.h"
 #include "pbkit_ext.h"
 #include "shaders/passthrough_vertex_shader.h"
@@ -41,14 +43,20 @@ static const AttributeCarryoverTests::TestConfig kTestConfigs[] = {
 
 static TestHost::VertexAttribute TestAttributeToVertexAttribute(AttributeCarryoverTests::Attribute attribute);
 
-static constexpr char kD3DColorTest[] = "D3DColor-da";
-static constexpr char kD3DColorStrideZeroTest[] = "D3DColor-stride0";
-
-// A8R8G8B8 with distinct R and B so that a channel swap is visible.
-static constexpr uint32_t kD3DTestColor = 0xFFE08020;
-// Color of the leading bleed vertices, never expected in the test primitive.
-static constexpr uint32_t kD3DLeadingColor = 0xFF00FF00;
-static constexpr uint32_t kD3DColorCount = 3;
+// UB test values decode to roughly (0.88, 0.5, 0.125, 1.0), with distinct R and B so that a channel swap is visible.
+// Signed test values decode to (0.88, 0.5, -1.0, 1.0), except for S32K which is not normalized and so uses
+// (1, 1, -1, 1). The negative B clamps to 0 in oD0, but becomes ~1 if the sign is lost. Leading values decode to opaque
+// green.
+static const AttributeCarryoverTests::PackedAttributeTest kPackedAttributeTests[] = {
+    {"D3DColor", NV097_SET_VERTEX_DATA_ARRAY_FORMAT_TYPE_UB_D3D, 4, 4, {0xFFE08020, 0}, {0xFF00FF00, 0}},
+    {"OGLColor", NV097_SET_VERTEX_DATA_ARRAY_FORMAT_TYPE_UB_OGL, 4, 4, {0xFF2080E0, 0}, {0xFF00FF00, 0}},
+    {"S1Color", NV097_SET_VERTEX_DATA_ARRAY_FORMAT_TYPE_S1, 4, 8, {0x40407060, 0x7FFF8000}, {0x7FFF0000, 0x7FFF0000}},
+    {"S32KColor", NV097_SET_VERTEX_DATA_ARRAY_FORMAT_TYPE_S32K, 4, 8, {0x10001, 0x1FFFF}, {0x10000, 0x10000}},
+    // 11:11:10 signed normalized x, y, z with w defaulting to 1.
+    {"CMPColor", NV097_SET_VERTEX_DATA_ARRAY_FORMAT_TYPE_CMP, 1, 4, {0x80100380, 0}, {0x001FF800, 0}},
+};
+static constexpr uint32_t kBleedVertexCount = 3;
+static constexpr uint32_t kPackedAttributeMaxStride = 8;
 
 static constexpr char kSquashedDrawArraysTest[] = "SquashedDrawArrays";
 
@@ -84,12 +92,53 @@ static void DrawRawArrays(TestHost::DrawPrimitive primitive, uint32_t count) {
  * @tc D3DColor-da
  *  Renders a triangle whose diffuse color comes from a UB_D3D vertex array (green for the first two vertices,
  *  0xFFE08020 for the last), then renders a test triangle on the right that only provides positions. The left triangle
- *  should be a green to orange gradient. The test triangle should be solid orange (the carried value retains the
- *  shader-visible BGRA order); blue indicates the raw memory byte order was carried instead.
+ *  should be a green to orange gradient. The test triangle should be solid orange (224, 128, 32), as the carried value
+ *  retains the shader-visible BGRA order.
  *
  * @tc D3DColor-stride0
  *  As D3DColor-da, but the UB_D3D diffuse array has a stride of 0 so element 0 (0xFFE08020) is used for every vertex.
- *  Both triangles should be solid orange; any green indicates the stride was not treated as 0.
+ *  Both triangles should be solid orange (224, 128, 32).
+ *
+ * @tc OGLColor-da
+ *  As D3DColor-da, but the diffuse array is UB_OGL (bytes in RGBA order) with the last vertex set to 0xE0, 0x80, 0x20,
+ *  0xFF. The left triangle should be a green to orange gradient and the test triangle should be solid orange
+ *  (224, 128, 32), identical to D3DColor-da.
+ *
+ * @tc OGLColor-stride0
+ *  As OGLColor-da, but the diffuse array has a stride of 0 so element 0 is used for every vertex. Both triangles should
+ *  be solid orange (224, 128, 32).
+ *
+ * @tc S1Color-da
+ *  As D3DColor-da, but the diffuse array is S1 (four signed normalized shorts) with the last vertex set to 0x7060,
+ *  0x4040, 0x8000, 0x7FFF. The negative blue clamps to 0, so the left triangle should be a green to orange gradient and
+ *  the test triangle should be solid orange (224, 128, 0), matching the last vertex of the left triangle. If the
+ *  sign of the carried value is lost, blue becomes 1 and the test triangle is (224, 128, 255).
+ *
+ * @tc S1Color-stride0
+ *  As S1Color-da, but the diffuse array has a stride of 0 so element 0 is used for every vertex. Both triangles should
+ *  be solid orange (224, 128, 0).
+ *
+ * @tc S32KColor-da
+ *  As D3DColor-da, but the diffuse array is S32K (four unnormalized signed shorts) with the leading vertices set to
+ *  (0, 1, 0, 1) and the last vertex to (1, 1, -1, 1). The negative blue clamps to 0, so the left triangle should be a
+ *  green to yellow gradient and the test triangle should be solid yellow (255, 255, 0). If the sign of the
+ *  carried value is lost, blue becomes 1 and the test triangle is white.
+ *
+ * @tc S32KColor-stride0
+ *  As S32KColor-da, but the diffuse array has a stride of 0 so element 0 is used for every vertex. Both
+ *  triangles should be solid yellow (255, 255, 0).
+ *
+ * @tc CMPColor-da
+ *  As D3DColor-da, but the diffuse array is CMP (11:11:10 signed normalized x, y, z packed into 32 bits) with the last
+ *  vertex set to 0x80100380 (x = 0x380, y = 0x200, z = 0x200, i.e., z = -1). The negative blue clamps to 0 and the
+ *  missing w defaults to 1, so the left triangle should be an opaque green to orange gradient and the test triangle
+ *  should be solid opaque orange (223, 128, 0), matching the last vertex of the left triangle. Red is 223 rather than
+ *  224 because 0x380 / 1023 is slightly below 0xE0 / 255. If the sign of the carried value is lost, blue becomes 1 and
+ *  the test triangle is (223, 128, 255).
+ *
+ * @tc CMPColor-stride0
+ *  As CMPColor-da, but the diffuse array has a stride of 0 so element 0 is used for every vertex. Both triangles should
+ *  be solid opaque orange (223, 128, 0).
  *
  * @tc SquashedDrawArrays
  *  Renders two triangles from a single vertex buffer using back-to-back BEGIN/DRAW_ARRAYS/END sequences with no other
@@ -496,8 +545,10 @@ AttributeCarryoverTests::AttributeCarryoverTests(TestHost &host, std::string out
     }
   }
 
-  tests_[kD3DColorTest] = [this]() { TestD3DColor(false); };
-  tests_[kD3DColorStrideZeroTest] = [this]() { TestD3DColor(true); };
+  for (const auto &test : kPackedAttributeTests) {
+    tests_[std::string(test.name) + "-da"] = [this, &test]() { TestPackedAttribute(test, false); };
+    tests_[std::string(test.name) + "-stride0"] = [this, &test]() { TestPackedAttribute(test, true); };
+  }
   tests_[kSquashedDrawArraysTest] = [this]() { TestSquashedDrawArrays(); };
 }
 
@@ -524,16 +575,16 @@ void AttributeCarryoverTests::Initialize() {
 
   host_.SetVertexShaderProgram(shader);
 
-  d3d_colors_ = static_cast<uint32_t *>(MmAllocateContiguousMemoryEx(kD3DColorCount * sizeof(uint32_t), 0, MAXRAM,
-                                                                     0x1000, PAGE_WRITECOMBINE | PAGE_READWRITE));
+  packed_attributes_ = static_cast<uint32_t *>(MmAllocateContiguousMemoryEx(
+      kBleedVertexCount * kPackedAttributeMaxStride, 0, MAXRAM, 0x1000, PAGE_WRITECOMBINE | PAGE_READWRITE));
 }
 
 void AttributeCarryoverTests::Deinitialize() {
   bleed_buffer_.reset();
   test_buffer_.reset();
-  if (d3d_colors_) {
-    MmFreeContiguousMemory(d3d_colors_);
-    d3d_colors_ = nullptr;
+  if (packed_attributes_) {
+    MmFreeContiguousMemory(packed_attributes_);
+    packed_attributes_ = nullptr;
   }
   TestSuite::Deinitialize();
 }
@@ -776,7 +827,7 @@ void AttributeCarryoverTests::Test(TestHost::DrawPrimitive primitive, Attribute 
   FinishDraw(name);
 }
 
-void AttributeCarryoverTests::TestD3DColor(bool zero_stride) {
+void AttributeCarryoverTests::TestPackedAttribute(const PackedAttributeTest &test, bool zero_stride) {
   auto shader = host_.GetShaderProgram();
 
   static constexpr uint32_t kBackgroundColor = 0xFF444444;
@@ -787,14 +838,11 @@ void AttributeCarryoverTests::TestD3DColor(bool zero_stride) {
   shader->SetUniformF(0, ATTR_DIFFUSE);
   host_.PrepareDraw(kBackgroundColor);
 
-  if (zero_stride) {
-    d3d_colors_[0] = kD3DTestColor;
-    d3d_colors_[1] = kD3DLeadingColor;
-    d3d_colors_[2] = kD3DLeadingColor;
-  } else {
-    d3d_colors_[0] = kD3DLeadingColor;
-    d3d_colors_[1] = kD3DLeadingColor;
-    d3d_colors_[2] = kD3DTestColor;
+  const uint32_t test_vertex = zero_stride ? 0 : kBleedVertexCount - 1;
+  const uint32_t words_per_element = test.stride / sizeof(uint32_t);
+  for (uint32_t i = 0; i < kBleedVertexCount; ++i) {
+    const uint32_t *value = i == test_vertex ? test.test_value : test.leading_value;
+    memcpy(packed_attributes_ + i * words_per_element, value, test.stride);
   }
 
   // Start from a known state where only position and diffuse are bound.
@@ -802,15 +850,15 @@ void AttributeCarryoverTests::TestD3DColor(bool zero_stride) {
     ClearRawVertexAttribute(i);
   }
 
-  // Bleed triangle: position from the float vertex buffer, diffuse from the UB_D3D array.
+  // Bleed triangle: position from the float vertex buffer, diffuse from the packed array under test.
   {
     auto vertex = bleed_buffer_->Lock();
     SetRawVertexAttribute(NV2A_VERTEX_ATTR_POSITION, NV097_SET_VERTEX_DATA_ARRAY_FORMAT_TYPE_F, 3, sizeof(Vertex),
                           vertex[0].pos);
     bleed_buffer_->Unlock();
   }
-  SetRawVertexAttribute(NV2A_VERTEX_ATTR_DIFFUSE, NV097_SET_VERTEX_DATA_ARRAY_FORMAT_TYPE_UB_D3D, 4,
-                        zero_stride ? 0 : sizeof(uint32_t), d3d_colors_);
+  SetRawVertexAttribute(NV2A_VERTEX_ATTR_DIFFUSE, test.format, test.size, zero_stride ? 0 : test.stride,
+                        packed_attributes_);
   DrawRawArrays(TestHost::PRIMITIVE_TRIANGLES, 3);
 
   // Test triangle: diffuse is disabled so the shader reads the carried value.
@@ -825,8 +873,8 @@ void AttributeCarryoverTests::TestD3DColor(bool zero_stride) {
 
   ClearRawVertexAttribute(NV2A_VERTEX_ATTR_POSITION);
 
-  const char *name = zero_stride ? kD3DColorStrideZeroTest : kD3DColorTest;
-  pb_print("%s", name);
+  const std::string name = std::string(test.name) + (zero_stride ? "-stride0" : "-da");
+  pb_print("%s", name.c_str());
   pb_draw_text_screen();
 
   FinishDraw(name);
