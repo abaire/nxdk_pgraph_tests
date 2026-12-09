@@ -11,10 +11,6 @@
 
 static constexpr char kTestName[] = "ZPass";
 
-// PBKit initializes channel 8 as the DMA_SEMAPHORE context object.
-// https://github.com/XboxDev/nxdk/blob/4171d5bfe5260c0dd2d42f4efeb9ec1d44788867/lib/pbkit/pbkit.c#L2827
-const uint32_t kDefaultSemaphoreContextChannel = 8;
-
 // PBKit initializes channel 12 as the DMA_REPORT context object.
 // https://github.com/XboxDev/nxdk/blob/4171d5bfe5260c0dd2d42f4efeb9ec1d44788867/lib/pbkit/pbkit.c#L2828
 const uint32_t kDefaultReportContextChannel = 12;
@@ -162,32 +158,18 @@ void ZPassPixelCountTests::Initialize() {
   TestSuite::Initialize();
   host_.SetVertexShaderProgram(nullptr);
 
-  auto channel = kNextContextChannel;
-
-  static constexpr auto semaphore_object_size = 32;
-  semaphore_context_object_ =
-      static_cast<uint32_t *>(MmAllocateContiguousMemoryEx(semaphore_object_size, 0, MAXRAM, 0, PAGE_READWRITE));
-  memset(semaphore_context_object_, 0, semaphore_object_size);
-  pb_create_dma_ctx(channel++, DMA_CLASS_3D, (DWORD)semaphore_context_object_, 0x20, &semaphore_dma_ctx_);
-  pb_bind_channel(&semaphore_dma_ctx_);
-
   static constexpr auto kReportContextArraySize = sizeof(*report_context_object_) * 4;
   report_context_object_ =
       static_cast<ZPassReport *>(MmAllocateContiguousMemoryEx(kReportContextArraySize, 0, MAXRAM, 0, PAGE_READWRITE));
   memset(report_context_object_, 0, kReportContextArraySize);
 
-  pb_create_dma_ctx(channel++, DMA_CLASS_3D, reinterpret_cast<uint32_t>(report_context_object_),
+  pb_create_dma_ctx(kNextContextChannel, DMA_CLASS_3D, reinterpret_cast<uint32_t>(report_context_object_),
                     kReportContextArraySize, &report_dma_ctx_);
   pb_bind_channel(&report_dma_ctx_);
 }
 
 void ZPassPixelCountTests::Deinitialize() {
   TestSuite::Deinitialize();
-
-  if (semaphore_context_object_) {
-    MmFreeContiguousMemory(semaphore_context_object_);
-    semaphore_context_object_ = nullptr;
-  }
 
   if (report_context_object_) {
     MmFreeContiguousMemory(report_context_object_);
@@ -202,9 +184,6 @@ void ZPassPixelCountTests::Test() {
   host_.SetFinalCombiner1Just(TestHost::SRC_ZERO, true, true);
 
   Pushbuffer::Begin();
-  Pushbuffer::Push(NV097_SET_CONTEXT_DMA_SEMAPHORE, semaphore_dma_ctx_.ChannelID);
-  // NOTE: This test assumes that SET_SEMAPHORE_OFFSET is 0.
-  // TODO: Try to read back the current semaphore offset and set it to 0 if it is not, then restore at end of test.
   Pushbuffer::Push(NV097_SET_CONTEXT_DMA_REPORT, report_dma_ctx_.ChannelID);
 
   Pushbuffer::Push(NV097_CLEAR_REPORT_VALUE, NV097_CLEAR_REPORT_VALUE_TYPE_ZPASS_PIXEL_CNT);
@@ -263,23 +242,16 @@ void ZPassPixelCountTests::Test() {
   Pushbuffer::Push(NV097_SET_ZPASS_PIXEL_COUNT_ENABLE, false);
   Pushbuffer::Push(NV097_GET_REPORT, SET_MASK(NV097_GET_REPORT_TYPE, NV097_GET_REPORT_TYPE_ZPASS_PIXEL_CNT) |
                                          kReportOffset + sizeof(ZPassReport));
-  Pushbuffer::Push(NV097_BACK_END_WRITE_SEMAPHORE_RELEASE, kSemaphoreReleaseValue);
   Pushbuffer::Push(NV097_SET_DEPTH_TEST_ENABLE, false);
 
   Pushbuffer::Push(NV097_SET_CONTEXT_DMA_REPORT, kDefaultReportContextChannel);
-  Pushbuffer::Push(NV097_SET_CONTEXT_DMA_SEMAPHORE, kDefaultSemaphoreContextChannel);
   Pushbuffer::End(true);
 
-  host_.WaitForGPU();
-  // TODO: See if there is a better mechanism to delay until the report is fetched without spin locking.
-  for (auto i = 0; i < 32 && *semaphore_context_object_ != kSemaphoreReleaseValue; ++i) {
-    Sleep(1);
-  }
+  GPUFence::SignalAndWait(kSemaphoreReleaseValue, GPUFence::kDefaultTimeoutMilliseconds);
 
   pb_print("%s\n", kTestName);
   pb_print("\n");
-  pb_print("SEMAPHORE 0x%X [%s]\n", *semaphore_context_object_,
-           *semaphore_context_object_ == kSemaphoreReleaseValue ? "PASS" : "FAIL");
+  pb_print("SEMAPHORE 0x%X [%s]\n", GPUFence::Read(), GPUFence::Read() == kSemaphoreReleaseValue ? "PASS" : "FAIL");
 
   auto print_report = [this](uint32_t report_index, uint32_t expected_pixels) {
     const auto offset = kReportOffset + report_index * sizeof(ZPassReport);
@@ -318,7 +290,6 @@ void ZPassPixelCountTests::TestSignedBlend(const char *name, uint32_t blend_equa
   host_.SetColorMask();
 
   Pushbuffer::Begin();
-  Pushbuffer::Push(NV097_SET_CONTEXT_DMA_SEMAPHORE, semaphore_dma_ctx_.ChannelID);
   Pushbuffer::Push(NV097_SET_CONTEXT_DMA_REPORT, report_dma_ctx_.ChannelID);
   Pushbuffer::Push(NV097_SET_ZPASS_PIXEL_COUNT_ENABLE, false);
   Pushbuffer::Push(NV097_SET_DEPTH_TEST_ENABLE, depth_test);
@@ -350,16 +321,11 @@ void ZPassPixelCountTests::TestSignedBlend(const char *name, uint32_t blend_equa
   Pushbuffer::Push(NV097_SET_ZPASS_PIXEL_COUNT_ENABLE, false);
   Pushbuffer::Push(NV097_GET_REPORT,
                    SET_MASK(NV097_GET_REPORT_TYPE, NV097_GET_REPORT_TYPE_ZPASS_PIXEL_CNT) | kReportOffset);
-  Pushbuffer::Push(NV097_BACK_END_WRITE_SEMAPHORE_RELEASE, kSemaphoreReleaseValue);
   Pushbuffer::Push(NV097_SET_DEPTH_TEST_ENABLE, false);
   Pushbuffer::Push(NV097_SET_CONTEXT_DMA_REPORT, kDefaultReportContextChannel);
-  Pushbuffer::Push(NV097_SET_CONTEXT_DMA_SEMAPHORE, kDefaultSemaphoreContextChannel);
   Pushbuffer::End(true);
 
-  host_.WaitForGPU();
-  for (auto i = 0; i < 32 && *semaphore_context_object_ != kSemaphoreReleaseValue; ++i) {
-    Sleep(1);
-  }
+  GPUFence::SignalAndWait(kSemaphoreReleaseValue, GPUFence::kDefaultTimeoutMilliseconds);
 
   auto read_pixel = [](float x, float y) {
     auto fb = reinterpret_cast<volatile uint8_t *>(pb_back_buffer());
@@ -407,7 +373,6 @@ void ZPassPixelCountTests::TestFixedAlphaSurface(const std::string &name, TestHo
   host_.SetColorMask();
 
   Pushbuffer::Begin();
-  Pushbuffer::Push(NV097_SET_CONTEXT_DMA_SEMAPHORE, semaphore_dma_ctx_.ChannelID);
   Pushbuffer::Push(NV097_SET_CONTEXT_DMA_REPORT, report_dma_ctx_.ChannelID);
   Pushbuffer::Push(NV097_SET_ZPASS_PIXEL_COUNT_ENABLE, false);
   Pushbuffer::Push(NV097_SET_DEPTH_TEST_ENABLE, true);
@@ -436,17 +401,12 @@ void ZPassPixelCountTests::TestFixedAlphaSurface(const std::string &name, TestHo
   Pushbuffer::Push(NV097_SET_ZPASS_PIXEL_COUNT_ENABLE, false);
   Pushbuffer::Push(NV097_GET_REPORT,
                    SET_MASK(NV097_GET_REPORT_TYPE, NV097_GET_REPORT_TYPE_ZPASS_PIXEL_CNT) | kReportOffset);
-  Pushbuffer::Push(NV097_BACK_END_WRITE_SEMAPHORE_RELEASE, kSemaphoreReleaseValue);
   Pushbuffer::Push(NV097_SET_DEPTH_TEST_ENABLE, false);
   Pushbuffer::Push(NV097_SET_LOGIC_OP_ENABLE, false);
   Pushbuffer::Push(NV097_SET_CONTEXT_DMA_REPORT, kDefaultReportContextChannel);
-  Pushbuffer::Push(NV097_SET_CONTEXT_DMA_SEMAPHORE, kDefaultSemaphoreContextChannel);
   Pushbuffer::End(true);
 
-  host_.WaitForGPU();
-  for (auto i = 0; i < 32 && *semaphore_context_object_ != kSemaphoreReleaseValue; ++i) {
-    Sleep(1);
-  }
+  GPUFence::SignalAndWait(kSemaphoreReleaseValue, GPUFence::kDefaultTimeoutMilliseconds);
 
   host_.SetSurfaceFormatImmediate(TestHost::SCF_A8R8G8B8, zeta_format, framebuffer_width, framebuffer_height);
 
@@ -469,9 +429,6 @@ void ZPassPixelCountTests::TestPointSize(uint32_t point_size) {
   host_.SetFinalCombiner1Just(TestHost::SRC_ZERO, true, true);
 
   Pushbuffer::Begin();
-  Pushbuffer::Push(NV097_SET_CONTEXT_DMA_SEMAPHORE, semaphore_dma_ctx_.ChannelID);
-  // NOTE: This test assumes that SET_SEMAPHORE_OFFSET is 0.
-  // TODO: Try to read back the current semaphore offset and set it to 0 if it is not, then restore at end of test.
   Pushbuffer::Push(NV097_SET_CONTEXT_DMA_REPORT, report_dma_ctx_.ChannelID);
 
   Pushbuffer::Push(NV097_CLEAR_REPORT_VALUE, NV097_CLEAR_REPORT_VALUE_TYPE_ZPASS_PIXEL_CNT);
@@ -526,24 +483,17 @@ void ZPassPixelCountTests::TestPointSize(uint32_t point_size) {
   Pushbuffer::Push(NV097_SET_ZPASS_PIXEL_COUNT_ENABLE, false);
   Pushbuffer::Push(NV097_GET_REPORT,
                    SET_MASK(NV097_GET_REPORT_TYPE, NV097_GET_REPORT_TYPE_ZPASS_PIXEL_CNT) | kReportOffset);
-  Pushbuffer::Push(NV097_BACK_END_WRITE_SEMAPHORE_RELEASE, kSemaphoreReleaseValue);
   Pushbuffer::Push(NV097_SET_DEPTH_TEST_ENABLE, false);
 
   Pushbuffer::Push(NV097_SET_CONTEXT_DMA_REPORT, kDefaultReportContextChannel);
-  Pushbuffer::Push(NV097_SET_CONTEXT_DMA_SEMAPHORE, kDefaultSemaphoreContextChannel);
   Pushbuffer::End(true);
 
-  host_.WaitForGPU();
-  // TODO: See if there is a better mechanism to delay until the report is fetched without spin locking.
-  for (auto i = 0; i < 32 && *semaphore_context_object_ != kSemaphoreReleaseValue; ++i) {
-    Sleep(1);
-  }
+  GPUFence::SignalAndWait(kSemaphoreReleaseValue, GPUFence::kDefaultTimeoutMilliseconds);
 
   const std::string test_name = MakePointSizeTestName(point_size);
   pb_print("%s\n", test_name.c_str());
   pb_print("\n");
-  pb_print("SEMAPHORE = 0x%X [%s]\n", *semaphore_context_object_,
-           *semaphore_context_object_ == kSemaphoreReleaseValue ? "PASS" : "FAIL");
+  pb_print("SEMAPHORE = 0x%X [%s]\n", GPUFence::Read(), GPUFence::Read() == kSemaphoreReleaseValue ? "PASS" : "FAIL");
 
   const auto offset = kReportOffset;
   const auto &report = report_context_object_[0];
@@ -570,9 +520,6 @@ void ZPassPixelCountTests::TestPointSizeProgrammable(uint32_t point_size) {
   host_.SetFinalCombiner1Just(TestHost::SRC_ZERO, true, true);
 
   Pushbuffer::Begin();
-  Pushbuffer::Push(NV097_SET_CONTEXT_DMA_SEMAPHORE, semaphore_dma_ctx_.ChannelID);
-  // NOTE: This test assumes that SET_SEMAPHORE_OFFSET is 0.
-  // TODO: Try to read back the current semaphore offset and set it to 0 if it is not, then restore at end of test.
   Pushbuffer::Push(NV097_SET_CONTEXT_DMA_REPORT, report_dma_ctx_.ChannelID);
 
   Pushbuffer::Push(NV097_CLEAR_REPORT_VALUE, NV097_CLEAR_REPORT_VALUE_TYPE_ZPASS_PIXEL_CNT);
@@ -639,24 +586,17 @@ void ZPassPixelCountTests::TestPointSizeProgrammable(uint32_t point_size) {
   Pushbuffer::Push(NV097_SET_ZPASS_PIXEL_COUNT_ENABLE, false);
   Pushbuffer::Push(NV097_GET_REPORT,
                    SET_MASK(NV097_GET_REPORT_TYPE, NV097_GET_REPORT_TYPE_ZPASS_PIXEL_CNT) | kReportOffset);
-  Pushbuffer::Push(NV097_BACK_END_WRITE_SEMAPHORE_RELEASE, kSemaphoreReleaseValue);
   Pushbuffer::Push(NV097_SET_DEPTH_TEST_ENABLE, false);
 
   Pushbuffer::Push(NV097_SET_CONTEXT_DMA_REPORT, kDefaultReportContextChannel);
-  Pushbuffer::Push(NV097_SET_CONTEXT_DMA_SEMAPHORE, kDefaultSemaphoreContextChannel);
   Pushbuffer::End(true);
 
-  host_.WaitForGPU();
-  // TODO: See if there is a better mechanism to delay until the report is fetched without spin locking.
-  for (auto i = 0; i < 32 && *semaphore_context_object_ != kSemaphoreReleaseValue; ++i) {
-    Sleep(1);
-  }
+  GPUFence::SignalAndWait(kSemaphoreReleaseValue, GPUFence::kDefaultTimeoutMilliseconds);
 
   const std::string test_name = MakePointSizeTestName(point_size, true);
   pb_print("%s\n", test_name.c_str());
   pb_print("\n");
-  pb_print("SEMAPHORE = 0x%X [%s]\n", *semaphore_context_object_,
-           *semaphore_context_object_ == kSemaphoreReleaseValue ? "PASS" : "FAIL");
+  pb_print("SEMAPHORE = 0x%X [%s]\n", GPUFence::Read(), GPUFence::Read() == kSemaphoreReleaseValue ? "PASS" : "FAIL");
 
   const auto &report = report_context_object_[0];
   pb_print("\n");
@@ -680,9 +620,6 @@ void ZPassPixelCountTests::TestLineWidth(uint32_t line_width) {
   host_.SetFinalCombiner1Just(TestHost::SRC_ZERO, true, true);
 
   Pushbuffer::Begin();
-  Pushbuffer::Push(NV097_SET_CONTEXT_DMA_SEMAPHORE, semaphore_dma_ctx_.ChannelID);
-  // NOTE: This test assumes that SET_SEMAPHORE_OFFSET is 0.
-  // TODO: Try to read back the current semaphore offset and set it to 0 if it is not, then restore at end of test.
   Pushbuffer::Push(NV097_SET_CONTEXT_DMA_REPORT, report_dma_ctx_.ChannelID);
 
   Pushbuffer::Push(NV097_CLEAR_REPORT_VALUE, NV097_CLEAR_REPORT_VALUE_TYPE_ZPASS_PIXEL_CNT);
@@ -742,24 +679,17 @@ void ZPassPixelCountTests::TestLineWidth(uint32_t line_width) {
   Pushbuffer::Push(NV097_SET_ZPASS_PIXEL_COUNT_ENABLE, false);
   Pushbuffer::Push(NV097_GET_REPORT,
                    SET_MASK(NV097_GET_REPORT_TYPE, NV097_GET_REPORT_TYPE_ZPASS_PIXEL_CNT) | kReportOffset);
-  Pushbuffer::Push(NV097_BACK_END_WRITE_SEMAPHORE_RELEASE, kSemaphoreReleaseValue);
   Pushbuffer::Push(NV097_SET_DEPTH_TEST_ENABLE, false);
 
   Pushbuffer::Push(NV097_SET_CONTEXT_DMA_REPORT, kDefaultReportContextChannel);
-  Pushbuffer::Push(NV097_SET_CONTEXT_DMA_SEMAPHORE, kDefaultSemaphoreContextChannel);
   Pushbuffer::End(true);
 
-  host_.WaitForGPU();
-  // TODO: See if there is a better mechanism to delay until the report is fetched without spin locking.
-  for (auto i = 0; i < 32 && *semaphore_context_object_ != kSemaphoreReleaseValue; ++i) {
-    Sleep(1);
-  }
+  GPUFence::SignalAndWait(kSemaphoreReleaseValue, GPUFence::kDefaultTimeoutMilliseconds);
 
   const std::string test_name = MakeLineWidthTestName(line_width);
   pb_print("%s\n", test_name.c_str());
   pb_print("\n");
-  pb_print("SEMAPHORE = 0x%X [%s]\n", *semaphore_context_object_,
-           *semaphore_context_object_ == kSemaphoreReleaseValue ? "PASS" : "FAIL");
+  pb_print("SEMAPHORE = 0x%X [%s]\n", GPUFence::Read(), GPUFence::Read() == kSemaphoreReleaseValue ? "PASS" : "FAIL");
 
   const auto &report = report_context_object_[0];
   pb_print("\n");
