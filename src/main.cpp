@@ -67,6 +67,7 @@
 #include "tests/ff_w_exceptional_tests.h"
 #include "tests/fog_carryover_tests.h"
 #include "tests/fog_exceptional_value_tests.h"
+#include "tests/fog_eye_pos_sign_tests.h"
 #include "tests/fog_eye_space_w_tests.h"
 #include "tests/fog_gen_tests.h"
 #include "tests/fog_param_tests.h"
@@ -523,6 +524,7 @@ static void RegisterSuites(TestHost& host, RuntimeConfig& runtime_config,
   REG_TEST(FogCustomShaderTests)
   REG_TEST(FogExceptionalValueTests)
   REG_TEST(FogEyeSpaceWTests)
+  REG_TEST(FogEyePosSignTests)
   REG_TEST(FogGenTests)
   REG_TEST(FogInfiniteFogCoordinateTests)
   REG_TEST(FogParamTests)
