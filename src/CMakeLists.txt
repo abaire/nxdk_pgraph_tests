@@ -363,6 +363,8 @@ add_executable(
         tests/point_size_tests.h
         tests/point_sprite_tests.cpp
         tests/point_sprite_tests.h
+        tests/polygon_offset_slope_tests.cpp
+        tests/polygon_offset_slope_tests.h
         tests/pvideo_tests.cpp
         tests/pvideo_tests.h
         tests/set_vertex_data_tests.cpp
