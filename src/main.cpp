@@ -45,6 +45,7 @@
 #include "tests/attribute_float_tests.h"
 #include "tests/blend_surface_tests.h"
 #include "tests/blend_tests.h"
+#include "tests/blend_unknown_value_tests.h"
 #include "tests/bump_env_lum_tests.h"
 #include "tests/bump_map_tests.h"
 #include "tests/clear_tests.h"
@@ -483,6 +484,7 @@ static void RegisterSuites(TestHost& host, RuntimeConfig& runtime_config,
 
   // LightingNormalTests must be the first suite run for valid results. The first test in the suite depends on having a
   // clean initial state.
+  REG_TEST(BlendUnknownValueTests)
   REG_TEST(LightingNormalTests)
 
   // Remaining tests should be alphabetized.
