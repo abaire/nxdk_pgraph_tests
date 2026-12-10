@@ -32,6 +32,8 @@ static constexpr NamedLogicOp kLogicOps[] = {
 
 static constexpr uint32_t kBackgroundColor = 0x202020;
 static constexpr uint32_t kSourceColor = 0xF0CCAA;
+// As signed bytes, red and blue are positive and green is negative.
+static constexpr uint32_t kSignedSourceColor = 0x24FC33;
 static constexpr uint32_t kDestinationColors[] = {0x000000, 0xFFFFFF, 0x3C0F55, 0x9933CC};
 
 static constexpr float kColumnLeft[] = {60.f, 195.f, 330.f, 465.f};
@@ -42,6 +44,7 @@ static constexpr float kMiddle = 240.f;
 static constexpr float kBottom = 360.f;
 
 static constexpr char kBlendPrecedenceTestName[] = "BlendPrecedence";
+static constexpr char kBlendPrecedenceSignedAddTestName[] = "BlendPrecedenceSignedAdd";
 static constexpr char kNoopDepthStencilTestName[] = "NoopDepthStencil";
 
 static constexpr uint32_t kRGBWriteMask = NV097_SET_COLOR_MASK_RED_WRITE_ENABLE |
@@ -136,6 +139,11 @@ static void FillRect(TestHost &host, uint32_t rgb, float left, float top, float 
  *   On hardware, the bottom halves are FFDBFF, CCC3FF, and CCC3FF: when both are enabled, the logic op replaces
  *   blending.
  *
+ * @tc BlendPrecedenceSignedAdd
+ *   As BlendPrecedence, but blending uses the V_FUNC_ADD_SIGNED equation (factors ONE, ONE) and the source is 0x24FC33,
+ *   whose red and blue are positive and green is negative as signed bytes. The hardware result has not been recorded
+ *   yet.
+ *
  * @tc NoopDepthStencil
  *   Uses a Z24S8 depth buffer cleared to the maximum depth and stencil 0.
  *   Left: a red quad is drawn with the NOOP logic op, the depth test disabled, and the stencil func ALWAYS with a ZPASS
@@ -154,7 +162,13 @@ LogicOpTests::LogicOpTests(TestHost &host, std::string output_dir, const Config 
     std::string name = std::string("Op_") + op.name;
     tests_[name] = [this, name, &op]() { TestOp(name, op.op); };
   }
-  tests_[kBlendPrecedenceTestName] = [this]() { TestBlendPrecedence(kBlendPrecedenceTestName); };
+  tests_[kBlendPrecedenceTestName] = [this]() {
+    TestBlendPrecedence(kBlendPrecedenceTestName, NV097_SET_BLEND_EQUATION_V_FUNC_ADD, kSourceColor);
+  };
+  tests_[kBlendPrecedenceSignedAddTestName] = [this]() {
+    TestBlendPrecedence(kBlendPrecedenceSignedAddTestName, NV097_SET_BLEND_EQUATION_V_FUNC_ADD_SIGNED,
+                        kSignedSourceColor);
+  };
   tests_[kNoopDepthStencilTestName] = [this]() { TestNoopDepthStencil(kNoopDepthStencilTestName); };
 }
 
@@ -220,7 +234,7 @@ void LogicOpTests::TestOp(const std::string &name, uint32_t op) {
   FinishDraw(name);
 }
 
-void LogicOpTests::TestBlendPrecedence(const std::string &name) {
+void LogicOpTests::TestBlendPrecedence(const std::string &name, uint32_t equation, uint32_t source) {
   host_.PrepareDraw(0xFF000000 | kBackgroundColor);
   SetupCommonState(host_);
 
@@ -230,11 +244,10 @@ void LogicOpTests::TestBlendPrecedence(const std::string &name) {
   }
 
   host_.SetColorMask(kRGBWriteMask);
-  auto draw_source = [this](uint32_t column, bool blend, bool logic_op) {
-    host_.SetBlend(blend, NV097_SET_BLEND_EQUATION_V_FUNC_ADD, NV097_SET_BLEND_FUNC_SFACTOR_V_ONE,
-                   NV097_SET_BLEND_FUNC_DFACTOR_V_ONE);
+  auto draw_source = [this, equation, source](uint32_t column, bool blend, bool logic_op) {
+    host_.SetBlend(blend, equation, NV097_SET_BLEND_FUNC_SFACTOR_V_ONE, NV097_SET_BLEND_FUNC_DFACTOR_V_ONE);
     SetLogicOp(logic_op, NV097_SET_LOGIC_OP_V_XOR);
-    FillRect(host_, kSourceColor, kColumnLeft[column], kMiddle, kColumnLeft[column] + kColumnWidth, kBottom);
+    FillRect(host_, source, kColumnLeft[column], kMiddle, kColumnLeft[column] + kColumnWidth, kBottom);
   };
   draw_source(0, true, false);
   draw_source(1, false, true);
@@ -245,7 +258,7 @@ void LogicOpTests::TestBlendPrecedence(const std::string &name) {
   host_.SetColorMask();
 
   pb_printat(0, 0, "%s", name.c_str());
-  pb_printat(2, 0, "Top: dst 3C0F55. Bottom: src F0CCAA.");
+  pb_printat(2, 0, "Top: dst 3C0F55. Bottom: src %06X.", source);
   pb_printat(15, kColumnTextColumn[0], "Blend");
   pb_printat(15, kColumnTextColumn[1], "XOR");
   pb_printat(15, kColumnTextColumn[2], "Both");
