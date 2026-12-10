@@ -453,6 +453,8 @@ add_executable(
         tests/three_d_primitive_tests.h
         tests/two_d_line_tests.cpp
         tests/two_d_line_tests.h
+        tests/ub_attribute_fill_tests.cpp
+        tests/ub_attribute_fill_tests.h
         tests/vertex_shader_independence_tests.cpp
         tests/vertex_shader_independence_tests.h
         tests/vertex_shader_exceptional_value_tests.cpp
