@@ -94,6 +94,7 @@
 #include "tests/pvideo_tests.h"
 #include "tests/set_vertex_data_tests.h"
 #include "tests/shade_model_tests.h"
+#include "tests/smoothed_line_coverage_tests.h"
 #include "tests/smoothing_tests.h"
 #include "tests/specular_back_tests.h"
 #include "tests/specular_tests.h"
@@ -548,6 +549,7 @@ static void RegisterSuites(TestHost& host, RuntimeConfig& runtime_config,
   REG_TEST(PvideoTests)
   REG_TEST(SetVertexDataTests)
   REG_TEST(ShadeModelTests)
+  REG_TEST(SmoothedLineCoverageTests)
   REG_TEST(SmoothingTests)
   REG_TEST(SpecularBackTests)
   REG_TEST(SpecularTests)
