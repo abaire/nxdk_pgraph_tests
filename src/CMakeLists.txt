@@ -482,6 +482,8 @@ add_executable(
         tests/z_min_max_control_tests.h
         tests/zero_stride_tests.cpp
         tests/zero_stride_tests.h
+        tests/zpass_clip_count_tests.cpp
+        tests/zpass_clip_count_tests.h
         tests/zpass_pixel_count_tests.cpp
         tests/zpass_pixel_count_tests.h
 )
