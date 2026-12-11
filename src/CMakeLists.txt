@@ -369,6 +369,8 @@ add_executable(
         tests/set_vertex_data_tests.h
         tests/shade_model_tests.cpp
         tests/shade_model_tests.h
+        tests/smoothed_line_coverage_tests.cpp
+        tests/smoothed_line_coverage_tests.h
         tests/smoothing_tests.cpp
         tests/smoothing_tests.h
         tests/specular_back_tests.cpp
