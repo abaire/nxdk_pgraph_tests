@@ -20,3 +20,6 @@ resources/nxdk_pgraph_tests_config.json
 # CLion ####
 
 cmake-build*/
+
+# Output from utils/run_on_xbox.py and other local runs.
+/results/

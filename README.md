@@ -341,6 +341,44 @@ something like [pykdclient](https://github.com/abaire/pykdclient).
 NOTE: If you see a failure due to "Remote target doesn't support qGetTIBAddr packet", check the GDB output to make sure
 that the `.gdbinit` file was successfully loaded.
 
+## Running a subset of tests via XBDM
+
+`utils/run_on_xbox.py` runs selected suites/tests on an XBDM-enabled XBOX (or xemu with a debug BIOS) using the
+[xbdm_gdb_bridge](https://github.com/abaire/xbdm_gdb_bridge) `xbdm` binary, then fetches the results:
+
+```shell
+utils/run_on_xbox.py --xbox localhost:1731 --build-dir cmake-build-release "Fog exceptional value" "Lighting spotlight::AttenSpotEdge_C0"
+```
+
+The script:
+
+1. Pushes `<build-dir>/src/xbe/xbe_file` to `e:\nxdk_pgraph_tests_run_on_xbox\xbe` along with a generated config that
+   autoruns only the requested tests (`Suite` or `Suite::Test`) with networking disabled.
+2. Launches the XBE and waits for completion, detected via DbgPrint output or, if no debug output arrives, by polling
+   the progress log on the target. `--timeout` is the number of seconds without progress before the run is considered
+   hung.
+3. Fetches the output into `results/run_on_xbox/<timestamp>` (or `--results-dir`), along with the generated config and
+   the raw `xbdm` output, and verifies that every requested suite/test actually ran.
+4. Deletes the generated config, the fetched output, and the XBE from the target (`--keep-xbe` leaves the XBE in place).
+   `--remote-dir` itself is only deleted if the script created it, and output that could not be fetched is left in
+   place.
+
+Exit codes:
+
+| Code | Meaning                                                                                       |
+|------|-----------------------------------------------------------------------------------------------|
+| 0    | All requested tests ran to completion.                                                        |
+| 1    | Setup or communication failure (e.g., XBDM unreachable, invalid arguments, missing build).    |
+| 2    | Assertion, exception, hang, early exit, or a requested suite/test did not run (e.g., a typo). |
+| 130  | Interrupted.                                                                                  |
+
+Partial results are still fetched when the run fails.
+
+The debug dashboard (and therefore XBDM) mounts `Partition1\DEVKIT` as `E:`, while the nxdk mounts the root of
+Partition1. The XBE's output path is translated accordingly; use `--devkit-dir` if the target maps it differently.
+If a config file exists at the XBE's compiled-in `RUNTIME_CONFIG_PATH` and XBDM can reach it, it is moved aside for
+the duration of the run.
+
 ## Deploying with [xbdm_gdb_bridge](https://github.com/abaire/xbdm_gdb_bridge)
 
 To create a launch configuration that deploys the devhost to an XBDM-enabled XBOX (devkit) with debugging enabled:

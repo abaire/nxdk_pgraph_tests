@@ -84,3 +84,18 @@ target_link_libraries(
 )
 
 gtest_discover_tests(test_runtime_config)
+
+#
+# utils/run_on_xbox.py tests
+#
+find_package(Python3 COMPONENTS Interpreter)
+if (Python3_Interpreter_FOUND)
+    add_test(
+            NAME test_run_on_xbox
+            COMMAND "${Python3_EXECUTABLE}" -m unittest -v test_run_on_xbox
+            WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
+    )
+    set_tests_properties(test_run_on_xbox PROPERTIES ENVIRONMENT "PYTHONDONTWRITEBYTECODE=1")
+else ()
+    message(WARNING "Python3 not found, skipping test_run_on_xbox")
+endif ()
