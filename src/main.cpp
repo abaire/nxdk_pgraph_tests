@@ -149,6 +149,7 @@
 #include "tests/xemu_enhancement_tests.h"
 #include "tests/z_min_max_control_tests.h"
 #include "tests/zero_stride_tests.h"
+#include "tests/zpass_clip_count_tests.h"
 #include "tests/zpass_pixel_count_tests.h"
 
 static constexpr int kDelayOnFailureMilliseconds = 4000;
@@ -606,6 +607,7 @@ static void RegisterSuites(TestHost& host, RuntimeConfig& runtime_config,
   REG_TEST(XemuEnhancementTests)
   REG_TEST(ZeroStrideTests)
   REG_TEST(ZMinMaxControlTests)
+  REG_TEST(ZPassClipCountTests)
   REG_TEST(ZPassPixelCountTests)
   // -- End REG_TEST --
 
