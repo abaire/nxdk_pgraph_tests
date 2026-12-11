@@ -6,6 +6,7 @@
 #include <array>
 #include <memory>
 #include <utility>
+#include <vector>
 
 #include "debug_output.h"
 #include "shaders/passthrough_vertex_shader.h"
@@ -13,9 +14,36 @@
 #include "texture_format.h"
 #include "texture_generator.h"
 #include "vertex_buffer.h"
+#include "xbox-swizzle/swizzle.h"
 
 static int GenerateBumpMapSurface(SDL_Surface **bump_surface, int width, int height,
                                   const std::array<uint32_t, 4> &colors);
+
+//! Fills a swizzled A8R8G8B8 texture whose texels hold their own coordinates: R = x, G = y, B = 0xFF, A = 0xFF.
+static void GenerateSwizzledCoordinateTexture(uint8_t *dest, uint32_t width, uint32_t height) {
+  ASSERT(width <= 256 && height <= 256 && "Coordinates must fit in 8 bits");
+  std::vector<uint32_t> linear(width * height);
+  for (uint32_t y = 0; y < height; ++y) {
+    for (uint32_t x = 0; x < width; ++x) {
+      linear[y * width + x] = 0xFF0000FF | (x << 16) | (y << 8);
+    }
+  }
+  swizzle_rect(reinterpret_cast<const uint8_t *>(linear.data()), width, height, dest, width * 4, 4);
+}
+
+static void ConfigureCoordinateTextureStage(TestHost &host, uint32_t stage_index) {
+  const uint32_t width = host.GetMaxTextureWidth();
+  const uint32_t height = host.GetMaxTextureHeight();
+  GenerateSwizzledCoordinateTexture(host.GetTextureMemoryForStage(stage_index), width, height);
+
+  auto &stage = host.GetTextureStage(stage_index);
+  stage.SetFormat(GetTextureFormatInfo(NV097_SET_TEXTURE_FORMAT_COLOR_SZ_A8R8G8B8));
+  stage.SetTextureDimensions(width, height);
+  stage.SetImageDimensions(width, height);
+  stage.SetFilter(0, TextureStage::K_QUINCUNX, TextureStage::MIN_BOX_LOD0, TextureStage::MAG_BOX_LOD0);
+  stage.SetUWrap(TextureStage::WRAP_MIRROR);
+  stage.SetVWrap(TextureStage::WRAP_MIRROR);
+}
 
 static bool SkipGenericTest(const TextureFormatInfo &format) {
   switch (format.xbox_format) {
@@ -223,20 +251,7 @@ void BumpMapTests::Test(const TextureFormatInfo &texture_format, bool cross_on_b
   SDL_FreeSurface(texture_surface);
   ASSERT(!update_texture_result && "Failed to bump map texture");
 
-  update_texture_result = GenerateCheckerboardSurface(&texture_surface, (int)host_.GetMaxTextureWidth(),
-                                                      (int)host_.GetMaxTextureHeight(), 0xFF0000FE, 0x7F202122);
-  ASSERT(!update_texture_result && "Failed to generate SDL surface");
-
-  host_.SetTextureFormat(GetTextureFormatInfo(NV097_SET_TEXTURE_FORMAT_COLOR_SZ_A8R8G8B8), 1);
-  update_texture_result = host_.SetTexture(texture_surface, 1);
-  SDL_FreeSurface(texture_surface);
-  ASSERT(!update_texture_result && "Failed to set texture");
-  /*
-  {
-    auto &stage = host_.GetTextureStage(1);
-    stage.SetFilter(0, TextureStage::K_QUINCUNX, TextureStage::MIN_TENT_LOD0, TextureStage::MAG_TENT_LOD0);
-  }
-  */
+  ConfigureCoordinateTextureStage(host_, 1);
 
   {
     auto &stage = host_.GetTextureStage(1);
@@ -374,14 +389,7 @@ void BumpMapTests::Test16bit(const TextureFormatInfo &texture_format, bool cross
   SDL_FreeSurface(texture_surface);
   ASSERT(!update_texture_result && "Failed to bump map texture");
 
-  update_texture_result = GenerateCheckerboardSurface(&texture_surface, (int)host_.GetMaxTextureWidth(),
-                                                      (int)host_.GetMaxTextureHeight(), 0xFF0000FE, 0x7F202122);
-  ASSERT(!update_texture_result && "Failed to generate SDL surface");
-
-  host_.SetTextureFormat(GetTextureFormatInfo(NV097_SET_TEXTURE_FORMAT_COLOR_SZ_A8R8G8B8), 2);
-  update_texture_result = host_.SetTexture(texture_surface, 2);
-  SDL_FreeSurface(texture_surface);
-  ASSERT(!update_texture_result && "Failed to set texture");
+  ConfigureCoordinateTextureStage(host_, 2);
 
   auto draw = [this, texture_format](float left, float top, float right, float bottom) {
     float w = (float)host_.GetMaxTextureWidth();
