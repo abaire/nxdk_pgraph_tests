@@ -24,8 +24,6 @@ class FFCompositeRoundingTests : public TestSuite {
 
   FFCompositeRoundingTests(TestHost& host, std::string output_dir, const Config& config);
 
-  void Initialize() override;
-
  private:
   enum class Mode { PRODUCT, SUM };
 
