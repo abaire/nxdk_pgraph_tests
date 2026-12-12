@@ -7,6 +7,7 @@
 
 #include <xboxkrnl/xboxkrnl.h>
 
+#include <functional>
 #include <memory>
 #include <utility>
 #include <vector>
@@ -92,12 +93,17 @@ void DrawTile(TestHost& host, const Tile& tile, Gradient gradient, float total_d
  *   gradient (total depth change over the tile, in zeta units) is k, for k = 0 to 15, i.e. a slope of k / 16 per
  *   pixel. There are three rows of 16 pairs: depth increasing downward, depth increasing to the right, and depth
  *   decreasing downward (total change -k). The printed value for each pair is the zeta word at the tile center minus
- *   the zeta word at the center of its twin, so it is the offset the hardware added for that slope.
+ *   the zeta word at the center of its twin, so it is the offset the hardware added for that slope. All 48 tiles are
+ *   drawn, and every row reads 0 1 2 ... 15 (offset = factor * |slope| exactly), identical for the dy+, dx+ and dy-
+ *   rows.
  *
  * @tc PolygonOffset_Factor_Sweep
  *   As PolygonOffset_Slope_Sweep, but every tile has a total depth change of 16 zeta units over its 16 pixels (slope 1
  *   per pixel) and the factor of the left tile is k / 4 for k = 0 to 15. The three rows use the same three gradient
- *   directions. The printed value is the offset added to the center of the tile.
+ *   directions. The printed value is the offset added to the center of the tile. All three rows read
+ *   0 0 1 1 1 1 2 2 2 2 3 3 3 3 4 4, i.e. factor * slope rounded to the nearest integer with halves rounded up. With
+ *   half-integer pixel centers the unoffset depth at the sampled pixel has a fractional part of 0.5, so this is
+ *   equally consistent with the exact offset being added before the final depth is truncated.
  *
  * Each page starts from a cleared framebuffer and depth buffer, sets bias, factor and enable explicitly, and draws
  * every tile with its own gradient.
@@ -107,8 +113,6 @@ PolygonOffsetSlopeTests::PolygonOffsetSlopeTests(TestHost& host, std::string out
   tests_[kSlopeSweep] = [this]() { TestSlopeSweep(kSlopeSweep); };
   tests_[kFactorSweep] = [this]() { TestFactorSweep(kFactorSweep); };
 }
-
-void PolygonOffsetSlopeTests::Initialize() { TestSuite::Initialize(); }
 
 void PolygonOffsetSlopeTests::BeginPage() {
   host_.SetSurfaceFormat(TestHost::SCF_A8R8G8B8, TestHost::SZF_Z24S8, host_.GetFramebufferWidth(),
@@ -167,76 +171,33 @@ void PolygonOffsetSlopeTests::EndPage(const std::string& name) {
 
 void PolygonOffsetSlopeTests::TestSlopeSweep(const std::string& name) {
   BeginPage();
-
-  static constexpr Gradient kGradients[] = {Gradient::DY_POSITIVE, Gradient::DX_POSITIVE, Gradient::DY_NEGATIVE};
-  std::vector<std::pair<Tile, Tile>> tiles[3];
-
-  for (uint32_t group = 0; group < 3; ++group) {
-    for (uint32_t k = 0; k < kNumSteps; ++k) {
-      const float total_dz = (kGradients[group] == Gradient::DY_NEGATIVE ? -1.f : 1.f) * static_cast<float>(k);
-      const Tile offset_tile{kTileLeft + kTilePairPitch * static_cast<float>(k), kGroupTops[group]};
-      const Tile twin_tile{offset_tile.x + kTwinOffset, offset_tile.y};
-      const float shade = 0.3f + 0.04f * static_cast<float>(k);
-
-      SetFactor(kSweepFactor);
-      DrawTile(host_, offset_tile, kGradients[group], total_dz, shade, 0.5f, 0.2f);
-      SetFactor(0.f);
-      DrawTile(host_, twin_tile, kGradients[group], total_dz, 0.2f, 0.5f, shade);
-      tiles[group].push_back({offset_tile, twin_tile});
-    }
-  }
-
-  host_.PBKitBusyWait();
-
-  {
-    const uint32_t depth_pitch = pb_depth_stencil_pitch();
-    const uint32_t depth_size = depth_pitch * host_.GetFramebufferHeight();
-    auto depth_buf = static_cast<uint8_t*>(MmAllocateContiguousMemoryEx(depth_size, 0, MAXRAM, 0, PAGE_READWRITE));
-    ASSERT(depth_buf && "Failed to allocate contiguous buffer for depth readback");
-    ASSERT(gpum_copy(depth_buf, pb_depth_stencil_buffer(), depth_size) && "Failed to copy depth buffer with M2M");
-
-    auto read_zeta = [depth_buf, depth_pitch](const Tile& tile) {
-      const auto x = static_cast<uint32_t>(tile.x + kTileSize * 0.5f);
-      const auto y = static_cast<uint32_t>(tile.y + kTileSize * 0.5f);
-      return *reinterpret_cast<uint32_t*>(&depth_buf[y * depth_pitch + x * 4]) >> 8;
-    };
-
-    static constexpr const char* kGroupLabels[] = {"dz/dy +", "dz/dx +", "dz/dy -"};
-    pb_printat(1, 0, "Factor %.0f, bias 0. Offset tile minus twin, zeta units", kSweepFactor);
-    pb_printat(2, 0, "Tile k has total dz = k (or -k) over 16 px; rows: dy+, dx+, dy-");
-    for (uint32_t group = 0; group < 3; ++group) {
-      for (uint32_t half = 0; half < 2; ++half) {
-        const uint32_t row = kGroupTextRows[group] + half;
-        pb_printat(row, 0, "%s", half == 0 ? kGroupLabels[group] : "");
-        for (uint32_t i = 0; i < kNumSteps / 2; ++i) {
-          const uint32_t k = half * kNumSteps / 2 + i;
-          const int32_t diff = static_cast<int32_t>(read_zeta(tiles[group][k].first)) -
-                               static_cast<int32_t>(read_zeta(tiles[group][k].second));
-          pb_printat(row, 8 + 6 * i, "%d", diff);
-        }
-      }
-    }
-    MmFreeContiguousMemory(depth_buf);
-  }
-
+  pb_printat(1, 0, "Factor %d, bias 0. Offset tile minus twin, zeta units", static_cast<int>(kSweepFactor));
+  pb_printat(2, 0, "Tile k: total dz = k (or -k) over 16 px");
+  DrawAndPrintSweep([](uint32_t) { return kSweepFactor; }, [](uint32_t k) { return static_cast<float>(k); });
   EndPage(name);
 }
 
 void PolygonOffsetSlopeTests::TestFactorSweep(const std::string& name) {
   BeginPage();
+  pb_printat(1, 0, "Total dz 16 per tile, bias 0. Offset tile minus twin");
+  pb_printat(2, 0, "Tile k has factor k/4 (0 to 3.75)");
+  DrawAndPrintSweep([](uint32_t k) { return static_cast<float>(k) * 0.25f; }, [](uint32_t) { return 16.f; });
+  EndPage(name);
+}
 
+void PolygonOffsetSlopeTests::DrawAndPrintSweep(const std::function<float(uint32_t)>& factor_for_step,
+                                                const std::function<float(uint32_t)>& dz_for_step) {
   static constexpr Gradient kGradients[] = {Gradient::DY_POSITIVE, Gradient::DX_POSITIVE, Gradient::DY_NEGATIVE};
-  static constexpr float kTotalDz = 16.f;
   std::vector<std::pair<Tile, Tile>> tiles[3];
 
   for (uint32_t group = 0; group < 3; ++group) {
     for (uint32_t k = 0; k < kNumSteps; ++k) {
-      const float total_dz = (kGradients[group] == Gradient::DY_NEGATIVE ? -1.f : 1.f) * kTotalDz;
+      const float total_dz = (kGradients[group] == Gradient::DY_NEGATIVE ? -1.f : 1.f) * dz_for_step(k);
       const Tile offset_tile{kTileLeft + kTilePairPitch * static_cast<float>(k), kGroupTops[group]};
       const Tile twin_tile{offset_tile.x + kTwinOffset, offset_tile.y};
       const float shade = 0.3f + 0.04f * static_cast<float>(k);
 
-      SetFactor(static_cast<float>(k) * 0.25f);
+      SetFactor(factor_for_step(k));
       DrawTile(host_, offset_tile, kGradients[group], total_dz, shade, 0.5f, 0.2f);
       SetFactor(0.f);
       DrawTile(host_, twin_tile, kGradients[group], total_dz, 0.2f, 0.5f, shade);
@@ -246,36 +207,30 @@ void PolygonOffsetSlopeTests::TestFactorSweep(const std::string& name) {
 
   host_.PBKitBusyWait();
 
-  {
-    const uint32_t depth_pitch = pb_depth_stencil_pitch();
-    const uint32_t depth_size = depth_pitch * host_.GetFramebufferHeight();
-    auto depth_buf = static_cast<uint8_t*>(MmAllocateContiguousMemoryEx(depth_size, 0, MAXRAM, 0, PAGE_READWRITE));
-    ASSERT(depth_buf && "Failed to allocate contiguous buffer for depth readback");
-    ASSERT(gpum_copy(depth_buf, pb_depth_stencil_buffer(), depth_size) && "Failed to copy depth buffer with M2M");
+  const uint32_t depth_pitch = pb_depth_stencil_pitch();
+  const uint32_t depth_size = depth_pitch * host_.GetFramebufferHeight();
+  auto depth_buf = static_cast<uint8_t*>(MmAllocateContiguousMemoryEx(depth_size, 0, MAXRAM, 0, PAGE_READWRITE));
+  ASSERT(depth_buf && "Failed to allocate contiguous buffer for depth readback");
+  ASSERT(gpum_copy(depth_buf, pb_depth_stencil_buffer(), depth_size) && "Failed to copy depth buffer with M2M");
 
-    auto read_zeta = [depth_buf, depth_pitch](const Tile& tile) {
-      const auto x = static_cast<uint32_t>(tile.x + kTileSize * 0.5f);
-      const auto y = static_cast<uint32_t>(tile.y + kTileSize * 0.5f);
-      return *reinterpret_cast<uint32_t*>(&depth_buf[y * depth_pitch + x * 4]) >> 8;
-    };
+  auto read_zeta = [depth_buf, depth_pitch](const Tile& tile) {
+    const auto x = static_cast<uint32_t>(tile.x + kTileSize * 0.5f);
+    const auto y = static_cast<uint32_t>(tile.y + kTileSize * 0.5f);
+    return *reinterpret_cast<uint32_t*>(&depth_buf[y * depth_pitch + x * 4]) >> 8;
+  };
 
-    static constexpr const char* kGroupLabels[] = {"dz/dy +", "dz/dx +", "dz/dy -"};
-    pb_printat(1, 0, "Total dz 16 per tile, bias 0. Offset tile minus twin");
-    pb_printat(2, 0, "Tile k has factor k/4 (0 to 3.75); rows: dy+, dx+, dy-");
-    for (uint32_t group = 0; group < 3; ++group) {
-      for (uint32_t half = 0; half < 2; ++half) {
-        const uint32_t row = kGroupTextRows[group] + half;
-        pb_printat(row, 0, "%s", half == 0 ? kGroupLabels[group] : "");
-        for (uint32_t i = 0; i < kNumSteps / 2; ++i) {
-          const uint32_t k = half * kNumSteps / 2 + i;
-          const int32_t diff = static_cast<int32_t>(read_zeta(tiles[group][k].first)) -
-                               static_cast<int32_t>(read_zeta(tiles[group][k].second));
-          pb_printat(row, 8 + 6 * i, "%d", diff);
-        }
+  static constexpr const char* kGroupLabels[] = {"dz/dy +", "dz/dx +", "dz/dy -"};
+  for (uint32_t group = 0; group < 3; ++group) {
+    for (uint32_t half = 0; half < 2; ++half) {
+      const uint32_t row = kGroupTextRows[group] + half;
+      pb_printat(row, 0, "%s", half == 0 ? kGroupLabels[group] : "");
+      for (uint32_t i = 0; i < kNumSteps / 2; ++i) {
+        const uint32_t k = half * kNumSteps / 2 + i;
+        const int32_t diff = static_cast<int32_t>(read_zeta(tiles[group][k].first)) -
+                             static_cast<int32_t>(read_zeta(tiles[group][k].second));
+        pb_printat(row, 8 + 6 * i, "%d", diff);
       }
     }
-    MmFreeContiguousMemory(depth_buf);
   }
-
-  EndPage(name);
+  MmFreeContiguousMemory(depth_buf);
 }

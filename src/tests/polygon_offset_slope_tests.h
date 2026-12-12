@@ -2,6 +2,7 @@
 #define NXDK_PGRAPH_TESTS_POLYGON_OFFSET_SLOPE_TESTS_H
 
 #include <cstdint>
+#include <functional>
 #include <string>
 
 #include "test_suite.h"
@@ -16,11 +17,12 @@ class PolygonOffsetSlopeTests : public TestSuite {
  public:
   PolygonOffsetSlopeTests(TestHost& host, std::string output_dir, const Config& config);
 
-  void Initialize() override;
-
  private:
   void TestSlopeSweep(const std::string& name);
   void TestFactorSweep(const std::string& name);
+
+  void DrawAndPrintSweep(const std::function<float(uint32_t)>& factor_for_step,
+                         const std::function<float(uint32_t)>& dz_for_step);
 
   //! Prepares a Z24 surface with depth writes enabled and polygon offset fill enabled with bias 0.
   void BeginPage();
