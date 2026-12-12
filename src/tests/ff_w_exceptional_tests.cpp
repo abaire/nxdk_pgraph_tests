@@ -67,17 +67,17 @@ void PushVertexRaw(uint32_t x_bits, uint32_t y_bits, uint32_t z_bits, uint32_t w
  *
  * Every page uses the fixed function pipeline with identity model view and projection matrices, viewport offset
  * (320, 240), viewport scale 0, texture perspective enabled and no texture. Eight flat quads are drawn in a 4x2 grid,
- * one per w value, each centered at the cell center c with a half size of 36 pixels. The clip space corner is
- * ((c + o) * w, (c + o) * w, 0, w) so that a plain division yields c + o. Every corner of a quad has the same w, which
- * is pushed as a raw dword. Before each cyan test quad, a dark gray reference square is drawn at the same place with
- * w = 1. The top row uses four positive w values and the bottom row the same values with the sign bit set. Under each
- * cell are the label, the raw w bits and three flags that are "1" if the center pixel, a pixel 4 pixels inside the
+ * one per w value, each centered at the cell center c with a half size of 36 pixels. Unless noted otherwise, the clip
+ * space corner is ((c + o) * w, (c + o) * w, 0, w) so that a plain division yields c + o. All corners share one w,
+ * which is pushed as a raw dword. Before each cyan test quad, a dark gray reference square is drawn at the same place
+ * with w = 1. The top row uses four positive w values and the bottom row the same values with the sign bit set. Under
+ * each cell are the label, the raw w bits and three flags that are "1" if the center pixel, a pixel 4 pixels inside the
  * right edge of the reference square and a pixel 4 pixels outside it are cyan (a matching quad reads 110).
  *
  * @tc FF_W_Denormal
  *   w = 2^-127, 2^-139, 2^-149 (smallest denormal) and 0x007FFFFF (largest denormal), positive and negative. The x and
- *   y clip coordinates are also scaled by w (and are therefore denormal as well). No cyan is drawn anywhere: all eight
- *   cells show only the gray reference square and read 000.
+ *   y clip coordinates are (c + o) * 2^-64 rather than scaled by w. All eight quads, including those with a negative
+ *   w, exactly cover their reference squares and read 110, as if w were replaced by +2^-64.
  *
  * @tc FF_W_NaN
  *   w = NaN with bit patterns 0x7FC00000, 0x7F800001, 0x7FFFFFFF and 0x7FA00000, positive and negative. The x and y
@@ -99,13 +99,13 @@ void PushVertexRaw(uint32_t x_bits, uint32_t y_bits, uint32_t z_bits, uint32_t w
  */
 FFWExceptionalTests::FFWExceptionalTests(TestHost& host, std::string output_dir, const Config& config)
     : TestSuite(host, std::move(output_dir), "FF w exceptional", config) {
-  tests_["FF_W_Denormal"] = [this]() { Test("FF_W_Denormal", kDenormalCells, true); };
-  tests_["FF_W_NaN"] = [this]() { Test("FF_W_NaN", kNaNCells, false); };
-  tests_["FF_W_Threshold"] = [this]() { Test("FF_W_Threshold", kThresholdCells, true); };
-  tests_["FF_W_Large"] = [this]() { Test("FF_W_Large", kLargeCells, true); };
+  tests_["FF_W_Denormal"] = [this]() { Test("FF_W_Denormal", kDenormalCells, XYScale::BY_2_POW_NEG_64); };
+  tests_["FF_W_NaN"] = [this]() { Test("FF_W_NaN", kNaNCells, XYScale::UNSCALED); };
+  tests_["FF_W_Threshold"] = [this]() { Test("FF_W_Threshold", kThresholdCells, XYScale::BY_W); };
+  tests_["FF_W_Large"] = [this]() { Test("FF_W_Large", kLargeCells, XYScale::BY_W); };
 }
 
-void FFWExceptionalTests::Test(const std::string& name, const std::vector<Cell>& cells, bool scale_xy_by_w) {
+void FFWExceptionalTests::Test(const std::string& name, const std::vector<Cell>& cells, XYScale xy_scale) {
   host_.SetVertexShaderProgram(nullptr);
   host_.SetWindowClip(host_.GetFramebufferWidth(), host_.GetFramebufferHeight());
   host_.SetViewportOffset(kViewportOffsetX, kViewportOffsetY, 0, 0);
@@ -134,8 +134,13 @@ void FFWExceptionalTests::Test(const std::string& name, const std::vector<Cell>&
   host_.SetFinalCombiner0Just(TestHost::SRC_DIFFUSE);
   host_.SetFinalCombiner1Just(TestHost::SRC_ZERO, true, true);
 
-  auto draw_square = [this](float ox, float oy, uint32_t w_bits, bool scale) {
-    const float w = BitsToFloat(w_bits);
+  auto draw_square = [this](float ox, float oy, uint32_t w_bits, XYScale mode) {
+    float scale = 1.f;
+    if (mode == XYScale::BY_W) {
+      scale = BitsToFloat(w_bits);
+    } else if (mode == XYScale::BY_2_POW_NEG_64) {
+      scale = 0x1p-64f;
+    }
     const float left = ox - kHalfSize;
     const float right = ox + kHalfSize;
     const float top = oy - kHalfSize;
@@ -144,7 +149,7 @@ void FFWExceptionalTests::Test(const std::string& name, const std::vector<Cell>&
     const float ys[4] = {top, top, bottom, bottom};
     host_.Begin(TestHost::PRIMITIVE_QUADS);
     for (uint32_t i = 0; i < 4; ++i) {
-      PushVertexRaw(FloatToBits(scale ? xs[i] * w : xs[i]), FloatToBits(scale ? ys[i] * w : ys[i]), 0, w_bits);
+      PushVertexRaw(FloatToBits(xs[i] * scale), FloatToBits(ys[i] * scale), 0, w_bits);
     }
     host_.End();
   };
@@ -156,9 +161,9 @@ void FFWExceptionalTests::Test(const std::string& name, const std::vector<Cell>&
     const float oy = kCellCenterY[row] - kViewportOffsetY;
 
     host_.SetDiffuse(0.25f, 0.25f, 0.25f, 1.f);
-    draw_square(ox, oy, 0x3F800000, false);
+    draw_square(ox, oy, 0x3F800000, XYScale::UNSCALED);
     host_.SetDiffuse(0.f, 1.f, 1.f, 1.f);
-    draw_square(ox, oy, cells[i].bits, scale_xy_by_w);
+    draw_square(ox, oy, cells[i].bits, xy_scale);
 
     const uint32_t text_col = static_cast<uint32_t>((kCellCenterX[col] - 60.f) / 10.f);
     pb_printat(kLabelTextRows[row], text_col, "%s", cells[i].label);

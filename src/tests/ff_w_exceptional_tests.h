@@ -20,10 +20,17 @@ class FFWExceptionalTests : public TestSuite {
     const char* label;
   };
 
+  //! Factor applied to the x and y clip coordinates of the test quad.
+  enum class XYScale {
+    BY_W,
+    UNSCALED,
+    BY_2_POW_NEG_64,
+  };
+
   FFWExceptionalTests(TestHost& host, std::string output_dir, const Config& config);
 
  private:
-  void Test(const std::string& name, const std::vector<Cell>& cells, bool scale_xy_by_w);
+  void Test(const std::string& name, const std::vector<Cell>& cells, XYScale xy_scale);
 };
 
 #endif  // NXDK_PGRAPH_TESTS_FF_W_EXCEPTIONAL_TESTS_H
