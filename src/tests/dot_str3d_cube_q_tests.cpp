@@ -2,8 +2,6 @@
 
 #include <pbkit/pbkit.h>
 
-#include <cstdarg>
-#include <cstdio>
 #include <cstring>
 #include <memory>
 #include <vector>
@@ -48,9 +46,11 @@ constexpr float kCellSpacing = 210.f;
 constexpr float kCellTop = 150.f;
 constexpr uint32_t kCellTextColumn[3] = {0, 20, 40};
 
-// Sample points inside each cell whose pixels are read back: A = (0.375, 0.375), B = (0.625, 0.625). On the cube
-// pages they sit at t, r = -0.25 and +0.25, on the volume page at s, t = 0.25 and 0.75, away from face and wrap edges.
-constexpr float kProbeFraction[2] = {0.375f, 0.625f};
+// Sample points inside each cell (x, y fractions) whose pixels are read back. They are off the diagonals and use
+// different magnitudes so an axis swap or sign flip changes the printed texel. On the cube pages A is t = -0.375,
+// r = 0.25 and B is t = 0.25, r = -0.375; on the volume page A is s = 0.125, t = 0.75 and B is s = 0.75, t = 0.125.
+// All are away from face and wrap edges.
+constexpr float kProbeFraction[2][2] = {{0.3125f, 0.625f}, {0.625f, 0.3125f}};
 
 // q per cell. A cube map lookup only uses the direction of (s, t, r), so dividing by q = 2 would not change the texel;
 // q = -1 flips the direction if q divides. The volume page uses q = 2, where a divide halves the coordinates.
@@ -118,47 +118,36 @@ uint32_t ReadBackBufferWord(const uint8_t *base, uint32_t pitch, uint32_t x, uin
   std::memcpy(&word, base + y * pitch + x * 4, sizeof(word));
   return word;
 }
-
-void PrintAt(uint32_t row, uint32_t column, const char *format, ...) {
-  char buffer[32] = {0};
-  va_list args;
-  va_start(args, format);
-  vsnprintf(buffer, sizeof(buffer), format, args);
-  va_end(args);
-  pb_printat(row, column, buffer);
-}
-
 }  // namespace
 
 /**
  * Initializes the test suite and creates test cases.
  *
  * Each page draws three cells side by side with q (texcoord3.w) set to 0, 1 and -1 (cube pages) or 0, 1 and 2
- * (volume page), all with WRAP addressing and the same DOT_STR_3D stage setup. The dot products are s = dot1
- * (texcoord1.x), t = dot2 (texcoord2.x) and r = dot3 (texcoord3.x): stage 0 is white and NV097_SET_DOT_RGBMAPPING is
- * dotmap_zero_to_one, so the dot input is (1, 1, 1). Two probe pixels per cell are read back from the back buffer and
- * printed as RGB hex: A at (0.375, 0.375) and B at (0.625, 0.625) of the cell.
+ * (volume page), all with WRAP addressing, point sampling and the same DOT_STR_3D stage setup. The dot products are
+ * s = dot1 (texcoord1.x), t = dot2 (texcoord2.x) and r = dot3 (texcoord3.x): stage 0 is white and
+ * NV097_SET_DOT_RGBMAPPING is dotmap_zero_to_one, so the dot input is (1, 1, 1). Two probe pixels per cell are read
+ * back from the back buffer and printed as RGB hex: A at (0.3125, 0.625) and B at (0.625, 0.3125) of the cell.
  *
  * @tc DotSTR3D_CubeQ_PlusX
- *   Cube map on stage 3 (+X face encodes R = x * 4, G = y * 4; the other faces are flat red, green, blue, yellow
- *   and cyan). Dot products s = +1, t = -1 .. 1 across the cell in x and r = -1 .. 1 down the cell in y, so both signs
- *   of t and r are sampled on the +X face. Under the usual cube map face rule for +X (face x from -r, face y from -t),
- *   R varies down the cell and G across it. The cells are q = 0, 1 and -1. A cube map lookup only uses the direction
- *   of (s, t, r), so a divide by q is only visible at q = 0 and at q = -1, which flips the direction to the -X face
- *   (flat red) if q divides.
+ *   Cube map on stage 3 whose +X face encodes R = x * 4, G = y * 4, B = 0 and whose other faces are flat red (-X),
+ *   green (+Y), blue (-Y), yellow (+Z) and cyan (-Z). s = +1, t = -1 .. 1 across each cell and r = -1 .. 1 down it.
+ *   All three cells (q = 0, 1, -1) are identical: no flat face color appears, R is 0 everywhere and nothing varies
+ *   down the cell. G falls from about 0xFC at the left edge to 0x00 at the right edge, i.e. the texel read is +X face
+ *   column 0, row (1 - t) * 32. Probe A reads 00AC00 and probe B reads 006000 in every cell.
  *
  * @tc DotSTR3D_CubeQ_MinusX
- *   As DotSTR3D_CubeQ_PlusX with s = -1, so the sampled face should be -X (flat red) if the sign of s selects the face
- *   as written. A texel read from the +X encoding would show s being mirrored. At q = -1 a divide flips the direction
- *   back to +X.
+ *   As DotSTR3D_CubeQ_PlusX with s = -1. The output is identical to DotSTR3D_CubeQ_PlusX: the +X face encoding is
+ *   read, with R = 0, G = (1 - t) * 128 across the cell, and the same texels for q = 0, 1 and -1. Probe A reads
+ *   00AC00 and probe B reads 006000 in every cell.
  *
  * @tc DotSTR3D_Volume_Q
- *   Volume texture (64x64x16) on stage 3, each texel R = x * 4, G = y * 4, B = z * 16. Dot products s = -0.5 .. 1.5
- *   across the cell in x, t = -0.5 .. 1.5 down the cell in y and r = 0.25 constant, so s and t are sampled both
- *   below 0 and above 1 with WRAP addressing. The cells are q = 0, 1 and 2. The probe pixels are printed as RGB hex.
- *
- * Each page clears the colour and depth buffers, sets every stage it uses, restores the dot RGB mapping and depth test
- * state it changed, and disables the four texture stages afterwards.
+ *   Volume texture (64x64x16) on stage 3, each texel R = x * 4, G = y * 4, B = z * 16. s = -0.5 .. 1.5 across each
+ *   cell, t = -0.5 .. 1.5 down it and r = 0.25. All three cells (q = 0, 1, 2) are identical: the texel read is
+ *   (s, t, r) wrapped into the texture, unaffected by q. Each axis spans two wrap periods: a full tile of the x/y
+ *   gradients in the center with half tiles around it, R and G resetting to 0 where s and t cross 0 and 1 (at 1/4
+ *   and 3/4 of the cell), and B = 0x40 (z = 4) throughout. Probe A reads 20C040 (texel 8, 48, 4) and probe B reads
+ *   BC2040 (texel 47, 8, 4) in every cell.
  */
 DotSTR3DCubeQTests::DotSTR3DCubeQTests(TestHost &host, std::string output_dir, const Config &config)
     : TestSuite(host, std::move(output_dir), "Dot STR 3D cube q", config) {
@@ -229,7 +218,7 @@ void DotSTR3DCubeQTests::TestPage(const std::string &name, bool volume, float s_
   }
 
   Pushbuffer::Begin();
-  Pushbuffer::Push(NV097_SET_DOT_RGBMAPPING, 0);
+  Pushbuffer::Push(NV097_SET_CULL_FACE_ENABLE, true);
   Pushbuffer::Push(NV097_SET_DEPTH_TEST_ENABLE, true);
   Pushbuffer::End();
 
@@ -238,27 +227,26 @@ void DotSTR3DCubeQTests::TestPage(const std::string &name, bool volume, float s_
   auto *base = reinterpret_cast<const uint8_t *>(pb_back_buffer());
   const uint32_t pitch = pb_back_buffer_pitch();
 
-  PrintAt(0, 0, "%s", volume ? "3D texture, WRAP" : "Cube +X encoded, WRAP");
-  PrintAt(1, 0, "%s", volume ? "stage 3 volume 64x64x16" : (s_value > 0 ? "s=+1 samples +X" : "s=-1 samples -X"));
+  pb_printat(0, 0, "%s", volume ? "3D texture, WRAP" : "Cube +X encoded, WRAP");
+  pb_printat(1, 0, "%s", volume ? "stage 3 volume 64x64x16" : "-X red, +Y grn, -Y blu, +Z yel, -Z cyan");
   for (uint32_t cell = 0; cell < 3; ++cell) {
     const uint32_t column = kCellTextColumn[cell];
-    PrintAt(2, column, "q=%d", (volume ? kVolumeCellQ : kCubeCellQ)[cell]);
+    pb_printat(2, column, "q=%d", (volume ? kVolumeCellQ : kCubeCellQ)[cell]);
     if (volume) {
-      PrintAt(3, column, "s=-0.5..1.5");
-      PrintAt(4, column, "t=-0.5..1.5 r=.25");
+      pb_printat(3, column, "s=-0.5..1.5");
+      pb_printat(4, column, "t=-0.5..1.5 r=.25");
     } else {
-      PrintAt(3, column, "s=%+d", s_value > 0 ? 1 : -1);
-      PrintAt(4, column, "t=-1..1 r=-1..1");
+      pb_printat(3, column, "s=%+d", s_value > 0 ? 1 : -1);
+      pb_printat(4, column, "t=-1..1 r=-1..1");
     }
 
     const float left = kCellLeft0 + kCellSpacing * static_cast<float>(cell);
     for (uint32_t probe = 0; probe < 2; ++probe) {
-      const float fx = kProbeFraction[probe];
-      const auto px = static_cast<uint32_t>(left + fx * kCellWidth);
-      const auto py = static_cast<uint32_t>(kCellTop + fx * kCellHeight);
+      const auto px = static_cast<uint32_t>(left + kProbeFraction[probe][0] * kCellWidth);
+      const auto py = static_cast<uint32_t>(kCellTop + kProbeFraction[probe][1] * kCellHeight);
       const uint32_t word = ReadBackBufferWord(base, pitch, px, py);
       const uint32_t rgb = word & 0x00FFFFFF;
-      PrintAt(13 + probe, column, "%c %06X", probe == 0 ? 'A' : 'B', rgb);
+      pb_printat(13 + probe, column, "%c %06X", probe == 0 ? 'A' : 'B', rgb);
     }
   }
   pb_draw_text_screen();

@@ -305,6 +305,8 @@ add_executable(
         tests/depth_function_tests.h
         tests/dma_corruption_around_surface_tests.cpp
         tests/dma_corruption_around_surface_tests.h
+        tests/dot_str3d_cube_q_tests.cpp
+        tests/dot_str3d_cube_q_tests.h
         tests/dot_zw_gradient_tests.cpp
         tests/dot_zw_gradient_tests.h
         tests/edge_flag_tests.cpp
@@ -413,8 +415,6 @@ add_executable(
         tests/texgen_normal_map_tests.h
         tests/texgen_tests.cpp
         tests/texgen_tests.h
-        tests/dot_str3d_cube_q_tests.cpp
-        tests/dot_str3d_cube_q_tests.h
         tests/texture_2d_as_cubemap_tests.cpp
         tests/texture_2d_as_cubemap_tests.h
         tests/texture_3d_as_2d_tests.cpp
