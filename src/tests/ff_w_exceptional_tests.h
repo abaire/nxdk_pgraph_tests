@@ -22,8 +22,6 @@ class FFWExceptionalTests : public TestSuite {
 
   FFWExceptionalTests(TestHost& host, std::string output_dir, const Config& config);
 
-  void Initialize() override;
-
  private:
   void Test(const std::string& name, const std::vector<Cell>& cells, bool scale_xy_by_w);
 };

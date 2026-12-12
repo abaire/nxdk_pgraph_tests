@@ -484,7 +484,6 @@ static void RegisterSuites(TestHost& host, RuntimeConfig& runtime_config,
 
   // LightingNormalTests must be the first suite run for valid results. The first test in the suite depends on having a
   // clean initial state.
-  REG_TEST(FFWExceptionalTests)
   REG_TEST(LightingNormalTests)
 
   // Remaining tests should be alphabetized.
@@ -516,6 +515,7 @@ static void RegisterSuites(TestHost& host, RuntimeConfig& runtime_config,
   REG_TEST(DepthFunctionTests)
   REG_TEST(DMACorruptionAroundSurfaceTests)
   REG_TEST(EdgeFlagTests)
+  REG_TEST(FFWExceptionalTests)
   REG_TEST(FogCarryoverTests)
   REG_TEST(FogCustomShaderTests)
   REG_TEST(FogExceptionalValueTests)
