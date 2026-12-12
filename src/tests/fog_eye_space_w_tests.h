@@ -32,6 +32,9 @@ class TestHost;
  *   matches a distance of 0 (no fog in every mode).
  * - An eye-space position of (0, 0, 0, 0) produces no fog in every mode.
  * - Absolute planar generation does not discard the sign of a tiny negative w (-1e-6 matches planar, not radial).
+ * - With a constant eye position (0, 0, z, w), absolute planar generation matches planar for every sign combination of
+ *   z and w, including tiny and fractional w. The distance is the signed z / w, with no absolute value applied to z, w,
+ *   or the quotient.
  */
 class FogEyeSpaceWTests : public TestSuite {
  public:
@@ -46,13 +49,19 @@ class FogEyeSpaceWTests : public TestSuite {
     MV_ZERO_W,
   };
 
+  struct EyePosition {
+    float z;
+    float w;
+    const char* label;
+  };
+
   FogEyeSpaceWTests(TestHost& host, std::string output_dir, const Config& config);
 
   void Initialize() override;
 
  private:
   void Test(const std::string& name, Variant variant, uint32_t fog_gen_mode, uint32_t fog_mode);
-  void TestConstantEyePosition(const std::string& name);
+  void TestConstantEyePosition(const std::string& name, const EyePosition* positions, uint32_t num_positions);
 };
 
 #endif  // NXDK_PGRAPH_TESTS_FOG_EYE_SPACE_W_TESTS_H
