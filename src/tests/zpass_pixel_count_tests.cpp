@@ -26,6 +26,10 @@ static constexpr char kSignedReverseSubtractTestName[] = "ZPassSignedRevSub";
 static constexpr char kSignedReverseSubtractDepthTestName[] = "ZPassSignedRevSubDepth";
 static constexpr char kPointSpriteTestName[] = "ZPassPointSprite";
 static constexpr char kPointSpriteAlphaTestTestName[] = "ZPassPointSpriteAlphaTest";
+static constexpr char kClipBaselineTestName[] = "ZPassClipBaseline";
+static constexpr char kClipSurfaceTestName[] = "ZPassClipSurface";
+static constexpr char kClipWindowInclTestName[] = "ZPassClipWindowIncl";
+static constexpr char kClipWindowExclTestName[] = "ZPassClipWindowExcl";
 
 struct NamedSurfaceFormat {
   const char *name;
@@ -132,6 +136,30 @@ static std::string MakeLineWidthTestName(uint32_t point_size) {
  * @tc ZPassPointSpriteAlphaTest
  *   As ZPassPointSprite, with alpha testing enabled (GREATER than 0x7F) so that fragments from transparent texels are
  *   discarded. The report is 512, and the depth buffer is only written in the upper-left and lower-right quadrants.
+ *
+ * @tc ZPassClipBaseline
+ *   Clears the framebuffer to 0xFF333333, disables depth, stencil and logic op, resets the surface clip to the full
+ *   framebuffer and sets window clip regions 0 and 1 to the full framebuffer in inclusive mode. The report is cleared,
+ *   counting is enabled and a 64x64 quad (4096 pixels) with diffuse 0xFFE0A040 is drawn at 400,100. The report and
+ *   the number of quad-area pixels holding the quad colour (read back as 0xFF40A0E0) are printed, along with pixel A
+ *   (424,136) and pixel B (450,150). The report is 4096, 4096 pixels are written, and both A and B read 0xFF40A0E0.
+ *   This is the control for the other ZPassClip pages.
+ *
+ * @tc ZPassClipSurface
+ *   As ZPassClipBaseline, with NV097_SET_SURFACE_CLIP_HORIZONTAL / VERTICAL set to 416,120 16x32 during the counted
+ *   draw. Only a 16x32 block of the quad is drawn. The report is 512 and 512 pixels are written. Pixel A reads
+ *   0xFF40A0E0 and pixel B reads the 0xFF333333 background.
+ *
+ * @tc ZPassClipWindowIncl
+ *   As ZPassClipBaseline, with NV097_SET_WINDOW_CLIP_TYPE inclusive and window clip regions 0 and 1 both set to left
+ *   416, top 120, right 432, bottom 152 during the counted draw. Only a 17x33 block of the quad is drawn: the right and
+ *   bottom coordinates are inclusive. The report is 561 and 561 pixels are written. Pixel A reads 0xFF40A0E0 and pixel
+ *   B reads the 0xFF333333 background.
+ *
+ * @tc ZPassClipWindowExcl
+ *   As ZPassClipWindowIncl, with NV097_SET_WINDOW_CLIP_TYPE exclusive. The quad is drawn with a 17x33 hole of
+ *   background. The report is 3535 (4096 - 561) and 3535 pixels are written. Pixel A reads the 0xFF333333 background
+ *   and pixel B reads 0xFF40A0E0.
  */
 ZPassPixelCountTests::ZPassPixelCountTests(TestHost &host, std::string output_dir, const Config &config)
     : TestSuite(host, std::move(output_dir), "ZPass pixel count", config) {
@@ -167,6 +195,11 @@ ZPassPixelCountTests::ZPassPixelCountTests(TestHost &host, std::string output_di
 
   tests_[kPointSpriteTestName] = [this]() { TestPointSprite(kPointSpriteTestName, false); };
   tests_[kPointSpriteAlphaTestTestName] = [this]() { TestPointSprite(kPointSpriteAlphaTestTestName, true); };
+
+  tests_[kClipBaselineTestName] = [this]() { TestClipCount(kClipBaselineTestName, ClipKind::kNone); };
+  tests_[kClipSurfaceTestName] = [this]() { TestClipCount(kClipSurfaceTestName, ClipKind::kSurface); };
+  tests_[kClipWindowInclTestName] = [this]() { TestClipCount(kClipWindowInclTestName, ClipKind::kWindowInclusive); };
+  tests_[kClipWindowExclTestName] = [this]() { TestClipCount(kClipWindowExclTestName, ClipKind::kWindowExclusive); };
 
   static constexpr uint32_t kLineWidthTests[] = {0, 1, 4, 8, 15, 16, 64, 255, 504};
   for (auto line_width : kLineWidthTests) {
@@ -821,4 +854,157 @@ void ZPassPixelCountTests::TestPointSprite(const char *name, bool alpha_test) {
   pb_draw_text_screen();
 
   FinishDraw(name, true);
+}
+
+void ZPassPixelCountTests::TestClipCount(const char *name, ClipKind kind) {
+  // The clip rectangle lies inside the quad and touches none of its edges, so the quad straddles every clip edge.
+  static constexpr uint32_t kQuadX = 400;
+  static constexpr uint32_t kQuadY = 100;
+  static constexpr uint32_t kQuadSize = 64;
+  static constexpr uint32_t kQuadPixels = kQuadSize * kQuadSize;
+  static constexpr uint32_t kClipX = 416;
+  static constexpr uint32_t kClipY = 120;
+  static constexpr uint32_t kClipWidth = 16;
+  static constexpr uint32_t kClipHeight = 32;
+  static constexpr uint32_t kClipPixels = kClipWidth * kClipHeight;
+  // Size of the window clip rectangle if its right and bottom coordinates are inclusive.
+  static constexpr uint32_t kClipPixelsEdgeIncl = (kClipWidth + 1) * (kClipHeight + 1);
+  static constexpr uint32_t kPixelAX = 424;
+  static constexpr uint32_t kPixelAY = 136;
+  static constexpr uint32_t kPixelBX = 450;
+  static constexpr uint32_t kPixelBY = 150;
+  static constexpr uint32_t kBackground = 0xFF333333;
+  static constexpr uint32_t kQuadColor = 0xFFE0A040;
+
+  const bool surface_clip = kind == ClipKind::kSurface;
+  const bool window_clip = kind == ClipKind::kWindowInclusive || kind == ClipKind::kWindowExclusive;
+
+  const auto zeta_format = host_.GetDepthBufferFormat();
+  const uint32_t fb_width = host_.GetFramebufferWidth();
+  const uint32_t fb_height = host_.GetFramebufferHeight();
+
+  host_.SetWindowClipExclusive(false);
+  host_.SetWindowClip(fb_width, fb_height, 0, 0, 0);
+  host_.SetWindowClip(fb_width, fb_height, 0, 0, 1);
+  host_.SetBlend(false);
+  host_.PrepareDraw(kBackground);
+  host_.SetXDKDefaultViewportAndFixedFunctionMatrices();
+  host_.SetFinalCombiner0Just(TestHost::SRC_DIFFUSE);
+  host_.SetFinalCombiner1Just(TestHost::SRC_DIFFUSE, true);
+  host_.SetColorMask();
+
+  Pushbuffer::Begin();
+  Pushbuffer::Push(NV097_SET_CONTEXT_DMA_REPORT, report_dma_ctx_.ChannelID);
+  Pushbuffer::Push(NV097_SET_ZPASS_PIXEL_COUNT_ENABLE, false);
+  Pushbuffer::Push(NV097_SET_DEPTH_TEST_ENABLE, false);
+  Pushbuffer::Push(NV097_SET_DEPTH_MASK, false);
+  Pushbuffer::Push(NV097_SET_STENCIL_TEST_ENABLE, false);
+  Pushbuffer::Push(NV097_SET_STENCIL_MASK, false);
+  Pushbuffer::Push(NV097_SET_LOGIC_OP_ENABLE, false);
+  Pushbuffer::End();
+
+  if (surface_clip) {
+    host_.SetSurfaceFormatImmediate(TestHost::SCF_A8R8G8B8, zeta_format, fb_width, fb_height, false, kClipX, kClipY,
+                                    kClipWidth, kClipHeight);
+  }
+
+  if (window_clip) {
+    host_.SetWindowClipExclusive(kind == ClipKind::kWindowExclusive);
+    host_.SetWindowClip(kClipX + kClipWidth, kClipY + kClipHeight, kClipX, kClipY, 0);
+    host_.SetWindowClip(kClipX + kClipWidth, kClipY + kClipHeight, kClipX, kClipY, 1);
+  }
+
+  Pushbuffer::Begin();
+  Pushbuffer::Push(NV097_CLEAR_REPORT_VALUE, NV097_CLEAR_REPORT_VALUE_TYPE_ZPASS_PIXEL_CNT);
+  Pushbuffer::Push(NV097_SET_ZPASS_PIXEL_COUNT_ENABLE, true);
+  Pushbuffer::End();
+
+  host_.SetDiffuse(kQuadColor);
+  host_.DrawScreenQuad(kQuadX, kQuadY, kQuadX + kQuadSize, kQuadY + kQuadSize, 0.f);
+
+  static constexpr auto kReportOffset = 0;
+  static constexpr auto kSemaphoreReleaseValue = 0xE1A;
+  Pushbuffer::Begin();
+  Pushbuffer::Push(NV097_SET_ZPASS_PIXEL_COUNT_ENABLE, false);
+  Pushbuffer::Push(NV097_GET_REPORT,
+                   SET_MASK(NV097_GET_REPORT_TYPE, NV097_GET_REPORT_TYPE_ZPASS_PIXEL_CNT) | kReportOffset);
+  Pushbuffer::Push(NV097_SET_CONTEXT_DMA_REPORT, kDefaultReportContextChannel);
+  Pushbuffer::End(true);
+
+  GPUFence::SignalAndWait(kSemaphoreReleaseValue, GPUFence::kDefaultTimeoutMilliseconds);
+
+  if (surface_clip) {
+    host_.SetSurfaceFormatImmediate(TestHost::SCF_A8R8G8B8, zeta_format, fb_width, fb_height);
+  }
+  if (window_clip) {
+    host_.SetWindowClipExclusive(false);
+    host_.SetWindowClip(fb_width, fb_height, 0, 0, 0);
+    host_.SetWindowClip(fb_width, fb_height, 0, 0, 1);
+  }
+
+  auto read_pixel = [](uint32_t x, uint32_t y) {
+    auto fb = reinterpret_cast<volatile uint8_t *>(pb_back_buffer());
+    auto row = reinterpret_cast<volatile uint32_t *>(fb + y * pb_back_buffer_pitch());
+    return row[x];
+  };
+  const uint32_t pixel_a = read_pixel(kPixelAX, kPixelAY);
+  const uint32_t pixel_b = read_pixel(kPixelBX, kPixelBY);
+  const uint32_t measured = report_context_object_[0].report;
+
+  // Both channel orders are accepted; neither collides with the background.
+  uint32_t written = 0;
+  for (uint32_t y = kQuadY; y < kQuadY + kQuadSize; ++y) {
+    for (uint32_t x = kQuadX; x < kQuadX + kQuadSize; ++x) {
+      const uint32_t pixel = read_pixel(x, y);
+      if (pixel == kQuadColor || pixel == 0xFF40A0E0) {
+        ++written;
+      }
+    }
+  }
+
+  struct Hypothesis {
+    const char *label;
+    uint32_t count;
+  };
+  Hypothesis hypotheses[4] = {};
+  int hypothesis_count = 0;
+  auto add = [&](const char *label, uint32_t count) { hypotheses[hypothesis_count++] = {label, count}; };
+
+  pb_printat(0, 0, "%s", name);
+  pb_printat(1, 0, "Quad 64x64 at 400,100 = %u px", kQuadPixels);
+  switch (kind) {
+    case ClipKind::kNone:
+      pb_printat(2, 0, "No surface or window clip");
+      add("all quad pixels", kQuadPixels);
+      break;
+    case ClipKind::kSurface:
+      pb_printat(2, 0, "Surface clip 416,120 16x32 = %u", kClipPixels);
+      add("written only", kClipPixels);
+      add("clip ignored (quad)", kQuadPixels);
+      break;
+    case ClipKind::kWindowInclusive:
+      pb_printat(2, 0, "Window clip incl 416,120 - 432,152");
+      add("written, edges excl", kClipPixels);
+      add("written, edges incl", kClipPixelsEdgeIncl);
+      add("clip ignored (quad)", kQuadPixels);
+      break;
+    case ClipKind::kWindowExclusive:
+      pb_printat(2, 0, "Window clip excl 416,120 - 432,152");
+      add("written, edges excl", kQuadPixels - kClipPixels);
+      add("written, edges incl", kQuadPixels - kClipPixelsEdgeIncl);
+      add("clip ignored (quad)", kQuadPixels);
+      add("excl read as incl", kClipPixels);
+      break;
+  }
+  pb_printat(3, 0, "Depth test off");
+  pb_printat(5, 0, "Report %u, written px %u", measured, written);
+  for (int i = 0; i < hypothesis_count; ++i) {
+    pb_printat(6 + i, 0, "%-26s %5u%s", hypotheses[i].label, hypotheses[i].count,
+               hypotheses[i].count == measured ? "  <- match" : "");
+  }
+  pb_printat(11, 0, "Px A (424,136) inside clip: 0x%08X", pixel_a);
+  pb_printat(12, 0, "Px B (450,150) outside clip: 0x%08X", pixel_b);
+  pb_draw_text_screen();
+
+  FinishDraw(name);
 }
