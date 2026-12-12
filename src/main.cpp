@@ -485,7 +485,6 @@ static void RegisterSuites(TestHost& host, RuntimeConfig& runtime_config,
 
   // LightingNormalTests must be the first suite run for valid results. The first test in the suite depends on having a
   // clean initial state.
-  REG_TEST(HugeScreenXYTests)
   REG_TEST(LightingNormalTests)
 
   // Remaining tests should be alphabetized.
@@ -530,6 +529,7 @@ static void RegisterSuites(TestHost& host, RuntimeConfig& runtime_config,
   REG_TEST(FogVec4CoordTests)
   REG_TEST(FrontFaceTests)
   REG_TEST(HighVertexCountTests)
+  REG_TEST(HugeScreenXYTests)
   REG_TEST(ImageBlitTests)
   REG_TEST(InlineArrayAttributeAlignmentTests)
   REG_TEST(InlineArraySizeMismatchTests)

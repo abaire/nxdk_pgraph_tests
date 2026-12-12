@@ -24,12 +24,14 @@ struct Cell {
   uint32_t y_bits;
 };
 
-// The far vertex of a cell is (x, y), with y = x / 2 whenever both are finite powers of two (or FLT_MAX / 2), so an
-// exact triangle edge from a near vertex to the far vertex has a slope of 0.5. Infinity is 0x7F800000.
+// The far vertex of each cell is (x, y). The first four cells use y = x / 2 (FLT_MAX / 2 for FLT_MAX), so an exact
+// triangle edge from a near vertex to the far vertex has a slope of 0.5. The remaining cells pair an infinite
+// coordinate (0x7F800000) with 2^127 or 2^125 to separate per-axis saturation from a fixed saturated direction.
 constexpr Cell kCells[] = {
-    {"x 2^100", 0x71800000, 0x71000000}, {"x 2^110", 0x76800000, 0x76000000}, {"x 2^120", 0x7B800000, 0x7B000000},
-    {"x 2^126", 0x7E800000, 0x7E000000}, {"x 2^127", 0x7F000000, 0x7E800000}, {"x FLT_MAX", 0x7F7FFFFF, 0x7EFFFFFF},
-    {"x inf", 0x7F800000, 0x7F000000},   {"y inf", 0x7F000000, 0x7F800000},
+    {"2^100, 2^99", 0x71800000, 0x71000000},  {"2^126, 2^125", 0x7E800000, 0x7E000000},
+    {"2^127, 2^126", 0x7F000000, 0x7E800000}, {"FLT_MAX, MAX/2", 0x7F7FFFFF, 0x7EFFFFFF},
+    {"inf, 2^127", 0x7F800000, 0x7F000000},   {"2^127, inf", 0x7F000000, 0x7F800000},
+    {"inf, 2^125", 0x7F800000, 0x7E000000},   {"2^125, inf", 0x7E000000, 0x7F800000},
 };
 
 // Cells are laid out in a 4x2 grid aligned to the pbkit text grid (column c is at X = 20 + 10c, row r at Y = 25 + 25r).
@@ -55,18 +57,21 @@ constexpr float kViewportOffsetY = 240.f;
  *
  * @tc HugeXY_FixedFunction
  *   Fixed function pipeline with identity model view and projection matrices, viewport offset (320, 240), vertex w = 1
- *   and no texture. Eight cells (4x2 grid, each confined by the window clip) each draw one flat colored triangle with
- *   two near vertices on a short vertical edge at the left of the cell and a far vertex at screen (x, y) with x a huge
- *   value and y = x / 2: 2^100, 2^110, 2^120, 2^126 and 2^127, FLT_MAX (y = FLT_MAX / 2), (+inf, 2^127) and (2^127,
- *   +inf). For finite values that the hardware keeps exactly, the triangle is a band that leaves the left edge of the
- *   cell and descends with a slope of 0.5 (x and y both scaled by the same factor). If one coordinate is limited and
- *   the other is not, the band has another slope; if the triangle is rejected, the cell is empty. A gray reference
- *   triangle with the far vertex at (2^20, 2^19), which is finite and exactly representable at every stage, is drawn
- *   first in each cell for comparison.
+ *   and no texture. Eight cells (4x2 grid, each confined by the window clip) each draw a gray reference triangle with
+ *   its far vertex at (2^20, 2^19), then a cyan triangle sharing the same short vertical near edge at the left of the
+ *   cell with its far vertex at the labeled screen (x, y). Each triangle appears as a 40 pixel tall band leaving the
+ *   near edge. Finite coordinates up to 2^127 are used as is, and FLT_MAX and +inf saturate per axis to about 2^127:
+ *   - (2^100, 2^99), (2^126, 2^125) and (2^127, 2^126): the cyan band descends with a slope of 0.5 and completely
+ *     covers the gray reference.
+ *   - (FLT_MAX, FLT_MAX / 2), (+inf, 2^127) and (2^127, +inf): the cyan band descends at 45 degrees (slope 1), below
+ *     the gray band, which remains visible above it.
+ *   - (+inf, 2^125): the cyan band descends with a slope of 0.25, above the gray band, which remains visible below it.
+ *   - (2^125, +inf): the cyan band descends steeply with a slope of 4 and leaves the bottom of the cell within about
+ *     30 pixels of the near edge; the gray band remains visible to its right.
  *
  * @tc HugeXY_Program
  *   As HugeXY_FixedFunction using the passthrough vertex program, which outputs the vertex position unchanged as screen
- *   space coordinates.
+ *   space coordinates. The output matches HugeXY_FixedFunction exactly.
  *
  * Each page starts from a cleared framebuffer; every cell sets its window clip and draws its own geometry.
  */
@@ -75,8 +80,6 @@ HugeScreenXYTests::HugeScreenXYTests(TestHost& host, std::string output_dir, con
   tests_["HugeXY_FixedFunction"] = [this]() { Test("HugeXY_FixedFunction", true); };
   tests_["HugeXY_Program"] = [this]() { Test("HugeXY_Program", false); };
 }
-
-void HugeScreenXYTests::Initialize() { TestSuite::Initialize(); }
 
 void HugeScreenXYTests::TearDownTest() {
   host_.SetWindowClip(host_.GetFramebufferWidth(), host_.GetFramebufferHeight());
@@ -149,7 +152,7 @@ void HugeScreenXYTests::Test(const std::string& name, bool fixed_function) {
   host_.SetWindowClip(host_.GetFramebufferWidth(), host_.GetFramebufferHeight());
 
   pb_printat(0, 0, "%s", name.c_str());
-  pb_printat(1, 0, "Gray: far vertex (2^20, 2^19). Cyan: cell value, y = x / 2");
+  pb_printat(1, 0, "Gray: far vertex (2^20, 2^19). Cyan: cell (x, y)");
   pb_draw_text_screen();
 
   FinishDraw(name);

@@ -15,7 +15,6 @@ class HugeScreenXYTests : public TestSuite {
  public:
   HugeScreenXYTests(TestHost& host, std::string output_dir, const Config& config);
 
-  void Initialize() override;
   void TearDownTest() override;
 
  private:
