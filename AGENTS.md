@@ -12,12 +12,19 @@
 
 ## Testing
 
-- Testing this repository requires access to a physical Microsoft Xbox. This will not be available to agents. Ensure
-  that changes build and allow the user to perform final testing.
-- When running the tests in xemu (e.g. via `nxdk-pgraph-test-runner`, which collects results over the network), **never
-  boot a debug BIOS** (e.g. `Complex_4627Debug.bin`). Always use a retail BIOS image and check the `flashrom_path` of the
-  xemu config being used before launching; pass a separate config via `xemu -config_path <file>` if the default one
-  points at a debug BIOS.
+- Final validation requires a physical Microsoft Xbox. Ensure that changes build and allow the user to perform final
+  testing.
+- To run specific tests and inspect their output, use `utils/run_on_xbox.py` (see README "Running a subset of tests via
+  XBDM"), e.g. `utils/run_on_xbox.py --xbox localhost:1731 --build-dir cmake-build-debug "Suite::Test"` against xemu.
+  Rebuild first; it deploys `<build-dir>/src/xbe/xbe_file`. Results land in `results/run_on_xbox/<timestamp>`.
+- When the test XBE itself must use networking in xemu (e.g. `nxdk-pgraph-test-runner`, which has the XBE upload
+  results to an FTP server), **never boot a debug BIOS** (e.g. `Complex_4627Debug.bin`): guest networking from the
+  nxdk XBE does not work under it. Use a retail BIOS image, check the `flashrom_path` of the xemu config before
+  launching, and pass a separate config via `xemu -config_path <file>` if the default one points at a debug BIOS.
+- Interacting with XBDM (the debug monitor, e.g. via the `xbdm` binary or `run_on_xbox.py`) is the exception: XBDM only
+  runs under a debug BIOS, and its networking works there. Booting a debug BIOS is required for XBDM-based runs, as long
+  as the XBE has networking disabled (`run_on_xbox.py` does this). Use a scratch copy of the xemu config via
+  `-config_path` rather than editing the user's configs.
 
 ## Code style
 
