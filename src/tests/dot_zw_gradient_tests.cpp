@@ -23,9 +23,23 @@ constexpr float kStripWidth = 256.f;
 constexpr float kStripHeight = 40.f;
 constexpr float kStripTop = 100.f;
 constexpr float kStripPitch = 50.f;
-constexpr uint32_t kFirstTextRow = 2;
-constexpr uint32_t kValuesTextColumn = 30;
-constexpr uint32_t kSampleOffsets[] = {0, 85, 170, 255};
+constexpr uint32_t kHeaderTextRow = 11;
+constexpr uint32_t kFirstValueTextRow = 12;
+constexpr uint32_t kValuesTextColumn = 24;
+constexpr uint32_t kValuesTextPitch = 7;
+// Samples step along the strip diagonal so that horizontal, vertical and diagonal gradients all vary across them.
+constexpr struct {
+  uint32_t x;
+  uint32_t y;
+  const char* label;
+} kSamples[] = {
+    {2, 2, "2,2"},
+    {85, 13, "85,13"},
+    {170, 26, "170,26"},
+    {253, 37, "253,37"},
+};
+// Distinct from every value the strips can write.
+constexpr uint32_t kDepthClearValue = 0x0ABCDE00;
 
 constexpr uint32_t kTextureSize = 4;
 // With the default NV097_SET_DOT_RGBMAPPING, a texel of (1, 0, 0) makes z = tex1.s and w = tex2.s.
@@ -65,29 +79,35 @@ const std::vector<DotZWGradientTests::Strip> kDiagonalRamps = {
 /**
  * Initializes the test suite and creates test cases.
  *
+ * Each page draws four 256x40 pixel strips (white, at x 20..275) on a 24-bit fixed point zeta surface cleared to
+ * 0x0ABCDE (vertex z = 0, depth test ALWAYS, depth clip 0..16777216). Stage 0 is a texture whose every texel is
+ * 0xFFFF0000 so that, with the default dot product mapping, z = tex1.s and w = tex2.s. Each strip programs its own
+ * corner values for z and w. Below the strips, each row prints the strip's label and the 24-bit depth (stencil
+ * removed) at four (x, y) offsets within the strip, stepping along its diagonal: (2,2), (85,13), (170,26), (253,37).
+ * The whole depth buffer is saved with the screenshot. On hardware z and w are each interpolated linearly to the pixel
+ * center, divided per pixel, and the quotient truncated, so with t = (x + 0.5) / 256 the depth is floor(z(t) / w(t)).
+ *
  * @tc DotZW_Gradient_Z
- *   Four 256x40 pixel strips on a 24-bit fixed point zeta surface (vertex z = 0, depth test ALWAYS, depth clip
- *   0..16777216). Stage 0 is a texture whose every texel is 0xFFFF0000 so that, with the default dot product mapping,
- *   z = tex1.s and w = tex2.s. The tex1.s value ramps linearly from 0 to 256, 4096, 65536 and 2^24 across the strips
- *   while tex2.s (w) is 1. The depth word at four columns (x offsets 0, 85, 170, 255 within the strip) of each strip is
- *   printed; the whole depth buffer is saved with the screenshot.
+ *   z ramps horizontally from 0 to 256, 4096, 65536 and 2^24 with w = 1. The rows print 000002 000055 0000AA 0000FD;
+ *   000028 000558 000AA8 000FD8; 000280 005580 00AA80 00FD80; and 028002 558000 AA8002 FD8002 (the 2^24 ramp carries
+ *   an error of +2 in the low bits at three of the four samples).
  *
  * @tc DotZW_Gradient_W
- *   As DotZW_Gradient_Z, but z is constant (4096, 4096, 4096 and 65536) and w ramps across the strip (1 to 2, 1 to 4,
- *   1 to 16 and 2 to 1). The depth written is the quotient, so the readback shows how w is interpolated and divided
- *   into the constant z.
+ *   z is constant (4096, 4096, 4096 and 65536) while w ramps horizontally (1 to 2, 1 to 4, 1 to 16 and 2 to 1). The
+ *   depth follows z / w(t), not a straight line between the end quotients: the rows print 000FD8 000BFE 00099A 00080A;
+ *   000F8B 0007FE 000556 000407; 000DF4 0002A9 000174 000102; and 0080A0 0099A8 00BFE8 00FD86.
  *
  * @tc DotZW_Gradient_ZW
- *   As DotZW_Gradient_Z with both dot products ramping in the same strip: z 0 to 4096 with w 1 to 2, z 0 to 65536 with
- *   w 1 to 4, z 4096 to 0 with w 1 to 4, and z 0 to 4096 with w 4 to 1.
+ *   Both ramp horizontally: z 0 to 4096 with w 1 to 2, z 0 to 65536 with w 1 to 4, z 4096 to 0 with w 1 to 4, and z 0
+ *   to 4096 with w 4 to 1. The rows print 000027 000401 000665 0007F5; 00026D 002AB5 0038DE 003FD7; 000F64 000552
+ *   0001C8 00000A; and 00000A 0001C8 000552 000F64 (the last two strips are mirror images).
  *
  * @tc DotZW_Gradient_Diagonal
- *   As DotZW_Gradient_Z with gradients that are not horizontal: z varying along the diagonal (0 at the upper left
- *   corner, 8192 at the lower right), w varying along the diagonal (1 to 4), z varying only vertically and w varying
- *   only vertically. The sampled columns are read at the middle row of the strip.
- *
- * Every strip programs its own corner values for z and w, and each page starts with a cleared color and depth buffer.
- * Printed depth words are the 24-bit depth with the stencil bits removed.
+ *   Gradients that are not horizontal: z varying along the diagonal (0 at the upper left corner, 8192 at the lower
+ *   right) with w = 1, w varying along the diagonal (1 to 4) with z = 4096, z varying only vertically (0 to 4096) with
+ *   w = 1, and w varying only vertically (1 to 4) with z = 4096. The values follow the same per-pixel division at the
+ *   pixel center along both axes: the rows print 000128 000ABE 001541 001ED8; 000E6F 0007F8 000558 00041C; 000100
+ *   000566 000A99 000F00; and 000D79 0007F3 00055B 000432.
  */
 DotZWGradientTests::DotZWGradientTests(TestHost& host, std::string output_dir, const Config& config)
     : TestSuite(host, std::move(output_dir), "DotZW gradient", config) {
@@ -103,14 +123,12 @@ DotZWGradientTests::DotZWGradientTests(TestHost& host, std::string output_dir, c
   };
 }
 
-void DotZWGradientTests::Initialize() { TestSuite::Initialize(); }
-
 void DotZWGradientTests::Test(const std::string& name, const char* description, const std::vector<Strip>& strips) {
   host_.SetSurfaceFormat(TestHost::SCF_A8R8G8B8, TestHost::SZF_Z24S8, host_.GetFramebufferWidth(),
                          host_.GetFramebufferHeight());
   host_.SetDepthBufferFloatMode(false);
   host_.SetVertexShaderProgram(std::make_shared<PassthroughVertexShader>());
-  host_.PrepareDraw(0xFF222222);
+  host_.PrepareDraw(0xFF222222, kDepthClearValue);
   host_.SetupControl0();
 
   Pushbuffer::Begin();
@@ -174,17 +192,21 @@ void DotZWGradientTests::Test(const std::string& name, const char* description, 
     ASSERT(depth_buf && "Failed to allocate contiguous buffer for depth readback");
     ASSERT(gpum_copy(depth_buf, pb_depth_stencil_buffer(), depth_size) && "Failed to copy depth buffer with M2M");
 
-    pb_printat(1, kValuesTextColumn, "x+0   x+85  x+170 x+255");
+    uint32_t column = kValuesTextColumn;
+    for (const auto& sample : kSamples) {
+      pb_printat(kHeaderTextRow, column, "%s", sample.label);
+      column += kValuesTextPitch;
+    }
     for (uint32_t i = 0; i < strips.size(); ++i) {
-      const uint32_t y = static_cast<uint32_t>(strip_top(i) + kStripHeight * 0.5f);
-      const uint32_t text_row = kFirstTextRow + 2 * i;
-      pb_printat(text_row, 1, "%s", strips[i].label);
-      uint32_t column = kValuesTextColumn;
-      for (auto offset : kSampleOffsets) {
-        const uint32_t x = static_cast<uint32_t>(kStripLeft) + offset;
+      const uint32_t text_row = kFirstValueTextRow + i;
+      pb_printat(text_row, 0, "%s", strips[i].label);
+      column = kValuesTextColumn;
+      for (const auto& sample : kSamples) {
+        const uint32_t x = static_cast<uint32_t>(kStripLeft) + sample.x;
+        const uint32_t y = static_cast<uint32_t>(strip_top(i)) + sample.y;
         const uint32_t value = *reinterpret_cast<const uint32_t*>(depth_buf + y * depth_pitch + x * 4);
         pb_printat(text_row, column, "%06X", value >> 8);
-        column += 7;
+        column += kValuesTextPitch;
       }
     }
     MmFreeContiguousMemory(depth_buf);
@@ -200,7 +222,8 @@ void DotZWGradientTests::Test(const std::string& name, const char* description, 
   Pushbuffer::Push(NV097_SET_DEPTH_TEST_ENABLE, false);
   Pushbuffer::End();
 
-  pb_printat(0, 0, "%s: %s", name.c_str(), description);
+  pb_printat(0, 0, "%s", name.c_str());
+  pb_printat(1, 0, "%s", description);
   pb_draw_text_screen();
 
   FinishDraw(name, true);

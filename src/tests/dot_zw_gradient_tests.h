@@ -24,8 +24,6 @@ class DotZWGradientTests : public TestSuite {
 
   DotZWGradientTests(TestHost& host, std::string output_dir, const Config& config);
 
-  void Initialize() override;
-
  private:
   void Test(const std::string& name, const char* description, const std::vector<Strip>& strips);
 };
