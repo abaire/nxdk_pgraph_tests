@@ -25,6 +25,9 @@ class SurfaceFormatTests : public TestSuite {
     uint32_t height;
   };
 
+  //! Defined in the .cpp; describes one Dither pattern page.
+  struct DitherPatternPage;
+
  public:
   SurfaceFormatTests(TestHost &host, std::string output_dir, const Config &config);
   void Initialize() override;
@@ -32,6 +35,7 @@ class SurfaceFormatTests : public TestSuite {
  private:
   void Test(const std::string &name, TestHost::SurfaceColorFormat color_format);
   void TestDither(const std::string &name, TestHost::SurfaceColorFormat color_format, bool dither);
+  void TestDitherPattern(const DitherPatternPage &page);
   void TestDestinationExpansion(const std::string &name, TestHost::SurfaceColorFormat color_format);
 
   //! Decodes the 16-bit render target in texture memory into the framebuffer, one pixel per stored word. Each 5-bit
