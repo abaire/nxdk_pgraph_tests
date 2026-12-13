@@ -12,13 +12,13 @@
 #include "pbkit_ext.h"
 #include "shaders/passthrough_vertex_shader.h"
 #include "third_party/gpu_m2m.h"
-#include "vertex_buffer.h"
 
 namespace {
 
 // Logical (pre-antialiasing) surface size in pixels. Vertical lines occupy the top band and horizontal lines the bottom
-// band, so each line's read-back window is disjoint from every other line's window.
-constexpr uint32_t kSurfaceWidth = 104;
+// band, so each line's read-back window is disjoint from every other line's window. The width keeps the surface pitch a
+// multiple of 64 bytes at every antialiasing scale; a 416-byte pitch froze the hardware.
+constexpr uint32_t kSurfaceWidth = 112;
 constexpr uint32_t kSurfaceHeight = 76;
 // Vertical lines span these pixel rows, horizontal lines these pixel columns.
 constexpr uint32_t kLineFirstRow = 2;
@@ -70,42 +70,32 @@ void AppendOffsetLabel(std::string &out, uint32_t k) {
  * Vertical lines run over rows 2..30 and horizontal lines over columns 2..101, so no two lines' read-back windows
  * touch. Each page prints, per offset k/8: the stored bytes of the vertical width 1 line across pixel row 16 (V), the
  * stored bytes of the horizontal width 1 line down pixel column 24 (H), and then, in the lower block, the vertical
- * width 2 line in the same way (two offsets per text row). On antialiased surfaces the cells contain every sample of
- * the pixel window, so a 2x1 cell has 6 bytes (2 per pixel across), a 2x2 cell has 6 bytes too, and a 2x2 H cell has 6
- * bytes (2 per pixel down).
+ * width 2 line in the same way (two offsets per text row). On antialiased surfaces each cell lists every sample of the
+ * 3 pixel window along the axis across the line: V cells have 6 bytes on both AA pages, H cells have 3 bytes on the
+ * 2x1 page and 6 on the 2x2 page.
  *
- * Prediction of a one-sample box filter. Sample i of a surface covers [i, i+1) in sample units, and s samples span one
- * pixel along the axis across the line (s = 1 on the non-AA surface and along y on the 2x1 surface; s = 2 along x on
- * the 2x1 surface and along x and y on the 2x2 surface). The line occupies [s(c - w/2), s(c + w/2)] in sample units,
- * with c = x0 + f its centre (f = k/8) and w its width in pixels, assuming pixel x covers [x, x+1). The predicted
- * stored byte of a sample is 255 times the length of the overlap of that interval with the sample's [i, i+1), before
- * rounding.
+ * Coverage is computed per pixel, and every sample of a pixel stores the same byte. A pixel with n/8 coverage stores
+ * 32n - 1 (00 for no coverage, FF for full). Horizontal lines behave as a one-pixel box centred on y, with pixel y
+ * covering [y, y+1). Vertical lines behave as the same box centred on x + 1/8, so a vertical line at offset k stores
+ * what a horizontal line stores at offset k + 1.
  *
  * @tc SmoothedLine_NonAA
- *   Non-antialiased (AA_CENTER_1) surface. In pixel units, the one-sample box predicts a width 1 vertical line at
- *   offset f = k/8 covers pixel columns x0-1, x0, x0+1 with coverage (0.5-f, 0.5+f, 0) for k <= 4 and
- *   (0, 1.5-f, f-0.5) for k >= 4. The stored bytes are therefore about 80 80 00 at k = 0, 60 9F 00 at k = 1,
- *   40 BF 00 at k = 2, 20 DF 00 at k = 3, 00 FF 00 at k = 4, 00 DF 20 at k = 5, 00 BF 40 at k = 6, and 00 9F 60 at
- *   k = 7. Width 2 vertical lines cover (1-f, 1, f): FF FF 00 at k = 0, DF FF 20 at k = 1, and so on. Horizontal
- *   width 1 lines have the same bytes down pixel rows y0-1 .. y0+1. If the hardware stores a different coverage
- *   function (for example one that is sharper, wider, or split between pixels in another proportion), the printed
- *   bytes show which.
+ *   Non-antialiased (AA_CENTER_1) surface. Bytes for pixels x0-1, x0, x0+1 (V) or y0-1, y0, y0+1 (H) at k = 0..7:
+ *     V w1: 5F 9F 00, 3F BF 00, 1F DF 00, 00 FF 00, 00 DF 1F, 00 BF 3F, 00 9F 5F, 00 7F 7F.
+ *     H w1: 7F 7F 00, 5F 9F 00, 3F BF 00, 1F DF 00, 00 FF 00, 00 DF 1F, 00 BF 3F, 00 9F 5F.
+ *     V w2: DF FF 1F, BF FF 3F, 9F FF 5F, 7F FF 7F, 5F FF 9F, 3F FF BF, 1F FF DF, 00 FF FF.
  *
  * @tc SmoothedLine_AA2x1
- *   CenterCorner2 surface (2 samples across each pixel, 1 down). AntiAliasedSurfaceLS_0001.0 (line_width_tests.cpp)
- *   shows smoothed lines identical on all three surfaces after the downsample, which points to per-pixel coverage. If
- *   so, both samples of a pixel store the NonAA byte of that pixel: 80 80 80 80 00 00 for a width 1 vertical line at
- *   k = 0. A per-sample box (the prediction above with s = 2) would give 00 FF FF 00 00 00 instead, with partial
- *   samples at the edges of the footprint at other offsets. Horizontal width 1 lines have s = 1 down the surface, so
- *   their 3 bytes match the NonAA prediction either way.
+ *   CenterCorner2 surface (2 samples across each pixel, 1 down). Both samples of each pixel store the NonAA byte of
+ *   that pixel, e.g. V w1 at k = 0 reads 5F 5F 9F 9F 00 00 and V w2 at k = 0 reads DF DF FF FF 1F 1F. H w1 cells match
+ *   the NonAA page exactly.
  *
  * @tc SmoothedLine_AA2x2
- *   SquareOffset4 surface (2 samples across and 2 down each pixel). Under per-pixel coverage, vertical lines read as on
- *   the 2x1 page, and both sample rows of each pixel of a horizontal line store the NonAA byte of that pixel: at
- *   k = 0, the 6 bytes are 80 80 80 80 00 00. Under a per-sample box, horizontal lines also follow the s = 2 rule
- *   down the surface, so their 6 bytes differ between the two sample rows of one pixel.
+ *   SquareOffset4 surface (2 samples across and 2 down each pixel). V cells match the 2x1 page. Both sample rows of
+ *   each pixel of a horizontal line store the NonAA byte of that pixel, e.g. H w1 at k = 0 reads 7F 7F 7F 7F 00 00.
  *
- * Each page clears colour and depth itself, sets every state it depends on, and restores what it changed.
+ * Each page clears colour and depth itself and sets every state it depends on. It restores the line width, line
+ * smoothing and smoothing control; depth test stays disabled and blending is left to RenderToSurfaceEnd.
  */
 SmoothedLineCoverageTests::SmoothedLineCoverageTests(TestHost &host, std::string output_dir, const Config &config)
     : TestSuite(host, std::move(output_dir), "Smoothed line coverage", config) {
@@ -136,13 +126,6 @@ void SmoothedLineCoverageTests::Test(const std::string &name, TestHost::AntiAlia
   const uint32_t size = pitch * rows;
   uint8_t *color = host_.GetTextureMemoryForStage(0);
   uint8_t *zeta = host_.GetTextureMemoryForStage(1);
-
-  // Fill every sample with opaque black from the CPU too, so the read-back does not depend on how the clear rectangle
-  // is scaled on antialiased surfaces.
-  auto color_words = reinterpret_cast<uint32_t *>(color);
-  for (uint32_t i = 0; i < size / 4; ++i) {
-    color_words[i] = 0xFF000000;
-  }
 
   host_.PrepareDraw(0xFF202224);
 
