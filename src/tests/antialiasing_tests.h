@@ -43,6 +43,7 @@ class AntialiasingTests : public TestSuite {
   void TestGPUAAWriteAfterCPUWrite();
   void TestNonAACPURoundTrip();
   void TestComposite(const char *name, TestHost::AntiAliasingSetting aa, bool blur);
+  void TestClear(const char *name, TestHost::AntiAliasingSetting aa);
 
 #ifdef ENABLE_MULTIFRAME_CPU_BLIT_TEST
   // This test is only useful when viewing live and should generally be disabled.
