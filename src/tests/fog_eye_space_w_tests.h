@@ -43,6 +43,10 @@ class TestHost;
  *   exp2_abs produce full fog.
  * - With FOG_X and SPEC_ALPHA generation the *_ABS fog modes take the absolute value of the fog coordinate or specular
  *   alpha. Specular alpha is used unclamped, so both generation modes produce the same fog for the same value.
+ * - When the planar distance changes sign across a primitive, absolute planar generation still matches planar. The
+ *   *_ABS fog modes take the absolute value of the distance interpolated at each pixel, not at each vertex.
+ * - The exp and exp2 fog factors are computed at each pixel from the interpolated distance, so a quad whose distance
+ *   ranges from 0 to 30 follows the exp or exp2 curve across its width rather than a linear ramp between its edges.
  */
 class FogEyeSpaceWTests : public TestSuite {
  public:
@@ -75,6 +79,20 @@ class FogEyeSpaceWTests : public TestSuite {
     const char* header[2];
   };
 
+  //! Eye z at the left and right edges of a gradient quad.
+  struct EyeGradientRange {
+    float left_z;
+    float right_z;
+    const char* label;
+  };
+
+  //! A gradient quad drawn with one fog gen mode and fog mode.
+  struct EyeGradientMode {
+    uint32_t fog_gen_mode;
+    uint32_t fog_mode;
+    const char* label;
+  };
+
   FogEyeSpaceWTests(TestHost& host, std::string output_dir, const Config& config);
 
   void Initialize() override;
@@ -87,6 +105,9 @@ class FogEyeSpaceWTests : public TestSuite {
   //! Draws quads whose fog distance comes directly from a vertex attribute (the fog coordinate for FOG_X, or the
   //! specular alpha for SPEC_ALPHA) under each fog mode.
   void TestDirectFogValue(const std::string& name, uint32_t fog_gen_mode);
+  //! Draws one quad per range and mode, whose eye z changes linearly across its width.
+  void TestEyeGradient(const std::string& name, const EyeGradientRange* ranges, uint32_t num_ranges,
+                       const EyeGradientMode* modes, uint32_t num_modes);
 };
 
 #endif  // NXDK_PGRAPH_TESTS_FOG_EYE_SPACE_W_TESTS_H
