@@ -73,6 +73,7 @@
 #include "tests/fog_tests.h"
 #include "tests/front_face_tests.h"
 #include "tests/high_vertex_count_tests.h"
+#include "tests/huge_screen_xy_tests.h"
 #include "tests/image_blit_tests.h"
 #include "tests/inline_array_attribute_alignment_tests.h"
 #include "tests/inline_array_size_mismatch.h"
@@ -530,6 +531,7 @@ static void RegisterSuites(TestHost& host, RuntimeConfig& runtime_config,
   REG_TEST(FogVec4CoordTests)
   REG_TEST(FrontFaceTests)
   REG_TEST(HighVertexCountTests)
+  REG_TEST(HugeScreenXYTests)
   REG_TEST(ImageBlitTests)
   REG_TEST(InlineArrayAttributeAlignmentTests)
   REG_TEST(InlineArraySizeMismatchTests)
