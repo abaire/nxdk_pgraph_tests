@@ -2,6 +2,7 @@
 
 #include <pbkit/pbkit.h>
 
+#include <cstring>
 #include <string>
 #include <utility>
 
@@ -75,6 +76,75 @@ static constexpr FogEyeSpaceWTests::EyePosition kConstantEyePositionSigns[] = {
     {10.f, -1e-6f, "z 10 w -1e-6"},   {10.f, 0.5f, "z 10 w 0.5"},   {10.f, -0.5f, "z 10 w -0.5"},
     {-10.f, 1.f, "z -10 w 1"},        {-10.f, -1.f, "z -10 w -1"},  {-10.f, 1e-6f, "z -10 w 1e-6"},
     {-10.f, -1e-6f, "z -10 w -1e-6"}, {-10.f, 0.5f, "z -10 w 0.5"}, {-10.f, -0.5f, "z -10 w -0.5"},
+};
+
+static constexpr char kConstantEyePositionAbsTestName[] = "ConstEyePosAbs";
+
+static constexpr FogEyeSpaceWTests::EyePosition kConstantEyePositionAbs[] = {
+    {10.f, 1.f, "z 10 w 1"},        {10.f, -1.f, "z 10 w -1"},        {10.f, 1e-6f, "z 10 w 1e-6"},
+    {10.f, -1e-6f, "z 10 w -1e-6"}, {10.f, 0.5f, "z 10 w 0.5"},       {10.f, -0.5f, "z 10 w -0.5"},
+    {90.f, 1.f, "z 90 w 1"},        {-10.f, 1.f, "z -10 w 1"},        {-10.f, -1.f, "z -10 w -1"},
+    {-10.f, 1e-6f, "z -10 w 1e-6"}, {-10.f, -1e-6f, "z -10 w -1e-6"}, {-10.f, 0.5f, "z -10 w 0.5"},
+    {-10.f, -0.5f, "z -10 w -0.5"}, {-90.f, 1.f, "z -90 w 1"},
+};
+
+static constexpr char kConstantEyePositionPlaneWTestName[] = "ConstEyePlaneW";
+
+// Labels are "z w plane_w".
+static constexpr FogEyeSpaceWTests::EyePosition kConstantEyePositionPlaneW[] = {
+    {10.f, 1.f, "10 1 10", 10.f},      {-10.f, 1.f, "-10 1 10", 10.f},  {10.f, 1.f, "10 1 -10", -10.f},
+    {-10.f, 1.f, "-10 1 -10", -10.f},  {5.f, 1.f, "5 1 -10", -10.f},    {-5.f, 1.f, "-5 1 10", 10.f},
+    {5.f, 0.5f, "5 0.5 5", 5.f},       {-5.f, 0.5f, "-5 0.5 -5", -5.f}, {5.f, -1.f, "5 -1 10", 10.f},
+    {-5.f, -1.f, "-5 -1 -10", -10.f},  {5.f, 2.f, "5 2 10", 10.f},      {5.f, -0.5f, "5 -0.5 5", 5.f},
+    {-5.f, -0.5f, "-5 -0.5 -5", -5.f}, {0.f, 0.f, "0 0 10", 10.f},
+};
+
+static constexpr char kConstantEyePositionExpTestName[] = "ConstEyePosExp";
+
+static constexpr FogEyeSpaceWTests::EyePosition kConstantEyePositionExp[] = {
+    {10.f, 1.f, "z 10 w 1"},        {-10.f, 1.f, "z -10 w 1"},    {90.f, 1.f, "z 90 w 1"},
+    {-90.f, 1.f, "z -90 w 1"},      {10.f, 1e-6f, "z 10 w 1e-6"}, {10.f, -1e-6f, "z 10 w -1e-6"},
+    {-10.f, 1e-6f, "z -10 w 1e-6"}, {10.f, 0.f, "z 10 w 0"},      {10.f, -0.f, "z 10 w -0"},
+    {-10.f, 0.f, "z -10 w 0"},      {-10.f, -0.f, "z -10 w -0"},  {0.f, 0.f, "z 0 w 0"},
+    {0.f, 1.f, "z 0 w 1"},
+};
+
+static constexpr uint32_t kGenModeQuadWidthCols = 12;
+static constexpr FogEyeSpaceWTests::FogModeColumn kGenModeColumns[] = {
+    {NV097_SET_FOG_GEN_MODE_V_PLANAR, NV097_SET_FOG_MODE_V_LINEAR, 14, {nullptr, "planar"}},
+    {NV097_SET_FOG_GEN_MODE_V_ABS_PLANAR, NV097_SET_FOG_MODE_V_LINEAR, 32, {nullptr, "abs_planar"}},
+};
+
+static constexpr uint32_t kAbsModeQuadWidthCols = 6;
+static constexpr FogEyeSpaceWTests::FogModeColumn kAbsModeColumns[] = {
+    {NV097_SET_FOG_GEN_MODE_V_PLANAR, NV097_SET_FOG_MODE_V_LINEAR, 15, {"planar", "linear"}},
+    {NV097_SET_FOG_GEN_MODE_V_ABS_PLANAR, NV097_SET_FOG_MODE_V_LINEAR, 26, {"abs_planar", "linear"}},
+    {NV097_SET_FOG_GEN_MODE_V_PLANAR, NV097_SET_FOG_MODE_V_LINEAR_ABS, 37, {"planar", "linear_abs"}},
+    {NV097_SET_FOG_GEN_MODE_V_ABS_PLANAR, NV097_SET_FOG_MODE_V_LINEAR_ABS, 48, {"abs_planar", "linear_abs"}},
+};
+
+static constexpr uint32_t kExpModeQuadWidthCols = 2;
+static constexpr FogEyeSpaceWTests::FogModeColumn kExpModeColumns[] = {
+    {NV097_SET_FOG_GEN_MODE_V_PLANAR, NV097_SET_FOG_MODE_V_LINEAR, 15, {"lin", nullptr}},
+    {NV097_SET_FOG_GEN_MODE_V_PLANAR, NV097_SET_FOG_MODE_V_LINEAR_ABS, 22, {"lin", "abs"}},
+    {NV097_SET_FOG_GEN_MODE_V_PLANAR, NV097_SET_FOG_MODE_V_EXP, 29, {"exp", nullptr}},
+    {NV097_SET_FOG_GEN_MODE_V_PLANAR, NV097_SET_FOG_MODE_V_EXP_ABS, 36, {"exp", "abs"}},
+    {NV097_SET_FOG_GEN_MODE_V_PLANAR, NV097_SET_FOG_MODE_V_EXP2, 43, {"exp2", nullptr}},
+    {NV097_SET_FOG_GEN_MODE_V_PLANAR, NV097_SET_FOG_MODE_V_EXP2_ABS, 50, {"exp2", "abs"}},
+};
+
+static constexpr char kFogCoordTestName[] = "FogCoordFF";
+static constexpr char kSpecAlphaTestName[] = "SpecAlphaFF";
+
+struct DirectFogValue {
+  uint32_t bits;
+  const char *label;
+};
+
+static constexpr DirectFogValue kDirectFogValues[] = {
+    {0x41200000, "10"},   {0xC1200000, "-10"}, {0x42B40000, "90"},   {0xC2B40000, "-90"}, {0x3F000000, "0.5"},
+    {0xBF000000, "-0.5"}, {0x3FC00000, "1.5"}, {0x00000000, "0"},    {0x80000000, "-0"},  {0x4B189680, "1e7"},
+    {0xCB189680, "-1e7"}, {0x7F800000, "inf"}, {0xFF800000, "-inf"}, {0x7FC00000, "NaN"},
 };
 
 static std::string VariantName(FogEyeSpaceWTests::Variant variant) {
@@ -307,6 +377,59 @@ static std::string FogModeName(uint32_t fog_mode) {
  *  absolute planar read back the same value in every row, matching the signed distance z / w:
  *    z 10: w 1 170, w -1 85, w 1e-6 255, w -1e-6 0, w 0.5 213, w -0.5 43.
  *    z -10: w 1 85, w -1 170, w 1e-6 0, w -1e-6 255, w 0.5 43, w -0.5 213.
+ *
+ * @tc ConstEyePosAbs
+ *  Same eye positions and fog parameters as ConstEyePosSign-lin, plus (z, w) = (90, 1) and (-90, 1). Four columns
+ *  combine planar and absolute planar fog generation with the linear and linear_abs fog modes. The red channel read
+ *  back from the center of each quad is printed to its right. Absolute planar generation reads back the same value as
+ *  planar in every row for both fog modes. The linear fog mode matches the signed distance z / w and the linear_abs
+ *  fog mode matches its absolute value |z / w|:
+ *    linear, z 10: w 1 170, w -1 85, w 1e-6 255, w -1e-6 0, w 0.5 213, w -0.5 43. z 90 w 1 255.
+ *    linear, z -10: w 1 85, w -1 170, w 1e-6 0, w -1e-6 255, w 0.5 43, w -0.5 213. z -90 w 1 0.
+ *    linear_abs, z 10 and z -10: w 1 170, w -1 170, w 1e-6 255, w -1e-6 255, w 0.5 213, w -0.5 213. z 90 and z -90 w 1
+ *    255.
+ *
+ * @tc ConstEyePlaneW
+ *  Same setup as ConstEyePosAbs, except that each row also sets the fog plane to (0, 0, 1, plane_w). Rows are labeled
+ *  "z w plane_w". Absolute planar generation reads back the same value as planar in every row. The linear fog mode
+ *  matches the distance z / w + plane_w, and linear_abs matches its absolute value |z / w + plane_w|. Reading down the
+ *  rows:
+ *    linear: 213, 128, 128, 43, 107, 149, 192, 64, 149, 107, 181, 107, 149, 128.
+ *    linear_abs: 213, 128, 128, 213, 149, 149, 192, 192, 149, 149, 181, 149, 149, 128.
+ *  The last row, eye position (0, 0, 0, 0) with plane_w 10, reads 128 in every column, matching a distance of 0.
+ *
+ * @tc ConstEyePosExp
+ *  The constant eye position setup of ConstEyePos-lin with planar fog generation, fog plane (0, 0, 1, 0), bias 1.5 and
+ *  multiplier -1/60. The columns use the linear, linear_abs, exp, exp_abs, exp2 and exp2_abs fog modes. Reading across
+ *  the columns:
+ *    z 10 w 1: 170, 170, 215, 215, 118, 118.
+ *    z -10 w 1: 85, 170, 0, 215, 117, 117.
+ *    z 90 w 1: 255 in every column.
+ *    z -90 w 1: 0, 255, 0, 255, 255, 255.
+ *    z 10 w 1e-6: 255 in every column.
+ *    z 10 w -1e-6 and z -10 w 1e-6: 0, 255, 0, 255, 255, 255.
+ *    z 10 and z -10 with w 0 or w -0: 0, 0, 0, 255, 255, 255.
+ *    z 0 w 0 and z 0 w 1: 128, 128, 0, 0, 0, 0.
+ *
+ * @tc FogCoordFF
+ *  Fixed function fog with FOG_X generation, bias 1.5 and multiplier -1/60. Each row submits the labeled value as the
+ *  fog coordinate of every vertex, with specular alpha 0. The columns use the linear, linear_abs, exp, exp_abs, exp2
+ * and exp2_abs fog modes, and the red channel read back from the center of each quad is printed to its right. The *_abs
+ *  modes match the absolute value of the fog coordinate. Reading across the columns:
+ *    10: 170, 170, 215, 215, 118, 118.
+ *    -10: 85, 170, 0, 215, 117, 117.
+ *    90 and 1e7: 255 in every column.
+ *    -90 and -1e7: 0, 255, 0, 255, 255, 255.
+ *    0.5: 130, 130, 22, 22, 1, 1.
+ *    -0.5: 126, 130, 0, 22, 1, 1.
+ *    1.5: 134, 134, 62, 62, 3, 3.
+ *    0 and -0: 128, 128, 0, 0, 0, 0.
+ *    inf, -inf and NaN: 0, 0, 0, 255, 255, 255.
+ *
+ * @tc SpecAlphaFF
+ *  Same as FogCoordFF with SPEC_ALPHA generation: each row submits the labeled value as the specular alpha of every
+ *  vertex, with fog coordinate 0. Specular alpha is not clamped to [0, 1]; every value reads back the same as
+ *  FogCoordFF.
  */
 FogEyeSpaceWTests::FogEyeSpaceWTests(TestHost &host, std::string output_dir, const Config &config)
     : TestSuite(host, std::move(output_dir), "Fog eye space W", config) {
@@ -321,11 +444,32 @@ FogEyeSpaceWTests::FogEyeSpaceWTests(TestHost &host, std::string output_dir, con
 
   tests_[kConstantEyePositionTestName] = [this]() {
     TestConstantEyePosition(kConstantEyePositionTestName, kConstantEyePositions,
-                            sizeof(kConstantEyePositions) / sizeof(kConstantEyePositions[0]));
+                            sizeof(kConstantEyePositions) / sizeof(kConstantEyePositions[0]), kGenModeColumns,
+                            sizeof(kGenModeColumns) / sizeof(kGenModeColumns[0]), kGenModeQuadWidthCols);
   };
   tests_[kConstantEyePositionSignTestName] = [this]() {
     TestConstantEyePosition(kConstantEyePositionSignTestName, kConstantEyePositionSigns,
-                            sizeof(kConstantEyePositionSigns) / sizeof(kConstantEyePositionSigns[0]));
+                            sizeof(kConstantEyePositionSigns) / sizeof(kConstantEyePositionSigns[0]), kGenModeColumns,
+                            sizeof(kGenModeColumns) / sizeof(kGenModeColumns[0]), kGenModeQuadWidthCols);
+  };
+  tests_[kConstantEyePositionAbsTestName] = [this]() {
+    TestConstantEyePosition(kConstantEyePositionAbsTestName, kConstantEyePositionAbs,
+                            sizeof(kConstantEyePositionAbs) / sizeof(kConstantEyePositionAbs[0]), kAbsModeColumns,
+                            sizeof(kAbsModeColumns) / sizeof(kAbsModeColumns[0]), kAbsModeQuadWidthCols);
+  };
+  tests_[kConstantEyePositionPlaneWTestName] = [this]() {
+    TestConstantEyePosition(kConstantEyePositionPlaneWTestName, kConstantEyePositionPlaneW,
+                            sizeof(kConstantEyePositionPlaneW) / sizeof(kConstantEyePositionPlaneW[0]), kAbsModeColumns,
+                            sizeof(kAbsModeColumns) / sizeof(kAbsModeColumns[0]), kAbsModeQuadWidthCols, "z w plane_w");
+  };
+  tests_[kFogCoordTestName] = [this]() { TestDirectFogValue(kFogCoordTestName, NV097_SET_FOG_GEN_MODE_V_FOG_X); };
+  tests_[kSpecAlphaTestName] = [this]() {
+    TestDirectFogValue(kSpecAlphaTestName, NV097_SET_FOG_GEN_MODE_V_SPEC_ALPHA);
+  };
+  tests_[kConstantEyePositionExpTestName] = [this]() {
+    TestConstantEyePosition(kConstantEyePositionExpTestName, kConstantEyePositionExp,
+                            sizeof(kConstantEyePositionExp) / sizeof(kConstantEyePositionExp[0]), kExpModeColumns,
+                            sizeof(kExpModeColumns) / sizeof(kExpModeColumns[0]), kExpModeQuadWidthCols);
   };
 }
 
@@ -492,11 +636,12 @@ void FogEyeSpaceWTests::Test(const std::string &name, Variant variant, uint32_t 
 }
 
 void FogEyeSpaceWTests::TestConstantEyePosition(const std::string &name, const EyePosition *positions,
-                                                uint32_t num_positions) {
+                                                uint32_t num_positions, const FogModeColumn *columns,
+                                                uint32_t num_columns, uint32_t quad_width_cols,
+                                                const char *label_header) {
   host_.SetXDKDefaultViewportAndFixedFunctionMatrices();
 
   Pushbuffer::Begin();
-  Pushbuffer::Push(NV097_SET_FOG_MODE, NV097_SET_FOG_MODE_V_LINEAR);
   Pushbuffer::PushF(NV097_SET_FOG_PARAMS, 1.5f, -1.f / 60.f, 0.f);
   // Fog color is ABGR.
   Pushbuffer::Push(NV097_SET_FOG_COLOR, 0xFFFFFFFF);
@@ -507,18 +652,16 @@ void FogEyeSpaceWTests::TestConstantEyePosition(const std::string &name, const E
   // Each quad occupies one text row, starting at text row 2. Values are printed to the right of each quad.
   static constexpr uint32_t kFirstTextRow = 2;
   static constexpr float kQuadHeight = 20.f;
-  static constexpr float kQuadWidth = 120.f;
-  static constexpr uint32_t kPlanarCol = 14;
-  static constexpr uint32_t kAbsPlanarCol = 32;
-  static constexpr uint32_t kGenModes[] = {NV097_SET_FOG_GEN_MODE_V_PLANAR, NV097_SET_FOG_GEN_MODE_V_ABS_PLANAR};
-  static constexpr uint32_t kQuadCols[] = {kPlanarCol, kAbsPlanarCol};
+  const float quad_width = 10.f * static_cast<float>(quad_width_cols);
 
   auto quad_left = [](uint32_t col) { return static_cast<float>(20 + 10 * col); };
   auto quad_top = [](uint32_t row) { return static_cast<float>(25 + 25 * (kFirstTextRow + row)); };
 
-  for (uint32_t mode = 0; mode < 2; ++mode) {
+  for (uint32_t c = 0; c < num_columns; ++c) {
+    const auto &column = columns[c];
     Pushbuffer::Begin();
-    Pushbuffer::Push(NV097_SET_FOG_GEN_MODE, kGenModes[mode]);
+    Pushbuffer::Push(NV097_SET_FOG_GEN_MODE, column.fog_gen_mode);
+    Pushbuffer::Push(NV097_SET_FOG_MODE, column.fog_mode);
     Pushbuffer::End();
 
     for (uint32_t i = 0; i < num_positions; ++i) {
@@ -535,15 +678,16 @@ void FogEyeSpaceWTests::TestConstantEyePosition(const std::string &name, const E
       model_view[3][3] = entry.w;
       Pushbuffer::Begin();
       Pushbuffer::PushTransposedMatrix(NV097_SET_MODEL_VIEW_MATRIX, model_view[0]);
+      Pushbuffer::PushF(NV097_SET_FOG_PLANE, 0.f, 0.f, 1.f, entry.plane_w);
       Pushbuffer::End();
 
-      const float left = quad_left(kQuadCols[mode]);
+      const float left = quad_left(column.text_col);
       const float top = quad_top(i);
       host_.Begin(TestHost::PRIMITIVE_QUADS);
       host_.SetDiffuse(0.f, 0.f, 0.f, 1.f);
       host_.SetScreenVertex(left, top, 0.f);
-      host_.SetScreenVertex(left + kQuadWidth, top, 0.f);
-      host_.SetScreenVertex(left + kQuadWidth, top + kQuadHeight, 0.f);
+      host_.SetScreenVertex(left + quad_width, top, 0.f);
+      host_.SetScreenVertex(left + quad_width, top + kQuadHeight, 0.f);
       host_.SetScreenVertex(left, top + kQuadHeight, 0.f);
       host_.End();
     }
@@ -556,22 +700,111 @@ void FogEyeSpaceWTests::TestConstantEyePosition(const std::string &name, const E
   for (uint32_t i = 0; i < num_positions; ++i) {
     const uint32_t text_row = kFirstTextRow + i;
     pb_printat(text_row, 0, "%s", positions[i].label);
-    for (uint32_t mode = 0; mode < 2; ++mode) {
-      const auto x = static_cast<uint32_t>(quad_left(kQuadCols[mode]) + kQuadWidth * 0.5f);
+    for (uint32_t c = 0; c < num_columns; ++c) {
+      const auto x = static_cast<uint32_t>(quad_left(columns[c].text_col) + quad_width * 0.5f);
       const auto y = static_cast<uint32_t>(quad_top(i) + kQuadHeight * 0.5f);
       const uint32_t red = (fb[y * pitch_pixels + x] >> 16) & 0xFF;
-      pb_printat(text_row, kQuadCols[mode] + 13, "%d", red);
+      pb_printat(text_row, columns[c].text_col + quad_width_cols + 1, "%d", red);
     }
   }
 
   pb_printat(0, 0, "%s", name.c_str());
-  pb_printat(1, kPlanarCol, "planar");
-  pb_printat(1, kAbsPlanarCol, "abs_planar");
+  if (label_header) {
+    pb_printat(1, 0, "%s", label_header);
+  }
+  for (uint32_t c = 0; c < num_columns; ++c) {
+    for (uint32_t row = 0; row < 2; ++row) {
+      if (columns[c].header[row]) {
+        pb_printat(row, columns[c].text_col, "%s", columns[c].header[row]);
+      }
+    }
+  }
   pb_draw_text_screen();
 
   FinishDraw(name);
 
   Pushbuffer::Begin();
   Pushbuffer::Push(NV097_SET_FOG_COLOR, kFogColor);
+  Pushbuffer::PushF(NV097_SET_FOG_PLANE, 0.f, 0.f, 1.f, 0.f);
+  Pushbuffer::End();
+}
+
+void FogEyeSpaceWTests::TestDirectFogValue(const std::string &name, uint32_t fog_gen_mode) {
+  host_.SetXDKDefaultViewportAndFixedFunctionMatrices();
+
+  Pushbuffer::Begin();
+  Pushbuffer::Push(NV097_SET_FOG_GEN_MODE, fog_gen_mode);
+  Pushbuffer::PushF(NV097_SET_FOG_PARAMS, 1.5f, -1.f / 60.f, 0.f);
+  // Fog color is ABGR.
+  Pushbuffer::Push(NV097_SET_FOG_COLOR, 0xFFFFFFFF);
+  Pushbuffer::Push(NV097_SET_SPECULAR_ENABLE, true);
+  Pushbuffer::Push(NV097_SET_LIGHT_CONTROL, NV097_SET_LIGHT_CONTROL_V_SEPARATE_SPECULAR);
+  Pushbuffer::End();
+
+  host_.PrepareDraw(0xFF402020);
+
+  static constexpr uint32_t kFirstTextRow = 2;
+  static constexpr float kQuadHeight = 20.f;
+  static constexpr uint32_t kNumValues = sizeof(kDirectFogValues) / sizeof(kDirectFogValues[0]);
+  static constexpr float kQuadWidth = 10.f * static_cast<float>(kExpModeQuadWidthCols);
+
+  auto quad_left = [](uint32_t col) { return static_cast<float>(20 + 10 * col); };
+  auto quad_top = [](uint32_t row) { return static_cast<float>(25 + 25 * (kFirstTextRow + row)); };
+
+  for (const auto &column : kExpModeColumns) {
+    Pushbuffer::Begin();
+    Pushbuffer::Push(NV097_SET_FOG_MODE, column.fog_mode);
+    Pushbuffer::End();
+
+    for (uint32_t i = 0; i < kNumValues; ++i) {
+      float value;
+      memcpy(&value, &kDirectFogValues[i].bits, sizeof(value));
+
+      const float left = quad_left(column.text_col);
+      const float top = quad_top(i);
+      host_.Begin(TestHost::PRIMITIVE_QUADS);
+      host_.SetDiffuse(0.f, 0.f, 0.f, 1.f);
+      const bool use_fog_coord = fog_gen_mode == NV097_SET_FOG_GEN_MODE_V_FOG_X;
+      host_.SetSpecular(0.f, 0.f, 0.f, use_fog_coord ? 0.f : value);
+      host_.SetFogCoord(use_fog_coord ? value : 0.f);
+      host_.SetScreenVertex(left, top, 0.f);
+      host_.SetScreenVertex(left + kQuadWidth, top, 0.f);
+      host_.SetScreenVertex(left + kQuadWidth, top + kQuadHeight, 0.f);
+      host_.SetScreenVertex(left, top + kQuadHeight, 0.f);
+      host_.End();
+    }
+  }
+
+  host_.PBKitBusyWait();
+
+  auto fb = static_cast<const uint32_t *>(pb_agp_access(pb_back_buffer()));
+  const uint32_t pitch_pixels = pb_back_buffer_pitch() / 4;
+  for (uint32_t i = 0; i < kNumValues; ++i) {
+    const uint32_t text_row = kFirstTextRow + i;
+    pb_printat(text_row, 0, "%s", kDirectFogValues[i].label);
+    for (const auto &column : kExpModeColumns) {
+      const auto x = static_cast<uint32_t>(quad_left(column.text_col) + kQuadWidth * 0.5f);
+      const auto y = static_cast<uint32_t>(quad_top(i) + kQuadHeight * 0.5f);
+      const uint32_t red = (fb[y * pitch_pixels + x] >> 16) & 0xFF;
+      pb_printat(text_row, column.text_col + kExpModeQuadWidthCols + 1, "%d", red);
+    }
+  }
+
+  pb_printat(0, 0, "%s", name.c_str());
+  pb_printat(1, 0, "%s", fog_gen_mode == NV097_SET_FOG_GEN_MODE_V_FOG_X ? "fog coord" : "spec alpha");
+  for (const auto &column : kExpModeColumns) {
+    for (uint32_t row = 0; row < 2; ++row) {
+      if (column.header[row]) {
+        pb_printat(row, column.text_col, "%s", column.header[row]);
+      }
+    }
+  }
+  pb_draw_text_screen();
+
+  FinishDraw(name);
+
+  Pushbuffer::Begin();
+  Pushbuffer::Push(NV097_SET_FOG_COLOR, kFogColor);
+  Pushbuffer::Push(NV097_SET_SPECULAR_ENABLE, false);
   Pushbuffer::End();
 }
