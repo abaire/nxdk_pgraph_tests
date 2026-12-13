@@ -27,12 +27,18 @@ class ImageBlitTests : public TestSuite {
   void Deinitialize() override;
 
  private:
-  void Test(const BlitTest& test);
-  void TestWithClipRectangle(const BlitTest& test, uint32_t clip_x, uint32_t clip_y, int32_t clip_w, int32_t clip_h);
+  void TestClipRegions(const std::string& name);
+  void TestBlendAndBetas(const std::string& name, uint32_t surface_format, const uint32_t* betas, uint32_t num_betas);
+  void TestOperation(const std::string& name, uint32_t operation);
   void TestBlitOverPushbuffer(const std::string& name, const BlitTest& test);
   void TestBlitPastWidth(const std::string& name);
   enum class OverlapCorner { TopLeft, TopRight, BottomLeft, BottomRight };
   void TestOverlapBarelyInclusive(const std::string& name, OverlapCorner corner, bool overlap);
+
+  //! Blits the test image into the framebuffer at the given cell, converting positions and sizes from framebuffer
+  //! pixels to pixels of the given surface format. `clip` is relative to the cell; nullptr clips to the framebuffer.
+  void BlitTestImageToCell(uint32_t operation, uint32_t beta, const struct SurfaceFormat& format,
+                           const struct Cell& cell, uint32_t height, const struct ClipRegion* clip = nullptr) const;
 
   void ImageBlit(uint32_t operation, uint32_t beta, uint32_t source_channel, uint32_t destination_channel,
                  uint32_t surface_format, uint32_t source_pitch, uint32_t destination_pitch, uint32_t source_offset,
