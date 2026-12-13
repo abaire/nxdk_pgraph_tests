@@ -62,17 +62,19 @@ static constexpr LabeledValue kZeroWs[] = {
 };
 
 static constexpr char kConstantEyePositionTestName[] = "ConstEyePos-lin";
+static constexpr char kConstantEyePositionSignTestName[] = "ConstEyePosSign-lin";
 
-struct EyePosition {
-  float z;
-  float w;
-  const char *label;
-};
-
-static constexpr EyePosition kConstantEyePositions[] = {
+static constexpr FogEyeSpaceWTests::EyePosition kConstantEyePositions[] = {
     {10.f, 1.f, "z 10 w 1"},
     {-10.f, 1.f, "z -10 w 1"},
     {10.f, -1.f, "z 10 w -1"},
+};
+
+static constexpr FogEyeSpaceWTests::EyePosition kConstantEyePositionSigns[] = {
+    {10.f, 1.f, "z 10 w 1"},          {10.f, -1.f, "z 10 w -1"},    {10.f, 1e-6f, "z 10 w 1e-6"},
+    {10.f, -1e-6f, "z 10 w -1e-6"},   {10.f, 0.5f, "z 10 w 0.5"},   {10.f, -0.5f, "z 10 w -0.5"},
+    {-10.f, 1.f, "z -10 w 1"},        {-10.f, -1.f, "z -10 w -1"},  {-10.f, 1e-6f, "z -10 w 1e-6"},
+    {-10.f, -1e-6f, "z -10 w -1e-6"}, {-10.f, 0.5f, "z -10 w 0.5"}, {-10.f, -0.5f, "z -10 w -0.5"},
 };
 
 static std::string VariantName(FogEyeSpaceWTests::Variant variant) {
@@ -299,6 +301,12 @@ static std::string FogModeName(uint32_t fog_mode) {
  *  generation, both with plane (0, 0, 1, 0) and linear fog with bias 1.5 and multiplier -1/60. Fog color is white and
  *  diffuse black. The red channel read back from the center of each quad is printed to its right. Planar and absolute
  *  planar read back the same value in every row: 170, 85 and 85.
+ *
+ * @tc ConstEyePosSign-lin
+ *  Same setup as ConstEyePos-lin, sweeping z in {10, -10} against w in {1, -1, 1e-6, -1e-6, 0.5, -0.5}. Planar and
+ *  absolute planar read back the same value in every row, matching the signed distance z / w:
+ *    z 10: w 1 170, w -1 85, w 1e-6 255, w -1e-6 0, w 0.5 213, w -0.5 43.
+ *    z -10: w 1 85, w -1 170, w 1e-6 0, w -1e-6 255, w 0.5 43, w -0.5 213.
  */
 FogEyeSpaceWTests::FogEyeSpaceWTests(TestHost &host, std::string output_dir, const Config &config)
     : TestSuite(host, std::move(output_dir), "Fog eye space W", config) {
@@ -311,7 +319,14 @@ FogEyeSpaceWTests::FogEyeSpaceWTests(TestHost &host, std::string output_dir, con
     }
   }
 
-  tests_[kConstantEyePositionTestName] = [this]() { TestConstantEyePosition(kConstantEyePositionTestName); };
+  tests_[kConstantEyePositionTestName] = [this]() {
+    TestConstantEyePosition(kConstantEyePositionTestName, kConstantEyePositions,
+                            sizeof(kConstantEyePositions) / sizeof(kConstantEyePositions[0]));
+  };
+  tests_[kConstantEyePositionSignTestName] = [this]() {
+    TestConstantEyePosition(kConstantEyePositionSignTestName, kConstantEyePositionSigns,
+                            sizeof(kConstantEyePositionSigns) / sizeof(kConstantEyePositionSigns[0]));
+  };
 }
 
 void FogEyeSpaceWTests::Initialize() {
@@ -476,7 +491,8 @@ void FogEyeSpaceWTests::Test(const std::string &name, Variant variant, uint32_t 
   FinishDraw(name);
 }
 
-void FogEyeSpaceWTests::TestConstantEyePosition(const std::string &name) {
+void FogEyeSpaceWTests::TestConstantEyePosition(const std::string &name, const EyePosition *positions,
+                                                uint32_t num_positions) {
   host_.SetXDKDefaultViewportAndFixedFunctionMatrices();
 
   Pushbuffer::Begin();
@@ -496,7 +512,6 @@ void FogEyeSpaceWTests::TestConstantEyePosition(const std::string &name) {
   static constexpr uint32_t kAbsPlanarCol = 32;
   static constexpr uint32_t kGenModes[] = {NV097_SET_FOG_GEN_MODE_V_PLANAR, NV097_SET_FOG_GEN_MODE_V_ABS_PLANAR};
   static constexpr uint32_t kQuadCols[] = {kPlanarCol, kAbsPlanarCol};
-  static constexpr uint32_t kNumPositions = sizeof(kConstantEyePositions) / sizeof(kConstantEyePositions[0]);
 
   auto quad_left = [](uint32_t col) { return static_cast<float>(20 + 10 * col); };
   auto quad_top = [](uint32_t row) { return static_cast<float>(25 + 25 * (kFirstTextRow + row)); };
@@ -506,8 +521,8 @@ void FogEyeSpaceWTests::TestConstantEyePosition(const std::string &name) {
     Pushbuffer::Push(NV097_SET_FOG_GEN_MODE, kGenModes[mode]);
     Pushbuffer::End();
 
-    for (uint32_t i = 0; i < kNumPositions; ++i) {
-      const auto &entry = kConstantEyePositions[i];
+    for (uint32_t i = 0; i < num_positions; ++i) {
+      const auto &entry = positions[i];
 
       // Every vertex maps to eye position (0, 0, z, w). The composite matrix is left at the default so the screen
       // position is unaffected.
@@ -538,9 +553,9 @@ void FogEyeSpaceWTests::TestConstantEyePosition(const std::string &name) {
 
   auto fb = static_cast<const uint32_t *>(pb_agp_access(pb_back_buffer()));
   const uint32_t pitch_pixels = pb_back_buffer_pitch() / 4;
-  for (uint32_t i = 0; i < kNumPositions; ++i) {
+  for (uint32_t i = 0; i < num_positions; ++i) {
     const uint32_t text_row = kFirstTextRow + i;
-    pb_printat(text_row, 0, "%s", kConstantEyePositions[i].label);
+    pb_printat(text_row, 0, "%s", positions[i].label);
     for (uint32_t mode = 0; mode < 2; ++mode) {
       const auto x = static_cast<uint32_t>(quad_left(kQuadCols[mode]) + kQuadWidth * 0.5f);
       const auto y = static_cast<uint32_t>(quad_top(i) + kQuadHeight * 0.5f);
