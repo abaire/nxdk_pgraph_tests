@@ -467,6 +467,8 @@ add_executable(
         tests/texture_wrap_mode_tests.h
         tests/three_d_primitive_tests.cpp
         tests/three_d_primitive_tests.h
+        tests/two_d_blend_format_tests.cpp
+        tests/two_d_blend_format_tests.h
         tests/two_d_line_tests.cpp
         tests/two_d_line_tests.h
         tests/ub_attribute_fill_tests.cpp
