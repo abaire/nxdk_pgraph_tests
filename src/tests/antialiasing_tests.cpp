@@ -1,14 +1,18 @@
 #include "antialiasing_tests.h"
 
 #include <pbkit/pbkit.h>
+#include <xboxkrnl/xboxkrnl.h>
 
+#include <algorithm>
 #include <memory>
 #include <utility>
 
 #include "configure.h"
+#include "debug_output.h"
 #include "shaders/passthrough_vertex_shader.h"
 #include "test_host.h"
 #include "texture_generator.h"
+#include "third_party/gpu_m2m.h"
 
 // From pbkit.c, DMA_A is set to channel 3 by default
 // NV097_SET_CONTEXT_DMA_A == NV20_TCL_PRIMITIVE_3D_SET_OBJECT1
@@ -41,6 +45,9 @@ static constexpr char kCompositeAA4[] = "CompositeSquareOffset4";
 static constexpr char kCompositeBlurAANone[] = "CompositeBlurCenter1";
 static constexpr char kCompositeBlurAA2[] = "CompositeBlurCenterCorner2";
 static constexpr char kCompositeBlurAA4[] = "CompositeBlurSquareOffset4";
+static constexpr char kClearAANone[] = "ClearCenter1";
+static constexpr char kClearAA2[] = "ClearCenterCorner2";
+static constexpr char kClearAA4[] = "ClearSquareOffset4";
 #ifdef ENABLE_MULTIFRAME_CPU_BLIT_TEST
 static constexpr const char kMultiframeCPUBlit[] = "__MultiframeCPUBlit";
 #endif
@@ -52,6 +59,21 @@ static constexpr uint32_t kCompositeSourceWidth = 256;
 static constexpr uint32_t kCompositeSourceHeight = 192;
 // Dimensions of the swizzled target into which the source is composited.
 static constexpr uint32_t kCompositeTargetSize = 256;
+
+// Logical (pre-antialiasing) dimensions of the surfaces used by the clear tests. The 64 px width keeps every pitch a
+// multiple of 64 bytes.
+static constexpr uint32_t kClearSurfaceWidth = 64;
+static constexpr uint32_t kClearSurfaceHeight = 32;
+static constexpr uint32_t kClearPartialLeft = 8;
+static constexpr uint32_t kClearPartialTop = 4;
+static constexpr uint32_t kClearPartialWidth = 16;
+static constexpr uint32_t kClearPartialHeight = 8;
+static constexpr uint32_t kClearSentinel = 0x5A5A5A5A;
+static constexpr uint32_t kClearColor = 0xFF102030;
+static constexpr uint32_t kClearDepth = 0x123456;
+static constexpr uint8_t kClearStencil = 0x78;
+static constexpr uint32_t kClearZetaWord = (kClearDepth << 8) | kClearStencil;
+static constexpr uint32_t kClearSurfaceStride = 0x10000;
 
 static void GetAAScale(TestHost::AntiAliasingSetting aa, uint32_t &scale_x, uint32_t &scale_y) {
   switch (aa) {
@@ -78,6 +100,22 @@ static void GetAAScale(TestHost::AntiAliasingSetting aa, uint32_t &scale_x, uint
  * @tc AAOnThenOffCPUWrite
  *  Configure the framebuffer surface with some antialiasing mode, clear, change the mode, modify the framebuffer by
  *  writing directly to VRAM, then render. Used to reproduce xemu-project/xemu#652.
+ *
+ * @tc ClearCenter1
+ *  Fills a 64x32 A8R8G8B8 color surface and its Z24S8 zeta surface with 0x5A5A5A5A from the CPU, then clears both with
+ *  NV097_CLEAR_SURFACE on an NV097_SET_SURFACE_FORMAT_ANTI_ALIASING_CENTER_1 surface. The clear rect is the whole
+ *  surface on one pair of surfaces and 8,4 16x8 px on a second pair. Every sample is read back with M2M and the page
+ *  prints the bounding box and count of cleared samples. This is the non-antialiased control: the full clear covers
+ *  x 0..63 y 0..31 (2048 samples), the partial clear exactly x 8..23 y 4..11 (128 samples), for both color and zeta.
+ *
+ * @tc ClearCenterCorner2
+ *  As ClearCenter1 on a CENTER_CORNER_2 surface (128x32 samples). The clear rect is scaled by the antialiasing factor:
+ *  the full clear covers every sample, x 0..127 y 0..31 (4096), and the partial clear exactly x 16..47 y 4..11 (256),
+ *  for both color and zeta.
+ *
+ * @tc ClearSquareOffset4
+ *  As ClearCenter1 on a SQUARE_OFFSET_4 surface (128x64 samples). The full clear covers every sample, x 0..127 y 0..63
+ *  (8192), and the partial clear exactly x 16..47 y 8..23 (512), for both color and zeta.
  *
  * @tc CompositeBlurCenter1
  *  As CompositeCenter1, but the composite uses four vertically offset taps (-3, -1, +1, +3 texels) weighted by
@@ -159,6 +197,10 @@ AntialiasingTests::AntialiasingTests(TestHost &host, std::string output_dir, con
   tests_[kCompositeBlurAANone] = [this]() { TestComposite(kCompositeBlurAANone, TestHost::AA_CENTER_1, true); };
   tests_[kCompositeBlurAA2] = [this]() { TestComposite(kCompositeBlurAA2, TestHost::AA_CENTER_CORNER_2, true); };
   tests_[kCompositeBlurAA4] = [this]() { TestComposite(kCompositeBlurAA4, TestHost::AA_SQUARE_OFFSET_4, true); };
+
+  tests_[kClearAANone] = [this]() { TestClear(kClearAANone, TestHost::AA_CENTER_1); };
+  tests_[kClearAA2] = [this]() { TestClear(kClearAA2, TestHost::AA_CENTER_CORNER_2); };
+  tests_[kClearAA4] = [this]() { TestClear(kClearAA4, TestHost::AA_SQUARE_OFFSET_4); };
 
 #ifdef ENABLE_MULTIFRAME_CPU_BLIT_TEST
   tests_[kMultiframeCPUBlit] = [this]() { TestMultiframeCPUBlit(); };
@@ -991,6 +1033,134 @@ void AntialiasingTests::Draw() const {
 
   host_.SetTextureStageEnabled(0, false);
   host_.SetShaderStageProgram(TestHost::STAGE_NONE);
+}
+
+namespace {
+
+struct ClearedRegion {
+  uint32_t count{0};
+  uint32_t min_x{0xFFFFFFFF};
+  uint32_t min_y{0xFFFFFFFF};
+  uint32_t max_x{0};
+  uint32_t max_y{0};
+};
+
+ClearedRegion FindCleared(const uint32_t *words, uint32_t width, uint32_t height, uint32_t value) {
+  ClearedRegion ret;
+  for (uint32_t y = 0; y < height; ++y) {
+    for (uint32_t x = 0; x < width; ++x) {
+      if (words[y * width + x] != value) {
+        continue;
+      }
+      ++ret.count;
+      ret.min_x = std::min(ret.min_x, x);
+      ret.max_x = std::max(ret.max_x, x);
+      ret.min_y = std::min(ret.min_y, y);
+      ret.max_y = std::max(ret.max_y, y);
+    }
+  }
+  return ret;
+}
+
+void PrintCleared(uint32_t row, const char *label, const ClearedRegion &region) {
+  if (!region.count) {
+    pb_printat(row, 0, "  %s none", label);
+    return;
+  }
+  pb_printat(row, 0, "  %s x %u..%u y %u..%u count %u", label, region.min_x, region.max_x, region.min_y, region.max_y,
+             region.count);
+}
+
+}  // namespace
+
+/**
+ * Fills color and zeta surfaces with a sentinel from the CPU, clears them with NV097_CLEAR_SURFACE using a clear rect
+ * in logical (pre-antialiasing) pixels, then reads every sample back with M2M and reports which samples were cleared.
+ */
+void AntialiasingTests::TestClear(const char *name, TestHost::AntiAliasingSetting aa) {
+  uint32_t scale_x;
+  uint32_t scale_y;
+  GetAAScale(aa, scale_x, scale_y);
+
+  const uint32_t sample_width = kClearSurfaceWidth * scale_x;
+  const uint32_t sample_height = kClearSurfaceHeight * scale_y;
+  const uint32_t pitch = sample_width * 4;
+  const uint32_t size = pitch * sample_height;
+  ASSERT(size <= kClearSurfaceStride && "Clear test surface too large");
+
+  auto color_surface = [this](uint32_t index) {
+    return host_.GetTextureMemoryForStage(0) + index * kClearSurfaceStride;
+  };
+  auto zeta_surface = [this](uint32_t index) {
+    return host_.GetTextureMemoryForStage(1) + index * kClearSurfaceStride;
+  };
+
+  for (uint32_t i = 0; i < 2; ++i) {
+    auto color = reinterpret_cast<uint32_t *>(color_surface(i));
+    auto zeta = reinterpret_cast<uint32_t *>(zeta_surface(i));
+    for (uint32_t w = 0; w < size / 4; ++w) {
+      color[w] = kClearSentinel;
+      zeta[w] = kClearSentinel;
+    }
+  }
+
+  host_.PrepareDraw(0xFF050505);
+
+  struct {
+    uint32_t left;
+    uint32_t top;
+    uint32_t width;
+    uint32_t height;
+  } const kRects[] = {
+      {0, 0, kClearSurfaceWidth, kClearSurfaceHeight},
+      {kClearPartialLeft, kClearPartialTop, kClearPartialWidth, kClearPartialHeight},
+  };
+
+  for (uint32_t i = 0; i < 2; ++i) {
+    const auto &rect = kRects[i];
+    host_.RenderToSurfaceStart(color_surface(i), TestHost::SCF_A8R8G8B8, zeta_surface(i), TestHost::SZF_Z24S8,
+                               kClearSurfaceWidth, kClearSurfaceHeight, false, 0, 0, 0, 0, aa);
+    // RenderToSurfaceStart over-allocates the pitch for SQUARE_OFFSET_4, use the minimum pitch as a title would.
+    Pushbuffer::Begin();
+    Pushbuffer::Push(NV097_SET_SURFACE_PITCH,
+                     SET_MASK(NV097_SET_SURFACE_PITCH_COLOR, pitch) | SET_MASK(NV097_SET_SURFACE_PITCH_ZETA, pitch));
+    Pushbuffer::Push(NV097_SET_DEPTH_MASK, true);
+    Pushbuffer::Push(NV097_SET_STENCIL_MASK, 0xFF);
+    Pushbuffer::End();
+    host_.ClearColorRegion(kClearColor, rect.left, rect.top, rect.width, rect.height);
+    host_.ClearDepthStencilRegion(kClearDepth, kClearStencil, rect.left, rect.top, rect.width, rect.height);
+    Pushbuffer::Begin();
+    Pushbuffer::Push(NV097_SET_DEPTH_MASK, false);
+    Pushbuffer::Push(NV097_SET_STENCIL_MASK, false);
+    Pushbuffer::End();
+    host_.RenderToSurfaceEnd();
+  }
+  host_.PBKitBusyWait();
+
+  auto buf = static_cast<uint32_t *>(MmAllocateContiguousMemoryEx(size, 0, MAXRAM, 0, PAGE_READWRITE));
+  ASSERT(buf && "Failed to allocate contiguous buffer for readback");
+
+  pb_printat(0, 0, "%s", name);
+  pb_printat(1, 0, "%ux%u px surface, %ux%u samples", kClearSurfaceWidth, kClearSurfaceHeight, sample_width,
+             sample_height);
+  pb_printat(2, 0, "Cleared samples (sentinel %08X):", kClearSentinel);
+
+  for (uint32_t i = 0; i < 2; ++i) {
+    const auto &rect = kRects[i];
+    const uint32_t row = 4 + i * 4;
+    pb_printat(row, 0, "Clear rect %u,%u %ux%u px", rect.left, rect.top, rect.width, rect.height);
+
+    ASSERT(gpum_copy(buf, color_surface(i), size) && "Failed to copy color buffer with M2M");
+    PrintCleared(row + 1, "color", FindCleared(buf, sample_width, sample_height, kClearColor));
+
+    ASSERT(gpum_copy(buf, zeta_surface(i), size) && "Failed to copy zeta buffer with M2M");
+    PrintCleared(row + 2, "zeta ", FindCleared(buf, sample_width, sample_height, kClearZetaWord));
+  }
+
+  MmFreeContiguousMemory(buf);
+
+  pb_draw_text_screen();
+  FinishDraw(name);
 }
 
 void AntialiasingTests::NoOpDraw() const {
