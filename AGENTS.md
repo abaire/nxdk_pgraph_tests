@@ -32,6 +32,17 @@
 - Run `git clang-format` before any submission
 - Add doccomments for all tests, including `@tc <test_name>` tags describing each test case and its expected output.
 
+## Registering Test Suites
+
+- Suites are registered with `REG_TEST(...)` in `src/main.cpp` and run in registration order.
+- `REG_TEST(LightingNormalTests)` **must remain the first registration**. Its first test depends on a clean initial
+  hardware state, so any suite registered before it invalidates its results. Never add, move, or reorder anything above
+  it.
+- Every other suite goes between the `// -- Begin REG_TEST --` and `// -- End REG_TEST --` markers, in **alphabetical
+  order by class name**. Insert a new suite at its alphabetical position; do not append it at the top, at the bottom,
+  or next to a related suite.
+- Keep new source files in alphabetical order in `src/CMakeLists.txt` as well.
+
 ## On-Screen Text Layout (pbkit)
 
 - The text overlay grid (`pbkit_print.c`) is fixed at **16 rows** (indices `0` to `15`) and **60 columns** (indices `0` to `59`).
