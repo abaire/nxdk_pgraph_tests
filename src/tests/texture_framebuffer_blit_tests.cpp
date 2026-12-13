@@ -126,7 +126,7 @@ void TextureFramebufferBlitTests::ImageBlit(uint32_t operation, uint32_t beta, u
   Pushbuffer::PushTo(SUBCH_CLASS_62, NV10_CONTEXT_SURFACES_2D_SET_DMA_IN_MEMORY0, source_channel);
   Pushbuffer::PushTo(SUBCH_CLASS_62, NV10_CONTEXT_SURFACES_2D_SET_DMA_IN_MEMORY1, destination_channel);
 
-  Pushbuffer::PushTo(SUBCH_CLASS_62, NV10_CONTEXT_SURFACES_2D_FORMAT, surface_format);
+  Pushbuffer::PushTo(SUBCH_CLASS_62, NV062_SET_COLOR_FORMAT, surface_format);
 
   Pushbuffer::PushTo(SUBCH_CLASS_62, NV062_SET_PITCH, source_pitch | (destination_pitch << 16));
   Pushbuffer::PushTo(SUBCH_CLASS_62, NV062_SET_OFFSET_SOURCE, source_offset);

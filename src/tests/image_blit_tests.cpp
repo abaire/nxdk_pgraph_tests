@@ -42,59 +42,81 @@ static constexpr char kBlitPastWidthTest[] = "BlitBeyondWidth";
 #define DESTINATION_Y 176
 
 static std::string OperationName(uint32_t operation);
-static std::string ColorFormatName(uint32_t format);
 
-static constexpr ImageBlitTests::BlitTest kTests[] = {
-    {NV09F_SET_OPERATION_BLEND_AND, NV04_SURFACE_2D_FORMAT_X8R8G8B8_X8R8G8B8, 0x80000000},
-    {NV09F_SET_OPERATION_BLEND_AND, NV04_SURFACE_2D_FORMAT_X8R8G8B8_X8R8G8B8, 0x8FFFFFFF},
-    {NV09F_SET_OPERATION_BLEND_AND, NV04_SURFACE_2D_FORMAT_X8R8G8B8_X8R8G8B8, 0},
-    {NV09F_SET_OPERATION_BLEND_AND, NV04_SURFACE_2D_FORMAT_X8R8G8B8_X8R8G8B8, 0x007FFFFF},
-    {NV09F_SET_OPERATION_BLEND_AND, NV04_SURFACE_2D_FORMAT_X8R8G8B8_X8R8G8B8, 0x00800000},
-    {NV09F_SET_OPERATION_BLEND_AND, NV04_SURFACE_2D_FORMAT_X8R8G8B8_X8R8G8B8, 0x03300000},
-    {NV09F_SET_OPERATION_BLEND_AND, NV04_SURFACE_2D_FORMAT_X8R8G8B8_X8R8G8B8, 0x00D00000},
-    {NV09F_SET_OPERATION_BLEND_AND, NV04_SURFACE_2D_FORMAT_X8R8G8B8_X8R8G8B8, 0x44400000},
-    {NV09F_SET_OPERATION_BLEND_AND, NV04_SURFACE_2D_FORMAT_X8R8G8B8_X8R8G8B8, 0x444fffff},
-    {NV09F_SET_OPERATION_BLEND_AND, NV04_SURFACE_2D_FORMAT_X8R8G8B8_X8R8G8B8, 0x66800000},
-    {NV09F_SET_OPERATION_BLEND_AND, NV04_SURFACE_2D_FORMAT_X8R8G8B8_X8R8G8B8, 0x7F800000},
-    {NV09F_SET_OPERATION_BLEND_AND, NV04_SURFACE_2D_FORMAT_X8R8G8B8_X8R8G8B8, 0x7FFFFFFF},
+//! Beta values for the BLEND_AND sweep pages; beta is the NV012 1.31 value, so 0x00800000 is one LSB of the 8 bit
+//! factor and values with bit 31 set are negative.
+static constexpr uint32_t kBlendAndXRGBBetas[] = {
+    0x80000000, 0x8FFFFFFF, 0x00000000, 0x007FFFFF, 0x00800000, 0x03300000,
+    0x00D00000, 0x44400000, 0x444FFFFF, 0x66800000, 0x7F800000, 0x7FFFFFFF,
+};
+static constexpr uint32_t kBlendAndZRGBBetas[] = {
+    0x007FFFFF, 0x00800000, 0x00D00000, 0x03300000, 0x44400000, 0x444FFFFF, 0x66800000, 0x7F800000,
+};
 
-    {NV09F_SET_OPERATION_BLEND_AND, NV04_SURFACE_2D_FORMAT_X8R8G8B8_Z8R8G8B8, 0x007FFFFF},
-    {NV09F_SET_OPERATION_BLEND_AND, NV04_SURFACE_2D_FORMAT_X8R8G8B8_Z8R8G8B8, 0x00800000},
-    {NV09F_SET_OPERATION_BLEND_AND, NV04_SURFACE_2D_FORMAT_X8R8G8B8_Z8R8G8B8, 0x00D00000},
-    {NV09F_SET_OPERATION_BLEND_AND, NV04_SURFACE_2D_FORMAT_X8R8G8B8_Z8R8G8B8, 0x03300000},
-    {NV09F_SET_OPERATION_BLEND_AND, NV04_SURFACE_2D_FORMAT_X8R8G8B8_Z8R8G8B8, 0x44400000},
-    {NV09F_SET_OPERATION_BLEND_AND, NV04_SURFACE_2D_FORMAT_X8R8G8B8_Z8R8G8B8, 0x444fffff},
-    {NV09F_SET_OPERATION_BLEND_AND, NV04_SURFACE_2D_FORMAT_X8R8G8B8_Z8R8G8B8, 0x66800000},
-    {NV09F_SET_OPERATION_BLEND_AND, NV04_SURFACE_2D_FORMAT_X8R8G8B8_Z8R8G8B8, 0x7F800000},
+//! BLEND_AND beta for the per-operation pages (factor 0x80).
+static constexpr uint32_t kOperationBlendAndBeta = 0x40000000;
+//! NV072 beta4 (ARGB) for the per-operation PREMULT pages.
+static constexpr uint32_t kOperationPremultBeta = 0x80808080;
 
-    //    {NV09F_SET_OPERATION_BLEND_AND_PREMULT, NV04_SURFACE_2D_FORMAT_X8R8G8B8_X8R8G8B8, 0x00000000},
-    //    {NV09F_SET_OPERATION_BLEND_AND_PREMULT, NV04_SURFACE_2D_FORMAT_X8R8G8B8_X8R8G8B8, 0xFF000000},
-    //    {NV09F_SET_OPERATION_BLEND_AND_PREMULT, NV04_SURFACE_2D_FORMAT_X8R8G8B8_X8R8G8B8, 0x00FF0000},
-    //    {NV09F_SET_OPERATION_BLEND_AND_PREMULT, NV04_SURFACE_2D_FORMAT_X8R8G8B8_X8R8G8B8, 0x0000FF00},
-    //    {NV09F_SET_OPERATION_BLEND_AND_PREMULT, NV04_SURFACE_2D_FORMAT_X8R8G8B8_X8R8G8B8, 0x000000FF},
-    //    {NV09F_SET_OPERATION_BLEND_AND_PREMULT, NV04_SURFACE_2D_FORMAT_X8R8G8B8_X8R8G8B8, 0x33000000},
-    //    {NV09F_SET_OPERATION_BLEND_AND_PREMULT, NV04_SURFACE_2D_FORMAT_X8R8G8B8_X8R8G8B8, 0x00330000},
-    //    {NV09F_SET_OPERATION_BLEND_AND_PREMULT, NV04_SURFACE_2D_FORMAT_X8R8G8B8_X8R8G8B8, 0x00003300},
-    //    {NV09F_SET_OPERATION_BLEND_AND_PREMULT, NV04_SURFACE_2D_FORMAT_X8R8G8B8_X8R8G8B8, 0x00000033},
-    //    {NV09F_SET_OPERATION_BLEND_AND_PREMULT, NV04_SURFACE_2D_FORMAT_X8R8G8B8_X8R8G8B8, 0x00FFFFFF},
-    //    {NV09F_SET_OPERATION_BLEND_AND_PREMULT, NV04_SURFACE_2D_FORMAT_X8R8G8B8_X8R8G8B8, 0xFFFFFFFF},
+struct SurfaceFormat {
+  uint32_t format;
+  const char* name;
+  uint32_t bytes_per_pixel;
+};
 
-    {NV09F_SET_OPERATION_SRCCOPY, NV04_SURFACE_2D_FORMAT_X8R8G8B8_X8R8G8B8, 0},
-    {NV09F_SET_OPERATION_SRCCOPY, NV04_SURFACE_2D_FORMAT_X8R8G8B8_Z8R8G8B8, 0},  // Zero alpha.
-    {NV09F_SET_OPERATION_SRCCOPY, NV04_SURFACE_2D_FORMAT_A8R8G8B8, 0},
+static constexpr SurfaceFormat kSurfaceFormats[] = {
+    {NV04_SURFACE_2D_FORMAT_Y8, "Y8", 1},
+    {NV04_SURFACE_2D_FORMAT_X1R5G5B5_Z1R5G5B5, "Z1R5G5B5", 2},
+    {NV04_SURFACE_2D_FORMAT_X1R5G5B5_X1R5G5B5, "X1R5G5B5", 2},
+    {NV04_SURFACE_2D_FORMAT_R5G6B5, "R5G6B5", 2},
+    {NV04_SURFACE_2D_FORMAT_Y16, "Y16", 2},
+    {NV04_SURFACE_2D_FORMAT_X8R8G8B8_Z8R8G8B8, "Z8R8G8B8", 4},
+    {NV04_SURFACE_2D_FORMAT_X8R8G8B8_X8R8G8B8, "X8R8G8B8", 4},
+    {NV04_SURFACE_2D_FORMAT_X1A7R8G8B8_Z1A7R8G8B8, "Z1A7R8G8B8", 4},
+    {NV04_SURFACE_2D_FORMAT_X1A7R8G8B8_X1A7R8G8B8, "X1A7R8G8B8", 4},
+    {NV04_SURFACE_2D_FORMAT_A8R8G8B8, "A8R8G8B8", 4},
+    {NV04_SURFACE_2D_FORMAT_Y32, "Y32", 4},
+};
 
-    //    {NV09F_SET_OPERATION_SRCCOPY_PREMULT, NV04_SURFACE_2D_FORMAT_X8R8G8B8_X8R8G8B8, 0x00000000},
-    //    {NV09F_SET_OPERATION_SRCCOPY_PREMULT, NV04_SURFACE_2D_FORMAT_X8R8G8B8_X8R8G8B8, 0xFF000000},
-    //    {NV09F_SET_OPERATION_SRCCOPY_PREMULT, NV04_SURFACE_2D_FORMAT_X8R8G8B8_X8R8G8B8, 0x00FF0000},
-    //    {NV09F_SET_OPERATION_SRCCOPY_PREMULT, NV04_SURFACE_2D_FORMAT_X8R8G8B8_X8R8G8B8, 0x0000FF00},
-    //    {NV09F_SET_OPERATION_SRCCOPY_PREMULT, NV04_SURFACE_2D_FORMAT_X8R8G8B8_X8R8G8B8, 0x000000FF},
-    //    {NV09F_SET_OPERATION_SRCCOPY_PREMULT, NV04_SURFACE_2D_FORMAT_X8R8G8B8_X8R8G8B8, 0x33000000},
-    //    {NV09F_SET_OPERATION_SRCCOPY_PREMULT, NV04_SURFACE_2D_FORMAT_X8R8G8B8_X8R8G8B8, 0x00330000},
-    //    {NV09F_SET_OPERATION_SRCCOPY_PREMULT, NV04_SURFACE_2D_FORMAT_X8R8G8B8_X8R8G8B8, 0x00003300},
-    //    {NV09F_SET_OPERATION_SRCCOPY_PREMULT, NV04_SURFACE_2D_FORMAT_X8R8G8B8_X8R8G8B8, 0x00000033},
-    //    {NV09F_SET_OPERATION_SRCCOPY_PREMULT, NV04_SURFACE_2D_FORMAT_X8R8G8B8_X8R8G8B8, 0x00FFFFFF},
-    //    {NV09F_SET_OPERATION_SRCCOPY_PREMULT, NV04_SURFACE_2D_FORMAT_X8R8G8B8_X8R8G8B8, 0xFFFFFFFF},
-    //    {NV09F_SET_OPERATION_SRCCOPY_PREMULT, NV04_SURFACE_2D_FORMAT_A8R8G8B8, 0x00000033},
+struct UnsupportedCombination {
+  uint32_t operation;
+  uint32_t format;
+};
+
+//! NV09F operation / NV062 format combinations that raise a PGRAPH format exception when the blit is launched
+//! (reported at NV09F_SIZE), determined on hardware. These cannot be exercised without hanging the test run.
+static constexpr UnsupportedCombination kUnsupportedCombinations[] = {
+    {NV09F_SET_OPERATION_BLEND_AND, NV04_SURFACE_2D_FORMAT_Y8},
+    {NV09F_SET_OPERATION_BLEND_AND, NV04_SURFACE_2D_FORMAT_Y16},
+    {NV09F_SET_OPERATION_BLEND_AND, NV04_SURFACE_2D_FORMAT_X1A7R8G8B8_Z1A7R8G8B8},
+    {NV09F_SET_OPERATION_BLEND_AND, NV04_SURFACE_2D_FORMAT_X1A7R8G8B8_X1A7R8G8B8},
+    {NV09F_SET_OPERATION_BLEND_AND, NV04_SURFACE_2D_FORMAT_A8R8G8B8},
+    {NV09F_SET_OPERATION_BLEND_AND, NV04_SURFACE_2D_FORMAT_Y32},
+    {NV09F_SET_OPERATION_SRCCOPY_PREMULT, NV04_SURFACE_2D_FORMAT_Y8},
+    {NV09F_SET_OPERATION_SRCCOPY_PREMULT, NV04_SURFACE_2D_FORMAT_Y16},
+    {NV09F_SET_OPERATION_SRCCOPY_PREMULT, NV04_SURFACE_2D_FORMAT_Y32},
+    {NV09F_SET_OPERATION_BLEND_AND_PREMULT, NV04_SURFACE_2D_FORMAT_Y8},
+    {NV09F_SET_OPERATION_BLEND_AND_PREMULT, NV04_SURFACE_2D_FORMAT_Y16},
+    {NV09F_SET_OPERATION_BLEND_AND_PREMULT, NV04_SURFACE_2D_FORMAT_X1A7R8G8B8_Z1A7R8G8B8},
+    {NV09F_SET_OPERATION_BLEND_AND_PREMULT, NV04_SURFACE_2D_FORMAT_X1A7R8G8B8_X1A7R8G8B8},
+    {NV09F_SET_OPERATION_BLEND_AND_PREMULT, NV04_SURFACE_2D_FORMAT_A8R8G8B8},
+    {NV09F_SET_OPERATION_BLEND_AND_PREMULT, NV04_SURFACE_2D_FORMAT_Y32},
+};
+
+static bool IsSupported(uint32_t operation, uint32_t format) {
+  for (auto& combination : kUnsupportedCombinations) {
+    if (combination.operation == operation && combination.format == format) {
+      return false;
+    }
+  }
+  return true;
+}
+
+static constexpr uint32_t kOperations[] = {
+    NV09F_SET_OPERATION_SRCCOPY,
+    NV09F_SET_OPERATION_BLEND_AND,
+    NV09F_SET_OPERATION_SRCCOPY_PREMULT,
+    NV09F_SET_OPERATION_BLEND_AND_PREMULT,
 };
 
 struct ClipRegion {
@@ -104,22 +126,46 @@ struct ClipRegion {
   int32_t height;
 };
 
-static constexpr ClipRegion kClipRegionTests[] = {
-    {0, 0, 640, 480}, {320, 240, 64, 40}, {320, 240, 640, 480}, {300, 200, 16, 24},
-    {320, 240, 0, 0}, {320, 240, 1, 1},   {320, 240, 0, 10},
+//! Clip rectangles relative to the top left of the blit destination.
+static constexpr ClipRegion kClipRegions[] = {
+    {0, 0, 640, 480}, {64, 64, 64, 40}, {64, 64, 640, 480}, {44, 24, 16, 24},
+    {64, 64, 0, 0},   {64, 64, 1, 1},   {64, 64, 0, 10},
 };
 
-static std::string MakeTestName(const ImageBlitTests::BlitTest& test) {
-  char buf[256] = {0};
-  snprintf(buf, 255, "ImgBlt_%s_%s_B%08X", OperationName(test.blit_operation).c_str(),
-           ColorFormatName(test.buffer_color_format).c_str(), test.beta);
-  return buf;
-}
+static constexpr char kClipTest[] = "Clip";
+static constexpr char kBlendAndBetasXRGBTest[] = "BlendAndBetas_X8R8G8B8";
+static constexpr char kBlendAndBetasZRGBTest[] = "BlendAndBetas_Z8R8G8B8";
 
-static std::string MakeTestName(uint32_t clip_x, uint32_t clip_y, uint32_t clip_w, uint32_t clip_h) {
-  char buf[256] = {0};
-  snprintf(buf, 255, "ImgBlt_Clip_%d_%d_%d_%d", clip_x, clip_y, clip_w, clip_h);
-  return buf;
+static std::string MakeOperationTestName(uint32_t operation) { return "Op_" + OperationName(operation); }
+
+// pbkit draws text row r at y = 25 + 25 * r and column c at x = 20 + 10 * c. Cells are laid out four to a row on that
+// grid, each with a one line label directly above the blitted image.
+static constexpr uint32_t kTextOriginX = 20;
+static constexpr uint32_t kTextOriginY = 25;
+static constexpr uint32_t kTextColumnWidth = 10;
+static constexpr uint32_t kTextRowHeight = 25;
+static constexpr uint32_t kCellsPerRow = 4;
+static constexpr uint32_t kTextColumnsPerCell = 15;
+static constexpr uint32_t kFirstCellTextRow = 2;
+
+static constexpr uint32_t kCellWidth = 128;
+static constexpr uint32_t kShortCellHeight = 96;
+static constexpr uint32_t kShortCellTextRows = 5;
+static constexpr uint32_t kTallCellHeight = 128;
+static constexpr uint32_t kTallCellTextRows = 7;
+
+struct Cell {
+  uint32_t x;
+  uint32_t y;
+  int label_row;
+  int label_column;
+};
+
+static Cell GetCell(uint32_t index, uint32_t text_rows_per_cell) {
+  const uint32_t column = 1 + (index % kCellsPerRow) * kTextColumnsPerCell;
+  const uint32_t label_row = kFirstCellTextRow + (index / kCellsPerRow) * text_rows_per_cell;
+  return {kTextOriginX + column * kTextColumnWidth, kTextOriginY + (label_row + 1) * kTextRowHeight,
+          static_cast<int>(label_row), static_cast<int>(column)};
 }
 
 /**
@@ -134,11 +180,36 @@ static std::string MakeTestName(uint32_t clip_x, uint32_t clip_y, uint32_t clip_
  *   the composited two. Finally does a srccopy to blit the finished composition to the framebuffer. Demonstrates
  *   apparent incorrect ordering in various versions of xemu.
  *
- * @tc ImgBlt_Clip_0_0_640_480
- *   Demonstrates expected behavior of the contextual clip rectangle (class 0x19) during image blits.
+ * @tc Clip
+ *   SRCCOPY A8R8G8B8 blits of a 128x128 region of the test image, each through a different contextual clip rectangle
+ *   (class 0x19). Each cell's label gives the clip rectangle as x,y wxh relative to the top left of that cell's
+ *   destination; only the part of the image inside the rectangle is written. 0x0, 0x10 and 1x1 rectangles write
+ * nothing, nothing and a single pixel respectively, and rectangles extending past the destination leave the blit
+ * unclipped on that side.
  *
- * @tc ImgBlt_BLENDAND_XRGB_B00000000
- *   Demonstrates expected behavior of the contextual beta (class 0x12) during image blits.
+ * @tc BlendAndBetas_X8R8G8B8
+ *   BLEND_AND blits of the test image onto the cleared framebuffer with the X8R8G8B8 surface format, one cell per
+ *   contextual beta (class 0x12) value given in the label. Only bits 30..23 of beta are used as the blend factor
+ *   (0x007FFFFF blends as 0, 0x7F800000 and 0x7FFFFFFF give the unmodified source) and negative values blend as 0,
+ *   keeping the destination colour. The X byte of every pixel in the blit rectangle is written as 0xFF.
+ *
+ * @tc BlendAndBetas_Z8R8G8B8
+ *   As BlendAndBetas_X8R8G8B8, with the Z8R8G8B8 surface format; the X byte of every written pixel is 0x00.
+ *
+ * @tc Op_SRCCOPY
+ *   SRCCOPY blits of the test image into the framebuffer, one cell per NV062 surface format. The source and the
+ *   destination are both interpreted in the cell's format, so each cell covers the same 128 framebuffer pixels (512
+ *   bytes) per row, i.e. 512 Y8 pixels, 256 16 bit pixels or 128 32 bit pixels. Formats that raise a format exception
+ *   with this operation are labelled "n/a" and are not blitted.
+ *
+ * @tc Op_BLENDAND
+ *   As Op_SRCCOPY, using BLEND_AND with a beta of 0x40000000 (factor 0x80) onto the cleared framebuffer.
+ *
+ * @tc Op_SRCCOPYPRE
+ *   As Op_SRCCOPY, using SRCCOPY_PREMULT with a beta4 (class 0x72) of 0x80808080.
+ *
+ * @tc Op_BLENDANDPRE
+ *   As Op_SRCCOPY, using BLEND_AND_PREMULT with a beta4 (class 0x72) of 0x80808080 onto the cleared framebuffer.
  *
  * @tc OverlapFIFO
  *   Demonstrates that image blits overlapping the pushbuffer are performed without issue on HW. A blit copying the test
@@ -188,28 +259,31 @@ static std::string MakeTestName(uint32_t clip_x, uint32_t clip_y, uint32_t clip_
  */
 ImageBlitTests::ImageBlitTests(TestHost& host, std::string output_dir, const Config& config)
     : TestSuite(host, std::move(output_dir), "Image blit", config) {
-  for (auto& test : kTests) {
-    std::string name = MakeTestName(test);
-    tests_[name] = [this, test]() { Test(test); };
+  tests_[kClipTest] = [this]() { TestClipRegions(kClipTest); };
+  tests_[kBlendAndBetasXRGBTest] = [this]() {
+    TestBlendAndBetas(kBlendAndBetasXRGBTest, NV04_SURFACE_2D_FORMAT_X8R8G8B8_X8R8G8B8, kBlendAndXRGBBetas,
+                      sizeof(kBlendAndXRGBBetas) / sizeof(kBlendAndXRGBBetas[0]));
+  };
+  tests_[kBlendAndBetasZRGBTest] = [this]() {
+    TestBlendAndBetas(kBlendAndBetasZRGBTest, NV04_SURFACE_2D_FORMAT_X8R8G8B8_Z8R8G8B8, kBlendAndZRGBBetas,
+                      sizeof(kBlendAndZRGBBetas) / sizeof(kBlendAndZRGBBetas[0]));
+  };
+  for (auto operation : kOperations) {
+    std::string name = MakeOperationTestName(operation);
+    tests_[name] = [this, name, operation]() { TestOperation(name, operation); };
   }
 
+#ifdef ENABLE_OVERLAP_FIFO_TEST
   {
     ImageBlitTests::BlitTest blit_setup{NV09F_SET_OPERATION_SRCCOPY, NV04_SURFACE_2D_FORMAT_A8R8G8B8, 0};
-    for (auto& test : kClipRegionTests) {
-      tests_[MakeTestName(test.x, test.y, test.width, test.height)] = [this, blit_setup, &test] {
-        TestWithClipRectangle(blit_setup, test.x, test.y, test.width, test.height);
-      };
-    }
-
-#ifdef ENABLE_OVERLAP_FIFO_TEST
     // This is a contrived test that demonstrates the behavior of the PFIFO DMA -> CACHE1 submission process. It will
     // exercise a problem in xemu 0.8.131 (and possibly forever into the future) due to fact that the FIFO emulation
     // runs directly from the pushbuffer in system RAM. In practice this is unlikely to ever happen in a real title as
     // it'd either be a programming error that has generated a race condition or overdraw that should be protected by
     // clipping / GPU tiling.
     tests_[kOverlapFIFOTest] = [this, blit_setup] { TestBlitOverPushbuffer(kOverlapFIFOTest, blit_setup); };
-#endif
   }
+#endif
 
   tests_["Overlap_TL_Outside"] = [this]() {
     TestOverlapBarelyInclusive("Overlap_TL_Outside", OverlapCorner::TopLeft, false);
@@ -302,45 +376,45 @@ void ImageBlitTests::ImageBlitWithinPushBlock(uint32_t operation, uint32_t beta,
                                               uint32_t destination_x, uint32_t destination_y, uint32_t width,
                                               uint32_t height, uint32_t clip_x, uint32_t clip_y, int32_t clip_width,
                                               int32_t clip_height) const {
-  Pushbuffer::PushTo(SUBCH_CLASS_9F, NV_IMAGE_BLIT_OPERATION, operation);
-  Pushbuffer::PushTo(SUBCH_CLASS_62, NV10_CONTEXT_SURFACES_2D_SET_DMA_IN_MEMORY0, source_channel);
-  Pushbuffer::PushTo(SUBCH_CLASS_62, NV10_CONTEXT_SURFACES_2D_SET_DMA_IN_MEMORY1, destination_channel);
+  Pushbuffer::PushTo(SUBCH_CLASS_9F, NV09F_SET_OPERATION, operation);
+  Pushbuffer::PushTo(SUBCH_CLASS_62, NV062_SET_CONTEXT_DMA_IMAGE_SOURCE, source_channel);
+  Pushbuffer::PushTo(SUBCH_CLASS_62, NV062_SET_CONTEXT_DMA_IMAGE_DESTIN, destination_channel);
 
-  Pushbuffer::PushTo(SUBCH_CLASS_62, NV10_CONTEXT_SURFACES_2D_FORMAT, surface_format);
+  Pushbuffer::PushTo(SUBCH_CLASS_62, NV062_SET_COLOR_FORMAT, surface_format);
 
-  Pushbuffer::PushTo(SUBCH_CLASS_62, NV10_CONTEXT_SURFACES_2D_PITCH, source_pitch | (destination_pitch << 16));
-  Pushbuffer::PushTo(SUBCH_CLASS_62, NV10_CONTEXT_SURFACES_2D_OFFSET_SRC, source_offset);
-  Pushbuffer::PushTo(SUBCH_CLASS_62, NV10_CONTEXT_SURFACES_2D_OFFSET_DST, destination_offset);
+  Pushbuffer::PushTo(SUBCH_CLASS_62, NV062_SET_PITCH, source_pitch | (destination_pitch << 16));
+  Pushbuffer::PushTo(SUBCH_CLASS_62, NV062_SET_OFFSET_SOURCE, source_offset);
+  Pushbuffer::PushTo(SUBCH_CLASS_62, NV062_SET_OFFSET_DESTIN, destination_offset);
 
-  Pushbuffer::PushTo(SUBCH_CLASS_9F, NV_IMAGE_BLIT_COLOR_KEY, null_ctx_.ChannelID);
+  Pushbuffer::PushTo(SUBCH_CLASS_9F, NV09F_SET_CONTEXT_COLOR_KEY, null_ctx_.ChannelID);
   if (clip_width >= 0 || clip_height >= 0) {
     Pushbuffer::PushTo(SUBCH_CLASS_19, NV01_CONTEXT_CLIP_RECTANGLE_SET_POINT, clip_x | (clip_y << 16));
     Pushbuffer::PushTo(SUBCH_CLASS_19, NV01_CONTEXT_CLIP_RECTANGLE_SET_SIZE, clip_width | (clip_height << 16));
-    Pushbuffer::PushTo(SUBCH_CLASS_9F, NV_IMAGE_BLIT_CLIP_RECTANGLE, clip_rect_ctx_.ChannelID);
+    Pushbuffer::PushTo(SUBCH_CLASS_9F, NV09F_SET_CONTEXT_CLIP_RECTANGLE, clip_rect_ctx_.ChannelID);
   } else {
-    Pushbuffer::PushTo(SUBCH_CLASS_9F, NV_IMAGE_BLIT_CLIP_RECTANGLE, null_ctx_.ChannelID);
+    Pushbuffer::PushTo(SUBCH_CLASS_9F, NV09F_SET_CONTEXT_CLIP_RECTANGLE, null_ctx_.ChannelID);
   }
-  Pushbuffer::PushTo(SUBCH_CLASS_9F, NV_IMAGE_BLIT_PATTERN, null_ctx_.ChannelID);
-  Pushbuffer::PushTo(SUBCH_CLASS_9F, NV_IMAGE_BLIT_ROP5, null_ctx_.ChannelID);
+  Pushbuffer::PushTo(SUBCH_CLASS_9F, NV09F_SET_CONTEXT_PATTERN, null_ctx_.ChannelID);
+  Pushbuffer::PushTo(SUBCH_CLASS_9F, NV09F_SET_CONTEXT_ROP, null_ctx_.ChannelID);
 
   if (operation != NV09F_SET_OPERATION_BLEND_AND) {
-    Pushbuffer::PushTo(SUBCH_CLASS_9F, NV_IMAGE_BLIT_SET_BETA, null_ctx_.ChannelID);
+    Pushbuffer::PushTo(SUBCH_CLASS_9F, NV09F_SET_CONTEXT_BETA1, null_ctx_.ChannelID);
   } else {
     Pushbuffer::PushTo(SUBCH_CLASS_12, NV012_SET_BETA, beta);
-    Pushbuffer::PushTo(SUBCH_CLASS_9F, NV_IMAGE_BLIT_SET_BETA, beta_ctx_.ChannelID);
+    Pushbuffer::PushTo(SUBCH_CLASS_9F, NV09F_SET_CONTEXT_BETA1, beta_ctx_.ChannelID);
   }
 
   if (operation != NV09F_SET_OPERATION_SRCCOPY_PREMULT && operation != NV09F_SET_OPERATION_BLEND_AND_PREMULT) {
-    Pushbuffer::PushTo(SUBCH_CLASS_9F, NV_IMAGE_BLIT_SET_BETA4, null_ctx_.ChannelID);
+    Pushbuffer::PushTo(SUBCH_CLASS_9F, NV09F_SET_CONTEXT_BETA4, null_ctx_.ChannelID);
   } else {
     // beta is ARGB
     Pushbuffer::PushTo(SUBCH_CLASS_72, NV072_SET_BETA, beta);
-    Pushbuffer::PushTo(SUBCH_CLASS_9F, NV_IMAGE_BLIT_SET_BETA4, beta4_ctx_.ChannelID);
+    Pushbuffer::PushTo(SUBCH_CLASS_9F, NV09F_SET_CONTEXT_BETA4, beta4_ctx_.ChannelID);
   }
 
-  Pushbuffer::PushTo(SUBCH_CLASS_9F, NV_IMAGE_BLIT_POINT_IN, source_x | (source_y << 16));
-  Pushbuffer::PushTo(SUBCH_CLASS_9F, NV_IMAGE_BLIT_POINT_OUT, destination_x | (destination_y << 16));
-  Pushbuffer::PushTo(SUBCH_CLASS_9F, NV_IMAGE_BLIT_SIZE, width | (height << 16));
+  Pushbuffer::PushTo(SUBCH_CLASS_9F, NV09F_CONTROL_POINT_IN, source_x | (source_y << 16));
+  Pushbuffer::PushTo(SUBCH_CLASS_9F, NV09F_CONTROL_POINT_OUT, destination_x | (destination_y << 16));
+  Pushbuffer::PushTo(SUBCH_CLASS_9F, NV09F_SIZE, width | (height << 16));
 }
 
 void ImageBlitTests::ImageBlit(uint32_t operation, uint32_t beta, uint32_t source_channel, uint32_t destination_channel,
@@ -358,56 +432,106 @@ void ImageBlitTests::ImageBlit(uint32_t operation, uint32_t beta, uint32_t sourc
   Pushbuffer::End();
 }
 
-void ImageBlitTests::Test(const BlitTest& test) {
-  host_.PrepareDraw(0xF0440011);
-
-  uint32_t image_bytes = image_pitch_ * image_height_;
-  pb_set_dma_address(&image_src_dma_ctx_, source_image_, image_bytes - 1);
+void ImageBlitTests::BlitTestImageToCell(uint32_t operation, uint32_t beta, const SurfaceFormat& format,
+                                         const Cell& cell, uint32_t height, const ClipRegion* clip) const {
+  // Positions and sizes are given in 32 bit framebuffer pixels and converted to pixels of the surface format so that
+  // every format covers the same bytes of the framebuffer.
+  const uint32_t scale = 4 / format.bytes_per_pixel;
+  const uint32_t framebuffer_width = host_.GetFramebufferWidth() * scale;
+  const uint32_t destination_x = cell.x * scale;
 
   uint32_t clip_x = 0;
   uint32_t clip_y = 0;
-  int32_t clip_w = host_.GetFramebufferWidth();
-  int32_t clip_h = host_.GetFramebufferHeight();
-
-  ImageBlit(test.blit_operation, test.beta, image_src_dma_ctx_.ChannelID,
-            DMA_CHANNEL_BITBLT_IMAGES,  // DMA channel 11 - 0x1117
-            test.buffer_color_format, image_pitch_, 4 * host_.GetFramebufferWidth(), 0, SOURCE_X, SOURCE_Y, 0,
-            DESTINATION_X, DESTINATION_Y, SOURCE_WIDTH, SOURCE_HEIGHT, clip_x, clip_y, clip_w, clip_h);
-
-  std::string op_name = OperationName(test.blit_operation);
-  pb_print("Op: %s\n", op_name.c_str());
-  std::string color_format_name = ColorFormatName(test.buffer_color_format);
-  pb_print("BufFmt: %s\n", color_format_name.c_str());
-  if (test.blit_operation != NV09F_SET_OPERATION_SRCCOPY) {
-    pb_print("Beta: %08X\n", test.beta);
+  int32_t clip_width = static_cast<int32_t>(framebuffer_width);
+  int32_t clip_height = static_cast<int32_t>(host_.GetFramebufferHeight());
+  if (clip) {
+    clip_x = destination_x + clip->x * scale;
+    clip_y = cell.y + clip->y;
+    clip_width = clip->width * static_cast<int32_t>(scale);
+    clip_height = clip->height;
   }
-  pb_draw_text_screen();
 
-  std::string name = MakeTestName(test);
-  FinishDraw(name);
+  ImageBlit(operation, beta, image_src_dma_ctx_.ChannelID,
+            DMA_CHANNEL_BITBLT_IMAGES,  // DMA channel 11 - 0x1117
+            format.format, image_pitch_, 4 * host_.GetFramebufferWidth(), 0, SOURCE_X * scale, SOURCE_Y, 0,
+            destination_x, cell.y, kCellWidth * scale, height, clip_x, clip_y, clip_width, clip_height);
 }
 
-void ImageBlitTests::TestWithClipRectangle(const ImageBlitTests::BlitTest& test, uint32_t clip_x, uint32_t clip_y,
-                                           int32_t clip_w, int32_t clip_h) {
+void ImageBlitTests::TestClipRegions(const std::string& name) {
   host_.PrepareDraw(0xF0440011);
 
   uint32_t image_bytes = image_pitch_ * image_height_;
   pb_set_dma_address(&image_src_dma_ctx_, source_image_, image_bytes - 1);
 
-  ImageBlit(test.blit_operation, test.beta, image_src_dma_ctx_.ChannelID,
-            DMA_CHANNEL_BITBLT_IMAGES,  // DMA channel 11 - 0x1117
-            test.buffer_color_format, image_pitch_, 4 * host_.GetFramebufferWidth(), 0, SOURCE_X, SOURCE_Y, 0,
-            DESTINATION_X, DESTINATION_Y, SOURCE_WIDTH, SOURCE_HEIGHT, clip_x, clip_y, clip_w, clip_h);
+  static constexpr SurfaceFormat kFormat{NV04_SURFACE_2D_FORMAT_A8R8G8B8, "A8R8G8B8", 4};
+  pb_printat(0, 0, "%s SRCCOPY A8R8G8B8 clip x,y wxh", name.c_str());
 
-  std::string name = MakeTestName(clip_x, clip_y, clip_w, clip_h);
-  pb_print("%s\n", name.c_str());
-  std::string color_format_name = ColorFormatName(test.buffer_color_format);
-  pb_print("BufFmt: %s\n", color_format_name.c_str());
-  if (test.blit_operation != NV09F_SET_OPERATION_SRCCOPY) {
-    pb_print("Beta: %08X\n", test.beta);
+  uint32_t index = 0;
+  for (auto& clip : kClipRegions) {
+    auto cell = GetCell(index++, kTallCellTextRows);
+    BlitTestImageToCell(NV09F_SET_OPERATION_SRCCOPY, 0, kFormat, cell, kTallCellHeight, &clip);
+    pb_printat(cell.label_row, cell.label_column, "%u,%u %dx%d", clip.x, clip.y, clip.width, clip.height);
   }
-  pb_draw_text_screen();
 
+  pb_draw_text_screen();
+  FinishDraw(name);
+}
+
+void ImageBlitTests::TestBlendAndBetas(const std::string& name, uint32_t surface_format, const uint32_t* betas,
+                                       uint32_t num_betas) {
+  host_.PrepareDraw(0xF0440011);
+
+  uint32_t image_bytes = image_pitch_ * image_height_;
+  pb_set_dma_address(&image_src_dma_ctx_, source_image_, image_bytes - 1);
+
+  const SurfaceFormat* format = nullptr;
+  for (auto& candidate : kSurfaceFormats) {
+    if (candidate.format == surface_format) {
+      format = &candidate;
+    }
+  }
+  ASSERT(format);
+  pb_printat(0, 0, "%s BLENDAND %s", name.c_str(), format->name);
+
+  for (uint32_t i = 0; i < num_betas; ++i) {
+    auto cell = GetCell(i, kShortCellTextRows);
+    BlitTestImageToCell(NV09F_SET_OPERATION_BLEND_AND, betas[i], *format, cell, kShortCellHeight);
+    pb_printat(cell.label_row, cell.label_column, "B%08X", betas[i]);
+  }
+
+  pb_draw_text_screen();
+  FinishDraw(name);
+}
+
+void ImageBlitTests::TestOperation(const std::string& name, uint32_t operation) {
+  host_.PrepareDraw(0xF0440011);
+
+  uint32_t image_bytes = image_pitch_ * image_height_;
+  pb_set_dma_address(&image_src_dma_ctx_, source_image_, image_bytes - 1);
+
+  uint32_t beta = 0;
+  if (operation == NV09F_SET_OPERATION_BLEND_AND) {
+    beta = kOperationBlendAndBeta;
+    pb_printat(0, 0, "%s beta %08X", name.c_str(), beta);
+  } else if (operation == NV09F_SET_OPERATION_SRCCOPY_PREMULT || operation == NV09F_SET_OPERATION_BLEND_AND_PREMULT) {
+    beta = kOperationPremultBeta;
+    pb_printat(0, 0, "%s beta4 %08X", name.c_str(), beta);
+  } else {
+    pb_printat(0, 0, "%s", name.c_str());
+  }
+
+  uint32_t index = 0;
+  for (auto& format : kSurfaceFormats) {
+    auto cell = GetCell(index++, kShortCellTextRows);
+    if (!IsSupported(operation, format.format)) {
+      pb_printat(cell.label_row, cell.label_column, "%s n/a", format.name);
+      continue;
+    }
+    BlitTestImageToCell(operation, beta, format, cell, kShortCellHeight);
+    pb_printat(cell.label_row, cell.label_column, "%s", format.name);
+  }
+
+  pb_draw_text_screen();
   FinishDraw(name);
 }
 
@@ -853,22 +977,5 @@ static std::string OperationName(uint32_t operation) {
 
   char buf[16] = {0};
   snprintf(buf, 15, "%X", operation);
-  return buf;
-}
-
-static std::string ColorFormatName(uint32_t format) {
-  switch (format) {
-    case NV04_SURFACE_2D_FORMAT_X8R8G8B8_X8R8G8B8:
-      return "XRGB";
-    case NV04_SURFACE_2D_FORMAT_A8R8G8B8:
-      return "ARGB";
-    case NV04_SURFACE_2D_FORMAT_X8R8G8B8_Z8R8G8B8:
-      return "ZRGB";
-    default:
-      break;
-  }
-
-  char buf[16] = {0};
-  snprintf(buf, 15, "%X", format);
   return buf;
 }
