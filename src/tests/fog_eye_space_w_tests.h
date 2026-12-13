@@ -35,6 +35,14 @@ class TestHost;
  * - With a constant eye position (0, 0, z, w), absolute planar generation matches planar for every sign combination of
  *   z and w, including tiny and fractional w. The distance is the signed z / w, with no absolute value applied to z, w,
  *   or the quotient.
+ * - The *_ABS fog modes take the absolute value of the planar distance before the fog factor is computed, regardless
+ *   of the fog generation mode. With fog plane (0, 0, 1, plane_w) the distance is z / w + plane_w, so the absolute
+ *   value is taken after the plane's w is added: |z / w + plane_w|.
+ * - An eye position of (0, 0, 0, 0) produces a distance of 0 even when the fog plane's w is nonzero.
+ * - With w = +0 or -0 and z != 0, the linear, linear_abs and exp fog modes produce no fog, while exp_abs, exp2 and
+ *   exp2_abs produce full fog.
+ * - With FOG_X and SPEC_ALPHA generation the *_ABS fog modes take the absolute value of the fog coordinate or specular
+ *   alpha. Specular alpha is used unclamped, so both generation modes produce the same fog for the same value.
  */
 class FogEyeSpaceWTests : public TestSuite {
  public:
@@ -53,6 +61,18 @@ class FogEyeSpaceWTests : public TestSuite {
     float z;
     float w;
     const char* label;
+    //! w component of the fog plane (0, 0, 1, plane_w).
+    float plane_w = 0.f;
+  };
+
+  //! A column of quads drawn with one fog gen mode and fog mode.
+  struct FogModeColumn {
+    uint32_t fog_gen_mode;
+    uint32_t fog_mode;
+    //! Text column at which the column's quads start.
+    uint32_t text_col;
+    //! Header text printed in text rows 0 and 1 above the column; may be nullptr.
+    const char* header[2];
   };
 
   FogEyeSpaceWTests(TestHost& host, std::string output_dir, const Config& config);
@@ -61,7 +81,12 @@ class FogEyeSpaceWTests : public TestSuite {
 
  private:
   void Test(const std::string& name, Variant variant, uint32_t fog_gen_mode, uint32_t fog_mode);
-  void TestConstantEyePosition(const std::string& name, const EyePosition* positions, uint32_t num_positions);
+  void TestConstantEyePosition(const std::string& name, const EyePosition* positions, uint32_t num_positions,
+                               const FogModeColumn* columns, uint32_t num_columns, uint32_t quad_width_cols,
+                               const char* label_header = nullptr);
+  //! Draws quads whose fog distance comes directly from a vertex attribute (the fog coordinate for FOG_X, or the
+  //! specular alpha for SPEC_ALPHA) under each fog mode.
+  void TestDirectFogValue(const std::string& name, uint32_t fog_gen_mode);
 };
 
 #endif  // NXDK_PGRAPH_TESTS_FOG_EYE_SPACE_W_TESTS_H
