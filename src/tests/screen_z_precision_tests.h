@@ -18,8 +18,6 @@ class ScreenZPrecisionTests : public TestSuite {
  public:
   ScreenZPrecisionTests(TestHost& host, std::string output_dir, const Config& config);
 
-  void Initialize() override;
-
  private:
   void Test(const std::string& name, bool fixed_function);
   void TestFixedFunctionAssumptions(const std::string& name);

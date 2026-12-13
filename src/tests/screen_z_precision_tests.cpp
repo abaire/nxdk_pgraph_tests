@@ -76,81 +76,10 @@ constexpr uint32_t kFloatRampWideWidth = 64;
 constexpr uint32_t FloatRampTextRow(uint32_t row) { return kFloatRampFirstTextRow + 2 * row; }
 constexpr uint32_t FloatRampTop(uint32_t row) { return 25 + 25 * FloatRampTextRow(row) + 8; }
 
-}  // namespace
+constexpr uint32_t kDepthClearValue = 0x123456;
 
-/**
- * Initializes the test suite and creates test cases.
- *
- * @tc ScreenZ_Precision_FixedFunction
- *   Draws 4 rows of 8 flat quads on a 24-bit fixed point zeta surface (depth test ALWAYS, depth clip 0..2^26 with
- *   clamping, no polygon offset), each quad at a different constant screen space z. The fixed function pipeline is used
- *   with identity model view and a projection that maps vertex z to screen z with a scale of 1 (vertex w = 1), so the
- *   float z that reaches the rasterizer is the value passed by the test. The rows are z = 2^23 - 4 to 2^23 + 3 in steps
- *   of 1, z = 2^24 - 8 to 2^24 - 1 in steps of 1, z = 2^24 to 2^24 + 14 in steps of 2 and z = 2^22 to 2^22 + 3.5 in
- *   steps of 0.5. The zeta word at the center of each quad is printed as 24-bit hex.
- *
- * @tc ScreenZ_Precision_Program
- *   As ScreenZ_Precision_FixedFunction using the passthrough vertex program, which outputs the vertex z unchanged.
- *
- * @tc ScreenZ_FixedFunction_Assumptions
- *   Checks the assumptions of ScreenZ_Precision_FixedFunction on the fixed function path. Four rows of 8 flat quads at
- *   z = 2^23 + 0 .. 7 (all exactly representable), each row with its own setup:
- *   row 1: viewport z scale 0 and a composite z scale of 1 (the baseline);
- *   row 2: as row 1 with the viewport z scale set to 16777215 (the value ScreenZ_Precision_FixedFunction runs with),
- * which shows whether the fixed function path multiplies z by the viewport scale; row 3: as row 1 with the viewport z
- * offset set to 1000, which shows whether the fixed function path adds the viewport z offset; row 4: the composite z
- * scale is 256 and the vertex z is the listed z divided by 256, which shows whether the composite matrix z row is
- * applied to the vertex z as written. If the assumptions hold, all four rows read back the same words as row 1.
- *
- * @tc ScreenZ_FloatZeta_Ramps
- *   Draws 7 rows on a 24-bit float zeta surface (Z24S8 with NV097_SET_CONTROL0_Z_FORMAT_FLOAT, depth test ALWAYS,
- *   cleared to 0, clip range 0 .. 1e30) with the passthrough vertex program, so the screen z of each vertex is the
- *   value passed by the test. Each row has an 8x8 quad and a 64x8 quad whose left corners have the row's first z and
- *   whose right corners have its second z. The values are given as float zeta words (exponent in bits 23..16, 16 bit
- *   mantissa), so each is exact: 0 .. 2^-17, 2^-37 .. 0.5, 0.5 .. 2^-37, 2^-17 .. 2^-16 (one exponent step),
- *   0.25 .. 0.75 (same exponent), 1 .. 2^16 and 0 .. 1.
- *   After drawing, the CPU reads the zeta surface and paints every pixel of both quads with its stored 24-bit word as
- *   the color (red = bits 23..16, green = 15..8, blue = 7..0). The words at the center row of the 8x8 quad, x = 0 .. 7
- *   from its left edge, are printed as hex under each row label.
- *   If z is interpolated linearly in screen space and rounded to the 16 bit mantissa, the words grow with x across
- *   each quad and both triangles of a quad agree. Words that stay constant over groups of pixels, step at the quad's
- *   center, or differ between the two triangles show that the hardware interpolates float z at a lower precision or
- *   in another domain (Depth_buffer DepthFmt_z24_*_FZy shows z constant per 4 pixel half of 8 pixel quads whose left
- *   and right z differ by orders of magnitude).
- *
- * Each page starts from a cleared color and depth buffer and sets every state it depends on.
- */
-ScreenZPrecisionTests::ScreenZPrecisionTests(TestHost& host, std::string output_dir, const Config& config)
-    : TestSuite(host, std::move(output_dir), "Screen z precision", config) {
-  tests_["ScreenZ_Precision_FixedFunction"] = [this]() { Test("ScreenZ_Precision_FixedFunction", true); };
-  tests_["ScreenZ_Precision_Program"] = [this]() { Test("ScreenZ_Precision_Program", false); };
-  tests_["ScreenZ_FixedFunction_Assumptions"] = [this]() {
-    TestFixedFunctionAssumptions("ScreenZ_FixedFunction_Assumptions");
-  };
-  tests_["ScreenZ_FloatZeta_Ramps"] = [this]() { TestFloatZetaRamps("ScreenZ_FloatZeta_Ramps"); };
-}
-
-void ScreenZPrecisionTests::Initialize() { TestSuite::Initialize(); }
-
-void ScreenZPrecisionTests::Test(const std::string& name, bool fixed_function) {
-  host_.SetSurfaceFormat(TestHost::SCF_A8R8G8B8, TestHost::SZF_Z24S8, host_.GetFramebufferWidth(),
-                         host_.GetFramebufferHeight());
-  host_.SetDepthBufferFloatMode(false);
-
-  if (fixed_function) {
-    host_.SetVertexShaderProgram(nullptr);
-    host_.SetDefaultViewportAndFixedFunctionMatrices();
-    // Keep the default projection but make the z row an identity so that screen z equals vertex z.
-    matrix4_t projection;
-    MatrixCopyMatrix(projection, host_.GetFixedFunctionProjectionMatrix());
-    projection[2][2] = 1.f;
-    host_.SetFixedFunctionProjectionMatrix(projection);
-  } else {
-    host_.SetVertexShaderProgram(std::make_shared<PassthroughVertexShader>());
-  }
-
-  host_.PrepareDraw(0xFF222222);
-  host_.SetupControl0(false, false);
+void SetupDepthWriteState(TestHost& host, float max_depth) {
+  host.SetupControl0(false, false);
 
   Pushbuffer::Begin();
   Pushbuffer::Push(NV097_SET_CULL_FACE_ENABLE, false);
@@ -165,12 +94,148 @@ void ScreenZPrecisionTests::Test(const std::string& name, bool fixed_function) {
   Pushbuffer::PushF(NV097_SET_POLYGON_OFFSET_SCALE_FACTOR, 0.f);
   Pushbuffer::Push(NV097_SET_POLY_OFFSET_FILL_ENABLE, false);
   Pushbuffer::End();
-  host_.SetDepthClip(0.0f, kTwo24 * 4.f);
+  host.SetDepthClip(0.0f, max_depth);
 
-  host_.SetTextureStageEnabled(0, false);
-  host_.SetShaderStageProgram(TestHost::STAGE_NONE);
-  host_.SetFinalCombiner0Just(TestHost::SRC_DIFFUSE);
-  host_.SetFinalCombiner1Just(TestHost::SRC_ZERO, true, true);
+  host.SetTextureStageEnabled(0, false);
+  host.SetShaderStageProgram(TestHost::STAGE_NONE);
+  host.SetFinalCombiner0Just(TestHost::SRC_DIFFUSE);
+  host.SetFinalCombiner1Just(TestHost::SRC_ZERO, true, true);
+}
+
+void RestoreDepthState() {
+  Pushbuffer::Begin();
+  Pushbuffer::Push(NV097_SET_CULL_FACE_ENABLE, true);
+  Pushbuffer::Push(NV097_SET_DEPTH_TEST_ENABLE, false);
+  Pushbuffer::Push(NV097_SET_DEPTH_FUNC, NV097_SET_DEPTH_FUNC_V_LESS);
+  Pushbuffer::Push(NV097_SET_STENCIL_MASK, 0xFF);
+  Pushbuffer::Push(NV097_SET_ZMIN_MAX_CONTROL, NV097_SET_ZMIN_MAX_CONTROL_CULL_NEAR_FAR_EN_TRUE |
+                                                   NV097_SET_ZMIN_MAX_CONTROL_ZCLAMP_EN_CULL |
+                                                   NV097_SET_ZMIN_MAX_CONTROL_CULL_IGNORE_W_FALSE);
+  Pushbuffer::End();
+}
+
+void RestoreSurfaceAndMatrices(TestHost& host) {
+  host.SetDepthBufferFloatMode(false);
+  host.SetSurfaceFormat(TestHost::SCF_A8R8G8B8, TestHost::SZF_Z16, host.GetFramebufferWidth(),
+                        host.GetFramebufferHeight());
+  host.SetupControl0();
+  host.SetVertexShaderProgram(nullptr);
+  host.SetXDKDefaultViewportAndFixedFunctionMatrices();
+}
+
+//! Copies the framebuffer zeta surface to CPU memory with M2M.
+class ZetaReadback {
+ public:
+  explicit ZetaReadback(uint32_t height) : pitch_(pb_depth_stencil_pitch()) {
+    const uint32_t size = pitch_ * height;
+    buffer_ = static_cast<uint8_t*>(MmAllocateContiguousMemoryEx(size, 0, MAXRAM, 0, PAGE_READWRITE));
+    ASSERT(buffer_ && "Failed to allocate contiguous buffer for depth readback");
+    ASSERT(gpum_copy(buffer_, pb_depth_stencil_buffer(), size) && "Failed to copy depth buffer with M2M");
+  }
+  ~ZetaReadback() { MmFreeContiguousMemory(buffer_); }
+  ZetaReadback(const ZetaReadback&) = delete;
+  ZetaReadback& operator=(const ZetaReadback&) = delete;
+
+  //! Returns the 24-bit depth word at the given pixel.
+  [[nodiscard]] uint32_t Word(uint32_t x, uint32_t y) const {
+    return *reinterpret_cast<const uint32_t*>(buffer_ + y * pitch_ + x * 4) >> 8;
+  }
+
+ private:
+  uint32_t pitch_;
+  uint8_t* buffer_;
+};
+
+//! Prints `label` and the depth word at the center of each cell of data row `row`.
+void PrintCellWords(const ZetaReadback& zeta, uint32_t row, const char* label) {
+  pb_printat(LabelTextRow(row), 1, "%s", label);
+  const auto y = static_cast<uint32_t>(CellTop(row) + kCellHeight * 0.5f);
+  for (uint32_t cell = 0; cell < kCellsPerRow; ++cell) {
+    const auto x = static_cast<uint32_t>(CellLeft(cell) + kCellWidth * 0.5f);
+    pb_printat(LabelTextRow(row) + 1, 1 + 7 * cell, "%06X", zeta.Word(x, y));
+  }
+}
+
+}  // namespace
+
+/**
+ * Initializes the test suite and creates test cases.
+ *
+ * Every page clears depth to 0x123456, a word that no cell produces, so an undrawn cell is recognizable.
+ *
+ * @tc ScreenZ_Precision_FixedFunction
+ *   Draws 4 rows of 8 flat quads on a 24-bit fixed point zeta surface (depth test ALWAYS, depth clip 0..2^26 with
+ *   clamping, no polygon offset), each quad at a different constant screen space z, and prints the zeta word at the
+ *   center of each quad as 24-bit hex. The fixed function pipeline is used with identity model view, a composite
+ *   matrix that produces screen coordinates with a z scale of 1 (vertex w = 1) and a zero viewport offset.
+ *   Expected words:
+ *   2^23 - 4 .. 2^23 + 3, step 1: 7FFFFC 7FFFFD 7FFFFE 7FFFFF 800000 800001 800002 800003 (z is exact through 2^23).
+ *   2^24 - 8 .. 2^24 - 1, step 1: FFFFF8 .. FFFFFF, one word per unit up to the largest 24-bit word.
+ *   2^24 .. 2^24 + 14, step 2: FFFFFF for every cell (z at or above 2^24 saturates).
+ *   2^22 .. 2^22 + 3.5, step 0.5: 400000 400000 400001 400001 400002 400002 400003 400003 (fractional z truncates).
+ *
+ * @tc ScreenZ_Precision_Program
+ *   As ScreenZ_Precision_FixedFunction using the passthrough vertex program, which outputs the vertex z unchanged. The
+ *   words are identical to ScreenZ_Precision_FixedFunction.
+ *
+ * @tc ScreenZ_FixedFunction_Assumptions
+ *   Shows which viewport state the fixed function path applies to screen z. Four rows of 8 flat quads at
+ *   z = 2^23 + 0 .. 7 on the fixed function path, with the x/y viewport offset 0 on every row:
+ *   row 1: viewport z scale 0, viewport z offset 0, composite z scale 1;
+ *   row 2: as row 1 with viewport z scale 16777215;
+ *   row 3: as row 1 with viewport z offset 1000;
+ *   row 4: composite z scale 256 with vertex z = z / 256.
+ *   Rows 1, 2 and 4 read 800000 .. 800007: the viewport z scale is not applied and the composite matrix z row is
+ *   applied exactly. Row 3 reads 8003E8 .. 8003EF: the viewport z offset is added. (The x/y viewport offset is added
+ *   as well, which is why every page that draws through the fixed function path here sets it to 0.)
+ *
+ * @tc ScreenZ_FloatZeta_Ramps
+ *   Draws 7 rows on a 24-bit float zeta surface (Z24S8 with NV097_SET_CONTROL0_Z_FORMAT_FLOAT, depth test ALWAYS,
+ *   clip range 0 .. 1e30) with the passthrough vertex program. Each row has an 8x8 quad and a 64x8 quad whose left
+ *   corners have the row's first z and whose right corners have its second z, both given as exact float zeta words
+ *   (exponent in bits 23..16, 16 bit mantissa). The CPU then paints every pixel of both quads with its stored word as
+ *   the color (red = bits 23..16, green = 15..8, blue = 7..0) and prints the words at the center row of the 8x8 quad,
+ *   x = 0 .. 7. Every printed word is z interpolated linearly in screen space at the pixel center, x + 0.5, with the
+ *   mantissa truncated to 16 bits:
+ *   0 .. 2^-17: 6A0000 6B8000 6C4000 6CC000 6D2000 6D6000 6DA000 6DE000.
+ *   2^-37 .. 0.5: 7A0000 7B8000 7C4000 7CC000 7D2000 7D6000 7DA000 7DE000.
+ *   0.5 .. 2^-37: the same words as 2^-37 .. 0.5 in reverse order.
+ *   2^-17 .. 2^-16: 6E1000 6E3000 6E5000 6E7000 6E9000 6EB000 6ED000 6EF000.
+ *   0.25 .. 0.75: 7D2000 7D6000 7DA000 7DE000 7E1000 7E3000 7E5000 7E7000.
+ *   1 .. 2^16: 8B000F 8C8006 8D4002 8DC002 8E2000 8E6000 8EA000 8EE000.
+ *   0 .. 1: 7B0000 7C8000 7D4000 7DC000 7E2000 7E6000 7EA000 7EE000.
+ */
+ScreenZPrecisionTests::ScreenZPrecisionTests(TestHost& host, std::string output_dir, const Config& config)
+    : TestSuite(host, std::move(output_dir), "Screen z precision", config) {
+  tests_["ScreenZ_Precision_FixedFunction"] = [this]() { Test("ScreenZ_Precision_FixedFunction", true); };
+  tests_["ScreenZ_Precision_Program"] = [this]() { Test("ScreenZ_Precision_Program", false); };
+  tests_["ScreenZ_FixedFunction_Assumptions"] = [this]() {
+    TestFixedFunctionAssumptions("ScreenZ_FixedFunction_Assumptions");
+  };
+  tests_["ScreenZ_FloatZeta_Ramps"] = [this]() { TestFloatZetaRamps("ScreenZ_FloatZeta_Ramps"); };
+}
+
+void ScreenZPrecisionTests::Test(const std::string& name, bool fixed_function) {
+  host_.SetSurfaceFormat(TestHost::SCF_A8R8G8B8, TestHost::SZF_Z24S8, host_.GetFramebufferWidth(),
+                         host_.GetFramebufferHeight());
+  host_.SetDepthBufferFloatMode(false);
+
+  if (fixed_function) {
+    host_.SetVertexShaderProgram(nullptr);
+    host_.SetDefaultViewportAndFixedFunctionMatrices();
+    // Keep the default projection but make the z row an identity so that screen z equals vertex z.
+    matrix4_t projection;
+    MatrixCopyMatrix(projection, host_.GetFixedFunctionProjectionMatrix());
+    projection[2][2] = 1.f;
+    host_.SetFixedFunctionProjectionMatrix(projection);
+    // The composite matrix already produces screen coordinates and the fixed function path adds the viewport offset.
+    host_.SetViewportOffset(0.f, 0.f, 0.f, 0.f);
+  } else {
+    host_.SetVertexShaderProgram(std::make_shared<PassthroughVertexShader>());
+  }
+
+  host_.PrepareDraw(0xFF222222, kDepthClearValue);
+  SetupDepthWriteState(host_, kTwo24 * 4.f);
 
   for (uint32_t row = 0; row < kNumRows; ++row) {
     for (uint32_t cell = 0; cell < kCellsPerRow; ++cell) {
@@ -205,45 +270,20 @@ void ScreenZPrecisionTests::Test(const std::string& name, bool fixed_function) {
   host_.PBKitBusyWait();
 
   {
-    const uint32_t depth_pitch = pb_depth_stencil_pitch();
-    const uint32_t depth_size = depth_pitch * host_.GetFramebufferHeight();
-    auto depth_buf = static_cast<uint8_t*>(MmAllocateContiguousMemoryEx(depth_size, 0, MAXRAM, 0, PAGE_READWRITE));
-    ASSERT(depth_buf && "Failed to allocate contiguous buffer for depth readback");
-    ASSERT(gpum_copy(depth_buf, pb_depth_stencil_buffer(), depth_size) && "Failed to copy depth buffer with M2M");
-
+    ZetaReadback zeta(host_.GetFramebufferHeight());
     for (uint32_t row = 0; row < kNumRows; ++row) {
-      pb_printat(LabelTextRow(row), 1, "%s", kRows[row].label);
-      const auto y = static_cast<uint32_t>(CellTop(row) + kCellHeight * 0.5f);
-      for (uint32_t cell = 0; cell < kCellsPerRow; ++cell) {
-        const auto x = static_cast<uint32_t>(CellLeft(cell) + kCellWidth * 0.5f);
-        const uint32_t value = *reinterpret_cast<const uint32_t*>(depth_buf + y * depth_pitch + x * 4);
-        pb_printat(LabelTextRow(row) + 1, 1 + 7 * cell, "%06X", value >> 8);
-      }
+      PrintCellWords(zeta, row, kRows[row].label);
     }
-    MmFreeContiguousMemory(depth_buf);
   }
 
-  Pushbuffer::Begin();
-  Pushbuffer::Push(NV097_SET_CULL_FACE_ENABLE, true);
-  Pushbuffer::Push(NV097_SET_DEPTH_TEST_ENABLE, false);
-  Pushbuffer::Push(NV097_SET_DEPTH_FUNC, NV097_SET_DEPTH_FUNC_V_LESS);
-  Pushbuffer::Push(NV097_SET_STENCIL_MASK, 0xFF);
-  Pushbuffer::Push(NV097_SET_ZMIN_MAX_CONTROL, NV097_SET_ZMIN_MAX_CONTROL_CULL_NEAR_FAR_EN_TRUE |
-                                                   NV097_SET_ZMIN_MAX_CONTROL_ZCLAMP_EN_CULL |
-                                                   NV097_SET_ZMIN_MAX_CONTROL_CULL_IGNORE_W_FALSE);
-  Pushbuffer::End();
+  RestoreDepthState();
 
   pb_printat(0, 0, "%s", name.c_str());
   pb_draw_text_screen();
 
   FinishDraw(name, true);
 
-  host_.SetDepthBufferFloatMode(false);
-  host_.SetSurfaceFormat(TestHost::SCF_A8R8G8B8, TestHost::SZF_Z16, host_.GetFramebufferWidth(),
-                         host_.GetFramebufferHeight());
-  host_.SetupControl0();
-  host_.SetVertexShaderProgram(nullptr);
-  host_.SetXDKDefaultViewportAndFixedFunctionMatrices();
+  RestoreSurfaceAndMatrices(host_);
 }
 
 void ScreenZPrecisionTests::TestFixedFunctionAssumptions(const std::string& name) {
@@ -265,28 +305,8 @@ void ScreenZPrecisionTests::TestFixedFunctionAssumptions(const std::string& name
   host_.SetDepthBufferFloatMode(false);
   host_.SetVertexShaderProgram(nullptr);
   host_.SetDefaultViewportAndFixedFunctionMatrices();
-  host_.PrepareDraw(0xFF222222);
-  host_.SetupControl0(false, false);
-
-  Pushbuffer::Begin();
-  Pushbuffer::Push(NV097_SET_CULL_FACE_ENABLE, false);
-  Pushbuffer::Push(NV097_SET_DEPTH_TEST_ENABLE, true);
-  Pushbuffer::Push(NV097_SET_DEPTH_MASK, true);
-  Pushbuffer::Push(NV097_SET_DEPTH_FUNC, NV097_SET_DEPTH_FUNC_V_ALWAYS);
-  Pushbuffer::Push(NV097_SET_COMPRESS_ZBUFFER_EN, false);
-  Pushbuffer::Push(NV097_SET_STENCIL_TEST_ENABLE, false);
-  Pushbuffer::Push(NV097_SET_STENCIL_MASK, 0);
-  Pushbuffer::Push(NV097_SET_ZMIN_MAX_CONTROL, NV097_SET_ZMIN_MAX_CONTROL_ZCLAMP_EN_CLAMP);
-  Pushbuffer::PushF(NV097_SET_POLYGON_OFFSET_BIAS, 0.f);
-  Pushbuffer::PushF(NV097_SET_POLYGON_OFFSET_SCALE_FACTOR, 0.f);
-  Pushbuffer::Push(NV097_SET_POLY_OFFSET_FILL_ENABLE, false);
-  Pushbuffer::End();
-  host_.SetDepthClip(0.0f, kTwo24 * 4.f);
-
-  host_.SetTextureStageEnabled(0, false);
-  host_.SetShaderStageProgram(TestHost::STAGE_NONE);
-  host_.SetFinalCombiner0Just(TestHost::SRC_DIFFUSE);
-  host_.SetFinalCombiner1Just(TestHost::SRC_ZERO, true, true);
+  host_.PrepareDraw(0xFF222222, kDepthClearValue);
+  SetupDepthWriteState(host_, kTwo24 * 4.f);
 
   matrix4_t base_projection;
   MatrixCopyMatrix(base_projection, host_.GetFixedFunctionProjectionMatrix());
@@ -294,7 +314,8 @@ void ScreenZPrecisionTests::TestFixedFunctionAssumptions(const std::string& name
   for (uint32_t row = 0; row < kNumRows; ++row) {
     const RowSetup& setup = kSetups[row];
     host_.SetViewportScale(320.f, -240.f, setup.viewport_scale_z, 0.f);
-    host_.SetViewportOffset(320.f, 240.f, setup.viewport_offset_z, 0.f);
+    // The composite matrix already produces screen x and y.
+    host_.SetViewportOffset(0.f, 0.f, setup.viewport_offset_z, 0.f);
     matrix4_t projection;
     MatrixCopyMatrix(projection, base_projection);
     projection[2][2] = setup.composite_scale_z;
@@ -325,45 +346,20 @@ void ScreenZPrecisionTests::TestFixedFunctionAssumptions(const std::string& name
   host_.PBKitBusyWait();
 
   {
-    const uint32_t depth_pitch = pb_depth_stencil_pitch();
-    const uint32_t depth_size = depth_pitch * host_.GetFramebufferHeight();
-    auto depth_buf = static_cast<uint8_t*>(MmAllocateContiguousMemoryEx(depth_size, 0, MAXRAM, 0, PAGE_READWRITE));
-    ASSERT(depth_buf && "Failed to allocate contiguous buffer for depth readback");
-    ASSERT(gpum_copy(depth_buf, pb_depth_stencil_buffer(), depth_size) && "Failed to copy depth buffer with M2M");
-
+    ZetaReadback zeta(host_.GetFramebufferHeight());
     for (uint32_t row = 0; row < kNumRows; ++row) {
-      pb_printat(LabelTextRow(row), 1, "%s", kSetups[row].label);
-      const auto y = static_cast<uint32_t>(CellTop(row) + kCellHeight * 0.5f);
-      for (uint32_t cell = 0; cell < kCellsPerRow; ++cell) {
-        const auto x = static_cast<uint32_t>(CellLeft(cell) + kCellWidth * 0.5f);
-        const uint32_t value = *reinterpret_cast<const uint32_t*>(depth_buf + y * depth_pitch + x * 4);
-        pb_printat(LabelTextRow(row) + 1, 1 + 7 * cell, "%06X", value >> 8);
-      }
+      PrintCellWords(zeta, row, kSetups[row].label);
     }
-    MmFreeContiguousMemory(depth_buf);
   }
 
-  Pushbuffer::Begin();
-  Pushbuffer::Push(NV097_SET_CULL_FACE_ENABLE, true);
-  Pushbuffer::Push(NV097_SET_DEPTH_TEST_ENABLE, false);
-  Pushbuffer::Push(NV097_SET_DEPTH_FUNC, NV097_SET_DEPTH_FUNC_V_LESS);
-  Pushbuffer::Push(NV097_SET_STENCIL_MASK, 0xFF);
-  Pushbuffer::Push(NV097_SET_ZMIN_MAX_CONTROL, NV097_SET_ZMIN_MAX_CONTROL_CULL_NEAR_FAR_EN_TRUE |
-                                                   NV097_SET_ZMIN_MAX_CONTROL_ZCLAMP_EN_CULL |
-                                                   NV097_SET_ZMIN_MAX_CONTROL_CULL_IGNORE_W_FALSE);
-  Pushbuffer::End();
+  RestoreDepthState();
 
   pb_printat(0, 0, "%s", name.c_str());
   pb_draw_text_screen();
 
   FinishDraw(name, true);
 
-  host_.SetDepthBufferFloatMode(false);
-  host_.SetSurfaceFormat(TestHost::SCF_A8R8G8B8, TestHost::SZF_Z16, host_.GetFramebufferWidth(),
-                         host_.GetFramebufferHeight());
-  host_.SetupControl0();
-  host_.SetVertexShaderProgram(nullptr);
-  host_.SetXDKDefaultViewportAndFixedFunctionMatrices();
+  RestoreSurfaceAndMatrices(host_);
 }
 
 void ScreenZPrecisionTests::TestFloatZetaRamps(const std::string& name) {
@@ -371,28 +367,8 @@ void ScreenZPrecisionTests::TestFloatZetaRamps(const std::string& name) {
   host_.SetDepthBufferFloatMode(true);
   host_.SetSurfaceFormat(TestHost::SCF_A8R8G8B8, TestHost::SZF_Z24S8, host_.GetFramebufferWidth(),
                          host_.GetFramebufferHeight());
-  host_.PrepareDraw(0xFF222222, 0x00000000, 0x00);
-  host_.SetupControl0(false, false);
-
-  Pushbuffer::Begin();
-  Pushbuffer::Push(NV097_SET_CULL_FACE_ENABLE, false);
-  Pushbuffer::Push(NV097_SET_DEPTH_TEST_ENABLE, true);
-  Pushbuffer::Push(NV097_SET_DEPTH_MASK, true);
-  Pushbuffer::Push(NV097_SET_DEPTH_FUNC, NV097_SET_DEPTH_FUNC_V_ALWAYS);
-  Pushbuffer::Push(NV097_SET_COMPRESS_ZBUFFER_EN, false);
-  Pushbuffer::Push(NV097_SET_STENCIL_TEST_ENABLE, false);
-  Pushbuffer::Push(NV097_SET_STENCIL_MASK, 0);
-  Pushbuffer::Push(NV097_SET_ZMIN_MAX_CONTROL, NV097_SET_ZMIN_MAX_CONTROL_ZCLAMP_EN_CLAMP);
-  Pushbuffer::PushF(NV097_SET_POLYGON_OFFSET_BIAS, 0.f);
-  Pushbuffer::PushF(NV097_SET_POLYGON_OFFSET_SCALE_FACTOR, 0.f);
-  Pushbuffer::Push(NV097_SET_POLY_OFFSET_FILL_ENABLE, false);
-  Pushbuffer::End();
-  host_.SetDepthClip(0.0f, host_.GetMaxDepthBufferValue());
-
-  host_.SetTextureStageEnabled(0, false);
-  host_.SetShaderStageProgram(TestHost::STAGE_NONE);
-  host_.SetFinalCombiner0Just(TestHost::SRC_DIFFUSE);
-  host_.SetFinalCombiner1Just(TestHost::SRC_ZERO, true, true);
+  host_.PrepareDraw(0xFF222222, kDepthClearValue);
+  SetupDepthWriteState(host_, host_.GetMaxDepthBufferValue());
   host_.SetDiffuse(0.5f, 0.5f, 0.5f, 1.f);
 
   for (uint32_t row = 0; row < kNumFloatRamps; ++row) {
@@ -416,18 +392,10 @@ void ScreenZPrecisionTests::TestFloatZetaRamps(const std::string& name) {
   host_.PBKitBusyWait();
 
   {
-    const uint32_t depth_pitch = pb_depth_stencil_pitch();
-    const uint32_t depth_size = depth_pitch * host_.GetFramebufferHeight();
-    auto depth_buf = static_cast<uint8_t*>(MmAllocateContiguousMemoryEx(depth_size, 0, MAXRAM, 0, PAGE_READWRITE));
-    ASSERT(depth_buf && "Failed to allocate contiguous buffer for depth readback");
-    ASSERT(gpum_copy(depth_buf, pb_depth_stencil_buffer(), depth_size) && "Failed to copy depth buffer with M2M");
-
-    auto word_at = [depth_buf, depth_pitch](uint32_t x, uint32_t y) {
-      return *reinterpret_cast<const uint32_t*>(depth_buf + y * depth_pitch + x * 4) >> 8;
-    };
+    ZetaReadback zeta(host_.GetFramebufferHeight());
 
     // Paint both quads of every row with their stored words.
-    const uint32_t framebuffer_pitch = host_.GetFramebufferWidth() * 4;
+    const uint32_t framebuffer_pitch = pb_back_buffer_pitch();
     auto framebuffer = reinterpret_cast<uint8_t*>(pb_back_buffer());
     for (uint32_t row = 0; row < kNumFloatRamps; ++row) {
       const uint32_t top = FloatRampTop(row);
@@ -437,28 +405,19 @@ void ScreenZPrecisionTests::TestFloatZetaRamps(const std::string& name) {
           if (x >= kFloatRampNarrowLeft + kFloatRampNarrowWidth && x < kFloatRampWideLeft) {
             continue;
           }
-          dst[x] = 0xFF000000 | word_at(x, y);
+          dst[x] = 0xFF000000 | zeta.Word(x, y);
         }
       }
 
       pb_printat(FloatRampTextRow(row), 1, "%s", kFloatRamps[row].label);
       const uint32_t center_y = top + kFloatRampHeight / 2;
       for (uint32_t i = 0; i < kFloatRampNarrowWidth; ++i) {
-        pb_printat(FloatRampTextRow(row) + 1, 1 + 7 * i, "%06X", word_at(kFloatRampNarrowLeft + i, center_y));
+        pb_printat(FloatRampTextRow(row) + 1, 1 + 7 * i, "%06X", zeta.Word(kFloatRampNarrowLeft + i, center_y));
       }
     }
-    MmFreeContiguousMemory(depth_buf);
   }
 
-  Pushbuffer::Begin();
-  Pushbuffer::Push(NV097_SET_CULL_FACE_ENABLE, true);
-  Pushbuffer::Push(NV097_SET_DEPTH_TEST_ENABLE, false);
-  Pushbuffer::Push(NV097_SET_DEPTH_FUNC, NV097_SET_DEPTH_FUNC_V_LESS);
-  Pushbuffer::Push(NV097_SET_STENCIL_MASK, 0xFF);
-  Pushbuffer::Push(NV097_SET_ZMIN_MAX_CONTROL, NV097_SET_ZMIN_MAX_CONTROL_CULL_NEAR_FAR_EN_TRUE |
-                                                   NV097_SET_ZMIN_MAX_CONTROL_ZCLAMP_EN_CULL |
-                                                   NV097_SET_ZMIN_MAX_CONTROL_CULL_IGNORE_W_FALSE);
-  Pushbuffer::End();
+  RestoreDepthState();
 
   pb_printat(0, 0, "%s", name.c_str());
   pb_printat(0, 30, "word = RGB");
@@ -466,10 +425,5 @@ void ScreenZPrecisionTests::TestFloatZetaRamps(const std::string& name) {
 
   FinishDraw(name, true);
 
-  host_.SetDepthBufferFloatMode(false);
-  host_.SetSurfaceFormat(TestHost::SCF_A8R8G8B8, TestHost::SZF_Z16, host_.GetFramebufferWidth(),
-                         host_.GetFramebufferHeight());
-  host_.SetupControl0();
-  host_.SetVertexShaderProgram(nullptr);
-  host_.SetXDKDefaultViewportAndFixedFunctionMatrices();
+  RestoreSurfaceAndMatrices(host_);
 }
