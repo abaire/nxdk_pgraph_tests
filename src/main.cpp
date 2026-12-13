@@ -62,6 +62,7 @@
 #include "tests/depth_format_tests.h"
 #include "tests/depth_function_tests.h"
 #include "tests/dma_corruption_around_surface_tests.h"
+#include "tests/dot_zw_gradient_tests.h"
 #include "tests/edge_flag_tests.h"
 #include "tests/ff_composite_rounding_tests.h"
 #include "tests/ff_w_exceptional_tests.h"
@@ -517,6 +518,7 @@ static void RegisterSuites(TestHost& host, RuntimeConfig& runtime_config,
   REG_TEST(DepthFormatTests)
   REG_TEST(DepthFunctionTests)
   REG_TEST(DMACorruptionAroundSurfaceTests)
+  REG_TEST(DotZWGradientTests)
   REG_TEST(EdgeFlagTests)
   REG_TEST(FFCompositeRoundingTests)
   REG_TEST(FFWExceptionalTests)
