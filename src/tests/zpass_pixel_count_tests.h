@@ -24,6 +24,13 @@ class ZPassPixelCountTests : public TestSuite {
     uint32_t reserved;  // xemu calls this "done" but always sets it to zero. HW also seems to always set this to zero.
   };
 
+  enum class ClipKind {
+    kNone,
+    kSurface,
+    kWindowInclusive,
+    kWindowExclusive,
+  };
+
  public:
   ZPassPixelCountTests(TestHost &host, std::string output_dir, const Config &config);
 
@@ -44,6 +51,8 @@ class ZPassPixelCountTests : public TestSuite {
   void TestLineWidth(uint32_t line_width);
 
   void TestPointSprite(const char *name, bool alpha_test);
+
+  void TestClipCount(const char *name, ClipKind kind);
 
  private:
   struct s_CtxDma report_dma_ctx_{};
