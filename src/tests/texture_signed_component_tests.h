@@ -44,6 +44,7 @@ class TextureSignedComponentTests : public TestSuite {
   void TestColorKey(const std::string &name);
   void TestFormat(const std::string &name, const TextureFormatInfo &texture_format);
   void TestDotST(const std::string &name);
+  void TestDotSTHiLoHemi(const std::string &name, bool signed_texture);
   void TestAlphaKillFiltered(const std::string &name);
   void TestColorKeyFiltered(const std::string &name);
   void TestBorderSigned(const std::string &name);
