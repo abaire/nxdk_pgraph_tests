@@ -59,10 +59,33 @@ constexpr uint32_t BetaFromFactor(uint32_t factor) { return factor << 23; }
  *   Line: a 2D solid line (NV05C, colour format X8R8G8B8) with colour 0x00879F87 from (1,1) to (5,1) on each surface.
  *   The word at (3,1) is 84F0 for R5G6B5 and C270 for X1R5G5B5: the 8 bit channels are truncated, and the X bit of
  *   X1R5G5B5 is written as 1.
+ *
+ * @tc Blend_16bit_Dither_R5G6B5
+ *   Asks which pixels of a 4 x 4 tile a 16 bit BLEND_AND rounds up, as the blend factor moves through one 5 bit step.
+ *   Blend_16bit_Line_Pack shows that the two pixels of a row can store different values for the same source (b = 80:
+ *   15 / 31 and 16 / 32), but two pixels per factor can't show the pattern or how it grows with the factor; the 3D
+ *   dither masks of the Dither_* pages do not fit those words.
+ *   For each of the 9 factors b = 0x80 .. 0x88 (written as b << 23) a 4 x 4 pixel BLEND_AND blit copies a white
+ *   (FFFF) source onto a black (0000) R5G6B5 destination at (0, 0) of a 64 byte pitch system memory surface (source
+ *   and destination both at (0, 0) of their own buffers; the destination is cleared before every blit). The page
+ *   prints the 16 stored words of each tile, one tile row per text row. One factor step is 1/8 of a 5 bit unit (red,
+ *   blue) and 1/4 of a 6 bit unit (green), so the nine tiles cover one full 5 bit step.
+ *   Expected outcomes: a 4 x 4 ordered dither adds 2 more rounded up pixels in red and blue per factor step (none or
+ *   all at the ends of the range), in a fixed order that the tiles give; plain rounding or truncation gives uniform
+ *   tiles. Any other count per step gives the blend's internal precision.
+ *
+ * @tc Blend_16bit_Dither_X1R5G5B5
+ *   As Blend_16bit_Dither_R5G6B5 with the X1R5G5B5 surface format and a 7FFF source; green is a 5 bit field here.
  */
 TwoDBlendFormatTests::TwoDBlendFormatTests(TestHost& host, std::string output_dir, const Config& config)
     : TestSuite(host, std::move(output_dir), kSuiteName, config) {
   tests_["Blend_16bit_Line_Pack"] = [this]() { TestBlend16BitAndLine("Blend_16bit_Line_Pack"); };
+  tests_["Blend_16bit_Dither_R5G6B5"] = [this]() {
+    TestBlend16BitDitherTile("Blend_16bit_Dither_R5G6B5", NV04_SURFACE_2D_FORMAT_R5G6B5, 0xFFFF);
+  };
+  tests_["Blend_16bit_Dither_X1R5G5B5"] = [this]() {
+    TestBlend16BitDitherTile("Blend_16bit_Dither_X1R5G5B5", NV04_SURFACE_2D_FORMAT_X1R5G5B5_X1R5G5B5, 0x7FFF);
+  };
 }
 
 void TwoDBlendFormatTests::Initialize() {
@@ -190,6 +213,58 @@ void TwoDBlendFormatTests::TestBlend16BitAndLine(const std::string& name) {
   pb_printat(7, 0, "Line colour 879F87 (X8R8G8B8), px (3,1):");
   pb_printat(8, 2, "R5G6B5    %04X", line_result[0]);
   pb_printat(9, 2, "X1R5G5B5  %04X", line_result[1]);
+  pb_draw_text_screen();
+  FinishDraw(name);
+}
+
+void TwoDBlendFormatTests::TestBlend16BitDitherTile(const std::string& name, uint32_t surface_format, uint16_t white) {
+  host_.PrepareDraw(0xFF222222);
+  pb_bind_subchannel(SUBCH_CLASS_12, &beta_ctx_);
+
+  constexpr uint32_t kPitch = 64;
+  constexpr uint32_t kTile = 4;
+  constexpr uint32_t kSize = kPitch * kTile;
+  constexpr uint32_t kFirstFactor = 0x80;
+  constexpr uint32_t kNumFactors = 9;
+  constexpr uint32_t kTilesPerTextRow = 3;
+  constexpr int kTextRowsPerTile = 5;
+
+  uint8_t* src = AllocBuffer(kSize);
+  uint8_t* dst = AllocBuffer(kSize);
+  pb_set_dma_address(&src_ctx_, src, kSize - 1);
+  pb_set_dma_address(&dst_ctx_, dst, kSize - 1);
+  for (uint32_t y = 0; y < kTile; ++y) {
+    auto* s = reinterpret_cast<uint16_t*>(src + y * kPitch);
+    for (uint32_t x = 0; x < kTile; ++x) {
+      s[x] = white;
+    }
+  }
+
+  uint16_t result[kNumFactors][kTile][kTile];
+  for (uint32_t i = 0; i < kNumFactors; ++i) {
+    memset(dst, 0, kSize);
+    BlendAndBlit(surface_format, BetaFromFactor(kFirstFactor + i), 0, 0, 0, 0, kTile, kTile, kPitch);
+    host_.PBKitBusyWait();
+    for (uint32_t y = 0; y < kTile; ++y) {
+      const auto* d = reinterpret_cast<const uint16_t*>(dst + y * kPitch);
+      for (uint32_t x = 0; x < kTile; ++x) {
+        result[i][y][x] = d[x];
+      }
+    }
+  }
+  MmFreeContiguousMemory(src);
+  MmFreeContiguousMemory(dst);
+
+  pb_printat(0, 0, "%s, src %04X onto 0000", name.c_str(), white);
+  for (uint32_t i = 0; i < kNumFactors; ++i) {
+    const int column = static_cast<int>((i % kTilesPerTextRow) * 20);
+    const int row = 1 + static_cast<int>(i / kTilesPerTextRow) * kTextRowsPerTile;
+    pb_printat(row, column, "b=%02X", kFirstFactor + i);
+    for (uint32_t y = 0; y < kTile; ++y) {
+      pb_printat(row + 1 + static_cast<int>(y), column, "%04X %04X %04X %04X", result[i][y][0], result[i][y][1],
+                 result[i][y][2], result[i][y][3]);
+    }
+  }
   pb_draw_text_screen();
   FinishDraw(name);
 }

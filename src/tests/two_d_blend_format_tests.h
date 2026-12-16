@@ -20,6 +20,7 @@ class TwoDBlendFormatTests : public TestSuite {
 
  private:
   void TestBlend16BitAndLine(const std::string& name);
+  void TestBlend16BitDitherTile(const std::string& name, uint32_t surface_format, uint16_t white);
 
   //! Queues one BLEND_AND image blit from the source surface to the destination surface, using the DMA contexts
   //! src_ctx_ and dst_ctx_ with the given pitch for both.
