@@ -148,18 +148,13 @@ static const char kVertexShaderPointSizeCapTest[] = "VSPointSizeCap";
  *        rows.
  *
  * @tc VSPointSizeCap
- *   Asks how large a point a vertex program's oPts draws between 62 and 64 pixels and beyond, with point params
- *   enabled. ZPassPointSizeVS (ZPass pixel count) only covers SET_POINT_SIZE values without point params, VSPointSize
- *   only sizes up to 50 and LargestPointSize_VS only 1 and 511 through SET_POINT_SIZE; none of them shows where oPts
- *   stops growing or whether a fraction such as 63.5 draws 63 or 64 pixels.
- *   A passthrough vertex program draws 16 white, unsmoothed points from a vertex buffer whose point size attribute
- *   (copied to oPts) is printed above each point. Point params are set as in VSPointSize's "Scale 1x" rows: enabled,
- *   scale factors (1, 0, 0), size range 64, scale bias 0, min size 1. Below each point the page prints its width x
- *   height in pixels, counted along the rows and columns through the point's position.
- *   Expected outcomes: if the size is the whole part of oPts, 62.x draws 62 and 63.x draws 63; if it rounds, 62.5 ..
- *   62.875 draw 63. A cap at 64 (as with SET_POINT_SIZE 0x1F8 .. 0x1FF) gives 64 x 64 for every size from 63 (or
- *   63.5) up; a cap at 63.875 (the largest SET_POINT_SIZE value) or at min size + size range (65) shows as the largest
- *   size drawn in the second row. A size that keeps growing past 64 shows that oPts is not limited there.
+ *   Using the programmable pipeline with point params enabled (scale factors (1, 0, 0), size range 64, scale bias 0,
+ *   min size 1) and point smoothing disabled, a passthrough vertex program draws 16 white points whose point size
+ *   attribute (copied to oPts) is printed above each point, from 62 to 72. Below each point the drawn width x height in
+ *   pixels is printed, counted from the framebuffer along the row and column through the point's position.
+ *   On hardware, 62, 62.5 and 62.875 all draw 62x62, so the fractional part is dropped. 63 and every larger size,
+ *   including 63.125 .. 63.875 and 64 .. 72, draw 64x64: no point is drawn 63 pixels wide and the size stops growing
+ *   at 64.
  */
 PointSizeTests::PointSizeTests(TestHost& host, std::string output_dir, const Config& config)
     : TestSuite(host, std::move(output_dir), "Point size", config) {
