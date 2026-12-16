@@ -50,22 +50,21 @@ static std::string GetFormatName(TextureFormatDXTTests::CompressedTextureFormat 
  * Initializes the test suite and creates test cases.
  *
  * @tc DXT1_GreenTopEnd
- *   Asks how the DXT1 decoder rounds the interpolated colours (indices 2 and 3 of a four colour block) at the top of
- *   the green range. The plasma and bands images can't pin it: their blocks are arbitrary, and the values that DXT1
- *   decoding gives near 255 (e.g. 252.33 for c0 green 63, c1 green 61, index 2) occur in too few texels to tell a
- *   round-to-nearest decoder from one that dithers per texel position or works in fewer bits.
+ *   Checks the green values a DXT1 decoder produces for the interpolated colours (indices 2 and 3 of a four colour
+ *   block) at the top of the green range.
  *   A 32 x 32 texel DXT1 texture (COLOR_L_DXT1_A1R5G5B5) is generated in memory and drawn point sampled, magnified 8x,
  *   as a 256 x 256 pixel quad, so every texel is an 8 x 8 pixel square. The texture is 8 x 8 blocks; every block is
  *   uniform in one index. Red and blue are 0 in both colours. Block columns: c1 green (6 bit) 56 .. 63, left to right.
  *   Block rows: c0 green 60 .. 63 with index 2 for every texel (top half), then c0 green 60 .. 63 with index 3
  *   (bottom half). Blocks where c1 green >= c0 green (which would select the three colour mode) are solid red markers.
- *   The 5:6:5 green g expands to (g << 2) | (g >> 4), so index 2 is (2 e0 + e1) / 3 and index 3 (e0 + 2 e1) / 3 of the
- *   expanded e0, e1 when the decoder interpolates 8 bit values.
- *   Expected outcomes: a round-to-nearest 8 bit decoder gives one value per block (e.g. 252 for c0 63, c1 61, index
- *   2) in all 16 texels. Values that differ between texels of a block in a pattern anchored to the block show a
- *   per-texel dither, and its top end (whether any texel reads 253 or 254, or values clamp short of 255) follows from
- *   the blocks whose exact value is just below 255. Values that only take steps of 4 (or 8) point to interpolation in
- *   6 (or 5) bit units before expansion.
+ *   With the 6 bit green g expanded to e = (g << 2) | (g >> 4), index 2 is ideally (2 e0 + e1) / 3 and index 3
+ *   (e0 + 2 e1) / 3 (e.g. 252.33 for c0 63, c1 61, index 2).
+ *   Every 8 x 8 pixel texel square is a single colour with red and blue 0, but the texels of a block are not uniform:
+ *   each block holds four consecutive green values, round(ideal) - 2 .. round(ideal) + 1, in four texels each (e.g.
+ *   236, 237, 238, 239 for an ideal 237.67). The texel position fixes the value mod 4 in the same 4 x 4 pattern in
+ *   every block, rows 0 2 3 1 / 3 1 2 0 / 2 0 1 3 / 1 3 0 2. Values that would be 253 or 254 read 255: c0 63, c1 61,
+ *   index 2 (ideal 252.33) reads 250, 251, 252, 255 and c0 63, c1 62, index 2 (ideal 253.67) reads 252 in four texels
+ *   and 255 in the other twelve.
  */
 TextureFormatDXTTests::TextureFormatDXTTests(TestHost &host, std::string output_dir, const Config &config)
     : TestSuite(host, std::move(output_dir), "Texture DXT", config) {
