@@ -52,21 +52,27 @@ static std::string MakeTapsTestName(uint32_t anisotropy_shift) {
  *   sample the white column at 24 different sub-texel phases and at every whole texel offset. With point
  *   sampling every pixel's red value is 255 times the sum of the weights of the taps that land on the white column,
  *   so along a row the pattern around each white column is the tap layout, and its grey levels are the weights.
- *   This page has anisotropy off: every band is a single point sample per pixel (0 or 255).
+ *   This page has anisotropy off: every band is a single point sample per pixel, so every pixel is 0 or 255 and each
+ *   white column shows up as one white pixel per row.
  *
  * @tc AnisoTaps-2
- *   As AnisoTaps-1 with anisotropic filtering set to 2x.
+ *   As AnisoTaps-1 with anisotropic filtering set to 2x. The 1.00 band is identical to AnisoTaps-1 (single 255 taps).
+ *   Bands 1.25 to 1.75 are a mix of 128 and 255 pixels: 2 taps of weight 1/2 that are less than a texel apart, so both
+ *   often land on the same white texel (255); the share of 255 pixels drops as the major axis grows. From 2.00 up every
+ *   lit pixel is 128: 2 taps of 1/2, never on the same texel.
  *
  * @tc AnisoTaps-4
- *   As AnisoTaps-1 with anisotropic filtering set to 4x.
- *   Expected outcomes: bands of 4 texels per pixel and up show 4 equal taps (multiples of 255 / 4), as the floor
- *   plane of Anisotropy-4 does where the major axis is longer than 4 texels. Bands between 2 and 4 texels show the tap
- *   count and weights used there (equal point taps spaced 1 texel apart, a count that follows the major axis length,
- *   or a weighted end tap). Bands below 2 texels show whether 2 taps at +-major / 4 are used.
+ *   As AnisoTaps-1 with anisotropic filtering set to 4x. Bands 1.00 to 2.00 are identical to AnisoTaps-2. Between 2
+ *   and 4 texels per pixel the taps are not equally weighted: the 2.50 band has lit pixels of 26 and 102 (1/10 and
+ *   4/10, with a few 128), the 3.00 band 43 and 85 (1/6 and 1/3, with a few 169), and the 3.50 band 55 and 73 (3/14 and
+ *   2/7, with a few 145). The light end taps show up as pairs of adjacent pixels. From 4.00 up every lit pixel is 64:
+ *   4 equal taps of 1/4.
  *
  * @tc AnisoTaps-8
- *   As AnisoTaps-4 with anisotropic filtering set to 8x. Bands below 4 texels per pixel identical to AnisoTaps-4
- *   confirm that the taps there do not depend on the anisotropy setting.
+ *   As AnisoTaps-1 with anisotropic filtering set to 8x. Bands 1.00 to 4.00 are identical to AnisoTaps-4. Between 4
+ *   and 8 texels per pixel the taps are again unequally weighted: the 5.00 band has lit pixels of 26, 51, 77 and 102
+ *   (1/10 to 4/10), the 6.00 band 42 and 43 (1/6), and the 7.00 band mostly 17 and 37 with a few 54 and 74. The 8.00
+ *   band is all 0 or 32: 8 equal taps of 1/8.
  *
  */
 TextureAnisotropyTests::TextureAnisotropyTests(TestHost &host, std::string output_dir, const Config &config)
