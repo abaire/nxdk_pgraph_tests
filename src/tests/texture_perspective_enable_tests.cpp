@@ -2,6 +2,8 @@
 
 #include <pbkit/pbkit.h>
 
+#include <algorithm>
+
 #include "debug_output.h"
 #include "shaders/passthrough_vertex_shader.h"
 #include "test_host.h"
@@ -105,24 +107,16 @@ static std::string MakeTestName(bool texture_enabled) {
  *   On hardware the result is identical to TexelTies_PerspOff.
  *
  * @tc ColorInterp_W
- *   Asks whether vertex w changes Gouraud colour interpolation when NV097_SET_CONTROL0 bit 20 (texture perspective) is
- *   cleared, and how far the interpolated colour is from screen-linear when every w is 1. TexPerspective_Untextured
- *   (four colours, w = inf / 1 / 0.980578 / 0) differs from a screen-linear colour by -1 .. +2 per channel without a
- *   pattern; it can't tell an effect of w from the interpolator's own rounding.
- *   An untextured passthrough vertex program draws seven 256 x 20 pixel quads (x = 192 to 448) whose left vertices
- *   are red 0, green 1 and whose right vertices are red 1, green 0 (blue 0), so red rises by 255/256 per column.
- *   The label gives the left and right vertex w and whether bit 20 is set; screen x, y do not depend on w. On the
- *   right the page prints the red byte read back at columns 64, 128 and 192 of each quad's middle row (a screen-linear
- *   colour that is rounded gives 64, 128, 192; truncated 64, 127, 191).
- *   Expected outcomes:
- *   - "1/1 off" and "1/1 on" are the interpolator's precision without any effect of w; ideally red =
- *     round(255 (x + 0.5) / 256) at column x.
- *   - Rows with unequal w and bit 20 cleared identical to "1/1 off": colour ignores w when bit 20 is cleared, and the
- *     TexPerspective_Untextured differences come from the interpolator. Different from "1/1 off": w enters colour
- *     interpolation even with bit 20 cleared (the size and direction of the change in the 1/4, 0/1, inf/1 and
- *     1/0.98 rows shows how).
- *   - "1/4 on" against "1/4 off": whether bit 20 also makes colour perspective correct (perspective correct gives
- *     red 51 at the middle column instead of 128).
+ *   Checks whether vertex w changes Gouraud colour interpolation, byte for byte, when NV097_SET_CONTROL0 bit 20
+ *   (texture perspective) is cleared. An untextured passthrough vertex program draws seven 256 x 20 pixel quads (x =
+ *   192 to 448) whose left vertices are red 0, green 1 and whose right vertices are red 1, green 0 (blue 0). The label
+ *   gives the left and right vertex w and whether bit 20 is set; screen x, y do not depend on w. On the right the
+ *   page prints, for each quad's middle row, the red byte at column 128 of the quad, the number of columns (of 256)
+ *   whose red byte differs from the "1/1 off" row, and the smallest and largest difference.
+ *   Every quad is a smooth green to red gradient. With bit 20 cleared, the 1/4, 0/1, inf/1 and 1/0.98 rows are
+ *   identical to "1/1 off" in every column (red 129 at column 128, 0 differing columns, +0+0), as is "1/1 on": w
+ *   does not affect colour when bit 20 is cleared. "1/4 on" is perspective correct: green extends much further to
+ *   the right, red is 52 at column 128 and all 256 columns differ from "1/1 off", by -84 to +0.
  */
 TexturePerspectiveEnableTests::TexturePerspectiveEnableTests(TestHost& host, std::string output_dir,
                                                              const Config& config)
@@ -277,7 +271,7 @@ void TexturePerspectiveEnableTests::TestColorW(const std::string& name) {
   static constexpr uint32_t kLeft = 192;
   static constexpr uint32_t kWidth = 256;
   static constexpr uint32_t kHeight = 20;
-  static constexpr uint32_t kProbeColumns[] = {64, 128, 192};
+  static constexpr uint32_t kProbeColumn = 128;
 
   host_.SetTextureStageEnabled(0, false);
   host_.SetShaderStageProgram(TestHost::STAGE_NONE);
@@ -315,19 +309,34 @@ void TexturePerspectiveEnableTests::TestColorW(const std::string& name) {
   {
     auto fb = static_cast<const uint32_t*>(pb_agp_access(pb_back_buffer()));
     const uint32_t pitch_pixels = pb_back_buffer_pitch() / 4;
+    auto red_at = [fb, pitch_pixels](int row, uint32_t column) {
+      const uint32_t y = 25 + 25 * row + kHeight / 2;
+      return static_cast<int>((fb[y * pitch_pixels + kLeft + column] >> 16) & 0xFF);
+    };
+
+    // Every row is compared column by column against the "1/1 off" row.
     for (text_row = kFirstBandTextRow;
          text_row < kFirstBandTextRow + static_cast<int>(sizeof(kBands) / sizeof(kBands[0])); ++text_row) {
-      const uint32_t y = 25 + 25 * text_row + kHeight / 2;
-      const uint32_t* line = fb + y * pitch_pixels + kLeft;
-      pb_printat(text_row, 45, "%3u %3u %3u", (line[kProbeColumns[0]] >> 16) & 0xFF,
-                 (line[kProbeColumns[1]] >> 16) & 0xFF, (line[kProbeColumns[2]] >> 16) & 0xFF);
+      uint32_t differing_columns = 0;
+      int min_delta = 0;
+      int max_delta = 0;
+      for (uint32_t x = 0; x < kWidth; ++x) {
+        const int delta = red_at(text_row, x) - red_at(kFirstBandTextRow, x);
+        if (delta) {
+          ++differing_columns;
+        }
+        min_delta = std::min(min_delta, delta);
+        max_delta = std::max(max_delta, delta);
+      }
+      pb_printat(text_row, 45, "%3d %3u %+d%+d", red_at(text_row, kProbeColumn), differing_columns, min_delta,
+                 max_delta);
     }
   }
 
   pb_printat(0, 0, "%s", name.c_str());
   pb_printat(1, 0, "Red 0 -> 1, green 1 -> 0 over x 192..448; w left/right");
   pb_printat(2, 0, "w L/R, bit 20");
-  pb_printat(2, 45, "red @64 128 192");
+  pb_printat(2, 45, "@128 ndif d");
   pb_draw_text_screen();
 
   FinishDraw(name);
