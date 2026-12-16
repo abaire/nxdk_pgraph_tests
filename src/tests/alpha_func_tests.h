@@ -17,6 +17,7 @@ class AlphaFuncTests : public TestSuite {
 
  private:
   void Test(const std::string &name, uint32_t alpha_func, bool enable);
+  void TestRampPlacement(const std::string &name);
 
   void Draw(float red, float green, float blue, float left_alpha, float right_alpha, float top, float bottom) const;
 };
