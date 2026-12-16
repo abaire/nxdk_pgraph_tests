@@ -35,6 +35,9 @@ static constexpr char kStageDependentGB[] = "StageDependentGreenBlue";
 // Texel value used by the DotZW_HILO_* tests. Its 16-bit halves (0x1234, 0x5678) differ from every byte pair the
 // HILO lookup could otherwise be built from.
 static constexpr uint32_t kDotZWHiLoTexel = 0x12345678;
+// Texel used by the DotZW_HILOHemi_*_Neg tests. Its 16-bit halves are the two's complement negations of the halves
+// of kDotZWHiLoTexel.
+static constexpr uint32_t kDotZWHiLoHemiNegativeTexel = 0xEDCCA988;
 
 struct NamedDotZWDepthFormat {
   const char *name;
@@ -79,12 +82,38 @@ static const std::vector<PixelShaderTests::DotZWCase> kDotZWDepthCases = {
     {"z/w = 1/4", {1.f, 0.f, 0.f}, {4.f, 0.f, 0.f}},
 };
 
+struct NamedHiLoHemiTest {
+  const char *name;
+  uint32_t format;
+  uint32_t texel;
+  bool signed_texture;
+};
+
+static constexpr NamedHiLoHemiTest kDotZWHiLoHemiTests[] = {
+    {"DotZW_HILOHemi_A8R8G8B8_Pos", NV097_SET_TEXTURE_FORMAT_COLOR_SZ_A8R8G8B8, kDotZWHiLoTexel, false},
+    {"DotZW_HILOHemi_A8R8G8B8_Neg", NV097_SET_TEXTURE_FORMAT_COLOR_SZ_A8R8G8B8, kDotZWHiLoHemiNegativeTexel, false},
+    {"DotZW_HILOHemi_YB16YA16_Pos", NV097_SET_TEXTURE_FORMAT_COLOR_SZ_YB_16_YA_16, kDotZWHiLoTexel, false},
+    {"DotZW_HILOHemi_YB16YA16_Neg", NV097_SET_TEXTURE_FORMAT_COLOR_SZ_YB_16_YA_16, kDotZWHiLoHemiNegativeTexel, false},
+    {"DotZW_HILOHemi_A8R8G8B8_PosS", NV097_SET_TEXTURE_FORMAT_COLOR_SZ_A8R8G8B8, kDotZWHiLoTexel, true},
+    {"DotZW_HILOHemi_A8R8G8B8_NegS", NV097_SET_TEXTURE_FORMAT_COLOR_SZ_A8R8G8B8, kDotZWHiLoHemiNegativeTexel, true},
+    {"DotZW_HILOHemi_YB16YA16_PosS", NV097_SET_TEXTURE_FORMAT_COLOR_SZ_YB_16_YA_16, kDotZWHiLoTexel, true},
+    {"DotZW_HILOHemi_YB16YA16_NegS", NV097_SET_TEXTURE_FORMAT_COLOR_SZ_YB_16_YA_16, kDotZWHiLoHemiNegativeTexel, true},
+};
+
 // With dotmap_hilo_1 the stage 0 texel is (HI, LO, 1).
 static const std::vector<PixelShaderTests::DotZWCase> kDotZWHiLoCases = {
     {"z = 65535 * HI, w = 1", {65535.f, 0.f, 0.f}, {0.f, 0.f, 1.f}},
     {"z = 65535 * LO, w = 1", {0.f, 65535.f, 0.f}, {0.f, 0.f, 1.f}},
     {"z = 4660 * 1, w = 1", {0.f, 0.f, 4660.f}, {0.f, 0.f, 1.f}},
     {"z = 65535 * HI, w = 256 * LO", {65535.f, 0.f, 0.f}, {0.f, 256.f, 0.f}},
+};
+
+// With dotmap_hilo_hemisphere the stage 0 texel is (HI, LO, Z).
+static const std::vector<PixelShaderTests::DotZWCase> kDotZWHiLoHemiCases = {
+    {"z = 65535 * HI, w = Z", {65535.f, 0.f, 0.f}, {0.f, 0.f, 1.f}},
+    {"z = -65535 * HI, w = Z", {-65535.f, 0.f, 0.f}, {0.f, 0.f, 1.f}},
+    {"z = 65535 * LO, w = Z", {0.f, 65535.f, 0.f}, {0.f, 0.f, 1.f}},
+    {"z = -65535 * LO, w = Z", {0.f, -65535.f, 0.f}, {0.f, 0.f, 1.f}},
 };
 
 /**
@@ -198,6 +227,45 @@ static const std::vector<PixelShaderTests::DotZWCase> kDotZWHiLoCases = {
  *   As DotZW_HILO_A8R8G8B8 with an R8G8B8A8 texture (alpha 0x78, red 0x12, green 0x34, blue 0x56). The rows print
  *   0x007811, 0x003455, 0x001234 and 0x00024B.
  *
+ * @tc DotZW_HILOHemi_A8R8G8B8_Pos
+ *   NV097_SET_DOT_RGBMAPPING is 0x077 (dotmap_hilo_hemisphere for stages 1 and 2). Every texel of the 4x4 swizzled
+ *   A8R8G8B8 stage 0 texture is the 32-bit word 0x12345678. One PS_TEXTUREMODES_DOT_ZW quad is drawn per row on a
+ *   24-bit fixed point zeta surface. Stage 2's texture coordinates are (0, 0, 1), so w is the third component of the
+ *   dot-mapped texel (Z). Stage 1's texture coordinates are chosen so the rows compute z = 65535 * HI, z = -65535 * HI,
+ *   z = 65535 * LO and z = -65535 * LO, where HI and LO are the first and second components of the dot-mapped texel.
+ *   The 24-bit depth at each quad's center is printed. The rows print 0x003252, 0xFFFFFF, 0x00EF0C and 0xFFFFFF,
+ *   matching HI = 0x1234 / 32767 (alpha and red bytes), LO = 0x5678 / 32767 (green and blue bytes) and
+ *   Z = sqrt(1 - HI^2 - LO^2). Rows whose z / w is negative store 0xFFFFFF.
+ *
+ * @tc DotZW_HILOHemi_A8R8G8B8_Neg
+ *   As DotZW_HILOHemi_A8R8G8B8_Pos with the texel word 0xEDCCA988, whose 16-bit halves are the two's complement
+ *   negations of 0x1234 and 0x5678. The rows print 0xFFFFFF, 0x003252, 0xFFFFFF and 0x00EF0C: HI and LO are read as
+ *   signed 16-bit values.
+ *
+ * @tc DotZW_HILOHemi_YB16YA16_Pos
+ *   As DotZW_HILOHemi_A8R8G8B8_Pos with an SZ_YB_16_YA_16 stage 0 texture (HI in YB, LO in YA). The rows print the
+ *   same values as DotZW_HILOHemi_A8R8G8B8_Pos.
+ *
+ * @tc DotZW_HILOHemi_YB16YA16_Neg
+ *   As DotZW_HILOHemi_A8R8G8B8_Neg with an SZ_YB_16_YA_16 stage 0 texture. The rows print the same values as
+ *   DotZW_HILOHemi_A8R8G8B8_Neg.
+ *
+ * @tc DotZW_HILOHemi_A8R8G8B8_PosS
+ *   As DotZW_HILOHemi_A8R8G8B8_Pos with ASIGNED, RSIGNED, GSIGNED, and BSIGNED set on stage 0. The rows print the same
+ *   values as DotZW_HILOHemi_A8R8G8B8_Pos: the sign flags do not change the HILO hemisphere input.
+ *
+ * @tc DotZW_HILOHemi_A8R8G8B8_NegS
+ *   As DotZW_HILOHemi_A8R8G8B8_Neg with ASIGNED, RSIGNED, GSIGNED, and BSIGNED set on stage 0. The rows print the same
+ *   values as DotZW_HILOHemi_A8R8G8B8_Neg.
+ *
+ * @tc DotZW_HILOHemi_YB16YA16_PosS
+ *   As DotZW_HILOHemi_YB16YA16_Pos with ASIGNED, RSIGNED, GSIGNED, and BSIGNED set on stage 0. The rows print the same
+ *   values as DotZW_HILOHemi_YB16YA16_Pos.
+ *
+ * @tc DotZW_HILOHemi_YB16YA16_NegS
+ *   As DotZW_HILOHemi_YB16YA16_Neg with ASIGNED, RSIGNED, GSIGNED, and BSIGNED set on stage 0. The rows print the same
+ *   values as DotZW_HILOHemi_YB16YA16_Neg.
+ *
  * @tc StageDependentAlphaRed
  *   Renders a quad using PS_TEXTUREMODES_DPNDNT_AR. Texture stage 0 is set to a gradient textured. The sampled alpha
  *   and red channels from this texture are used as UV coordinates into the texture at stage 2.
@@ -231,6 +299,16 @@ PixelShaderTests::PixelShaderTests(TestHost &host, std::string output_dir, const
     tests_[name] = [this, name, &format]() {
       TestDotZWReadback(name, "HILO_1 texel word 0x12345678, Z24 depth", TestHost::SZF_Z24S8, false, format.format,
                         kDotZWHiLoTexel, 0x044, kDotZWHiLoCases);
+    };
+  }
+
+  for (auto &test : kDotZWHiLoHemiTests) {
+    std::string name = test.name;
+    tests_[name] = [this, name, &test]() {
+      TestDotZWReadback(
+          name,
+          test.signed_texture ? "HILO_HEMISPHERE texel, ARGB signed, Z24 depth" : "HILO_HEMISPHERE texel, Z24 depth",
+          TestHost::SZF_Z24S8, false, test.format, test.texel, 0x077, kDotZWHiLoHemiCases, test.signed_texture);
     };
   }
 
@@ -1019,7 +1097,7 @@ void PixelShaderTests::TestDotZW() {
 void PixelShaderTests::TestDotZWReadback(const std::string &name, const char *description,
                                          TestHost::SurfaceZetaFormat zeta_format, bool float_depth,
                                          uint32_t texture_format, uint32_t texel, uint32_t dot_rgb_mapping,
-                                         const std::vector<DotZWCase> &cases) {
+                                         const std::vector<DotZWCase> &cases, bool signed_texture) {
   static constexpr uint32_t kFirstRow = 2;
   static constexpr float kQuadLeft = 520.f;
   static constexpr float kQuadSize = 16.f;
@@ -1051,6 +1129,8 @@ void PixelShaderTests::TestDotZWReadback(const std::string &name, const char *de
     auto &texture_stage = host_.GetTextureStage(0);
     texture_stage.SetFormat(GetTextureFormatInfo(texture_format));
     texture_stage.SetTextureDimensions(kTextureSize, kTextureSize);
+    texture_stage.SetFilter(0, TextureStage::K_QUINCUNX, TextureStage::MIN_BOX_LOD0, TextureStage::MAG_BOX_LOD0,
+                            signed_texture, signed_texture, signed_texture, signed_texture);
   }
   host_.SetTextureStageEnabled(0, true);
   host_.SetTextureStageEnabled(1, true);
@@ -1108,6 +1188,8 @@ void PixelShaderTests::TestDotZWReadback(const std::string &name, const char *de
     MmFreeContiguousMemory(depth_buf);
   }
 
+  host_.GetTextureStage(0).SetFilter(0, TextureStage::K_QUINCUNX, TextureStage::MIN_BOX_LOD0,
+                                     TextureStage::MAG_BOX_LOD0, false, false, false, false);
   host_.SetTextureStageEnabled(0, false);
   host_.SetTextureStageEnabled(1, false);
   host_.SetTextureStageEnabled(2, false);
