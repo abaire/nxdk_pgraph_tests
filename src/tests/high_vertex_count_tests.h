@@ -34,6 +34,7 @@ class HighVertexCountTests : public TestSuite {
 
  private:
   void Test(const std::string &name, DrawMode mode);
+  void TestLongPrimitives(const std::string &name);
 
   static std::string MakeTestName(DrawMode);
 
