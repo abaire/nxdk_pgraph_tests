@@ -49,6 +49,7 @@
 #include "tests/bump_map_tests.h"
 #include "tests/clear_tests.h"
 #include "tests/clipping_precision_tests.h"
+#include "tests/color_interpolation_tests.h"
 #include "tests/color_key_tests.h"
 #include "tests/color_mask_blend_tests.h"
 #include "tests/color_space_convert_tests.h"
@@ -510,6 +511,7 @@ static void RegisterSuites(TestHost& host, RuntimeConfig& runtime_config,
   REG_TEST(BumpMapTests)
   REG_TEST(ClearTests)
   REG_TEST(ClippingPrecisionTests)
+  REG_TEST(ColorInterpolationTests)
   REG_TEST(ColorKeyTests)
   REG_TEST(ColorMaskBlendTests)
   REG_TEST(ColorSpaceConvertTests)
