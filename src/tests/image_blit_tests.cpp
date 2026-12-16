@@ -223,13 +223,14 @@ static Cell GetCell(uint32_t index, uint32_t text_rows_per_cell) {
  *   framebuffer words read back.
  *   Only operation / format pairs that do not raise a format exception are used (BLEND_AND_PREMULT does with
  *   A8R8G8B8).
- *   Expected outcomes: with per channel factors, SRCCOPY_PREMULT of FFFFFFFF with beta4 204080C0 stores R 40, G 80,
- *   B C0; a premultiply by the beta4 alpha alone stores 20 in every colour channel; a premultiply by the source alpha
- *   as well shows as smaller values in the 80FFFFFF and 00FFFFFF columns. The A8R8G8B8 alpha byte shows whether
- *   alpha is scaled by beta4 alpha (20), copied from the source (FF / 80 / 00) or written as a constant. In
- *   BLEND_AND_PREMULT the FF000000 column stores only the destination term: C0 x (1 - factor) per channel, where the
- *   factor is the beta4 byte of the same channel, the beta4 alpha, or the source alpha times either; the two beta4
- *   values (channels swapped) tell these apart.
+ *   SRCCOPY_PREMULT scales each colour channel by the beta4 byte of the same channel, ignoring the source alpha:
+ *   every source column with white colour stores 4080C0 for beta4 204080C0 and 804020 for C0804020, and the black
+ *   column stores 000000. With A8R8G8B8 the alpha byte is the source alpha times the beta4 alpha (20, 10, 00, 20 for
+ *   beta4 204080C0; C0, 60, 00, C0 for C0804020). With X8R8G8B8 the alpha byte is written as FF.
+ *   BLEND_AND_PREMULT adds the same per channel source term to the destination weighted by (1 - beta4 alpha) in every
+ *   channel, again ignoring the source alpha: the FF000000 column stores A8A8A8 (C0 x (1 - 20/FF)) for beta4
+ *   204080C0 and 2F2F2F (C0 x (1 - C0/FF)) for C0804020, and the white columns store E8FFFF (G and B saturate) and
+ *   AF6F4F respectively. The alpha byte is written as FF.
  *
  * @tc OverlapFIFO
  *   Demonstrates that image blits overlapping the pushbuffer are performed without issue on HW. A blit copying the test
