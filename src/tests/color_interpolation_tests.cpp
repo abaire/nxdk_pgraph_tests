@@ -49,29 +49,21 @@ constexpr uint32_t RowTop(uint32_t row) { return 25 + 25 * (kFirstRowTextRow + r
  * Initializes the test suite and creates test cases.
  *
  * @tc QuantizationPoint
- *   Asks whether a vertex colour is quantized to 8 bits before it is interpolated (at the vertices) or after (per
- *   pixel). Existing pages draw flat colours or colours that are already whole bytes at the vertices, which reads the
- *   same either way.
- *   A passthrough vertex program draws three smooth shaded 512 x 50 pixel quads (x = 64 to 576, w = 1) into the
- *   A8R8G8B8 framebuffer. The two left vertices and the two right vertices of each quad carry the same colour, given as
- *   floats in units of 1/255:
+ *   Tests whether a vertex colour is quantized to 8 bits before it is interpolated (at the vertices) or after (per
+ *   pixel). A passthrough vertex program draws three smooth shaded 512 x 50 pixel quads (x = 64 to 576, w = 1) into
+ *   the A8R8G8B8 framebuffer. The two left vertices and the two right vertices of each quad carry the same colour,
+ *   given as floats via NV097_SET_DIFFUSE_COLOR4F in units of 1/255:
  *   Main: R 99.30 -> 100.40, G 150.70 -> 149.60, B 50.40 -> 51.30.
  *   Ctrl: R and B 100.06 -> 100.44, G 100.44 -> 100.06.
  *   Sym: R and B 100.45 -> 100.55, G 100.55 -> 100.45.
  *   Under each label the page prints, per channel, the byte at the left and right ends of the quad's middle row, the
  *   number of columns at which the byte changes and the column (0 - 511, from the quad's left edge) of the first
- *   change.
- *   Expected outcomes for Main:
- *   - Quantized at the vertices: each channel steps once, by 1, near column 256 (where the interpolation of the
- *     rounded end bytes passes the half way point).
- *   - Quantized after interpolation (rounding): R steps 99 -> 100 near column 93 (99.30 + 1.10 t = 99.5), G 151 -> 150
- *     near column 93, B 50 -> 51 near column 57. With truncation instead of rounding the steps move to the columns
- *     where the value passes the next whole byte (R near 326, G near 326, B near 341) and the end bytes are 99 / 150 /
- *     50.
- *   - Any other step position, several steps or a mix of bytes over a range of columns gives the interpolator's
- *     precision.
- *   Ctrl reads 100 everywhere under every model. Sym steps 100 -> 101 (G 101 -> 100) near column 256 under either
- *   rounding model and reads 100 everywhere with truncation; a step elsewhere shows a bias in the interpolation.
+ *   change. Per pixel rounding would step Main R and G near column 93 and B near column 57; quantizing at the vertices
+ *   steps every channel once near column 256.
+ *   On hardware the colours are rounded to the nearest byte at the vertices and the rounded bytes are interpolated:
+ *   Main reads R 99 > 100 n1 @253, G 151 > 150 n1 @255, B 50 > 51 n1 @253. Ctrl reads 100 > 100 n0 in every channel.
+ *   Sym reads R 100 > 101 n1 @253, G 101 > 100 n1 @255, B 100 > 101 n1 @253. A rising channel steps at column 253 and
+ *   a falling one at column 255.
  */
 ColorInterpolationTests::ColorInterpolationTests(TestHost& host, std::string output_dir, const Config& config)
     : TestSuite(host, std::move(output_dir), "Color interpolation", config) {
@@ -82,10 +74,6 @@ void ColorInterpolationTests::Initialize() {
   TestSuite::Initialize();
   auto shader = std::make_shared<PassthroughVertexShader>();
   host_.SetVertexShaderProgram(shader);
-
-  Pushbuffer::Begin();
-  Pushbuffer::Push(NV097_SET_SHADE_MODEL, NV097_SET_SHADE_MODEL_SMOOTH);
-  Pushbuffer::End();
 }
 
 void ColorInterpolationTests::TestQuantizationPoint(const std::string& name) {
