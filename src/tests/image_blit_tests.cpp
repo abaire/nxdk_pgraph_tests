@@ -33,6 +33,7 @@ static constexpr char kBlitRenderBlitTest[] = "BlitRenderBlit";
 static constexpr char kOverlapFIFOTest[] = "OverlapFIFO";
 #endif
 static constexpr char kBlitPastWidthTest[] = "BlitBeyondWidth";
+static constexpr char kPremultChannelsTest[] = "PremultBeta4Channels";
 
 #define SOURCE_X 8
 #define SOURCE_Y 8
@@ -211,6 +212,25 @@ static Cell GetCell(uint32_t index, uint32_t text_rows_per_cell) {
  * @tc Op_BLENDANDPRE
  *   As Op_SRCCOPY, using BLEND_AND_PREMULT with a beta4 (class 0x72) of 0x80808080 onto the cleared framebuffer.
  *
+ * @tc PremultBeta4Channels
+ *   Asks which beta4 (class 0x72) channel scales which channel in SRCCOPY_PREMULT and BLEND_AND_PREMULT, which weight
+ *   the destination gets in BLEND_AND_PREMULT, and what SRCCOPY_PREMULT stores in the alpha byte of A8R8G8B8.
+ *   Op_SRCCOPYPRE and Op_BLENDANDPRE use beta4 0x80808080, where every channel has the same factor, so none of this
+ *   can be read from them.
+ *   Each row first sets 4 framebuffer pixels at (560, 440 + row) to 80C0C0C0 with an A8R8G8B8 SRCCOPY, then blits 4
+ *   source pixels from a system memory buffer, FFFFFFFF, 80FFFFFF, 00FFFFFF and FF000000 (A R G B), onto them with
+ *   the operation, NV062 surface format and beta4 (A R G B) given in its label, and the page prints the 4
+ *   framebuffer words read back.
+ *   Only operation / format pairs that do not raise a format exception are used (BLEND_AND_PREMULT does with
+ *   A8R8G8B8).
+ *   Expected outcomes: with per channel factors, SRCCOPY_PREMULT of FFFFFFFF with beta4 204080C0 stores R 40, G 80,
+ *   B C0; a premultiply by the beta4 alpha alone stores 20 in every colour channel; a premultiply by the source alpha
+ *   as well shows as smaller values in the 80FFFFFF and 00FFFFFF columns. The A8R8G8B8 alpha byte shows whether
+ *   alpha is scaled by beta4 alpha (20), copied from the source (FF / 80 / 00) or written as a constant. In
+ *   BLEND_AND_PREMULT the FF000000 column stores only the destination term: C0 x (1 - factor) per channel, where the
+ *   factor is the beta4 byte of the same channel, the beta4 alpha, or the source alpha times either; the two beta4
+ *   values (channels swapped) tell these apart.
+ *
  * @tc OverlapFIFO
  *   Demonstrates that image blits overlapping the pushbuffer are performed without issue on HW. A blit copying the test
  *   image over the current pushbuffer write address is queued, followed by a blit copying the data from there to the
@@ -313,6 +333,7 @@ ImageBlitTests::ImageBlitTests(TestHost& host, std::string output_dir, const Con
   tests_[kDirtyOverlappedDestSurfaceTest] = [this]() { TestDirtyOverlappedDestinationSurface(); };
   tests_[kBlitRenderBlitTest] = [this]() { TestBlitRenderBlit(); };
   tests_[kBlitPastWidthTest] = [this]() { TestBlitPastWidth(kBlitPastWidthTest); };
+  tests_[kPremultChannelsTest] = [this]() { TestPremultChannels(kPremultChannelsTest); };
 }
 
 void ImageBlitTests::Initialize() {
@@ -978,4 +999,77 @@ static std::string OperationName(uint32_t operation) {
   char buf[16] = {0};
   snprintf(buf, 15, "%X", operation);
   return buf;
+}
+
+void ImageBlitTests::TestPremultChannels(const std::string& name) {
+  static constexpr uint32_t kDestination = 0x80C0C0C0;
+  static constexpr uint32_t kSourcePixels[] = {0xFFFFFFFF, 0x80FFFFFF, 0x00FFFFFF, 0xFF000000};
+  static constexpr uint32_t kNumPixels = sizeof(kSourcePixels) / sizeof(kSourcePixels[0]);
+  static constexpr uint32_t kSourcePitch = 64;
+  static constexpr uint32_t kSourceBytes = kSourcePitch * 2;
+  static constexpr uint32_t kDestinationX = 560;
+  static constexpr uint32_t kDestinationY = 440;
+
+  struct Row {
+    const char* label;
+    uint32_t operation;
+    uint32_t format;
+    uint32_t beta4;
+  };
+  static constexpr Row kRows[] = {
+      {"SRCCOPY_PREMULT   A8R8G8B8", NV09F_SET_OPERATION_SRCCOPY_PREMULT, NV04_SURFACE_2D_FORMAT_A8R8G8B8, 0x204080C0},
+      {"SRCCOPY_PREMULT   A8R8G8B8", NV09F_SET_OPERATION_SRCCOPY_PREMULT, NV04_SURFACE_2D_FORMAT_A8R8G8B8, 0xC0804020},
+      {"SRCCOPY_PREMULT   X8R8G8B8", NV09F_SET_OPERATION_SRCCOPY_PREMULT, NV04_SURFACE_2D_FORMAT_X8R8G8B8_X8R8G8B8,
+       0x204080C0},
+      {"BLEND_AND_PREMULT X8R8G8B8", NV09F_SET_OPERATION_BLEND_AND_PREMULT, NV04_SURFACE_2D_FORMAT_X8R8G8B8_X8R8G8B8,
+       0x204080C0},
+      {"BLEND_AND_PREMULT X8R8G8B8", NV09F_SET_OPERATION_BLEND_AND_PREMULT, NV04_SURFACE_2D_FORMAT_X8R8G8B8_X8R8G8B8,
+       0xC0804020},
+  };
+  static constexpr uint32_t kNumRows = sizeof(kRows) / sizeof(kRows[0]);
+
+  host_.PrepareDraw(0xFF202020);
+
+  auto source = static_cast<uint32_t*>(
+      MmAllocateContiguousMemoryEx(kSourceBytes, 0, MAXRAM, 0x1000, PAGE_READWRITE | PAGE_NOCACHE));
+  ASSERT(source && "Failed to allocate source buffer");
+  memset(source, 0, kSourceBytes);
+  memcpy(source, kSourcePixels, sizeof(kSourcePixels));
+  // Row 1 of the source holds the destination value that every row is prefilled with.
+  for (uint32_t i = 0; i < kNumPixels; ++i) {
+    source[kSourcePitch / 4 + i] = kDestination;
+  }
+  pb_set_dma_address(&image_src_dma_ctx_, source, kSourceBytes - 1);
+
+  const uint32_t framebuffer_width = host_.GetFramebufferWidth();
+  const uint32_t framebuffer_height = host_.GetFramebufferHeight();
+  for (uint32_t row = 0; row < kNumRows; ++row) {
+    const auto& r = kRows[row];
+    ASSERT(IsSupported(r.operation, r.format));
+    ImageBlit(NV09F_SET_OPERATION_SRCCOPY, 0, image_src_dma_ctx_.ChannelID, DMA_CHANNEL_BITBLT_IMAGES,
+              NV04_SURFACE_2D_FORMAT_A8R8G8B8, kSourcePitch, 4 * framebuffer_width, 0, 0, 1, 0, kDestinationX,
+              kDestinationY + row, kNumPixels, 1, 0, 0, static_cast<int32_t>(framebuffer_width),
+              static_cast<int32_t>(framebuffer_height));
+    ImageBlit(r.operation, r.beta4, image_src_dma_ctx_.ChannelID, DMA_CHANNEL_BITBLT_IMAGES, r.format, kSourcePitch,
+              4 * framebuffer_width, 0, 0, 0, 0, kDestinationX, kDestinationY + row, kNumPixels, 1, 0, 0,
+              static_cast<int32_t>(framebuffer_width), static_cast<int32_t>(framebuffer_height));
+  }
+  host_.PBKitBusyWait();
+  MmFreeContiguousMemory(source);
+
+  pb_printat(0, 0, "%s", name.c_str());
+  pb_printat(1, 0, "Dst %08X; src FFFFFFFF 80FFFFFF 00FFFFFF FF000000", kDestination);
+  {
+    auto fb = static_cast<const uint32_t*>(pb_agp_access(pb_back_buffer()));
+    const uint32_t pitch_pixels = pb_back_buffer_pitch() / 4;
+    for (uint32_t row = 0; row < kNumRows; ++row) {
+      const auto& r = kRows[row];
+      const uint32_t* words = fb + (kDestinationY + row) * pitch_pixels + kDestinationX;
+      const int text_row = 3 + static_cast<int>(row) * 2;
+      pb_printat(text_row, 0, "%s beta4 %08X", r.label, r.beta4);
+      pb_printat(text_row + 1, 2, "%08X %08X %08X %08X", words[0], words[1], words[2], words[3]);
+    }
+  }
+  pb_draw_text_screen();
+  FinishDraw(name);
 }

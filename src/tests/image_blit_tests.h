@@ -30,6 +30,7 @@ class ImageBlitTests : public TestSuite {
   void TestClipRegions(const std::string& name);
   void TestBlendAndBetas(const std::string& name, uint32_t surface_format, const uint32_t* betas, uint32_t num_betas);
   void TestOperation(const std::string& name, uint32_t operation);
+  void TestPremultChannels(const std::string& name);
   void TestBlitOverPushbuffer(const std::string& name, const BlitTest& test);
   void TestBlitPastWidth(const std::string& name);
   enum class OverlapCorner { TopLeft, TopRight, BottomLeft, BottomRight };
