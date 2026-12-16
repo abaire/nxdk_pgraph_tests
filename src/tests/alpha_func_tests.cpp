@@ -87,12 +87,20 @@ static const TestConfig testConfigs[]{
  *  0.505; TL = vertices given from the top left corner (TL, TR, BR, BL, as AlphaFuncEqual_Enabled), TR = from the top
  *  right corner (TR, BR, BL, TL; the quad splits along the other diagonal). Rows are counted from the top; rows 6 to 8
  *  repeat rows 1 to 3 further down.
- *  Expected outcomes:
- *  - Rows 1 and 6, 2 and 7, 3 and 8 identical: the columns do not depend on the vertical position or draw order.
- *  - R TL and F TL columns placed symmetrically about x = 320 (and matching the red / blue rects of
- *    AlphaFuncEqual_Enabled): the interpolated alpha is symmetric in the ramp direction; otherwise the offset depends
- *    on the direction (e.g. rounding of the alpha gradient or of the starting vertex value).
- *  - TL and TR rows identical: the triangle split / starting vertex does not change the interpolated alpha.
+ *  Passing pixels are blended over the background (alpha 0x7F), so they appear grey (~0x90).
+ *  Expected output (columns are framebuffer x; band rows 0 - 9 are the upper half of a band, 10 - 19 the lower half):
+ *  - Rows 1 and 6, 2 and 7, 3 and 8 are pixel identical: vertical position and draw order have no effect.
+ *  - R TL: x = 316 - 317 in rows 0 - 9; the lower half (the TL, BR, BL triangle) jitters per row between 314 - 315,
+ *    315 - 316 and 316 - 317.
+ *  - F TL: x = 320 - 321 in rows 0 - 9; the lower half jitters per row between 318 - 319, 319 - 320 and 320 - 321,
+ *    and row 12 has no passing pixel at all (the interpolated alpha skips 0x7F there).
+ *  - N TL: a wide band from x ~146 - 148 to x ~315 - 317 (the right edge matches R TL), with the same per-row jitter
+ *    in the lower half.
+ *  - R TR: x = 318 - 319 in rows 0 - 9 (the TR, BL, TL triangle) and 316 - 317 in rows 10 - 19 (TR, BR, BL), with no
+ *    per-row jitter.
+ *  - F TR: x = 322 - 323 in rows 0 - 9 and 320 - 321 in rows 10 - 19, with no per-row jitter.
+ *  So the 0x7F columns depend on the ramp direction (rising sits ~3 pixels left of the screen-linear x ~319 - 321,
+ *  falling on it) and on the triangle / its vertex order, but not on vertical position or draw order.
  */
 AlphaFuncTests::AlphaFuncTests(TestHost& host, std::string output_dir, const Config& config)
     : TestSuite(host, std::move(output_dir), "Alpha func", config) {
@@ -246,7 +254,7 @@ void AlphaFuncTests::TestRampPlacement(const std::string& name) {
   host_.SetAlphaFunc(false);
 
   pb_printat(0, 0, "%s", name.c_str());
-  pb_printat(1, 0, "EQUAL 0x7F; white where alpha is 7F; bottom drawn first");
+  pb_printat(1, 0, "EQUAL 0x7F; drawn where alpha is 7F; bottom drawn first");
   pb_printat(11, 0, "R: alpha 0->1, F: 1->0, N: 0.495->0.505 (x 64..576)");
   pb_printat(12, 0, "TL: TL,TR,BR,BL  TR: TR,BR,BL,TL");
   pb_printat(13, 0, "Rows 6-8 repeat rows 1-3 lower down");
