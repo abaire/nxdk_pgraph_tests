@@ -61,21 +61,25 @@ constexpr uint32_t BetaFromFactor(uint32_t factor) { return factor << 23; }
  *   X1R5G5B5 is written as 1.
  *
  * @tc Blend_16bit_Dither_R5G6B5
- *   Asks which pixels of a 4 x 4 tile a 16 bit BLEND_AND rounds up, as the blend factor moves through one 5 bit step.
- *   Blend_16bit_Line_Pack shows that the two pixels of a row can store different values for the same source (b = 80:
- *   15 / 31 and 16 / 32), but two pixels per factor can't show the pattern or how it grows with the factor; the 3D
- *   dither masks of the Dither_* pages do not fit those words.
  *   For each of the 9 factors b = 0x80 .. 0x88 (written as b << 23) a 4 x 4 pixel BLEND_AND blit copies a white
  *   (FFFF) source onto a black (0000) R5G6B5 destination at (0, 0) of a 64 byte pitch system memory surface (source
  *   and destination both at (0, 0) of their own buffers; the destination is cleared before every blit). The page
  *   prints the 16 stored words of each tile, one tile row per text row. One factor step is 1/8 of a 5 bit unit (red,
  *   blue) and 1/4 of a 6 bit unit (green), so the nine tiles cover one full 5 bit step.
- *   Expected outcomes: a 4 x 4 ordered dither adds 2 more rounded up pixels in red and blue per factor step (none or
- *   all at the ends of the range), in a fixed order that the tiles give; plain rounding or truncation gives uniform
- *   tiles. Any other count per step gives the blend's internal precision.
+ *   Every field of a tile stores one of two adjacent values, so the blend result is dithered over the tile. Red and
+ *   blue always store the same pattern. Red and blue are one above 15 in 8, 10, 12 and 14 of the 16 pixels for
+ *   b = 80 .. 83, 16 everywhere for b = 84 and one above 16 in 2, 4, 6 and 8 pixels for b = 85 .. 88. Green is one
+ *   above 31 in 8 and 12 pixels for b = 80 and 81, 32 everywhere for b = 82, one above 32 in 4, 8 and 12 pixels for
+ *   b = 83 .. 85, 33 everywhere for b = 86 and one above 33 in 4 and 8 pixels for b = 87 and 88.
+ *   Half coverage is a one pixel checkerboard in every field, incremented where x + y is even. The patterns are not
+ *   nested: for b = 85 red and blue are incremented at (2, 0) and (0, 2), for b = 86 at (1, 1), (3, 1), (1, 3) and
+ *   (3, 3). Pixels (0, 1) and (1, 1) of the b = 80 tile store 7BEF and 8410, as in Blend_16bit_Line_Pack.
  *
  * @tc Blend_16bit_Dither_X1R5G5B5
  *   As Blend_16bit_Dither_R5G6B5 with the X1R5G5B5 surface format and a 7FFF source; green is a 5 bit field here.
+ *   The X bit of every word is 1. Red and blue store the same patterns as in Blend_16bit_Dither_R5G6B5. Green is
+ *   incremented in as many pixels as red and blue for every factor, 16 everywhere for b = 84, but in a different
+ *   pattern except at half coverage (b = 80 and 88), where all three fields share the checkerboard.
  */
 TwoDBlendFormatTests::TwoDBlendFormatTests(TestHost& host, std::string output_dir, const Config& config)
     : TestSuite(host, std::move(output_dir), kSuiteName, config) {
