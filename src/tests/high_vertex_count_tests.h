@@ -34,9 +34,9 @@ class HighVertexCountTests : public TestSuite {
 
  private:
   void Test(const std::string &name, DrawMode mode);
-  void TestLongPrimitives(const std::string &name);
+  void TestLongPrimitives(const std::string &name, DrawMode mode);
 
-  static std::string MakeTestName(DrawMode);
+  static std::string MakeTestName(DrawMode, const char *prefix = "HighVtxCount");
 
  private:
   std::shared_ptr<VertexBuffer> vertex_buffer_;

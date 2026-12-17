@@ -10,31 +10,51 @@
 #include "test_host.h"
 #include "vertex_buffer.h"
 
-static constexpr char kLongPrimitivesTest[] = "LongStripFanLoop";
+static constexpr char kLongPrimitivesTest[] = "LongPrimitives";
+
+//! Vertices at or past this index are drawn blue, so that the part of each primitive past the 16-bit index range is
+//! visible.
+static constexpr uint32_t kFirstHighVertex = 0x10000;
 
 /**
  * Initializes the test suite and creates test cases.
  *
- * @tc LongStripFanLoop
- *   Asks whether a single triangle strip, triangle fan and line loop of about 40000 vertices sent with
- *   NV097_SET_VERTEX_DATA* methods (one BEGIN / END each) are drawn as one primitive. The HighVtxCount pages only draw
- *   quads, where any split at a quad boundary looks the same; a strip, fan or loop that is split loses the triangles
- *   or the line that join the parts, and a fan split loses its centre vertex.
- *   Top: one triangle strip of 40166 vertices that snakes through 133 rows of 2 pixel high bands between x = 20 and
- *   620 (151 vertex columns 4 pixels apart), changing direction at the end of every row through a zero area triangle.
- *   The colour changes with the row. Bottom left: one triangle fan of 40002 vertices, the centre then 40001 points on a
- *   circle of radius 75 covering 360 degrees (the last equals the first), coloured by angle. Bottom right: one line
- *   loop of 40000 vertices on a spiral from radius 20 to 75 over 10 turns; the loop's closing line joins the outer end
- *   back to the inner start.
- *   Expected outcome: the strip is a solid band with no background showing through, the fan a solid disc with a
- *   continuous colour wheel, and the spiral has a straight closing line from its outer end to its inner start.
+ * @tc LongPrimitives-inlinebuffers
+ *   Checks that a triangle strip, a triangle fan and a line loop with more than 65536 vertices are each drawn as one
+ *   primitive. Hardware draws them in one pass, but an implementation that has to turn fans and loops into lists
+ *   or strips (for example for a host API without them) may build 16-bit indices or split the work, and then lose
+ *   the triangles that join the parts, the fan's centre or the loop's closing line. Each primitive is one BEGIN / END
+ *   sent with NV097_SET_VERTEX_DATA* methods. Vertices with index 65536 or above are blue.
+ *   Top: a triangle strip of 70434 vertices snaking through 117 rows of 2 pixel high bands between x = 20 and 620
+ *   (301 vertex columns 2 pixels apart), turning at the end of every row through zero area triangles. The colour
+ *   cycles every 16 rows.
+ *   Bottom left: a triangle fan of 70002 vertices, a white centre then 70001 points on a circle of radius 75 covering
+ *   360 degrees (the last equals the first), coloured by angle. Bottom right: a line loop of 70000 white vertices on a
+ *   spiral from radius 20 to 75 over 10 turns.
+ *   The strip is a solid band from y 40 to 274 with no background showing through. Its last 8 rows (y 258 to 273)
+ *   are blue, as is row 108 from x 539 to the right edge. The fan is a solid disc with a white centre fading to a
+ *   green to red colour wheel, with a blue wedge about 23 degrees wide just above the 3 o'clock position. The
+ *   spiral's outermost turn is blue and its closing line runs straight along y 389 from the outer end (x 554) to
+ *   the inner start (x 500).
+ *
+ * @tc LongPrimitives-inlinearrays
+ *   As LongPrimitives-inlinebuffers with each primitive sent as NV097_INLINE_ARRAY data. The result is identical.
+ *
+ * @tc LongPrimitives-inlineelements
+ *   As LongPrimitives-inlinebuffers with each primitive's vertices in a vertex array, drawn by sending every index
+ *   with NV097_ARRAY_ELEMENT32. The result is identical.
  */
 HighVertexCountTests::HighVertexCountTests(TestHost& host, std::string output_dir, const Config& config)
     : TestSuite(host, std::move(output_dir), "High vertex count", config) {
-  tests_[kLongPrimitivesTest] = [this]() { TestLongPrimitives(kLongPrimitivesTest); };
   for (auto draw_mode : {DRAW_ARRAYS, DRAW_INLINE_BUFFERS, DRAW_INLINE_ARRAYS, DRAW_INLINE_ELEMENTS}) {
     std::string name = MakeTestName(draw_mode);
     tests_[name] = [this, name, draw_mode]() { Test(name, draw_mode); };
+  }
+
+  // NV097_DRAW_ARRAYS is left out: its start index cannot address vertices past 0xFFFF.
+  for (auto draw_mode : {DRAW_INLINE_BUFFERS, DRAW_INLINE_ARRAYS, DRAW_INLINE_ELEMENTS}) {
+    std::string name = MakeTestName(draw_mode, kLongPrimitivesTest);
+    tests_[name] = [this, name, draw_mode]() { TestLongPrimitives(name, draw_mode); };
   }
 }
 
@@ -216,8 +236,8 @@ void HighVertexCountTests::Test(const std::string& name, DrawMode draw_mode) {
   FinishDraw(name);
 }
 
-std::string HighVertexCountTests::MakeTestName(DrawMode draw_mode) {
-  std::string ret = "HighVtxCount";
+std::string HighVertexCountTests::MakeTestName(DrawMode draw_mode, const char* prefix) {
+  std::string ret = prefix;
 
   switch (draw_mode) {
     case DRAW_ARRAYS:
@@ -237,51 +257,77 @@ std::string HighVertexCountTests::MakeTestName(DrawMode draw_mode) {
   return ret;
 }
 
-void HighVertexCountTests::TestLongPrimitives(const std::string& name) {
+void HighVertexCountTests::TestLongPrimitives(const std::string& name, DrawMode draw_mode) {
   static constexpr uint32_t kBackgroundColor = 0xFF444444;
   host_.PrepareDraw(kBackgroundColor);
 
-  auto set_color = [](Vertex* vertex, uint32_t index, uint32_t period) {
-    const float phase = static_cast<float>(index % period) / static_cast<float>(period);
-    vertex->SetDiffuse(0.25f + 0.75f * phase, 1.f - 0.75f * phase, 0.5f, 1.f);
+  auto set_color = [](Vertex* vertex, uint32_t index, float phase) {
+    if (index >= kFirstHighVertex) {
+      vertex->SetDiffuse(0.2f, 0.4f, 1.f, 1.f);
+    } else {
+      vertex->SetDiffuse(0.25f + 0.75f * phase, 1.f - 0.75f * phase, 0.25f, 1.f);
+    }
+  };
+
+  auto draw = [this, draw_mode](const std::shared_ptr<VertexBuffer>& buffer, TestHost::DrawPrimitive primitive) {
+    host_.SetVertexBuffer(buffer);
+    static constexpr uint32_t kAttributes = TestHost::POSITION | TestHost::DIFFUSE;
+    switch (draw_mode) {
+      case DRAW_INLINE_BUFFERS:
+        host_.DrawInlineBuffer(kAttributes, primitive);
+        break;
+      case DRAW_INLINE_ARRAYS:
+        host_.DrawInlineArray(kAttributes, primitive);
+        break;
+      case DRAW_INLINE_ELEMENTS: {
+        std::vector<uint32_t> indices(buffer->GetNumVertices());
+        for (uint32_t i = 0; i < indices.size(); ++i) {
+          indices[i] = i;
+        }
+        host_.DrawInlineElements32(indices, kAttributes, primitive);
+      } break;
+      case DRAW_ARRAYS:
+        ASSERT(!"DRAW_ARRAYS cannot address vertices past 0xFFFF");
+        break;
+    }
+    host_.PBKitBusyWait();
   };
 
   {
-    static constexpr uint32_t kColumns = 151;
-    static constexpr uint32_t kRows = 133;
+    static constexpr uint32_t kColumns = 301;
+    static constexpr uint32_t kRows = 117;
     static constexpr float kLeft = 20.f;
-    static constexpr float kColumnStep = 4.f;
+    static constexpr float kColumnStep = 2.f;
     static constexpr float kTop = 40.f;
     static constexpr float kRowHeight = 2.f;
 
     auto buffer = host_.AllocateVertexBuffer(2 * kColumns * kRows);
     auto vertex = buffer->Lock();
+    uint32_t index = 0;
     for (uint32_t row = 0; row < kRows; ++row) {
       const float top = kTop + kRowHeight * static_cast<float>(row);
       const float bottom = top + kRowHeight;
+      const bool left_to_right = !(row & 1);
+      const float phase = static_cast<float>(row % 16) / 16.f;
       for (uint32_t i = 0; i < kColumns; ++i) {
-        const bool left_to_right = !(row & 1);
         const uint32_t column = left_to_right ? i : kColumns - 1 - i;
         const float x = kLeft + kColumnStep * static_cast<float>(column);
-        // Even rows alternate top, bottom; odd rows bottom, top, so each row starts on the edge shared with the last.
-        vertex->SetPosition(x, left_to_right ? top : bottom, 0.1f);
-        set_color(vertex, row, 16);
-        ++vertex;
+        // Rows drawn left to right go bottom, top and rows drawn right to left go top, bottom, so every triangle is
+        // clockwise (front facing) and each row starts on the edge it shares with the previous one.
         vertex->SetPosition(x, left_to_right ? bottom : top, 0.1f);
-        set_color(vertex, row, 16);
-        ++vertex;
+        set_color(vertex++, index++, phase);
+        vertex->SetPosition(x, left_to_right ? top : bottom, 0.1f);
+        set_color(vertex++, index++, phase);
       }
     }
     buffer->Unlock();
-    host_.SetVertexBuffer(buffer);
-    host_.DrawInlineBuffer(host_.POSITION | host_.DIFFUSE, TestHost::PRIMITIVE_TRIANGLE_STRIP);
-    host_.PBKitBusyWait();
+    draw(buffer, TestHost::PRIMITIVE_TRIANGLE_STRIP);
   }
 
   static constexpr float kPi = 3.14159265358979f;
   static constexpr float kCenterY = 390.f;
   {
-    static constexpr uint32_t kPerimeterVertices = 40001;
+    static constexpr uint32_t kPerimeterVertices = 70001;
     static constexpr float kCenterX = 160.f;
     static constexpr float kRadius = 75.f;
 
@@ -292,18 +338,17 @@ void HighVertexCountTests::TestLongPrimitives(const std::string& name) {
     ++vertex;
     for (uint32_t i = 0; i < kPerimeterVertices; ++i, ++vertex) {
       const uint32_t step = i % (kPerimeterVertices - 1);
-      const float angle = 2.f * kPi * static_cast<float>(step) / static_cast<float>(kPerimeterVertices - 1);
+      const float phase = static_cast<float>(step) / static_cast<float>(kPerimeterVertices - 1);
+      const float angle = 2.f * kPi * phase;
       vertex->SetPosition(kCenterX + kRadius * cosf(angle), kCenterY + kRadius * sinf(angle), 0.1f);
-      set_color(vertex, step, kPerimeterVertices - 1);
+      set_color(vertex, i + 1, phase);
     }
     buffer->Unlock();
-    host_.SetVertexBuffer(buffer);
-    host_.DrawInlineBuffer(host_.POSITION | host_.DIFFUSE, TestHost::PRIMITIVE_TRIANGLE_FAN);
-    host_.PBKitBusyWait();
+    draw(buffer, TestHost::PRIMITIVE_TRIANGLE_FAN);
   }
 
   {
-    static constexpr uint32_t kVertices = 40000;
+    static constexpr uint32_t kVertices = 70000;
     static constexpr float kCenterX = 480.f;
     static constexpr float kInnerRadius = 20.f;
     static constexpr float kOuterRadius = 75.f;
@@ -316,17 +361,21 @@ void HighVertexCountTests::TestLongPrimitives(const std::string& name) {
       const float angle = 2.f * kPi * kTurns * t;
       const float radius = kInnerRadius + (kOuterRadius - kInnerRadius) * t;
       vertex->SetPosition(kCenterX + radius * cosf(angle), kCenterY + radius * sinf(angle), 0.1f);
-      vertex->SetDiffuse(1.f, 1.f, 1.f, 1.f);
+      if (i >= kFirstHighVertex) {
+        vertex->SetDiffuse(0.2f, 0.4f, 1.f, 1.f);
+      } else {
+        vertex->SetDiffuse(1.f, 1.f, 1.f, 1.f);
+      }
     }
     buffer->Unlock();
-    host_.SetVertexBuffer(buffer);
-    host_.DrawInlineBuffer(host_.POSITION | host_.DIFFUSE, TestHost::PRIMITIVE_LINE_LOOP);
-    host_.PBKitBusyWait();
+    draw(buffer, TestHost::PRIMITIVE_LINE_LOOP);
   }
 
   host_.SetVertexBuffer(vertex_buffer_);
 
-  pb_printat(0, 0, "%s: strip 40166, fan 40002, loop 40000", name.c_str());
+  pb_printat(0, 0, "%s", name.c_str());
+  pb_printat(1, 0, "Strip 70434, fan 70002, loop 70000 vertices");
+  pb_printat(11, 0, "Blue: vertex index >= 65536");
   pb_draw_text_screen();
 
   FinishDraw(name);
