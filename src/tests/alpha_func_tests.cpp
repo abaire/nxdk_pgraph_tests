@@ -9,6 +9,8 @@ struct TestConfig {
   uint32_t alpha_func;
 };
 
+static constexpr char kRampPlacementTest[] = "AlphaRampPlacement";
+
 static const TestConfig testConfigs[]{
     {"AlphaFuncNever", NV097_SET_ALPHA_FUNC_V_NEVER},
     {"AlphaFuncLessThan", NV097_SET_ALPHA_FUNC_V_LESS},
@@ -74,6 +76,31 @@ static const TestConfig testConfigs[]{
  * @tc AlphaFuncAlways_Disabled
  *  Tests NV097_SET_ALPHA_FUNC_V_ALWAYS with NV097_SET_ALPHA_TEST_ENABLE = false
  *
+ * @tc AlphaRampPlacement
+ *  Asks what decides which columns of an interpolated alpha ramp equal the alpha reference 0x7F. In
+ *  AlphaFuncEqual_Enabled the alpha == 0x7F columns sit at different offsets from the exact screen-linear value in the
+ *  red (rising), blue (falling) and green (0.495 - 0.505) rects, which differ in alpha direction, alpha range, vertical
+ *  position and draw order at once. This page separates those.
+ *  Every band is a white 512 x 20 pixel quad from x = 64 to x = 576 with NV097_SET_ALPHA_FUNC_V_EQUAL and reference
+ *  0x7F, so only the columns whose alpha equals 0x7F are drawn. The quads are drawn from the bottom band to the top
+ *  band, i.e. in the reverse of their vertical order. Labels: R = alpha 0 -> 1 left to right, F = 1 -> 0, N = 0.495 ->
+ *  0.505; TL = vertices given from the top left corner (TL, TR, BR, BL, as AlphaFuncEqual_Enabled), TR = from the top
+ *  right corner (TR, BR, BL, TL; the quad splits along the other diagonal). Rows are counted from the top; rows 6 to 8
+ *  repeat rows 1 to 3 further down.
+ *  Passing pixels are blended over the background (alpha 0x7F), so they appear grey (~0x90).
+ *  Expected output (columns are framebuffer x; band rows 0 - 9 are the upper half of a band, 10 - 19 the lower half):
+ *  - Rows 1 and 6, 2 and 7, 3 and 8 are pixel identical: vertical position and draw order have no effect.
+ *  - R TL: x = 316 - 317 in rows 0 - 9; the lower half (the TL, BR, BL triangle) jitters per row between 314 - 315,
+ *    315 - 316 and 316 - 317.
+ *  - F TL: x = 320 - 321 in rows 0 - 9; the lower half jitters per row between 318 - 319, 319 - 320 and 320 - 321,
+ *    and row 12 has no passing pixel at all (the interpolated alpha skips 0x7F there).
+ *  - N TL: a wide band from x ~146 - 148 to x ~315 - 317 (the right edge matches R TL), with the same per-row jitter
+ *    in the lower half.
+ *  - R TR: x = 318 - 319 in rows 0 - 9 (the TR, BL, TL triangle) and 316 - 317 in rows 10 - 19 (TR, BR, BL), with no
+ *    per-row jitter.
+ *  - F TR: x = 322 - 323 in rows 0 - 9 and 320 - 321 in rows 10 - 19, with no per-row jitter.
+ *  So the 0x7F columns depend on the ramp direction (rising sits ~3 pixels left of the screen-linear x ~319 - 321,
+ *  falling on it) and on the triangle / its vertex order, but not on vertical position or draw order.
  */
 AlphaFuncTests::AlphaFuncTests(TestHost& host, std::string output_dir, const Config& config)
     : TestSuite(host, std::move(output_dir), "Alpha func", config) {
@@ -90,6 +117,8 @@ AlphaFuncTests::AlphaFuncTests(TestHost& host, std::string output_dir, const Con
       tests_[test_name] = [this, testConfig, test_name]() { Test(test_name, testConfig.alpha_func, false); };
     }
   }
+
+  tests_[kRampPlacementTest] = [this]() { TestRampPlacement(kRampPlacementTest); };
 }
 
 void AlphaFuncTests::Initialize() {
@@ -168,4 +197,67 @@ void AlphaFuncTests::Draw(float red, float green, float blue, float left_alpha, 
   host_.SetDiffuse(red, green, blue, left_alpha);
   host_.SetVertex(kLeft, bottom, 0.1f, 1.0f);
   host_.End();
+}
+
+void AlphaFuncTests::TestRampPlacement(const std::string& name) {
+  struct Band {
+    const char* label;
+    float left_alpha;
+    float right_alpha;
+    bool start_top_right;
+  };
+  static constexpr Band kBands[] = {
+      {"R TL", 0.f, 1.f, false}, {"F TL", 1.f, 0.f, false},       {"N TL", 0.495f, 0.505f, false},
+      {"R TR", 0.f, 1.f, true},  {"F TR", 1.f, 0.f, true},        {"R TL", 0.f, 1.f, false},
+      {"F TL", 1.f, 0.f, false}, {"N TL", 0.495f, 0.505f, false},
+  };
+  static constexpr uint32_t kNumBands = sizeof(kBands) / sizeof(kBands[0]);
+  static constexpr int kFirstBandTextRow = 2;
+  static constexpr float kBandHeight = 20.f;
+  static constexpr float kLeft = 64.f;
+  static constexpr float kRight = kLeft + 512.f;
+
+  host_.PrepareDraw(0xFF222322);
+
+  host_.SetAlphaReference(0x7F);
+  host_.SetAlphaFunc(true, NV097_SET_ALPHA_FUNC_V_EQUAL);
+
+  for (int i = kNumBands - 1; i >= 0; --i) {
+    const auto& band = kBands[i];
+    // Text row r is at Y = 25 + 25r.
+    const float top = 25.f + 25.f * static_cast<float>(kFirstBandTextRow + i);
+    const float bottom = top + kBandHeight;
+
+    struct Corner {
+      float x;
+      float y;
+      float alpha;
+    };
+    const Corner tl{kLeft, top, band.left_alpha};
+    const Corner tr{kRight, top, band.right_alpha};
+    const Corner br{kRight, bottom, band.right_alpha};
+    const Corner bl{kLeft, bottom, band.left_alpha};
+    const Corner tl_order[] = {tl, tr, br, bl};
+    const Corner tr_order[] = {tr, br, bl, tl};
+    const Corner* corners = band.start_top_right ? tr_order : tl_order;
+
+    host_.Begin(TestHost::PRIMITIVE_QUADS);
+    for (uint32_t c = 0; c < 4; ++c) {
+      host_.SetDiffuse(1.f, 1.f, 1.f, corners[c].alpha);
+      host_.SetVertex(corners[c].x, corners[c].y, 0.1f, 1.0f);
+    }
+    host_.End();
+
+    pb_printat(kFirstBandTextRow + i, 0, "%s", band.label);
+  }
+
+  host_.SetAlphaFunc(false);
+
+  pb_printat(0, 0, "%s", name.c_str());
+  pb_printat(1, 0, "EQUAL 0x7F; drawn where alpha is 7F; bottom drawn first");
+  pb_printat(11, 0, "R: alpha 0->1, F: 1->0, N: 0.495->0.505 (x 64..576)");
+  pb_printat(12, 0, "TL: TL,TR,BR,BL  TR: TR,BR,BL,TL");
+  pb_printat(13, 0, "Rows 6-8 repeat rows 1-3 lower down");
+  pb_draw_text_screen();
+  FinishDraw(name);
 }

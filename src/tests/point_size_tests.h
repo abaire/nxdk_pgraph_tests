@@ -28,6 +28,7 @@ class PointSizeTests : public TestSuite {
   void TestSmallestPointSize(const std::string &name, bool use_shader);
   void TestVertexShaderPointSize();
   void TestPointSizeInsideBeginEnd();
+  void TestVertexShaderPointSizeClamp();
 };
 
 #endif  // POINTSIZETESTS_H

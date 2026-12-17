@@ -72,7 +72,7 @@ class PixelShaderTests : public TestSuite {
   //! depth value read back from the center of each quad.
   void TestDotZWReadback(const std::string &name, const char *description, TestHost::SurfaceZetaFormat zeta_format,
                          bool float_depth, uint32_t texture_format, uint32_t texel, uint32_t dot_rgb_mapping,
-                         const std::vector<DotZWCase> &cases);
+                         const std::vector<DotZWCase> &cases, bool signed_texture = false);
 
   //! Tests PS_TEXTUREMODES_DPNDNT_AR and PS_TEXTUREMODES_DPNDNT_GB.
   void TestDependentColorChannel(bool use_green_blue = false);
