@@ -108,6 +108,8 @@ class FogEyeSpaceWTests : public TestSuite {
   //! Draws one quad per range and mode, whose eye z changes linearly across its width.
   void TestEyeGradient(const std::string& name, const EyeGradientRange* ranges, uint32_t num_ranges,
                        const EyeGradientMode* modes, uint32_t num_modes);
+  //! Sweeps the fog coordinate in small steps under the exp, exp2 and linear fog modes and reads back every factor.
+  void TestFactorCurves(const std::string& name);
 };
 
 #endif  // NXDK_PGRAPH_TESTS_FOG_EYE_SPACE_W_TESTS_H

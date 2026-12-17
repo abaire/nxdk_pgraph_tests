@@ -6,6 +6,7 @@
 #include <string>
 #include <utility>
 
+#include "debug_output.h"
 #include "test_host.h"
 #include "xbox_math_matrix.h"
 
@@ -149,6 +150,7 @@ static constexpr DirectFogValue kDirectFogValues[] = {
 
 static constexpr char kEyeGradientTestName[] = "ConstEyeGradient";
 static constexpr char kEyeGradientExpTestName[] = "ConstEyeGradExp";
+static constexpr char kFactorCurvesTestName[] = "FactorCurves";
 
 static constexpr FogEyeSpaceWTests::EyeGradientRange kEyeGradientRanges[] = {
     {-30.f, 30.f, "z -30 to 30"},
@@ -484,6 +486,19 @@ static std::string FogModeName(uint32_t fog_mode) {
  *    z -30 to 30, exp: 0, 0, 1, 227, 252.
  *    z -30 to 30, exp_abs: 252, 227, 1, 227, 252.
  *    z -30 to 30, exp2 and exp2_abs: 247, 150, 0, 150, 247.
+ *
+ * @tc FactorCurves
+ *  Reads the 8-bit fog factor of the exp, exp2 and linear fog modes at 2048 closely spaced inputs each, to show how
+ *  the hardware evaluates the exp and exp2 curves. Fixed function fog with FOG_X generation and fog params
+ *  (1.5, -1/4096, 0); fog color black, diffuse white, so the red channel of a pixel is the fog factor. Each block
+ *  has 8 rows of 256 cells of 2 x 4 pixels; the cell in row r and column c has fog coordinate k = 256r + c (an
+ *  integer, so 1.5 - k/4096 is exact). With x = -k/4096 the ideal factors are:
+ *    exp: 255 * 2^(16x) = 255 * 2^(-k/256), one 1/256 step of the exponent per cell.
+ *    exp2: 255 * 2^(-32x^2), from 255 at k 0 to about 1 at k 2047.
+ *    linear: 255 * (0.5 + x), from 127.5 down to 0; a control that shows the input steps arrive unchanged.
+ *  The red channel of every cell is the measured factor. Below each block the page prints the factor at
+ *  k = 0, 256, ..., 1792 and the number of cells whose factor differs from the previous cell; the debug output lists
+ *  every k at which the factor changes, with the new factor.
  */
 FogEyeSpaceWTests::FogEyeSpaceWTests(TestHost &host, std::string output_dir, const Config &config)
     : TestSuite(host, std::move(output_dir), "Fog eye space W", config) {
@@ -530,6 +545,7 @@ FogEyeSpaceWTests::FogEyeSpaceWTests(TestHost &host, std::string output_dir, con
                     sizeof(kEyeGradientExpRanges) / sizeof(kEyeGradientExpRanges[0]), kEyeGradientExpModes,
                     sizeof(kEyeGradientExpModes) / sizeof(kEyeGradientExpModes[0]));
   };
+  tests_[kFactorCurvesTestName] = [this]() { TestFactorCurves(kFactorCurvesTestName); };
   tests_[kConstantEyePositionExpTestName] = [this]() {
     TestConstantEyePosition(kConstantEyePositionExpTestName, kConstantEyePositionExp,
                             sizeof(kConstantEyePositionExp) / sizeof(kConstantEyePositionExp[0]), kExpModeColumns,
@@ -967,6 +983,108 @@ void FogEyeSpaceWTests::TestEyeGradient(const std::string &name, const EyeGradie
   }
 
   pb_printat(0, 0, "%s", name.c_str());
+  pb_draw_text_screen();
+
+  FinishDraw(name);
+
+  Pushbuffer::Begin();
+  Pushbuffer::Push(NV097_SET_FOG_COLOR, kFogColor);
+  Pushbuffer::End();
+}
+
+void FogEyeSpaceWTests::TestFactorCurves(const std::string &name) {
+  struct Block {
+    uint32_t fog_mode;
+    const char *label;
+    uint32_t text_row;
+  };
+  static constexpr Block kBlocks[] = {
+      {NV097_SET_FOG_MODE_V_EXP, "EXP: 255 * 2^(-k/256)", 1},
+      {NV097_SET_FOG_MODE_V_EXP2, "EXP2: 255 * 2^(-32 (k/4096)^2)", 5},
+      {NV097_SET_FOG_MODE_V_LINEAR, "LINEAR: 255 * (0.5 - k/4096)", 9},
+  };
+  static constexpr uint32_t kColumns = 256;
+  static constexpr uint32_t kRows = 8;
+  static constexpr uint32_t kSteps = kColumns * kRows;
+  static constexpr uint32_t kCellWidth = 2;
+  static constexpr uint32_t kCellHeight = 4;
+  static constexpr uint32_t kBlockLeft = 64;
+
+  // Text row r is at Y = 25 + 25r; a block covers the two text rows below its label.
+  auto cell_left = [](uint32_t column) { return kBlockLeft + kCellWidth * column; };
+  auto cell_top = [](const Block &block, uint32_t row) { return 25 + 25 * (block.text_row + 1) + kCellHeight * row; };
+
+  host_.SetXDKDefaultViewportAndFixedFunctionMatrices();
+
+  Pushbuffer::Begin();
+  Pushbuffer::Push(NV097_SET_LIGHTING_ENABLE, false);
+  Pushbuffer::Push(NV097_SET_SPECULAR_ENABLE, false);
+  Pushbuffer::Push(NV097_SET_FOG_ENABLE, true);
+  Pushbuffer::Push(NV097_SET_FOG_GEN_MODE, NV097_SET_FOG_GEN_MODE_V_FOG_X);
+  Pushbuffer::PushF(NV097_SET_FOG_PARAMS, 1.5f, -1.f / 4096.f, 0.f);
+  // Fog color is ABGR.
+  Pushbuffer::Push(NV097_SET_FOG_COLOR, 0xFF000000);
+  Pushbuffer::End();
+
+  host_.PrepareDraw(0xFF402020);
+
+  for (const auto &block : kBlocks) {
+    Pushbuffer::Begin();
+    Pushbuffer::Push(NV097_SET_FOG_MODE, block.fog_mode);
+    Pushbuffer::End();
+
+    for (uint32_t row = 0; row < kRows; ++row) {
+      const auto top = static_cast<float>(cell_top(block, row));
+      const auto bottom = top + static_cast<float>(kCellHeight);
+      host_.Begin(TestHost::PRIMITIVE_QUADS);
+      host_.SetDiffuse(1.f, 1.f, 1.f, 1.f);
+      for (uint32_t column = 0; column < kColumns; ++column) {
+        const auto left = static_cast<float>(cell_left(column));
+        const auto right = left + static_cast<float>(kCellWidth);
+        host_.SetFogCoord(static_cast<float>(row * kColumns + column));
+        host_.SetScreenVertex(left, top, 0.f);
+        host_.SetScreenVertex(right, top, 0.f);
+        host_.SetScreenVertex(right, bottom, 0.f);
+        host_.SetScreenVertex(left, bottom, 0.f);
+      }
+      host_.End();
+    }
+  }
+
+  host_.PBKitBusyWait();
+
+  auto fb = static_cast<const uint32_t *>(pb_agp_access(pb_back_buffer()));
+  const uint32_t pitch_pixels = pb_back_buffer_pitch() / 4;
+  for (const auto &block : kBlocks) {
+    auto factor = [&](uint32_t k) {
+      const uint32_t x = cell_left(k % kColumns) + kCellWidth / 2;
+      const uint32_t y = cell_top(block, k / kColumns) + kCellHeight / 2;
+      return (fb[y * pitch_pixels + x] >> 16) & 0xFF;
+    };
+
+    PrintMsg("%s: k 0 F %u", block.label, factor(0));
+    uint32_t changes = 0;
+    for (uint32_t k = 1; k < kSteps; ++k) {
+      if (factor(k) != factor(k - 1)) {
+        ++changes;
+        PrintMsg(", %u %u", k, factor(k));
+      }
+    }
+    PrintMsg("\n");
+
+    pb_printat(block.text_row, 0, "%s", block.label);
+    char summary[64];
+    int length = snprintf(summary, sizeof(summary), "k 0, 256..1792:");
+    for (uint32_t row = 0; row < kRows; ++row) {
+      length += snprintf(summary + length, sizeof(summary) - length, " %u", factor(row * kColumns));
+    }
+    snprintf(summary + length, sizeof(summary) - length, "; %u steps", changes);
+    pb_printat(block.text_row + 3, 0, "%s", summary);
+  }
+
+  pb_printat(0, 0, "%s", name.c_str());
+  pb_printat(13, 0, "Fog coord k per 2x4 cell: 256 row + column; fog params");
+  pb_printat(14, 0, "1.5, -1/4096. Red channel is the 8-bit fog factor.");
   pb_draw_text_screen();
 
   FinishDraw(name);
