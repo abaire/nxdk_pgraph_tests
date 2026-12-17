@@ -16,7 +16,6 @@ class TexturePerspectiveEnableTests : public TestSuite {
 
  private:
   void Test(const std::string& name, bool texture_enabled);
-  void TestColorW(const std::string& name);
   void TestTies(const std::string& name, bool texture_perspective_enable, float w);
 };
 

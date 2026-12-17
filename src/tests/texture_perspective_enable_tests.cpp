@@ -2,14 +2,10 @@
 
 #include <pbkit/pbkit.h>
 
-#include <algorithm>
-
 #include "debug_output.h"
 #include "shaders/passthrough_vertex_shader.h"
 #include "test_host.h"
 #include "texture_generator.h"
-
-static constexpr char kColorWTest[] = "ColorInterp_W";
 
 static constexpr auto kWUpperLeft = INFINITY;
 static constexpr auto kWUpperRight = 1.f;
@@ -105,18 +101,6 @@ static std::string MakeTestName(bool texture_enabled) {
  * @tc TexelTies_PerspOn_W3
  *   As TexelTies_PerspOff with NV097_SET_CONTROL0 bit 20 (texture perspective) set and w = 3 at every vertex.
  *   On hardware the result is identical to TexelTies_PerspOff.
- *
- * @tc ColorInterp_W
- *   Checks whether vertex w changes Gouraud colour interpolation, byte for byte, when NV097_SET_CONTROL0 bit 20
- *   (texture perspective) is cleared. An untextured passthrough vertex program draws seven 256 x 20 pixel quads (x =
- *   192 to 448) whose left vertices are red 0, green 1 and whose right vertices are red 1, green 0 (blue 0). The label
- *   gives the left and right vertex w and whether bit 20 is set; screen x, y do not depend on w. On the right the
- *   page prints, for each quad's middle row, the red byte at column 128 of the quad, the number of columns (of 256)
- *   whose red byte differs from the "1/1 off" row, and the smallest and largest difference.
- *   Every quad is a smooth green to red gradient. With bit 20 cleared, the 1/4, 0/1, inf/1 and 1/0.98 rows are
- *   identical to "1/1 off" in every column (red 129 at column 128, 0 differing columns, +0+0), as is "1/1 on": w
- *   does not affect colour when bit 20 is cleared. "1/4 on" is perspective correct: green extends much further to
- *   the right, red is 52 at column 128 and all 256 columns differ from "1/1 off", by -84 to +0.
  */
 TexturePerspectiveEnableTests::TexturePerspectiveEnableTests(TestHost& host, std::string output_dir,
                                                              const Config& config)
@@ -125,8 +109,6 @@ TexturePerspectiveEnableTests::TexturePerspectiveEnableTests(TestHost& host, std
     auto name = MakeTestName(texture_enabled);
     tests_[name] = [this, name, texture_enabled]() { Test(name, texture_enabled); };
   }
-
-  tests_[kColorWTest] = [this]() { TestColorW(kColorWTest); };
 
   for (auto w : kTieWValues) {
     for (auto texture_perspective_enable : {false, true}) {
@@ -250,93 +232,6 @@ void TexturePerspectiveEnableTests::Test(const std::string& name, bool texture_e
   snprintf(buf, sizeof(buf), "%f", kWLowerRightTwo);
   pb_printat(14, 25, "%s", buf);
 
-  pb_draw_text_screen();
-
-  FinishDraw(name);
-}
-
-void TexturePerspectiveEnableTests::TestColorW(const std::string& name) {
-  struct Band {
-    const char* label;
-    float left_w;
-    float right_w;
-    bool perspective;
-  };
-  static constexpr Band kBands[] = {
-      {"1/1 off", 1.f, 1.f, false}, {"1/4 off", 1.f, 4.f, false},        {"1/4 on", 1.f, 4.f, true},
-      {"0/1 off", 0.f, 1.f, false}, {"inf/1 off", INFINITY, 1.f, false}, {"1/0.98 off", 1.f, kWLowerRight, false},
-      {"1/1 on", 1.f, 1.f, true},
-  };
-  static constexpr int kFirstBandTextRow = 3;
-  static constexpr uint32_t kLeft = 192;
-  static constexpr uint32_t kWidth = 256;
-  static constexpr uint32_t kHeight = 20;
-  static constexpr uint32_t kProbeColumn = 128;
-
-  host_.SetTextureStageEnabled(0, false);
-  host_.SetShaderStageProgram(TestHost::STAGE_NONE);
-  host_.SetupTextureStages();
-  host_.SetFinalCombiner0Just(TestHost::SRC_DIFFUSE);
-  host_.SetFinalCombiner1Just(TestHost::SRC_DIFFUSE, true);
-
-  host_.PrepareDraw(0xFE323232);
-
-  int text_row = kFirstBandTextRow;
-  for (const auto& band : kBands) {
-    // Text row r is at Y = 25 + 25r.
-    const auto top = static_cast<float>(25 + 25 * text_row);
-    const auto bottom = top + static_cast<float>(kHeight);
-    const auto left = static_cast<float>(kLeft);
-    const auto right = static_cast<float>(kLeft + kWidth);
-
-    host_.SetupControl0(false, false, band.perspective);
-    host_.Begin(TestHost::PRIMITIVE_QUADS);
-    host_.SetDiffuse(0.f, 1.f, 0.f, 1.f);
-    host_.SetVertex(left, top, 1.f, band.left_w);
-    host_.SetDiffuse(1.f, 0.f, 0.f, 1.f);
-    host_.SetVertex(right, top, 1.f, band.right_w);
-    host_.SetVertex(right, bottom, 1.f, band.right_w);
-    host_.SetDiffuse(0.f, 1.f, 0.f, 1.f);
-    host_.SetVertex(left, bottom, 1.f, band.left_w);
-    host_.End();
-
-    pb_printat(text_row, 0, "%s", band.label);
-    ++text_row;
-  }
-  host_.SetupControl0();
-
-  host_.PBKitBusyWait();
-  {
-    auto fb = static_cast<const uint32_t*>(pb_agp_access(pb_back_buffer()));
-    const uint32_t pitch_pixels = pb_back_buffer_pitch() / 4;
-    auto red_at = [fb, pitch_pixels](int row, uint32_t column) {
-      const uint32_t y = 25 + 25 * row + kHeight / 2;
-      return static_cast<int>((fb[y * pitch_pixels + kLeft + column] >> 16) & 0xFF);
-    };
-
-    // Every row is compared column by column against the "1/1 off" row.
-    for (text_row = kFirstBandTextRow;
-         text_row < kFirstBandTextRow + static_cast<int>(sizeof(kBands) / sizeof(kBands[0])); ++text_row) {
-      uint32_t differing_columns = 0;
-      int min_delta = 0;
-      int max_delta = 0;
-      for (uint32_t x = 0; x < kWidth; ++x) {
-        const int delta = red_at(text_row, x) - red_at(kFirstBandTextRow, x);
-        if (delta) {
-          ++differing_columns;
-        }
-        min_delta = std::min(min_delta, delta);
-        max_delta = std::max(max_delta, delta);
-      }
-      pb_printat(text_row, 45, "%3d %3u %+d%+d", red_at(text_row, kProbeColumn), differing_columns, min_delta,
-                 max_delta);
-    }
-  }
-
-  pb_printat(0, 0, "%s", name.c_str());
-  pb_printat(1, 0, "Red 0 -> 1, green 1 -> 0 over x 192..448; w left/right");
-  pb_printat(2, 0, "w L/R, bit 20");
-  pb_printat(2, 45, "@128 ndif d");
   pb_draw_text_screen();
 
   FinishDraw(name);

@@ -18,6 +18,7 @@ class ColorInterpolationTests : public TestSuite {
 
  private:
   void TestQuantizationPoint(const std::string& name);
+  void TestPerspectiveOffW(const std::string& name);
 };
 
 #endif  // NXDK_PGRAPH_TESTS_COLOR_INTERPOLATION_TESTS_H
