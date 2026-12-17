@@ -18,6 +18,8 @@ static constexpr const char kOpaqueDXT1[] = "D:\\dxt_images\\plasma_dxt1.dds";
 static constexpr const char kOpaqueDXT3[] = "D:\\dxt_images\\plasma_dxt3.dds";
 static constexpr const char kOpaqueDXT5[] = "D:\\dxt_images\\plasma_dxt5.dds";
 
+static constexpr char kDXT1GreenTopEndTest[] = "DXT1_GreenTopEnd";
+
 static constexpr const char kOpaqueDXT1NonSquare[] = "D:\\dxt_images\\64x256_bands_dxt1.dds";
 static constexpr const char kOpaqueDXT3NonSquare[] = "D:\\dxt_images\\64x256_bands_dxt3.dds";
 static constexpr const char kOpaqueDXT5NonSquare[] = "D:\\dxt_images\\64x256_bands_dxt5.dds";
@@ -44,6 +46,26 @@ static constexpr TestCase kNonSquareTestCases[] = {
 
 static std::string GetFormatName(TextureFormatDXTTests::CompressedTextureFormat texture_format);
 
+/**
+ * Initializes the test suite and creates test cases.
+ *
+ * @tc DXT1_GreenTopEnd
+ *   Checks the green values a DXT1 decoder produces for the interpolated colours (indices 2 and 3 of a four colour
+ *   block) at the top of the green range.
+ *   A 32 x 32 texel DXT1 texture (COLOR_L_DXT1_A1R5G5B5) is generated in memory and drawn point sampled, magnified 8x,
+ *   as a 256 x 256 pixel quad, so every texel is an 8 x 8 pixel square. The texture is 8 x 8 blocks; every block is
+ *   uniform in one index. Red and blue are 0 in both colours. Block columns: c1 green (6 bit) 56 .. 63, left to right.
+ *   Block rows: c0 green 60 .. 63 with index 2 for every texel (top half), then c0 green 60 .. 63 with index 3
+ *   (bottom half). Blocks where c1 green >= c0 green (which would select the three colour mode) are solid red markers.
+ *   With the 6 bit green g expanded to e = (g << 2) | (g >> 4), index 2 is ideally (2 e0 + e1) / 3 and index 3
+ *   (e0 + 2 e1) / 3 (e.g. 252.33 for c0 63, c1 61, index 2).
+ *   Every 8 x 8 pixel texel square is a single colour with red and blue 0, but the texels of a block are not uniform:
+ *   each block holds four consecutive green values, round(ideal) - 2 .. round(ideal) + 1, in four texels each (e.g.
+ *   236, 237, 238, 239 for an ideal 237.67). The texel position fixes the value mod 4 in the same 4 x 4 pattern in
+ *   every block, rows 0 2 3 1 / 3 1 2 0 / 2 0 1 3 / 1 3 0 2. Values that would be 253 or 254 read 255: c0 63, c1 61,
+ *   index 2 (ideal 252.33) reads 250, 251, 252, 255 and c0 63, c1 62, index 2 (ideal 253.67) reads 252 in four texels
+ *   and 255 in the other twelve.
+ */
 TextureFormatDXTTests::TextureFormatDXTTests(TestHost &host, std::string output_dir, const Config &config)
     : TestSuite(host, std::move(output_dir), "Texture DXT", config) {
   for (auto &test : kTestCases) {
@@ -52,6 +74,8 @@ TextureFormatDXTTests::TextureFormatDXTTests(TestHost &host, std::string output_
       TestMipmap(test.filename, test.format);
     };
   }
+
+  tests_[kDXT1GreenTopEndTest] = [this]() { TestDXT1GreenTopEnd(); };
 
   for (auto &test : kNonSquareTestCases) {
     tests_[MakeTestName(test.filename, test.format, true)] = [this, &test]() {
@@ -236,4 +260,76 @@ std::string TextureFormatDXTTests::MakeTestName(const std::string &filename, Com
   test_name += "_" + filename.substr(begin + 1, end - begin - 1);
 
   return std::move(test_name);
+}
+
+void TextureFormatDXTTests::TestDXT1GreenTopEnd() {
+  static constexpr uint32_t kTextureSize = 32;
+  static constexpr uint32_t kBlocksPerRow = kTextureSize / 4;
+  static constexpr uint32_t kBlockBytes = 8;
+  static constexpr uint32_t kPitch = kBlocksPerRow * kBlockBytes;
+  static constexpr uint32_t kFirstC0Green = 60;
+  static constexpr uint32_t kFirstC1Green = 56;
+  static constexpr uint16_t kMarkerColor = 0xF800;
+
+  uint8_t data[kPitch * kBlocksPerRow];
+  for (uint32_t by = 0; by < kBlocksPerRow; ++by) {
+    const uint32_t c0_green = kFirstC0Green + (by % 4);
+    // 2 bits per texel; 0b10 selects index 2 and 0b11 index 3 for all 16 texels.
+    const uint32_t indices = by < 4 ? 0xAAAAAAAA : 0xFFFFFFFF;
+    for (uint32_t bx = 0; bx < kBlocksPerRow; ++bx) {
+      const uint32_t c1_green = kFirstC1Green + bx;
+      uint16_t c0 = c0_green << 5;
+      uint16_t c1 = c1_green << 5;
+      uint32_t block_indices = indices;
+      if (c1_green >= c0_green) {
+        c0 = kMarkerColor;
+        c1 = 0;
+        block_indices = 0;
+      }
+      uint8_t *block = data + by * kPitch + bx * kBlockBytes;
+      block[0] = c0 & 0xFF;
+      block[1] = c0 >> 8;
+      block[2] = c1 & 0xFF;
+      block[3] = c1 >> 8;
+      for (uint32_t i = 0; i < 4; ++i) {
+        block[4 + i] = (block_indices >> (i * 8)) & 0xFF;
+      }
+    }
+  }
+
+  host_.PrepareDraw(0xFE101010);
+
+  auto &texture_stage = host_.GetTextureStage(0);
+  texture_stage.SetFormat(GetTextureFormatInfo(NV097_SET_TEXTURE_FORMAT_COLOR_L_DXT1_A1R5G5B5));
+  texture_stage.SetTextureDimensions(kTextureSize, kTextureSize);
+  texture_stage.SetMipMapLevels(1);
+  texture_stage.SetFilter(0, TextureStage::K_QUINCUNX, TextureStage::MIN_BOX_LOD0, TextureStage::MAG_BOX_LOD0);
+  host_.SetRawTexture(data, kBlocksPerRow, kBlocksPerRow, 1, kPitch, 3, false);
+  host_.SetupTextureStages();
+
+  static constexpr float kLeft = 192.f;
+  static constexpr float kTop = 128.f;
+  static constexpr float kSize = 256.f;
+  host_.Begin(TestHost::PRIMITIVE_QUADS);
+  host_.SetTexCoord0(0.0f, 0.0f);
+  host_.SetVertex(kLeft, kTop, 0.1f, 1.0f);
+  host_.SetTexCoord0(1.0f, 0.0f);
+  host_.SetVertex(kLeft + kSize, kTop, 0.1f, 1.0f);
+  host_.SetTexCoord0(1.0f, 1.0f);
+  host_.SetVertex(kLeft + kSize, kTop + kSize, 0.1f, 1.0f);
+  host_.SetTexCoord0(0.0f, 1.0f);
+  host_.SetVertex(kLeft, kTop + kSize, 0.1f, 1.0f);
+  host_.End();
+
+  pb_printat(0, 0, "%s", kDXT1GreenTopEndTest);
+  pb_printat(1, 0, "Columns: c1 green 56..63, rows: c0 green 60..63");
+  pb_printat(2, 0, "Top half index 2, bottom half index 3; red: n/a");
+  // Text column c is at X = 20 + 10c, row r at Y = 25 + 25r; block columns are 32 pixels wide from X = 192.
+  for (uint32_t bx = 0; bx < kBlocksPerRow; ++bx) {
+    pb_printat(3, static_cast<int>((192 + 32 * bx + 6 - 20) / 10), "%u", kFirstC1Green + bx);
+  }
+  pb_printat(4, 1, "idx 2, c0 60..63");
+  pb_printat(9, 1, "idx 3, c0 60..63");
+  pb_draw_text_screen();
+  FinishDraw(kDXT1GreenTopEndTest);
 }

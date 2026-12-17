@@ -35,6 +35,8 @@ static constexpr char kFilterDomainTest[] = "FilterDomain";
 static constexpr char kAlphaKillTest[] = "AlphaKill";
 static constexpr char kColorKeyTest[] = "ColorKey";
 static constexpr char kDotSTTest[] = "DotST";
+static constexpr char kDotSTHiLoHemiTest[] = "DotSTHiLoHemi";
+static constexpr char kDotSTHiLoHemiSignedTest[] = "DotSTHiLoHemiSigned";
 static constexpr char kAlphaKillFilteredTest[] = "AlphaKillFiltered";
 static constexpr char kColorKeyFilteredTest[] = "ColorKeyFiltered";
 static constexpr char kBorderSignedTest[] = "BorderSigned";
@@ -165,6 +167,28 @@ static void SetStageFilter(TextureStage &stage, const SignFlags &flags,
  *   GL = 0x222 minus1_to_1_gl, -1 = 0x333 minus1_to_1) with RSIGNED clear (U) or set (S) on stage 0.
  *   For every mapping the U and S rows are identical, so RSIGNED on stage 0 does not change the dot product input. For
  *   example, with zero_to_one both rows read red 0, 1, 64, 127, 128, 129, 192, and 255.
+ *
+ * @tc DotSTHiLoHemi
+ *   Renders a grid of patches using PS_TEXTUREMODES_DOT_ST with NV097_SET_DOT_RGBMAPPING 0x077
+ *   (dotmap_hilo_hemisphere for stages 1, 2, and 3). Stage 0 is a 2D_PROJECTIVE 16x16 texture whose texels are all the
+ *   32-bit word HHHHLLLL, with HHHH and LLLL printed above each column (0000/0000, 1234/5678, EDCC/A988, 4000/C000,
+ *   7FFF/0000, 0000/8001, 8000/8000, FFFF/FFFF). Rows 3-6 use a swizzled A8R8G8B8 texture (HHHH in the alpha and red
+ *   bytes, LLLL in the green and blue bytes) and rows 7-10 use SZ_YB_16_YA_16 (HHHH in YB, LLLL in YA). No sign flags
+ *   are set on stage 0. Stage 2 is DOT_ST and samples a 256x256 swizzled A8R8G8B8 texture whose texel (x, y) has
+ *   red = x, green = y, blue = 0, using point sampling and clamp to edge. The final combiner outputs stage 2's RGB.
+ *   Stage 2's texture coordinates are (0, 0, 1, 1), so green shows the third component of the dot-mapped texel (Z).
+ *   Stage 1's texture coordinates are (1, 0, 0, 1) for +H, (-1, 0, 0, 1) for -H, (0, 1, 0, 1) for +L, and
+ *   (0, -1, 0, 1) for -L, so red shows the first (H) or second (L) component of the dot-mapped texel, or its negation.
+ *   The ARGB and YBYA rows are identical. Green reads 255 for 0000/0000 and FFFF/FFFF, 185 for 1234/5678 and
+ *   EDCC/A988, 181 for 4000/C000, 2 for 7FFF/0000 and 0000/8001, and 0 for 8000/8000. Red reads 36 for +H and 172 for
+ *   +L with 1234/5678, and the same values for -H and -L with EDCC/A988; 128 for +H and -L with 4000/C000; 255 for +H
+ *   with 7FFF/0000, -L with 0000/8001, and -H and -L with 8000/8000; and 0 elsewhere. HI and LO are read as signed
+ *   16-bit values scaled to [-1, 1], and Z matches sqrt(1 - HI^2 - LO^2) except where one component is +-1 and the
+ *   other is 0, which reads 2 rather than 0.
+ *
+ * @tc DotSTHiLoHemiSigned
+ *   As DotSTHiLoHemi with ASIGNED, RSIGNED, GSIGNED, and BSIGNED set on stage 0. Every patch matches DotSTHiLoHemi:
+ *   the sign flags do not change the HILO hemisphere input.
  *
  * @tc Fmt_Y8
  *   Renders a grid of patches using a swizzled 16x16 texture of the named format. Each column group uses texels in
@@ -473,6 +497,8 @@ TextureSignedComponentTests::TextureSignedComponentTests(TestHost &host, std::st
   tests_[kAlphaKillTest] = [this]() { TestAlphaKill(kAlphaKillTest); };
   tests_[kColorKeyTest] = [this]() { TestColorKey(kColorKeyTest); };
   tests_[kDotSTTest] = [this]() { TestDotST(kDotSTTest); };
+  tests_[kDotSTHiLoHemiTest] = [this]() { TestDotSTHiLoHemi(kDotSTHiLoHemiTest, false); };
+  tests_[kDotSTHiLoHemiSignedTest] = [this]() { TestDotSTHiLoHemi(kDotSTHiLoHemiSignedTest, true); };
   tests_[kAlphaKillFilteredTest] = [this]() { TestAlphaKillFiltered(kAlphaKillFilteredTest); };
   tests_[kColorKeyFilteredTest] = [this]() { TestColorKeyFiltered(kColorKeyFilteredTest); };
   tests_[kBorderSignedTest] = [this]() { TestBorderSigned(kBorderSignedTest); };
@@ -1478,6 +1504,143 @@ void TextureSignedComponentTests::TestDotST(const std::string &name) {
   pb_printat(12, 0, "Lookup tex2: red x, green y (256x256)");
   pb_printat(13, 0, "01:0to1 D3:-1to1D3D GL:-1to1GL -1:-1to1");
   pb_printat(14, 0, "U: no sign  S: RSIGNED on stage 0");
+  pb_draw_text_screen();
+
+  FinishDraw(name);
+}
+
+void TextureSignedComponentTests::TestDotSTHiLoHemi(const std::string &name, bool signed_texture) {
+  ConfigurePatchTestState();
+
+  struct HiLo {
+    uint16_t hi;
+    uint16_t lo;
+  };
+  static constexpr HiLo kTexels[] = {
+      {0x0000, 0x0000}, {0x1234, 0x5678}, {0xEDCC, 0xA988}, {0x4000, 0xC000},
+      {0x7FFF, 0x0000}, {0x0000, 0x8001}, {0x8000, 0x8000}, {0xFFFF, 0xFFFF},
+  };
+
+  struct Axis {
+    const char *label;
+    float s[3];
+  };
+  static constexpr Axis kAxes[] = {
+      {"+H", {1.f, 0.f, 0.f}},
+      {"-H", {-1.f, 0.f, 0.f}},
+      {"+L", {0.f, 1.f, 0.f}},
+      {"-L", {0.f, -1.f, 0.f}},
+  };
+
+  struct Format {
+    const char *label;
+    uint32_t format;
+  };
+  static constexpr Format kFormats[] = {
+      {"ARGB", NV097_SET_TEXTURE_FORMAT_COLOR_SZ_A8R8G8B8},
+      {"YBYA", NV097_SET_TEXTURE_FORMAT_COLOR_SZ_YB_16_YA_16},
+  };
+
+  static constexpr int kFirstPatchCol = 11;
+  static constexpr int kColStride = 6;
+  static constexpr float kPatchWidth = 52.f;
+  static constexpr int kFirstPatchRow = 3;
+  static constexpr float kPatchHeight = 20.f;
+
+  host_.SetTextureStageEnabled(1, true);
+  host_.SetTextureStageEnabled(2, true);
+  host_.SetShaderStageProgram(TestHost::STAGE_2D_PROJECTIVE, TestHost::STAGE_DOT_PRODUCT, TestHost::STAGE_DOT_ST);
+  host_.SetShaderStageInput(0, 0);
+
+  {
+    auto &stage = host_.GetTextureStage(1);
+    stage.SetFormat(GetTextureFormatInfo(NV097_SET_TEXTURE_FORMAT_COLOR_SZ_A8R8G8B8));
+    stage.SetTextureDimensions(kSolidTextureSize, kSolidTextureSize);
+    stage.SetImageDimensions(kSolidTextureSize, kSolidTextureSize);
+    memset(host_.GetTextureMemoryForStage(1), 0, kSolidTextureSize * kSolidTextureSize * 4);
+  }
+  SetXYLookupTexture(2);
+
+  SetReadoutCombiner(TestHost::SRC_TEX2, false, Readout::kPositive);
+
+  auto &stage0 = host_.GetTextureStage(0);
+  stage0.SetFilter(0, TextureStage::K_QUINCUNX, TextureStage::MIN_BOX_LOD0, TextureStage::MAG_BOX_LOD0, signed_texture,
+                   signed_texture, signed_texture, signed_texture);
+
+  Pushbuffer::Begin();
+  Pushbuffer::Push(NV097_SET_DOT_RGBMAPPING, 0x777);
+  Pushbuffer::End();
+
+  auto draw = [this](float left, float top, float right, float bottom, const float *s) {
+    host_.Begin(TestHost::PRIMITIVE_QUADS);
+    auto set_coords = [this, s](float u, float v) {
+      host_.SetTexCoord0(u, v);
+      host_.SetTexCoord1(s[0], s[1], s[2], 1.f);
+      host_.SetTexCoord2(0.f, 0.f, 1.f, 1.f);
+    };
+    set_coords(0.f, 0.f);
+    host_.SetVertex(left, top, 1.f);
+    set_coords(1.f, 0.f);
+    host_.SetVertex(right, top, 1.f);
+    set_coords(1.f, 1.f);
+    host_.SetVertex(right, bottom, 1.f);
+    set_coords(0.f, 1.f);
+    host_.SetVertex(left, bottom, 1.f);
+    host_.End();
+  };
+
+  host_.PrepareDraw(0xFF202020);
+
+  int text_row = kFirstPatchRow;
+  for (const auto &format : kFormats) {
+    const auto &texture_format = GetTextureFormatInfo(format.format);
+    int col = kFirstPatchCol;
+    for (const auto &hilo : kTexels) {
+      const uint32_t texel = (static_cast<uint32_t>(hilo.hi) << 16) | hilo.lo;
+      SetSolidTexture(texture_format, reinterpret_cast<const uint8_t *>(&texel), sizeof(texel));
+      host_.SetupTextureStages();
+
+      const float left = TextColX(col);
+      int row = text_row;
+      for (const auto &axis : kAxes) {
+        const float top = TextRowY(row);
+        draw(left, top, left + kPatchWidth, top + kPatchHeight, axis.s);
+        ++row;
+      }
+      col += kColStride;
+    }
+    text_row += static_cast<int>(sizeof(kAxes) / sizeof(kAxes[0]));
+  }
+
+  host_.PBKitBusyWait();
+  Pushbuffer::Begin();
+  Pushbuffer::Push(NV097_SET_DOT_RGBMAPPING, 0);
+  Pushbuffer::End();
+  stage0.SetFilter(0, TextureStage::K_QUINCUNX, TextureStage::MIN_BOX_LOD0, TextureStage::MAG_BOX_LOD0, false, false,
+                   false, false);
+  host_.SetTextureStageEnabled(1, false);
+  host_.SetTextureStageEnabled(2, false);
+  host_.SetShaderStageProgram(TestHost::STAGE_2D_PROJECTIVE);
+  host_.SetupTextureStages();
+
+  int col = kFirstPatchCol;
+  for (const auto &hilo : kTexels) {
+    pb_printat(1, col, "%04X", hilo.hi);
+    pb_printat(2, col, "%04X", hilo.lo);
+    col += kColStride;
+  }
+
+  text_row = kFirstPatchRow;
+  for (const auto &format : kFormats) {
+    for (const auto &axis : kAxes) {
+      pb_printat(text_row++, 0, "%s %s", format.label, axis.label);
+    }
+  }
+
+  pb_printat(0, 0, "%s", name.c_str());
+  pb_printat(11, 0, "Tex0 HI/LO above column. HILO_HEMISPHERE. %s", signed_texture ? "ARGB signed" : "Unsigned");
+  pb_printat(12, 0, "Lookup tex2: red x, green y (256x256)");
+  pb_printat(13, 0, "red: s = +-H or +-L   green: t = Z");
   pb_draw_text_screen();
 
   FinishDraw(name);

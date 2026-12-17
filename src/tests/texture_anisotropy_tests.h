@@ -15,6 +15,7 @@ class TextureAnisotropyTests : public TestSuite {
 
  private:
   void Test(uint32_t anisotropy_shift);
+  void TestTaps(const std::string &name, uint32_t anisotropy_shift);
 };
 
 #endif  // NXDK_PGRAPH_TESTS_TEXTURE_ANISOTROPY_TESTS_H
