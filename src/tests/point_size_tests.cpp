@@ -36,6 +36,7 @@ static const char kLargestValueTest[] = "LargestPointSize";
 static const char kSmallestValueTest[] = "SmallestPointSize";
 static const char kVertexShaderPointSizeTest[] = "VSPointSize";
 static const char kPointSizeInsideBeginEndTest[] = "InsideBeginEnd";
+static const char kPointParamsFixedFunctionTest[] = "PointParams_FF";
 static const char kVertexShaderPointSizeClampPage[] = "VSPointSize_Clamp";
 
 /**
@@ -156,6 +157,19 @@ static const char kVertexShaderPointSizeClampPage[] = "VSPointSize_Clamp";
  *        between them. Both 4px if the in-block method is ignored, 4px then 32px if it is honored per-vertex.
  *     5. SET_POINT_SIZE(16px) before BEGIN. Expected to be 16px, verifying that state is not corrupted by the previous
  *        rows.
+ *
+ * @tc PointParams_FF
+ *   Using the fixed function pipeline with point params enabled (scale factors B and C 0) and point smoothing disabled,
+ *   measures the point size produced by each combination of scale factor A, size range, min size, scale bias and
+ *   NV097_SET_POINT_SIZE listed in the table. Each row draws 16 points whose X positions step through one pixel in
+ *   1/16 px increments and prints their mean drawn width, read back from the framebuffer.
+ *   The widths follow clamp(range * (1 / sqrt(A) + bias) + min, min, min + range), capped at 63.875 px, with the
+ *   result slightly low for larger sizes: A 1 and range 16 reads 15.9375, A 4 reads 7.9375, A 16 reads 3.9375, A 2
+ *   reads 11.3125. A min size of 2 adds 2 (9.9375), and A 0.25 is clamped to min + range (18.0625). Scale bias is added
+ *   to 1 / sqrt(A) before the range scale: +0.25 reads 13.9375 and -0.25 reads 5.9375. SET_POINT_SIZE has no effect
+ *   (9.9375 with 50 px). Range 0 draws the min size (8.0000), and nothing when the min size is also 0. A 1 with range
+ *   64 reads 63.5625, below the 63.875 cap; with min size 4 it is capped (63.9375), as is a min size of 70 with range
+ * 0.
  */
 PointSizeTests::PointSizeTests(TestHost& host, std::string output_dir, const Config& config)
     : TestSuite(host, std::move(output_dir), "Point size", config) {
@@ -177,6 +191,7 @@ PointSizeTests::PointSizeTests(TestHost& host, std::string output_dir, const Con
 
   tests_[kVertexShaderPointSizeTest] = [this]() { TestVertexShaderPointSize(); };
   tests_[kPointSizeInsideBeginEndTest] = [this]() { TestPointSizeInsideBeginEnd(); };
+  tests_[kPointParamsFixedFunctionTest] = [this]() { TestPointParamsFixedFunction(); };
 }
 
 void PointSizeTests::Initialize() {
@@ -713,4 +728,97 @@ void PointSizeTests::TestVertexShaderPointSizeClamp() {
   pb_printat(2, 0, "3: as 2, +0.5 px. oPts above, width x height below");
   pb_draw_text_screen();
   FinishDraw(kVertexShaderPointSizeClampPage);
+}
+
+void PointSizeTests::TestPointParamsFixedFunction() {
+  static constexpr uint32_t kBackground = 0xFF444444;
+  struct Row {
+    float scale_factor_a;
+    float size_range;
+    float min_size;
+    float scale_bias;
+    uint32_t point_size;  // NV097_SET_POINT_SIZE, 1/8 px.
+  };
+  static constexpr Row kRows[] = {
+      {1.f, 16.f, 0.f, 0.f, 64},   {4.f, 16.f, 0.f, 0.f, 64},    {16.f, 16.f, 0.f, 0.f, 64},
+      {2.f, 16.f, 0.f, 0.f, 64},   {4.f, 16.f, 2.f, 0.f, 64},    {0.25f, 16.f, 2.f, 0.f, 64},
+      {4.f, 16.f, 2.f, 0.25f, 64}, {4.f, 16.f, 2.f, -0.25f, 64}, {4.f, 16.f, 2.f, 0.f, 400},
+      {1.f, 0.f, 8.f, 0.f, 64},    {1.f, 0.f, 0.f, 0.f, 64},     {1.f, 64.f, 0.f, 0.f, 64},
+      {1.f, 64.f, 4.f, 0.f, 64},   {1.f, 0.f, 70.f, 0.f, 64},
+  };
+
+  // Each row is measured by drawing kNumSamples points whose X positions step through one pixel in 1/16 px increments
+  // and averaging their drawn widths.
+  static constexpr uint32_t kNumSamples = 16;
+  static constexpr uint32_t kSamplesPerLine = 8;
+  static constexpr uint32_t kFirstX = 50;
+  static constexpr uint32_t kSpacingX = 76;
+  static constexpr uint32_t kLineY[] = {120, 300};
+  // Half of the scan window around each point; less than the distance to the next point's edge.
+  static constexpr uint32_t kScanRadius = 40;
+
+  host_.SetVertexShaderProgram(nullptr);
+
+  float mean_width[sizeof(kRows) / sizeof(kRows[0])];
+  for (uint32_t r = 0; r < sizeof(kRows) / sizeof(kRows[0]); ++r) {
+    const Row& row = kRows[r];
+    host_.PrepareDraw(kBackground);
+
+    Pushbuffer::Begin();
+    Pushbuffer::Push(NV097_SET_POINT_SMOOTH_ENABLE, false);
+    Pushbuffer::Push(NV097_SET_POINT_SIZE, row.point_size);
+    Pushbuffer::Push(NV097_SET_POINT_PARAMS_ENABLE, true);
+    Pushbuffer::PushF(NV097_SET_POINT_PARAMS_SCALE_FACTOR_A, row.scale_factor_a);
+    Pushbuffer::PushF(NV097_SET_POINT_PARAMS_SCALE_FACTOR_B, 0.f);
+    Pushbuffer::PushF(NV097_SET_POINT_PARAMS_SCALE_FACTOR_C, 0.f);
+    Pushbuffer::PushF(NV097_SET_POINT_PARAMS_SIZE_RANGE, row.size_range);
+    Pushbuffer::PushF(NV097_SET_POINT_PARAMS_SIZE_RANGE_DUP_1, row.size_range);
+    Pushbuffer::PushF(NV097_SET_POINT_PARAMS_SIZE_RANGE_DUP_2, row.size_range);
+    Pushbuffer::PushF(NV097_SET_POINT_PARAMS_SCALE_BIAS, row.scale_bias);
+    Pushbuffer::PushF(NV097_SET_POINT_PARAMS_MIN_SIZE, row.min_size);
+    Pushbuffer::End();
+
+    host_.SetDiffuse(0xFFFFFFFF);
+    host_.Begin(TestHost::PRIMITIVE_POINTS);
+    for (uint32_t i = 0; i < kNumSamples; ++i) {
+      const float x = static_cast<float>(kFirstX + kSpacingX * (i % kSamplesPerLine)) + static_cast<float>(i) / 16.f;
+      const float y = static_cast<float>(kLineY[i / kSamplesPerLine]) + 0.5f;
+      vector_t screen_point{x, y, 1.f, 1.f};
+      vector_t transformed;
+      host_.UnprojectPoint(transformed, screen_point);
+      host_.SetVertex(transformed);
+    }
+    host_.End();
+
+    host_.PBKitBusyWait();
+    auto fb = static_cast<const uint32_t*>(pb_agp_access(pb_back_buffer()));
+    const uint32_t pitch_pixels = pb_back_buffer_pitch() / 4;
+    uint32_t total = 0;
+    for (uint32_t i = 0; i < kNumSamples; ++i) {
+      const uint32_t x = kFirstX + kSpacingX * (i % kSamplesPerLine);
+      const uint32_t y = kLineY[i / kSamplesPerLine];
+      for (uint32_t d = 0; d < 2 * kScanRadius; ++d) {
+        total += fb[y * pitch_pixels + x - kScanRadius + d] != kBackground;
+      }
+    }
+    mean_width[r] = static_cast<float>(total) / static_cast<float>(kNumSamples);
+  }
+
+  Pushbuffer::Begin();
+  Pushbuffer::Push(NV097_SET_POINT_PARAMS_ENABLE, false);
+  Pushbuffer::Push(NV097_SET_POINT_SIZE, 8);
+  Pushbuffer::End();
+
+  host_.PrepareDraw(kBackground);
+  pb_printat(0, 0, "%s: mean width of 16 points, 1/16 px steps", kPointParamsFixedFunctionTest);
+  pb_printat(1, 0, "     A   range    min   bias  SET_PT_SIZE    width");
+  for (uint32_t r = 0; r < sizeof(kRows) / sizeof(kRows[0]); ++r) {
+    const Row& row = kRows[r];
+    char line[64];
+    snprintf(line, sizeof(line), "%6.2f %6.1f %6.1f %6.2f %8.1f %12.4f", row.scale_factor_a, row.size_range,
+             row.min_size, row.scale_bias, static_cast<float>(row.point_size) / 8.f, mean_width[r]);
+    pb_printat(2 + static_cast<int>(r), 0, "%s", line);
+  }
+  pb_draw_text_screen();
+  FinishDraw(kPointParamsFixedFunctionTest);
 }
