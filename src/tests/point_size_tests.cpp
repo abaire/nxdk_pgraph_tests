@@ -36,7 +36,7 @@ static const char kLargestValueTest[] = "LargestPointSize";
 static const char kSmallestValueTest[] = "SmallestPointSize";
 static const char kVertexShaderPointSizeTest[] = "VSPointSize";
 static const char kPointSizeInsideBeginEndTest[] = "InsideBeginEnd";
-static const char kVertexShaderPointSizeCapTest[] = "VSPointSizeCap";
+static const char kVertexShaderPointSizeClampPage[] = "VSPointSize_Clamp";
 
 /**
  * Initializes the test suite and creates test cases.
@@ -133,6 +133,16 @@ static const char kVertexShaderPointSizeCapTest[] = "VSPointSizeCap";
  *   not possible for the vertex shader to influence point size. Further demonstrates that point size is entirely
  *   goverened by oPts if point params are enabled.
  *
+ *   A second image, VSPointSize_Clamp, draws white points with point params enabled and point smoothing disabled,
+ *   their oPts (3, 31, 33, 62.5, 63, 63.875, 64, 100) printed above each column. Below each point is its drawn width x
+ *   height in pixels, counted from the framebuffer along the row and column through the point's position. Row 1 uses
+ *   scale factor A 1, size range 64 and min size 1. Row 2 uses A 0.25, size range 8 and min size 16. Row 3 repeats
+ *   row 2 with every point moved +0.5 px in x and y.
+ *   Rows 1 and 2 are identical (4x4, 32x32, 34x34, 62x62, then 64x64 for 63 and up): the point params scale factor,
+ *   size range and min size do not affect oPts. Row 3 reads 3x3, 31x31, 33x33, then 63x63 for 62.5 and up. Sizes
+ *   above 63.875 (the largest SET_POINT_SIZE value, 0x1FF) are clamped to it. The pixel count of a point depends on
+ *   its sub-pixel position: at whole-pixel positions an odd size covers one extra column and row, and 62.5 covers 62.
+ *
  * @tc InsideBeginEnd
  *   Using the fixed function pipeline with point smoothing and point params disabled, tests whether
  *   NV097_SET_POINT_SIZE is honored when sent between NV097_SET_BEGIN_END(POINTS) and NV097_SET_BEGIN_END(END).
@@ -146,15 +156,6 @@ static const char kVertexShaderPointSizeCapTest[] = "VSPointSizeCap";
  *        between them. Both 4px if the in-block method is ignored, 4px then 32px if it is honored per-vertex.
  *     5. SET_POINT_SIZE(16px) before BEGIN. Expected to be 16px, verifying that state is not corrupted by the previous
  *        rows.
- *
- * @tc VSPointSizeCap
- *   Using the programmable pipeline with point params enabled (scale factors (1, 0, 0), size range 64, scale bias 0,
- *   min size 1) and point smoothing disabled, a passthrough vertex program draws 16 white points whose point size
- *   attribute (copied to oPts) is printed above each point, from 62 to 72. Below each point the drawn width x height in
- *   pixels is printed, counted from the framebuffer along the row and column through the point's position.
- *   On hardware, 62, 62.5 and 62.875 all draw 62x62, so the fractional part is dropped. 63 and every larger size,
- *   including 63.125 .. 63.875 and 64 .. 72, draw 64x64: no point is drawn 63 pixels wide and the size stops growing
- *   at 64.
  */
 PointSizeTests::PointSizeTests(TestHost& host, std::string output_dir, const Config& config)
     : TestSuite(host, std::move(output_dir), "Point size", config) {
@@ -176,7 +177,6 @@ PointSizeTests::PointSizeTests(TestHost& host, std::string output_dir, const Con
 
   tests_[kVertexShaderPointSizeTest] = [this]() { TestVertexShaderPointSize(); };
   tests_[kPointSizeInsideBeginEndTest] = [this]() { TestPointSizeInsideBeginEnd(); };
-  tests_[kVertexShaderPointSizeCapTest] = [this]() { TestVertexShaderPointSizeCap(); };
 }
 
 void PointSizeTests::Initialize() {
@@ -538,6 +538,8 @@ void PointSizeTests::TestVertexShaderPointSize() {
   Pushbuffer::Push(NV097_SET_POINT_SMOOTH_ENABLE, false);
   Pushbuffer::Push(NV097_SET_POINT_PARAMS_ENABLE, false);
   Pushbuffer::End();
+
+  TestVertexShaderPointSizeClamp();
 }
 
 void PointSizeTests::TestPointSizeInsideBeginEnd() {
@@ -618,52 +620,64 @@ void PointSizeTests::TestPointSizeInsideBeginEnd() {
   FinishDraw(kPointSizeInsideBeginEndTest);
 }
 
-void PointSizeTests::TestVertexShaderPointSizeCap() {
-  static constexpr float kSizes[] = {62.f, 62.5f,   62.875f, 63.f, 63.125f, 63.25f, 63.5f, 63.875f,
-                                     64.f, 64.125f, 64.5f,   65.f, 66.f,    68.f,   70.f,  72.f};
+void PointSizeTests::TestVertexShaderPointSizeClamp() {
+  static constexpr float kSizes[] = {3.f, 31.f, 33.f, 62.5f, 63.f, 63.875f, 64.f, 100.f};
   static constexpr uint32_t kNumSizes = sizeof(kSizes) / sizeof(kSizes[0]);
-  static constexpr uint32_t kPointsPerRow = 8;
   static constexpr uint32_t kBackground = 0xFF444444;
   // Point centres; text column c is at X = 20 + 10c and text row r at Y = 25 + 25r.
   static constexpr uint32_t kFirstX = 50;
   static constexpr uint32_t kSpacingX = 76;
-  static constexpr uint32_t kRowY[] = {160, 330};
-  static constexpr int kSizeTextRow[] = {3, 10};
-  static constexpr int kResultTextRow[] = {8, 15};
+  static constexpr int kSizeTextRow = 3;
   // Half of the scan window around each point; less than the distance to the next point's edge.
   static constexpr uint32_t kScanRadius = 40;
+
+  struct Row {
+    uint32_t y;
+    int result_text_row;
+    float scale_factor_a;
+    float size_range;
+    float min_size;
+    float subpixel_offset;
+  };
+  static constexpr Row kRows[] = {
+      {150, 7, 1.f, 64.f, 1.f, 0.f},
+      {255, 11, 0.25f, 8.f, 16.f, 0.f},
+      {360, 15, 0.25f, 8.f, 16.f, 0.5f},
+  };
 
   auto shader = std::make_shared<PassthroughVertexShader>();
   host_.SetVertexShaderProgram(shader);
   host_.PrepareDraw(kBackground);
 
-  Pushbuffer::Begin();
-  Pushbuffer::Push(NV097_SET_POINT_SMOOTH_ENABLE, false);
-  Pushbuffer::Push(NV097_SET_POINT_PARAMS_ENABLE, true);
-  Pushbuffer::PushF(NV097_SET_POINT_PARAMS_SCALE_FACTOR_A, 1.f);
-  Pushbuffer::PushF(NV097_SET_POINT_PARAMS_SCALE_FACTOR_B, 0.f);
-  Pushbuffer::PushF(NV097_SET_POINT_PARAMS_SCALE_FACTOR_C, 0.f);
-  Pushbuffer::PushF(NV097_SET_POINT_PARAMS_SIZE_RANGE, 64.f);
-  Pushbuffer::PushF(NV097_SET_POINT_PARAMS_SIZE_RANGE_DUP_1, 64.f);
-  Pushbuffer::PushF(NV097_SET_POINT_PARAMS_SIZE_RANGE_DUP_2, 64.f);
-  Pushbuffer::PushF(NV097_SET_POINT_PARAMS_SCALE_BIAS, 0.f);
-  Pushbuffer::PushF(NV097_SET_POINT_PARAMS_MIN_SIZE, 1.f);
-  Pushbuffer::End();
+  for (auto& row : kRows) {
+    Pushbuffer::Begin();
+    Pushbuffer::Push(NV097_SET_POINT_SMOOTH_ENABLE, false);
+    Pushbuffer::Push(NV097_SET_POINT_PARAMS_ENABLE, true);
+    Pushbuffer::PushF(NV097_SET_POINT_PARAMS_SCALE_FACTOR_A, row.scale_factor_a);
+    Pushbuffer::PushF(NV097_SET_POINT_PARAMS_SCALE_FACTOR_B, 0.f);
+    Pushbuffer::PushF(NV097_SET_POINT_PARAMS_SCALE_FACTOR_C, 0.f);
+    Pushbuffer::PushF(NV097_SET_POINT_PARAMS_SIZE_RANGE, row.size_range);
+    Pushbuffer::PushF(NV097_SET_POINT_PARAMS_SIZE_RANGE_DUP_1, row.size_range);
+    Pushbuffer::PushF(NV097_SET_POINT_PARAMS_SIZE_RANGE_DUP_2, row.size_range);
+    Pushbuffer::PushF(NV097_SET_POINT_PARAMS_SCALE_BIAS, 0.f);
+    Pushbuffer::PushF(NV097_SET_POINT_PARAMS_MIN_SIZE, row.min_size);
+    Pushbuffer::End();
 
-  auto buffer = host_.AllocateVertexBuffer(kNumSizes);
-  {
-    auto vertex = buffer->Lock();
-    for (uint32_t i = 0; i < kNumSizes; ++i, ++vertex) {
-      const uint32_t x = kFirstX + kSpacingX * (i % kPointsPerRow);
-      const uint32_t y = kRowY[i / kPointsPerRow];
-      vertex->SetPosition(static_cast<float>(x), static_cast<float>(y), 1.f);
-      vertex->SetDiffuse(1.f, 1.f, 1.f, 1.f);
-      vertex->SetPointSize(kSizes[i]);
+    auto buffer = host_.AllocateVertexBuffer(kNumSizes);
+    {
+      auto vertex = buffer->Lock();
+      for (uint32_t i = 0; i < kNumSizes; ++i, ++vertex) {
+        const float x = static_cast<float>(kFirstX + kSpacingX * i) + row.subpixel_offset;
+        const float y = static_cast<float>(row.y) + row.subpixel_offset;
+        vertex->SetPosition(x, y, 1.f);
+        vertex->SetDiffuse(1.f, 1.f, 1.f, 1.f);
+        vertex->SetPointSize(kSizes[i]);
+      }
+      buffer->Unlock();
     }
-    buffer->Unlock();
+    host_.SetVertexBuffer(buffer);
+    host_.DrawArrays(TestHost::POSITION | TestHost::DIFFUSE | TestHost::POINT_SIZE, TestHost::PRIMITIVE_POINTS);
   }
-  host_.SetVertexBuffer(buffer);
-  host_.DrawArrays(TestHost::POSITION | TestHost::DIFFUSE | TestHost::POINT_SIZE, TestHost::PRIMITIVE_POINTS);
 
   host_.PBKitBusyWait();
   {
@@ -671,19 +685,21 @@ void PointSizeTests::TestVertexShaderPointSizeCap() {
     const uint32_t pitch_pixels = pb_back_buffer_pitch() / 4;
     auto drawn = [fb, pitch_pixels](uint32_t x, uint32_t y) { return fb[y * pitch_pixels + x] != kBackground; };
     for (uint32_t i = 0; i < kNumSizes; ++i) {
-      const uint32_t x = kFirstX + kSpacingX * (i % kPointsPerRow);
-      const uint32_t y = kRowY[i / kPointsPerRow];
-      uint32_t width = 0;
-      uint32_t height = 0;
-      for (uint32_t d = 0; d < 2 * kScanRadius; ++d) {
-        width += drawn(x - kScanRadius + d, y);
-        height += drawn(x, y - kScanRadius + d);
-      }
+      const uint32_t x = kFirstX + kSpacingX * i;
       const int column = static_cast<int>((x - 20) / 10) - 3;
       char label[16];
       snprintf(label, sizeof(label), "%6.3f", kSizes[i]);
-      pb_printat(kSizeTextRow[i / kPointsPerRow], column, "%s", label);
-      pb_printat(kResultTextRow[i / kPointsPerRow], column, "%ux%u", width, height);
+      pb_printat(kSizeTextRow, column, "%s", label);
+
+      for (auto& row : kRows) {
+        uint32_t width = 0;
+        uint32_t height = 0;
+        for (uint32_t d = 0; d < 2 * kScanRadius; ++d) {
+          width += drawn(x - kScanRadius + d, row.y);
+          height += drawn(x, row.y - kScanRadius + d);
+        }
+        pb_printat(row.result_text_row, column, "%ux%u", width, height);
+      }
     }
   }
 
@@ -692,9 +708,9 @@ void PointSizeTests::TestVertexShaderPointSizeCap() {
   Pushbuffer::End();
   host_.SetVertexShaderProgram(nullptr);
 
-  pb_printat(0, 0, "%s", kVertexShaderPointSizeCapTest);
-  pb_printat(1, 0, "oPts above each point, drawn width x height below");
-  pb_printat(2, 0, "Point params on: scale (1, 0, 0), range 64, min 1");
+  pb_printat(0, 0, "%s: point params on", kVertexShaderPointSizeClampPage);
+  pb_printat(1, 0, "1: A 1, range 64, min 1   2: A 0.25, range 8, min 16");
+  pb_printat(2, 0, "3: as 2, +0.5 px. oPts above, width x height below");
   pb_draw_text_screen();
-  FinishDraw(kVertexShaderPointSizeCapTest);
+  FinishDraw(kVertexShaderPointSizeClampPage);
 }
