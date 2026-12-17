@@ -29,6 +29,7 @@ class PointSizeTests : public TestSuite {
   void TestVertexShaderPointSize();
   void TestPointSizeInsideBeginEnd();
   void TestVertexShaderPointSizeClamp();
+  void TestPointParamsFixedFunction();
 };
 
 #endif  // POINTSIZETESTS_H
