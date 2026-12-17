@@ -2,12 +2,15 @@
 
 #include <pbkit/pbkit.h>
 
+#include <algorithm>
+#include <cmath>
 #include <memory>
 
 #include "shaders/passthrough_vertex_shader.h"
 #include "test_host.h"
 
 static constexpr char kQuantizationPointTest[] = "QuantizationPoint";
+static constexpr char kPerspectiveOffWTest[] = "PerspectiveOff_W";
 
 namespace {
 
@@ -64,10 +67,23 @@ constexpr uint32_t RowTop(uint32_t row) { return 25 + 25 * (kFirstRowTextRow + r
  *   Main reads R 99 > 100 n1 @253, G 151 > 150 n1 @255, B 50 > 51 n1 @253. Ctrl reads 100 > 100 n0 in every channel.
  *   Sym reads R 100 > 101 n1 @253, G 101 > 100 n1 @255, B 100 > 101 n1 @253. A rising channel steps at column 253 and
  *   a falling one at column 255.
+ *
+ * @tc PerspectiveOff_W
+ *   Tests whether vertex w changes Gouraud colour interpolation, byte for byte, when NV097_SET_CONTROL0 bit 20
+ *   (texture perspective) is cleared. A passthrough vertex program draws five 256 x 20 pixel quads (x = 192 to 448)
+ *   whose left vertices are green (0, 1, 0) and whose right vertices are red (1, 0, 0); screen x and y do not
+ *   depend on w. The label gives the left and right vertex w and whether bit 20 is set. For each quad's middle row
+ *   the page prints the red byte at column 128 of the quad, the number of columns (of 256) whose red byte differs
+ *   from the "1/1 off" row, and the smallest and largest difference.
+ *   Every quad is a smooth green to red gradient. With bit 20 cleared, the 1/4, 0/1 and inf/1 rows are identical to
+ *   "1/1 off" in every column (red 129 at column 128, 0 differing columns, +0+0): w does not affect colour. "1/4 on"
+ *   is perspective correct: green extends much further to the right, red is 52 at column 128 and all 256 columns
+ *   differ from "1/1 off", by -84 to +0.
  */
 ColorInterpolationTests::ColorInterpolationTests(TestHost& host, std::string output_dir, const Config& config)
     : TestSuite(host, std::move(output_dir), "Color interpolation", config) {
   tests_[kQuantizationPointTest] = [this]() { TestQuantizationPoint(kQuantizationPointTest); };
+  tests_[kPerspectiveOffWTest] = [this]() { TestPerspectiveOffW(kPerspectiveOffWTest); };
 }
 
 void ColorInterpolationTests::Initialize() {
@@ -139,6 +155,83 @@ void ColorInterpolationTests::TestQuantizationPoint(const std::string& name) {
   pb_printat(13, 0, "Ctrl R,B 100.06>100.44 G 100.44>100.06");
   pb_printat(14, 0, "Sym  R,B 100.45>100.55 G 100.55>100.45");
   pb_printat(15, 0, "n: byte changes, @: first changed column");
+  pb_draw_text_screen();
+  FinishDraw(name);
+}
+
+void ColorInterpolationTests::TestPerspectiveOffW(const std::string& name) {
+  struct Band {
+    const char* label;
+    float left_w;
+    float right_w;
+    bool perspective;
+  };
+  // The first band is the reference that every other band is compared against.
+  static constexpr Band kBands[] = {
+      {"1/1 off", 1.f, 1.f, false},        {"1/4 off", 1.f, 4.f, false}, {"0/1 off", 0.f, 1.f, false},
+      {"inf/1 off", INFINITY, 1.f, false}, {"1/4 on", 1.f, 4.f, true},
+  };
+  static constexpr int kNumBands = sizeof(kBands) / sizeof(kBands[0]);
+  static constexpr int kFirstBandTextRow = 3;
+  static constexpr uint32_t kBandLeft = 192;
+  static constexpr uint32_t kBandWidth = 256;
+  static constexpr uint32_t kBandHeight = 20;
+  static constexpr uint32_t kProbeColumn = 128;
+
+  host_.PrepareDraw(0xFF323232);
+
+  for (int i = 0; i < kNumBands; ++i) {
+    const auto& band = kBands[i];
+    // Text row r is at Y = 25 + 25r.
+    const auto top = static_cast<float>(25 + 25 * (kFirstBandTextRow + i));
+    const auto bottom = top + static_cast<float>(kBandHeight);
+    const auto left = static_cast<float>(kBandLeft);
+    const auto right = static_cast<float>(kBandLeft + kBandWidth);
+
+    host_.SetupControl0(false, false, band.perspective);
+    host_.Begin(TestHost::PRIMITIVE_QUADS);
+    host_.SetDiffuse(0.f, 1.f, 0.f, 1.f);
+    host_.SetVertex(left, top, 1.f, band.left_w);
+    host_.SetDiffuse(1.f, 0.f, 0.f, 1.f);
+    host_.SetVertex(right, top, 1.f, band.right_w);
+    host_.SetVertex(right, bottom, 1.f, band.right_w);
+    host_.SetDiffuse(0.f, 1.f, 0.f, 1.f);
+    host_.SetVertex(left, bottom, 1.f, band.left_w);
+    host_.End();
+
+    pb_printat(kFirstBandTextRow + i, 0, "%s", band.label);
+  }
+  host_.SetupControl0();
+
+  host_.PBKitBusyWait();
+  {
+    auto fb = static_cast<const uint32_t*>(pb_agp_access(pb_back_buffer()));
+    const uint32_t pitch_pixels = pb_back_buffer_pitch() / 4;
+    auto red_at = [fb, pitch_pixels](int band, uint32_t column) {
+      const uint32_t y = 25 + 25 * (kFirstBandTextRow + band) + kBandHeight / 2;
+      return static_cast<int>((fb[y * pitch_pixels + kBandLeft + column] >> 16) & 0xFF);
+    };
+
+    for (int i = 0; i < kNumBands; ++i) {
+      uint32_t differing_columns = 0;
+      int min_delta = 0;
+      int max_delta = 0;
+      for (uint32_t x = 0; x < kBandWidth; ++x) {
+        const int delta = red_at(i, x) - red_at(0, x);
+        if (delta) {
+          ++differing_columns;
+        }
+        min_delta = std::min(min_delta, delta);
+        max_delta = std::max(max_delta, delta);
+      }
+      pb_printat(kFirstBandTextRow + i, 45, "%3d %3u %+d%+d", red_at(i, kProbeColumn), differing_columns, min_delta,
+                 max_delta);
+    }
+  }
+
+  pb_printat(0, 0, "%s", name.c_str());
+  pb_printat(1, 0, "Green -> red over x 192..448; w left/right, bit 20");
+  pb_printat(2, 45, "@128 ndif d");
   pb_draw_text_screen();
   FinishDraw(name);
 }
