@@ -32,6 +32,7 @@ class TextureProjective2DTests : public TestSuite {
  private:
   void TestExplicitQ(const TestConfig &config);
   void TestUniformSigns();
+  void TestUnitRatio();
 
   void GenerateTestTexture();
 

@@ -2,6 +2,7 @@
 
 #include <pbkit/pbkit.h>
 
+#include <cstring>
 #include <vector>
 
 #include "debug_output.h"
@@ -25,6 +26,7 @@ static constexpr char kTestNegativeGradientBitri[] = "ExplicitQ_NegativeGradient
 static constexpr char kTestZeroCornerQuad[] = "ExplicitQ_ZeroCorner_Quad";
 static constexpr char kTestZeroCornerBitri[] = "ExplicitQ_ZeroCorner_Bitri";
 static constexpr char kTestUniformSigns[] = "ExplicitQ_UniformSigns";
+static constexpr char kTestUnitRatio[] = "ExplicitQ_UnitRatio";
 
 static constexpr uint32_t kBorderColor = 0xFFFF00FF;
 
@@ -267,6 +269,30 @@ static constexpr TextureProjective2DTests::TestConfig kExplicitQTests[] = {
  *   Evaluates constant Q values across 5 quads per wrap mode:
  *     - q = +1.0, q = -1.0, q = +0.5, q = -0.5, q = 0.0.
  *   Compares algebraic sign preservation (-s/-q == s/q) and zero divisor handling.
+ *
+ * @tc ExplicitQ_UnitRatio
+ *   Tests how the texture unit rounds s / q and t / q when the ratio is a whole number or within a few ulps of one.
+ *   A passthrough vertex program writes oT0 = (c, c, 0, q) unchanged into a point sampled 256 x 128 A8R8G8B8 texture
+ *   with REPEAT wrapping; every cell is a 46 x 24 pixel quad whose four vertices carry the same c and q, so nothing
+ *   varies across a cell. The texture's green channel marks the s texel (0x00 at x 0, 0x80 at x 255, 0x40 elsewhere)
+ *   and its blue channel the t texel (0x00 at y 0, 0x80 at y 127, 0x40 elsewhere). Near a whole number N, a ratio
+ *   >= N reads texel 0 and a ratio < N the last texel (255 or 127); for negative N, "past" N means below it.
+ *   Each cell prints two characters, for s and t: 0 if every pixel read texel 0, 1 if every pixel read the last
+ *   texel, M if both occur, ? for any other texel. The codes and the per-axis texel-0 pixel counts also go to the debug
+ *   output.
+ *   Rows 1 - 7 (s = t = q + k, ratio about 1): q bits 3E800000, 3E800001, 3EEDB6DB, 3EFFFFFF, 432AAAAB and BEAAAAAB,
+ *   and a row labelled G whose q varies across the cell from 3E800000 to 3F000000. Each column adds k (-1, 0, 1, 2, 3,
+ *   4, 8, 32, 256) to the bits of q to form c. An exact divide reads 00 from k = 0 on and 11 at k = -1; a reciprocal
+ *   with an error of n ulps reads 11 until k exceeds n.
+ *   Rows 8 - 12 (labelled with q's bits and V or H) use exact (coordinate, q) pairs read from an emulator's render of
+ *   Texgen_normal_map ShiftVMinus (V: the t coordinate) and ShiftHMinus (H: the s coordinate), where the coordinate
+ *   divided by q lies just past a whole number N: -31.0000233 (q 3C64703D), +31.0000233 (q BC64703D), -6.0000007
+ *   (q BD89FF6B), -7.0000008 (q 3D649DCC) and -18.0000084 (q BC981F1E). The middle column "ex" is the exact pair. The
+ *   other columns keep q and change the coordinate so that c / q lies about 64, 16, 4 and 1 ulps of N before N
+ *   (closer to zero) and 1, 4, 16 and 64 ulps past it; the exact offsets are listed with kFaceRows. The column where
+ *   the code changes gives the error of the divide for that q. On those golden pages the V rows' exact pairs read texel
+ *   0, 127, 0 and 127 (in row order, skipping H), the H row texel 0; these were inferred from the golden images by
+ *   comparison with the emulator's render, not read directly.
  */
 TextureProjective2DTests::TextureProjective2DTests(TestHost &host, std::string output_dir, const Config &config)
     : TestSuite(host, std::move(output_dir), "Texture projective 2D", config) {
@@ -274,6 +300,7 @@ TextureProjective2DTests::TextureProjective2DTests(TestHost &host, std::string o
     tests_[test_config.test_name] = [this, &test_config]() { TestExplicitQ(test_config); };
   }
   tests_[kTestUniformSigns] = [this]() { TestUniformSigns(); };
+  tests_[kTestUnitRatio] = [this]() { TestUnitRatio(); };
 }
 
 void TextureProjective2DTests::Initialize() {
@@ -505,4 +532,216 @@ void TextureProjective2DTests::TestUniformSigns() {
   host_.SetShaderStageProgram(TestHost::STAGE_NONE);
   host_.SetFinalCombiner0Just(TestHost::SRC_DIFFUSE);
   host_.SetFinalCombiner1Just(TestHost::SRC_DIFFUSE, true);
+}
+
+void TextureProjective2DTests::TestUnitRatio() {
+  //! Ratio-about-1 rows: q bits at the left and right vertices of a cell; equal except in the gradient row.
+  struct Row {
+    uint32_t q_left;
+    uint32_t q_right;
+  };
+  static constexpr Row kRows[] = {
+      {0x3E800000, 0x3E800000}, {0x3E800001, 0x3E800001}, {0x3EEDB6DB, 0x3EEDB6DB}, {0x3EFFFFFF, 0x3EFFFFFF},
+      {0x432AAAAB, 0x432AAAAB}, {0xBEAAAAAB, 0xBEAAAAAB}, {0x3E800000, 0x3F000000},
+  };
+  //! Added to the bits of q to form the coordinate.
+  static constexpr int32_t kOffsets[] = {-1, 0, 1, 2, 3, 4, 8, 32, 256};
+
+  //! Whole-number rows: q bits and the coordinate per column (64, 16, 4, 1 ulps of the ratio before the integer,
+  //! the exact pair, 1, 4, 16, 64 ulps past it). Achieved offsets, in ulps of the ratio, are in the comments.
+  struct FaceRow {
+    uint32_t q;
+    char page;
+    uint32_t coordinate[9];
+  };
+  static constexpr FaceRow kFaceRows[] = {
+      // N -31: -63.98 -15.79 -3.47 -1.23 +12.22 (exact) +1.02 +4.38 +15.58 +63.77
+      {0x3C64703D,
+       'V',
+       {0xBEDD4C82, 0xBEDD4CAD, 0xBEDD4CB8, 0xBEDD4CBA, 0xBEDD4CC6, 0xBEDD4CBC, 0xBEDD4CBF, 0xBEDD4CC9, 0xBEDD4CF4}},
+      // N 31: as N -31.
+      {0xBC64703D,
+       'V',
+       {0xBEDD4C82, 0xBEDD4CAD, 0xBEDD4CB8, 0xBEDD4CBA, 0xBEDD4CC6, 0xBEDD4CBC, 0xBEDD4CBF, 0xBEDD4CC9, 0xBEDD4CF4}},
+      // N -6: -63.54 -16.23 -4.17 -1.39 +1.39 (exact) +1.39 +4.17 +16.23 +63.54
+      {0xBD89FF6B,
+       'V',
+       {0x3ECEFEDC, 0x3ECEFF0F, 0x3ECEFF1C, 0x3ECEFF1F, 0x3ECEFF22, 0x3ECEFF22, 0x3ECEFF25, 0x3ECEFF32, 0x3ECEFF65}},
+      // N -7: -64.39 -16.24 -3.92 -0.56 +1.68 (exact) +0.56 +3.92 +16.24 +64.39
+      {0x3D649DCC,
+       'H',
+       {0xBEC809D9, 0xBEC80A04, 0xBEC80A0F, 0xBEC80A12, 0xBEC80A14, 0xBEC80A13, 0xBEC80A16, 0xBEC80A21, 0xBEC80A4C}},
+      // N -18: -63.74 -15.78 -4.00 -0.63 +4.42 (exact) +1.05 +4.42 +16.20 +64.16
+      {0xBC981F1E,
+       'V',
+       {0x3EAB22B6, 0x3EAB22EF, 0x3EAB22FD, 0x3EAB2301, 0x3EAB2307, 0x3EAB2303, 0x3EAB2307, 0x3EAB2315, 0x3EAB234E}},
+  };
+  static constexpr const char *kFaceColumnLabels[] = {"-64", "-16", "-4", "-1", "ex", "+1", "+4", "+16", "+64"};
+
+  static constexpr int kNumColumns = 9;
+  static constexpr int kNumRows = sizeof(kRows) / sizeof(kRows[0]);
+  static constexpr int kNumFaceRows = sizeof(kFaceRows) / sizeof(kFaceRows[0]);
+  static constexpr int kFirstRowTextRow = 2;
+  // One header text row between the two blocks.
+  static constexpr int kFirstFaceRowTextRow = kFirstRowTextRow + kNumRows + 1;
+  static constexpr int kFirstCellTextColumn = 10;
+  static constexpr int kTextColumnsPerCell = 5;
+  static constexpr uint32_t kCellWidth = 46;
+  static constexpr uint32_t kCellHeight = 24;
+  static constexpr uint32_t kTextureWidth = 256;
+  static constexpr uint32_t kTextureHeight = 128;
+
+  auto as_float = [](uint32_t bits) {
+    float ret;
+    memcpy(&ret, &bits, sizeof(ret));
+    return ret;
+  };
+  // Text row r is at Y = 25 + 25r and text column c at X = 20 + 10c; a cell surrounds its two code characters.
+  auto cell_left = [](int column) -> uint32_t {
+    return 10 * (kFirstCellTextColumn + kTextColumnsPerCell * column) + 16;
+  };
+  auto cell_top = [](int text_row) -> uint32_t { return 21 + 25 * text_row; };
+
+  auto shader = std::make_shared<PassthroughVertexShader>();
+  host_.SetVertexShaderProgram(shader);
+
+  {
+    auto marker = [](uint32_t index, uint32_t size) -> uint32_t {
+      return index == 0 ? 0x00 : (index == size - 1 ? 0x80 : 0x40);
+    };
+    std::vector<uint32_t> linear(kTextureWidth * kTextureHeight);
+    for (uint32_t y = 0; y < kTextureHeight; ++y) {
+      for (uint32_t x = 0; x < kTextureWidth; ++x) {
+        linear[y * kTextureWidth + x] = 0xFF600000 | (marker(x, kTextureWidth) << 8) | marker(y, kTextureHeight);
+      }
+    }
+    swizzle_rect(reinterpret_cast<const uint8_t *>(linear.data()), kTextureWidth, kTextureHeight,
+                 host_.GetTextureMemoryForStage(0), kTextureWidth * sizeof(uint32_t), 4);
+  }
+
+  host_.PrepareDraw(0xFF181818);
+  host_.SetTextureStageEnabled(0, true);
+  host_.SetShaderStageProgram(TestHost::STAGE_2D_PROJECTIVE);
+  auto &texture_stage = host_.GetTextureStage(0);
+  texture_stage.SetFormat(GetTextureFormatInfo(NV097_SET_TEXTURE_FORMAT_COLOR_SZ_A8R8G8B8));
+  texture_stage.SetTextureDimensions(kTextureWidth, kTextureHeight);
+  texture_stage.SetMipMapLevels(1);
+  texture_stage.SetFilter(0, TextureStage::K_QUINCUNX, TextureStage::MIN_BOX_LOD0, TextureStage::MAG_BOX_LOD0);
+  texture_stage.SetUWrap(TextureStage::WRAP_REPEAT, false);
+  texture_stage.SetVWrap(TextureStage::WRAP_REPEAT, false);
+  host_.SetupTextureStages();
+  host_.SetFinalCombiner0Just(TestHost::SRC_TEX0);
+  host_.SetFinalCombiner1Just(TestHost::SRC_ZERO, true, true);
+
+  auto draw_cell = [this, &cell_left, &cell_top](int text_row, int column, float c_left, float q_left, float c_right,
+                                                 float q_right) {
+    const auto left = static_cast<float>(cell_left(column));
+    const auto right = left + static_cast<float>(kCellWidth);
+    const auto top = static_cast<float>(cell_top(text_row));
+    const auto bottom = top + static_cast<float>(kCellHeight);
+    host_.Begin(TestHost::PRIMITIVE_QUADS);
+    host_.SetTexCoord0(c_left, c_left, 0.f, q_left);
+    host_.SetVertex(left, top, 1.f);
+    host_.SetTexCoord0(c_right, c_right, 0.f, q_right);
+    host_.SetVertex(right, top, 1.f);
+    host_.SetVertex(right, bottom, 1.f);
+    host_.SetTexCoord0(c_left, c_left, 0.f, q_left);
+    host_.SetVertex(left, bottom, 1.f);
+    host_.End();
+  };
+
+  for (int row = 0; row < kNumRows; ++row) {
+    const auto &r = kRows[row];
+    for (int column = 0; column < kNumColumns; ++column) {
+      draw_cell(kFirstRowTextRow + row, column, as_float(r.q_left + kOffsets[column]), as_float(r.q_left),
+                as_float(r.q_right + kOffsets[column]), as_float(r.q_right));
+    }
+  }
+  for (int row = 0; row < kNumFaceRows; ++row) {
+    const auto &r = kFaceRows[row];
+    for (int column = 0; column < kNumColumns; ++column) {
+      const float c = as_float(r.coordinate[column]);
+      draw_cell(kFirstFaceRowTextRow + row, column, c, as_float(r.q), c, as_float(r.q));
+    }
+  }
+
+  host_.PBKitBusyWait();
+  {
+    auto fb = static_cast<const uint32_t *>(pb_agp_access(pb_back_buffer()));
+    const uint32_t pitch_pixels = pb_back_buffer_pitch() / 4;
+
+    // Prints the s and t codes of a cell and logs them with the texel-0 pixel counts.
+    auto read_cell = [fb, pitch_pixels, &cell_left, &cell_top](int text_row, int column) {
+      uint32_t pixels = 0;
+      uint32_t first[2] = {0, 0};
+      uint32_t last[2] = {0, 0};
+      // Pixels on the cell's edges are skipped.
+      for (uint32_t y = cell_top(text_row) + 1; y < cell_top(text_row) + kCellHeight - 1; ++y) {
+        for (uint32_t x = cell_left(column) + 1; x < cell_left(column) + kCellWidth - 1; ++x) {
+          const uint32_t pixel = fb[y * pitch_pixels + x];
+          ++pixels;
+          for (uint32_t axis = 0; axis < 2; ++axis) {
+            const uint32_t marker = (pixel >> (axis ? 0 : 8)) & 0xFF;
+            first[axis] += marker < 0x20;
+            last[axis] += marker > 0x60;
+          }
+        }
+      }
+      char codes[3] = {0, 0, 0};
+      for (uint32_t axis = 0; axis < 2; ++axis) {
+        if (first[axis] + last[axis] != pixels) {
+          codes[axis] = '?';
+        } else if (first[axis] == pixels) {
+          codes[axis] = '0';
+        } else if (last[axis] == pixels) {
+          codes[axis] = '1';
+        } else {
+          codes[axis] = 'M';
+        }
+      }
+      pb_printat(text_row, kFirstCellTextColumn + kTextColumnsPerCell * column + 1, "%s", codes);
+      PrintMsg(" %s(%u,%u/%u)", codes, first[0], first[1], pixels);
+    };
+
+    for (int row = 0; row < kNumRows; ++row) {
+      const auto &r = kRows[row];
+      const int text_row = kFirstRowTextRow + row;
+      pb_printat(text_row, 0, "%08X%s", r.q_left, r.q_left == r.q_right ? "" : "G");
+      PrintMsg("q %08X -> %08X, k -1 0 1 2 3 4 8 32 256:", r.q_left, r.q_right);
+      for (int column = 0; column < kNumColumns; ++column) {
+        read_cell(text_row, column);
+      }
+      PrintMsg("\n");
+    }
+    for (int row = 0; row < kNumFaceRows; ++row) {
+      const auto &r = kFaceRows[row];
+      const int text_row = kFirstFaceRowTextRow + row;
+      pb_printat(text_row, 0, "%08X%c", r.q, r.page);
+      PrintMsg("q %08X %c, coordinate %08X..%08X:", r.q, r.page, r.coordinate[0], r.coordinate[kNumColumns - 1]);
+      for (int column = 0; column < kNumColumns; ++column) {
+        read_cell(text_row, column);
+      }
+      PrintMsg("\n");
+    }
+  }
+
+  pb_printat(0, 0, "%s", kTestUnitRatio);
+  pb_printat(0, 22, "s and t: coordinate c over q");
+  pb_printat(1, 0, "c: q + k");
+  pb_printat(kFirstFaceRowTextRow - 1, 0, "c/q ulps");
+  for (int column = 0; column < kNumColumns; ++column) {
+    const int text_column = kFirstCellTextColumn + kTextColumnsPerCell * column;
+    pb_printat(1, text_column, "%+4d", kOffsets[column]);
+    pb_printat(kFirstFaceRowTextRow - 1, text_column, "%4s", kFaceColumnLabels[column]);
+  }
+  pb_printat(15, 0, "st: 0 texel 0, 1 last texel, M mixed; G: q grad; V/H pages");
+  pb_draw_text_screen();
+
+  FinishDraw(kTestUnitRatio);
+
+  host_.SetTextureStageEnabled(0, false);
+  host_.SetShaderStageProgram(TestHost::STAGE_NONE);
+  host_.SetFinalCombiner0Just(TestHost::SRC_DIFFUSE);
+  host_.SetFinalCombiner1Just(TestHost::SRC_DIFFUSE, true);
+  GenerateTestTexture();
 }
