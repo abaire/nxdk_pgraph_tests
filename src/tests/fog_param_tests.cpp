@@ -5,7 +5,10 @@
 #include <pbkit/pbkit.h>
 #include <shaders/perspective_vertex_shader.h>
 
+#include <cstdio>
+
 #include "debug_output.h"
+#include "fog_test_helpers.h"
 #include "test_host.h"
 
 // In ABGR format.
@@ -303,6 +306,63 @@ static float ZeroBias(uint32_t fog_mode) {
  *   Tests fog mode NV097_SET_FOG_MODE_V_LINEAR with the bias param set to the zero point for the type and the
  *  multiplier set to 2.0. Quads are rendered with fog coordinates starting at -1.4 and increasing by 0.01 per quad.
  *
+ * @tc VshFogGrad-exp
+ *     A passthrough vertex program copies the per-vertex fog coordinate to oFog, with fog mode
+ *     NV097_SET_FOG_MODE_V_EXP, fog generation mode NV097_SET_FOG_GEN_MODE_V_FOG_X, w = 1 on every vertex and fog
+ *     multiplier -1/60. Each quad has oFog -30 on its left edge and 30 on its right edge, and the bias labeled above it
+ *     (1.375 and 1.625). The final combiner outputs the fog alpha as grey, and the red channel read back where oFog is
+ *     -24, -12, 0, 12 and 24 is printed below each quad.
+ *     Both quads are white on the left and fall off along the exp curve to the right; the bias moves the falloff along
+ *     the quad. The factor is 2^(16 * ((bias - 1.5) - oFog / 60)), clamped to 1. Bias 1.375: 255, 255, 65, 7, 0. Bias
+ *     1.625: 255, 255, 255, 112, 12.
+ *
+ * @tc VshFogGrad-exp2
+ *     A passthrough vertex program copies the per-vertex fog coordinate to oFog, with fog mode
+ *     NV097_SET_FOG_MODE_V_EXP2, fog generation mode NV097_SET_FOG_GEN_MODE_V_FOG_X, w = 1 on every vertex and fog
+ *     multiplier -1/60. Each quad has oFog -30 on its left edge and 30 on its right edge, and the bias labeled above it
+ *     (1.375 and 1.625). The final combiner outputs the fog alpha as grey, and the red channel read back where oFog is
+ *     -24, -12, 0, 12 and 24 is printed below each quad.
+ *     Each quad has a single bright band where (bias - 1.5) - oFog / 60 is 0 (oFog -7.5 for bias 1.375 and 7.5 for bias
+ *     1.625) and falls off symmetrically about it: the factor is 2^(-32 * ((bias - 1.5) - oFog / 60)^2). Bias 1.375:
+ *     47, 225, 181, 25, 0. Bias 1.625: 0, 24, 179, 226, 48.
+ *
+ * @tc VshFogGrad-exp2_abs
+ *     A passthrough vertex program copies the per-vertex fog coordinate to oFog, with fog mode
+ *     NV097_SET_FOG_MODE_V_EXP2_ABS, fog generation mode NV097_SET_FOG_GEN_MODE_V_FOG_X, w = 1 on every vertex and fog
+ *     multiplier -1/60. Each quad has oFog -30 on its left edge and 30 on its right edge, and the bias labeled above it
+ *     (1.375 and 1.625). The final combiner outputs the fog alpha as grey, and the red channel read back where oFog is
+ *     -24, -12, 0, 12 and 24 is printed below each quad.
+ *     Identical to VshFogGrad-exp2, including the bright band shifted to oFog -7.5 for bias 1.375 and 7.5 for bias
+ *     1.625. Bias 1.375: 47, 225, 181, 25, 0. Bias 1.625: 0, 24, 179, 226, 48.
+ *
+ * @tc VshFogGrad-exp_abs
+ *     A passthrough vertex program copies the per-vertex fog coordinate to oFog, with fog mode
+ *     NV097_SET_FOG_MODE_V_EXP_ABS, fog generation mode NV097_SET_FOG_GEN_MODE_V_FOG_X, w = 1 on every vertex and fog
+ *     multiplier -1/60. Each quad has oFog -30 on its left edge and 30 on its right edge, and the bias labeled above it
+ *     (1.375 and 1.625). The final combiner outputs the fog alpha as grey, and the red channel read back where oFog is
+ *     -24, -12, 0, 12 and 24 is printed below each quad.
+ *     Each quad has a single bright band where (bias - 1.5) - oFog / 60 is 0 (oFog -7.5 for bias 1.375 and 7.5 for bias
+ *     1.625) and falls off symmetrically about it: the factor is 2^(-16 * |(bias - 1.5) - oFog / 60|), so the absolute
+ *     value is taken after the bias is added. Bias 1.375: 12, 110, 65, 7, 0. Bias 1.625: 0, 7, 64, 112, 12.
+ *
+ * @tc VshFogGrad-lin
+ *     A passthrough vertex program copies the per-vertex fog coordinate to oFog, with fog mode
+ *     NV097_SET_FOG_MODE_V_LINEAR, fog generation mode NV097_SET_FOG_GEN_MODE_V_FOG_X, w = 1 on every vertex and fog
+ *     multiplier -1/60. Each quad has oFog -30 on its left edge and 30 on its right edge, and the bias labeled above it
+ *     (1.375 and 1.625). The final combiner outputs the fog alpha as grey, and the red channel read back where oFog is
+ *     -24, -12, 0, 12 and 24 is printed below each quad.
+ *     Both quads are linear ramps that darken to the right, shifted up or down by the bias: the factor is (bias - 1) -
+ *     oFog / 60. Bias 1.375: 197, 146, 95, 44, 0. Bias 1.625: 255, 210, 159, 108, 57.
+ *
+ * @tc VshFogGrad-lin_abs
+ *     A passthrough vertex program copies the per-vertex fog coordinate to oFog, with fog mode
+ *     NV097_SET_FOG_MODE_V_LINEAR_ABS, fog generation mode NV097_SET_FOG_GEN_MODE_V_FOG_X, w = 1 on every vertex and
+ *     fog multiplier -1/60. Each quad has oFog -30 on its left edge and 30 on its right edge, and the bias labeled
+ *     above it (1.375 and 1.625). The final combiner outputs the fog alpha as grey, and the red channel read back where
+ *     oFog is -24, -12, 0, 12 and 24 is printed below each quad.
+ *     Both quads are brightest at their center (oFog 0) and symmetric about it: the factor is (bias - 1) - |oFog| / 60,
+ *     so the bias only shifts the level. Bias 1.375: 0, 44, 95, 44, 0. Bias 1.625: 57, 108, 159, 108, 57.
+ *
  */
 FogParamTests::FogParamTests(TestHost& host, std::string output_dir, const Config& config)
     : TestSuite(host, std::move(output_dir), "Fog param", config) {
@@ -319,12 +379,20 @@ FogParamTests::FogParamTests(TestHost& host, std::string output_dir, const Confi
       auto name = MakeZeroBiasTestName(fog_mode);
       tests_[name] = [this, name, fog_mode]() { TestBiasZeroPoint(name, fog_mode); };
     }
+
+    {
+      auto name = "VshFogGrad" + FogModeSuffix(fog_mode);
+      tests_[name] = [this, name, fog_mode]() { TestVshFogGradient(name, fog_mode); };
+    }
   }
 }
 
 void FogParamTests::Initialize() {
   TestSuite::Initialize();
+  SetSharedFogState();
+}
 
+void FogParamTests::SetSharedFogState() {
   {
     Pushbuffer::Begin();
     Pushbuffer::Push(NV097_SET_FOG_ENABLE, true);
@@ -535,4 +603,62 @@ void FogParamTests::TestBiasZeroPoint(const std::string& name, uint32_t fog_mode
   pb_draw_text_screen();
 
   FinishDraw(name);
+}
+
+void FogParamTests::TestVshFogGradient(const std::string& name, uint32_t fog_mode) {
+  FogTestHelpers::SetupVshFogAlpha(host_, fog_mode);
+  host_.PrepareDraw(0xFF402020);
+
+  static constexpr float kBiases[] = {1.375f, 1.625f};
+  static constexpr float kMultiplier = -1.f / 60.f;
+  static constexpr float kLeftFog = -30.f;
+  static constexpr float kRightFog = 30.f;
+
+  // Each bias uses four text rows: a label, two rows covered by the quad and the read back values.
+  static constexpr uint32_t kFirstTextRow = 3;
+  static constexpr uint32_t kTextRowsPerBias = 4;
+  static constexpr uint32_t kQuadLeft = 40;
+  static constexpr uint32_t kQuadWidth = 560;
+  static constexpr uint32_t kQuadHeight = 45;
+  // Pixel offsets whose centers are within 0.06 of oFog -24, -12, 0, 12 and 24.
+  static constexpr uint32_t kSampleOffsets[] = {55, 167, 279, 391, 503};
+  static constexpr int kSampleFogs[] = {-24, -12, 0, 12, 24};
+  static constexpr uint32_t kNumSamples = sizeof(kSampleOffsets) / sizeof(kSampleOffsets[0]);
+
+  auto label_row = [](uint32_t i) { return kFirstTextRow + i * kTextRowsPerBias; };
+  auto quad_top = [&label_row](uint32_t i) { return 25 + 25 * (label_row(i) + 1); };
+  // Text column whose glyph starts just left of the given pixel offset.
+  auto sample_col = [](uint32_t offset) { return (kQuadLeft + offset - 20) / 10 - 1; };
+
+  for (uint32_t i = 0; i < sizeof(kBiases) / sizeof(kBiases[0]); ++i) {
+    FogTestHelpers::SetFogParams(kBiases[i], kMultiplier);
+    FogTestHelpers::DrawFogQuad(host_, static_cast<float>(kQuadLeft), static_cast<float>(quad_top(i)),
+                                static_cast<float>(kQuadWidth), static_cast<float>(kQuadHeight),
+                                FogTestHelpers::FloatBits(kLeftFog), FogTestHelpers::FloatBits(kRightFog));
+  }
+
+  host_.PBKitBusyWait();
+
+  pb_printat(kFirstTextRow - 1, 0, "oFog");
+  for (uint32_t s = 0; s < kNumSamples; ++s) {
+    pb_printat(kFirstTextRow - 1, sample_col(kSampleOffsets[s]), "%d", kSampleFogs[s]);
+  }
+
+  for (uint32_t i = 0; i < sizeof(kBiases) / sizeof(kBiases[0]); ++i) {
+    char label[32];
+    snprintf(label, sizeof(label), "bias %.3f", kBiases[i]);
+    pb_printat(label_row(i), 0, "%s", label);
+    for (uint32_t s = 0; s < kNumSamples; ++s) {
+      FogTestHelpers::PrintFogFactor(label_row(i) + 3, sample_col(kSampleOffsets[s]), kQuadLeft + kSampleOffsets[s],
+                                     quad_top(i) + kQuadHeight / 2);
+    }
+  }
+
+  pb_printat(0, 0, "%s", name.c_str());
+  pb_printat(1, 0, "oFog -30 (left) to 30 (right), w 1, mult -1/60");
+  pb_draw_text_screen();
+
+  FinishDraw(name);
+
+  SetSharedFogState();
 }

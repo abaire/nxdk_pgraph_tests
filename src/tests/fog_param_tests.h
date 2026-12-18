@@ -25,6 +25,12 @@ class FogParamTests : public TestSuite {
 
   //! Attempts to find the bias value at which the given fog_mode results in 0 fog.
   void TestBiasZeroPoint(const std::string& name, uint32_t fog_mode);
+
+  //! Draws quads whose vertex program fog value changes linearly across their width and reads back the fog factor.
+  void TestVshFogGradient(const std::string& name, uint32_t fog_mode);
+
+  //! Sets the fog and combiner state shared by the tests that do not set it themselves.
+  void SetSharedFogState();
 };
 
 #endif  // NXDK_PGRAPH_TESTS_FOG_PARAM_TESTS_H

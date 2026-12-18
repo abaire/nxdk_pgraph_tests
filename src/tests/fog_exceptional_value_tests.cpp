@@ -2,7 +2,10 @@
 
 #include <pbkit/pbkit.h>
 
+#include <cstdio>
+
 #include "debug_output.h"
+#include "fog_test_helpers.h"
 #include "light.h"
 #include "models/flat_mesh_grid_model.h"
 #include "shaders/perspective_vertex_shader.h"
@@ -22,6 +25,8 @@ static constexpr uint32_t kRCPFogVertexShader[] = {
 
 static constexpr float kFogStart = 1.0f;
 static constexpr float kFogEnd = 200.0f;
+
+using namespace FogTestHelpers;
 
 static constexpr uint32_t kFogColor = 0xDD0000FF;
 
@@ -103,6 +108,11 @@ static constexpr uint32_t kFogGenModes[] = {
 
 static constexpr char kFactorQuantizationTestName[] = "FogQuant-linear";
 static constexpr char kSpecialValueMultiplierTestName[] = "InfNaNMul-fog_x";
+static constexpr char kVshFogMixedTestPrefix[] = "VshFogMix-";
+static constexpr char kVshFogMixedZeroMultiplierTestPrefix[] = "VshFogMix0-";
+static constexpr char kVshFogLargeSmallWTestPrefix[] = "VshFogBigW-";
+
+static constexpr uint32_t kVshFogLargeSmallWFogModes[] = {NV097_SET_FOG_MODE_V_LINEAR, NV097_SET_FOG_MODE_V_EXP};
 
 //! Mixes between the output pixel color and the fog color using the fog alpha value.
 static void SetFogMixFinalCombiner(TestHost& host) {
@@ -114,30 +124,8 @@ static void SetFogMixFinalCombiner(TestHost& host) {
 }
 
 static std::string MakeTestName(uint32_t fog_mode, uint32_t gen_mode) {
-  std::string ret = "FogExc";
-
-  switch (fog_mode) {
-    case NV097_SET_FOG_MODE_V_LINEAR:
-      ret += "-linear";
-      break;
-    case NV097_SET_FOG_MODE_V_EXP:
-      ret += "-exp";
-      break;
-    case NV097_SET_FOG_MODE_V_EXP2:
-      ret += "-exp2";
-      break;
-    case NV097_SET_FOG_MODE_V_EXP_ABS:
-      ret += "-exp_abs";
-      break;
-    case NV097_SET_FOG_MODE_V_EXP2_ABS:
-      ret += "-exp2_abs";
-      break;
-    case NV097_SET_FOG_MODE_V_LINEAR_ABS:
-      ret += "-linear_abs";
-      break;
-    default:
-      ASSERT(!"Unhandled fog mode");
-  }
+  std::string ret = "FogExc-";
+  ret += FogModeName(fog_mode);
 
   switch (gen_mode) {
     case NV097_SET_FOG_GEN_MODE_V_SPEC_ALPHA:
@@ -740,6 +728,147 @@ static std::string MakeTestName(uint32_t fog_mode, uint32_t gen_mode) {
  *     95, 95. In the four exponential modes the +inf * 0, -inf * 0 and signaling NaN * 0 rows match the reference row;
  *     in both linear modes they read 255. The quiet NaN * 0, +inf * 1 and -inf * 1 rows all read 255, 0, 0, 0, 255,
  *     255.
+ *
+ * @tc VshFogMix-exp
+ *     A passthrough vertex program copies the per-vertex fog coordinate to oFog, with fog mode
+ *     NV097_SET_FOG_MODE_V_EXP, fog generation mode NV097_SET_FOG_GEN_MODE_V_FOG_X, w = 1, fog multiplier -1/60 and
+ *     bias 1.5. Each quad's left edge vertices have a finite fog value: 0 in the "U" row (chosen to be unfogged) and
+ *     60 in the "F" row (chosen to be fully fogged). The right edge vertices use the value labeled above the column:
+ *     the same finite value ("ref"), +inf, -inf, quiet NaN (0x7FC00000) or signaling NaN (0x7F800001). The final
+ *     combiner outputs the fog alpha as grey, and the red channel of the leftmost and rightmost pixel of each quad
+ *     is printed below it.
+ *     Every quad is a single solid level from its leftmost to its rightmost pixel; an infinite or NaN fog value on
+ *     one edge sets the factor of the whole quad. The ref quads read 255 (U) and 0 (F). Every quad with an infinite
+ *     or NaN right edge reads 255 in both rows, regardless of the finite value on its left edge.
+ *
+ * @tc VshFogMix-exp2
+ *     A passthrough vertex program copies the per-vertex fog coordinate to oFog, with fog mode
+ *     NV097_SET_FOG_MODE_V_EXP2, fog generation mode NV097_SET_FOG_GEN_MODE_V_FOG_X, w = 1, fog multiplier -1/60 and
+ *     bias 1.5. Each quad's left edge vertices have a finite fog value: 0 in the "U" row (chosen to be unfogged) and
+ *     60 in the "F" row (chosen to be fully fogged). The right edge vertices use the value labeled above the column:
+ *     the same finite value ("ref"), +inf, -inf, quiet NaN (0x7FC00000) or signaling NaN (0x7F800001). The final
+ *     combiner outputs the fog alpha as grey, and the red channel of the leftmost and rightmost pixel of each quad
+ *     is printed below it.
+ *     Every quad is a single solid level from its leftmost to its rightmost pixel; an infinite or NaN fog value on
+ *     one edge sets the factor of the whole quad. The ref quads read 255 (U) and 0 (F). Every quad with an infinite
+ *     or NaN right edge reads 0 in both rows, regardless of the finite value on its left edge.
+ *
+ * @tc VshFogMix-exp2_abs
+ *     A passthrough vertex program copies the per-vertex fog coordinate to oFog, with fog mode
+ *     NV097_SET_FOG_MODE_V_EXP2_ABS, fog generation mode NV097_SET_FOG_GEN_MODE_V_FOG_X, w = 1, fog multiplier -1/60
+ *     and bias 1.5. Each quad's left edge vertices have a finite fog value: 0 in the "U" row (chosen to be unfogged)
+ *     and 60 in the "F" row (chosen to be fully fogged). The right edge vertices use the value labeled above the
+ *     column: the same finite value ("ref"), +inf, -inf, quiet NaN (0x7FC00000) or signaling NaN (0x7F800001). The
+ *     final combiner outputs the fog alpha as grey, and the red channel of the leftmost and rightmost pixel of each
+ *     quad is printed below it.
+ *     Every quad is a single solid level from its leftmost to its rightmost pixel; an infinite or NaN fog value on
+ *     one edge sets the factor of the whole quad. The ref quads read 255 (U) and 0 (F). Every quad with an infinite
+ *     or NaN right edge reads 0 in both rows, regardless of the finite value on its left edge.
+ *
+ * @tc VshFogMix-exp_abs
+ *     A passthrough vertex program copies the per-vertex fog coordinate to oFog, with fog mode
+ *     NV097_SET_FOG_MODE_V_EXP_ABS, fog generation mode NV097_SET_FOG_GEN_MODE_V_FOG_X, w = 1, fog multiplier -1/60
+ *     and bias 1.5. Each quad's left edge vertices have a finite fog value: 0 in the "U" row (chosen to be unfogged)
+ *     and 60 in the "F" row (chosen to be fully fogged). The right edge vertices use the value labeled above the
+ *     column: the same finite value ("ref"), +inf, -inf, quiet NaN (0x7FC00000) or signaling NaN (0x7F800001). The
+ *     final combiner outputs the fog alpha as grey, and the red channel of the leftmost and rightmost pixel of each
+ *     quad is printed below it.
+ *     Every quad is a single solid level from its leftmost to its rightmost pixel; an infinite or NaN fog value on
+ *     one edge sets the factor of the whole quad. The ref quads read 255 (U) and 0 (F). Every quad with an infinite
+ *     or NaN right edge reads 0 in both rows, regardless of the finite value on its left edge.
+ *
+ * @tc VshFogMix-linear
+ *     A passthrough vertex program copies the per-vertex fog coordinate to oFog, with fog mode
+ *     NV097_SET_FOG_MODE_V_LINEAR, fog generation mode NV097_SET_FOG_GEN_MODE_V_FOG_X, w = 1, fog multiplier -1/60
+ *     and bias 2. Each quad's left edge vertices have a finite fog value: 0 in the "U" row (chosen to be unfogged)
+ *     and 60 in the "F" row (chosen to be fully fogged). The right edge vertices use the value labeled above the
+ *     column: the same finite value ("ref"), +inf, -inf, quiet NaN (0x7FC00000) or signaling NaN (0x7F800001). The
+ *     final combiner outputs the fog alpha as grey, and the red channel of the leftmost and rightmost pixel of each
+ *     quad is printed below it.
+ *     Every quad is a single solid level from its leftmost to its rightmost pixel; an infinite or NaN fog value on
+ *     one edge sets the factor of the whole quad. The ref quads read 255 (U) and 0 (F). Every quad with an infinite
+ *     or NaN right edge reads 255 in both rows, regardless of the finite value on its left edge.
+ *
+ * @tc VshFogMix-linear_abs
+ *     A passthrough vertex program copies the per-vertex fog coordinate to oFog, with fog mode
+ *     NV097_SET_FOG_MODE_V_LINEAR_ABS, fog generation mode NV097_SET_FOG_GEN_MODE_V_FOG_X, w = 1, fog multiplier
+ *     -1/60 and bias 2. Each quad's left edge vertices have a finite fog value: 0 in the "U" row (chosen to be
+ *     unfogged) and 60 in the "F" row (chosen to be fully fogged). The right edge vertices use the value labeled
+ *     above the column: the same finite value ("ref"), +inf, -inf, quiet NaN (0x7FC00000) or signaling NaN
+ *     (0x7F800001). The final combiner outputs the fog alpha as grey, and the red channel of the leftmost and
+ *     rightmost pixel of each quad is printed below it.
+ *     Every quad is a single solid level from its leftmost to its rightmost pixel; an infinite or NaN fog value on
+ *     one edge sets the factor of the whole quad. The ref quads read 255 (U) and 0 (F). Every quad with an infinite
+ *     or NaN right edge reads 255 in both rows, regardless of the finite value on its left edge.
+ *
+ * @tc VshFogMix0-exp
+ *     The VshFogMix-exp setup with fog multiplier 0 and a finite fog value of 0 on the left edge of every quad. The
+ *     "U" row uses bias 1.5 (chosen to be unfogged) and the "F" row uses bias 0.5 (chosen to be fully fogged).
+ *     Every quad is a single solid level from its leftmost to its rightmost pixel; an infinite or NaN fog value on
+ *     one edge sets the factor of the whole quad. The +inf, -inf and signaling NaN quads match the ref quad of their
+ *     row (255 in U, 0 in F). The quiet NaN quad reads 255 in both rows.
+ *
+ * @tc VshFogMix0-exp2
+ *     The VshFogMix-exp2 setup with fog multiplier 0 and a finite fog value of 0 on the left edge of every quad. The
+ *     "U" row uses bias 1.5 (chosen to be unfogged) and the "F" row uses bias 0.5 (chosen to be fully fogged).
+ *     Every quad is a single solid level from its leftmost to its rightmost pixel; an infinite or NaN fog value on
+ *     one edge sets the factor of the whole quad. The +inf, -inf and signaling NaN quads match the ref quad of their
+ *     row (255 in U, 0 in F). The quiet NaN quad reads 0 in both rows.
+ *
+ * @tc VshFogMix0-exp2_abs
+ *     The VshFogMix-exp2_abs setup with fog multiplier 0 and a finite fog value of 0 on the left edge of every quad.
+ *     The "U" row uses bias 1.5 (chosen to be unfogged) and the "F" row uses bias 0.5 (chosen to be fully fogged).
+ *     Every quad is a single solid level from its leftmost to its rightmost pixel; an infinite or NaN fog value on
+ *     one edge sets the factor of the whole quad. The +inf, -inf and signaling NaN quads match the ref quad of their
+ *     row (255 in U, 0 in F). The quiet NaN quad reads 0 in both rows.
+ *
+ * @tc VshFogMix0-exp_abs
+ *     The VshFogMix-exp_abs setup with fog multiplier 0 and a finite fog value of 0 on the left edge of every quad.
+ *     The "U" row uses bias 1.5 (chosen to be unfogged) and the "F" row uses bias 0.5 (chosen to be fully fogged).
+ *     Every quad is a single solid level from its leftmost to its rightmost pixel; an infinite or NaN fog value on
+ *     one edge sets the factor of the whole quad. The +inf, -inf and signaling NaN quads match the ref quad of their
+ *     row (255 in U, 0 in F). The quiet NaN quad reads 0 in both rows.
+ *
+ * @tc VshFogMix0-linear
+ *     The VshFogMix-linear setup with fog multiplier 0 and a finite fog value of 0 on the left edge of every quad.
+ *     The "U" row uses bias 2 (chosen to be unfogged) and the "F" row uses bias 0.5 (chosen to be fully fogged).
+ *     Every quad is a single solid level from its leftmost to its rightmost pixel; an infinite or NaN fog value on
+ *     one edge sets the factor of the whole quad. The ref quads read 255 (U) and 0 (F). Every quad with an infinite
+ *     or NaN right edge reads 255 in both rows.
+ *
+ * @tc VshFogMix0-linear_abs
+ *     The VshFogMix-linear_abs setup with fog multiplier 0 and a finite fog value of 0 on the left edge of every
+ *     quad. The "U" row uses bias 2 (chosen to be unfogged) and the "F" row uses bias 0.5 (chosen to be fully
+ *     fogged).
+ *     Every quad is a single solid level from its leftmost to its rightmost pixel; an infinite or NaN fog value on
+ *     one edge sets the factor of the whole quad. The ref quads read 255 (U) and 0 (F). Every quad with an infinite
+ *     or NaN right edge reads 255 in both rows.
+ *
+ * @tc VshFogBigW-exp
+ *     A passthrough vertex program copies the per-vertex fog coordinate to oFog, with fog mode
+ *     NV097_SET_FOG_MODE_V_EXP, fog generation mode NV097_SET_FOG_GEN_MODE_V_FOG_X, fog params (1.5, -1/60, 0) and
+ *     perspective correct interpolation enabled. Each triangle has its apex at the left and a vertical edge at the
+ *     right; the two right vertices have oFog 6 and w = 1. Each row uses the apex oFog labeled above it (20, 3.0e38
+ *     = 0x7F61B1E6, and the largest finite float 0x7F7FFFFF), and the apex has w = 1 in the left column and w = 0.25
+ *     in the right column. The final combiner outputs the fog alpha as grey, and the red channel at the center of
+ *     each triangle ("mid") and 1 pixel inside its right edge ("edge") is printed below it.
+ *     Apex oFog 20 gives a ramp from dark at the apex to 84 at the right edge; with apex w = 0.25 the dark region
+ *     extends further toward the right edge (mid 10 instead of 24, edge 83 instead of 84). With apex oFog 3.0e38 or
+ *     0x7F7FFFFF every pixel of the triangle reads 0 (fully fogged) for both w = 1 and w = 0.25, including 1 pixel
+ *     inside the right edge.
+ *
+ * @tc VshFogBigW-linear
+ *     A passthrough vertex program copies the per-vertex fog coordinate to oFog, with fog mode
+ *     NV097_SET_FOG_MODE_V_LINEAR, fog generation mode NV097_SET_FOG_GEN_MODE_V_FOG_X, fog params (1.5, -1/60, 0)
+ *     and perspective correct interpolation enabled. Each triangle has its apex at the left and a vertical edge at
+ *     the right; the two right vertices have oFog 6 and w = 1. Each row uses the apex oFog labeled above it (20,
+ *     3.0e38 = 0x7F61B1E6, and the largest finite float 0x7F7FFFFF), and the apex has w = 1 in the left column and w
+ *     = 0.25 in the right column. The final combiner outputs the fog alpha as grey, and the red channel at the
+ *     center of each triangle ("mid") and 1 pixel inside its right edge ("edge") is printed below it.
+ *     Apex oFog 20 gives a ramp from dark at the apex to 101 at the right edge; with apex w = 0.25 the dark region
+ *     extends further toward the right edge (mid 54 instead of 72, edge 101 in both). With apex oFog 3.0e38 or
+ *     0x7F7FFFFF every pixel of the triangle reads 0 (fully fogged) for both w = 1 and w = 0.25, including 1 pixel
+ *     inside the right edge.
  */
 FogExceptionalValueTests::FogExceptionalValueTests(TestHost& host, std::string output_dir, const Config& config)
     : TestSuite(host, std::move(output_dir), "Fog exceptional value", config) {
@@ -768,6 +897,19 @@ FogExceptionalValueTests::FogExceptionalValueTests(TestHost& host, std::string o
 
   tests_[kFactorQuantizationTestName] = [this]() { TestFactorQuantization(kFactorQuantizationTestName); };
   tests_[kSpecialValueMultiplierTestName] = [this]() { TestSpecialValueMultiplier(kSpecialValueMultiplierTestName); };
+
+  for (auto fog_mode : kFogModes) {
+    std::string mixed_name = std::string(kVshFogMixedTestPrefix) + FogModeName(fog_mode);
+    tests_[mixed_name] = [this, mixed_name, fog_mode]() { TestVshFogMixed(mixed_name, fog_mode, false); };
+
+    std::string mixed_zero_name = std::string(kVshFogMixedZeroMultiplierTestPrefix) + FogModeName(fog_mode);
+    tests_[mixed_zero_name] = [this, mixed_zero_name, fog_mode]() { TestVshFogMixed(mixed_zero_name, fog_mode, true); };
+  }
+
+  for (auto fog_mode : kVshFogLargeSmallWFogModes) {
+    std::string name = std::string(kVshFogLargeSmallWTestPrefix) + FogModeName(fog_mode);
+    tests_[name] = [this, name, fog_mode]() { TestVshFogLargeSmallW(name, fog_mode); };
+  }
 }
 
 void FogExceptionalValueTests::Initialize() {
@@ -1108,11 +1250,6 @@ static uint32_t ReadBackbufferRed(uint32_t x, uint32_t y) {
 }
 
 //! Configures the final combiner to output the fog alpha as an opaque grey value.
-static void SetFogAlphaFinalCombiner(TestHost& host) {
-  host.SetFinalCombiner0Just(TestHost::SRC_FOG, true);
-  host.SetFinalCombiner1Just(TestHost::SRC_ZERO, true, true);
-}
-
 void FogExceptionalValueTests::TestFactorQuantization(const std::string& name) {
   host_.SetXDKDefaultViewportAndFixedFunctionMatrices();
   auto shader = SetupVertexShader(host_, false);
@@ -1257,6 +1394,195 @@ void FogExceptionalValueTests::TestSpecialValueMultiplier(const std::string& nam
 
   pb_printat(0, 0, "%s", name.c_str());
   pb_printat(1, 0, "oFog * multiplier per row, bias 1.375");
+  pb_draw_text_screen();
+
+  FinishDraw(name);
+
+  SetFogMixFinalCombiner(host_);
+}
+
+void FogExceptionalValueTests::TestVshFogMixed(const std::string& name, uint32_t fog_mode, bool zero_multiplier) {
+  SetupVshFogAlpha(host_, fog_mode);
+  host_.PrepareDraw(0xFF402020);
+
+  const bool is_linear = fog_mode == NV097_SET_FOG_MODE_V_LINEAR || fog_mode == NV097_SET_FOG_MODE_V_LINEAR_ABS;
+  // Bias that gives a factor of 1 for a finite fog value of 0 in this mode.
+  const float unfogged_bias = is_linear ? 2.f : 1.5f;
+  static constexpr float kMultiplier = -1.f / 60.f;
+  static constexpr float kFoggedFiniteValue = 60.f;
+  // Gives a factor of 0 in every mode when the multiplier is 0.
+  static constexpr float kFoggedZeroMultiplierBias = 0.5f;
+
+  struct Group {
+    const char* label;
+    float bias;
+    float multiplier;
+    float finite_fog;
+  };
+  Group groups[2];
+  if (zero_multiplier) {
+    groups[0] = {"U", unfogged_bias, 0.f, 0.f};
+    groups[1] = {"F", kFoggedZeroMultiplierBias, 0.f, 0.f};
+  } else {
+    groups[0] = {"U", unfogged_bias, kMultiplier, 0.f};
+    groups[1] = {"F", unfogged_bias, kMultiplier, kFoggedFiniteValue};
+  }
+
+  struct RightEdge {
+    const char* label;
+    //! If false, the right edge uses the group's finite fog value.
+    bool exceptional;
+    uint32_t bits;
+  };
+  static constexpr RightEdge kRightEdges[] = {
+      {"ref", false, 0},
+      {"Inf", true, kPositiveInfinity},
+      {"-Inf", true, kNegativeInfinity},
+      {"NanQ", true, kPositiveNaNQuiet},
+      {"NanS", true, kPositiveNaNSignaling},
+  };
+  static constexpr uint32_t kNumRightEdges = sizeof(kRightEdges) / sizeof(kRightEdges[0]);
+
+  // Each group is a row of quads that covers four text rows, followed by a row with the read back values. Each quad
+  // starts at text column 2 + 12 * column.
+  static constexpr uint32_t kFirstQuadTextRow = 3;
+  static constexpr uint32_t kTextRowsPerGroup = 5;
+  static constexpr uint32_t kQuadTextRows = 4;
+  static constexpr uint32_t kQuadLeft = 40;
+  static constexpr uint32_t kQuadSpacing = 120;
+  static constexpr uint32_t kQuadWidth = 100;
+  static constexpr uint32_t kQuadHeight = 25 * kQuadTextRows - 10;
+
+  auto quad_text_row = [](uint32_t group) { return kFirstQuadTextRow + group * kTextRowsPerGroup; };
+  auto quad_left = [](uint32_t column) { return kQuadLeft + kQuadSpacing * column; };
+  auto quad_text_col = [&quad_left](uint32_t column) { return (quad_left(column) - 20) / 10; };
+  auto quad_top = [&quad_text_row](uint32_t group) { return 25 + 25 * quad_text_row(group); };
+
+  for (uint32_t g = 0; g < 2; ++g) {
+    const auto& group = groups[g];
+    SetFogParams(group.bias, group.multiplier);
+    const uint32_t finite_bits = FloatBits(group.finite_fog);
+
+    for (uint32_t e = 0; e < kNumRightEdges; ++e) {
+      const auto& edge = kRightEdges[e];
+      DrawFogQuad(host_, static_cast<float>(quad_left(e)), static_cast<float>(quad_top(g)),
+                  static_cast<float>(kQuadWidth), static_cast<float>(kQuadHeight), finite_bits,
+                  edge.exceptional ? edge.bits : finite_bits);
+    }
+  }
+
+  host_.PBKitBusyWait();
+
+  for (uint32_t e = 0; e < kNumRightEdges; ++e) {
+    pb_printat(kFirstQuadTextRow - 1, quad_text_col(e), "%s", kRightEdges[e].label);
+  }
+
+  for (uint32_t g = 0; g < 2; ++g) {
+    pb_printat(quad_text_row(g) + 1, 0, "%s", groups[g].label);
+    const uint32_t value_row = quad_text_row(g) + kQuadTextRows;
+    const uint32_t y = quad_top(g) + kQuadHeight / 2;
+    for (uint32_t e = 0; e < kNumRightEdges; ++e) {
+      PrintFogFactor(value_row, quad_text_col(e), quad_left(e), y);
+      PrintFogFactor(value_row, quad_text_col(e) + 5, quad_left(e) + kQuadWidth - 1, y);
+    }
+  }
+
+  pb_printat(0, 0, "%s", name.c_str());
+  pb_printat(1, 0, "Left edge finite, right edge labeled");
+  char params[64];
+  if (zero_multiplier) {
+    snprintf(params, sizeof(params), "fog 0, mult 0; U bias %.1f, F bias %.1f", unfogged_bias,
+             kFoggedZeroMultiplierBias);
+  } else {
+    snprintf(params, sizeof(params), "bias %.1f, mult -1/60; U fog 0, F fog %.0f", unfogged_bias, kFoggedFiniteValue);
+  }
+  pb_printat(13, 0, "%s", params);
+  pb_printat(14, 0, "Values: leftmost and rightmost pixel of each quad");
+  pb_draw_text_screen();
+
+  FinishDraw(name);
+
+  SetFogMixFinalCombiner(host_);
+}
+
+void FogExceptionalValueTests::TestVshFogLargeSmallW(const std::string& name, uint32_t fog_mode) {
+  SetupVshFogAlpha(host_, fog_mode);
+  host_.PrepareDraw(0xFF402020);
+
+  static constexpr float kBias = 1.5f;
+  static constexpr float kMultiplier = -1.f / 60.f;
+  SetFogParams(kBias, kMultiplier);
+
+  static constexpr float kOtherFog = 6.f;
+
+  struct ApexFog {
+    const char* label;
+    uint32_t bits;
+  };
+  static constexpr uint32_t k3e38 = 0x7F61B1E6;
+  static const ApexFog kApexFogs[] = {
+      {"20", FloatBits(20.f)},
+      {"3e38", k3e38},
+      {"Max (0x7F7FFFFF)", kPositiveMax},
+  };
+  static constexpr uint32_t kNumApexFogs = sizeof(kApexFogs) / sizeof(kApexFogs[0]);
+  static constexpr float kApexWs[] = {1.f, 0.25f};
+  static constexpr const char* kApexWLabels[] = {"apex w 1", "apex w 0.25"};
+  static constexpr uint32_t kNumApexWs = sizeof(kApexWs) / sizeof(kApexWs[0]);
+
+  // Each apex fog value uses four text rows: a label, two rows covered by the triangles and the read back values.
+  // The triangles have their apex at the left and the opposite edge vertical at the right.
+  static constexpr uint32_t kFirstTextRow = 3;
+  static constexpr uint32_t kTextRowsPerFog = 4;
+  static constexpr uint32_t kTriangleLefts[] = {40, 340};
+  static constexpr uint32_t kTriangleWidth = 260;
+  static constexpr uint32_t kTriangleHeight = 45;
+
+  auto label_row = [](uint32_t i) { return kFirstTextRow + i * kTextRowsPerFog; };
+  auto triangle_top = [&label_row](uint32_t i) { return 25 + 25 * (label_row(i) + 1); };
+  auto text_col = [](uint32_t c) { return (kTriangleLefts[c] - 20) / 10; };
+
+  const uint32_t other_bits = FloatBits(kOtherFog);
+  for (uint32_t i = 0; i < kNumApexFogs; ++i) {
+    for (uint32_t c = 0; c < kNumApexWs; ++c) {
+      const auto left = static_cast<float>(kTriangleLefts[c]);
+      const auto right = left + static_cast<float>(kTriangleWidth);
+      const auto top = static_cast<float>(triangle_top(i));
+      const auto bottom = top + static_cast<float>(kTriangleHeight);
+      const auto middle = top + static_cast<float>(kTriangleHeight) * 0.5f;
+
+      host_.Begin(TestHost::PRIMITIVE_TRIANGLES);
+      host_.SetDiffuse(1.f, 1.f, 1.f, 1.f);
+      SetFogCoordBits(kApexFogs[i].bits);
+      host_.SetVertex(left, middle, 1.f, kApexWs[c]);
+      SetFogCoordBits(other_bits);
+      host_.SetVertex(right, top, 1.f, 1.f);
+      host_.SetVertex(right, bottom, 1.f, 1.f);
+      host_.End();
+    }
+  }
+
+  host_.PBKitBusyWait();
+
+  for (uint32_t c = 0; c < kNumApexWs; ++c) {
+    pb_printat(kFirstTextRow - 1, text_col(c), "%s", kApexWLabels[c]);
+  }
+
+  for (uint32_t i = 0; i < kNumApexFogs; ++i) {
+    pb_printat(label_row(i), 0, "apex oFog %s", kApexFogs[i].label);
+    const uint32_t value_row = label_row(i) + 3;
+    const uint32_t y = triangle_top(i) + kTriangleHeight / 2;
+    for (uint32_t c = 0; c < kNumApexWs; ++c) {
+      pb_printat(value_row, text_col(c), "mid");
+      PrintFogFactor(value_row, text_col(c) + 4, kTriangleLefts[c] + kTriangleWidth / 2, y);
+      pb_printat(value_row, text_col(c) + 9, "edge");
+      PrintFogFactor(value_row, text_col(c) + 14, kTriangleLefts[c] + kTriangleWidth - 1, y);
+    }
+  }
+
+  pb_printat(0, 0, "%s", name.c_str());
+  pb_printat(1, 0, "Right vertices oFog 6 w 1; fog params (1.5, -1/60)");
+  pb_printat(15, 0, "mid: center of triangle, edge: 1 px inside right edge");
   pb_draw_text_screen();
 
   FinishDraw(name);

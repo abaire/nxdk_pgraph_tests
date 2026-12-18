@@ -327,6 +327,8 @@ add_executable(
         tests/fog_gen_tests.h
         tests/fog_param_tests.cpp
         tests/fog_param_tests.h
+        tests/fog_test_helpers.cpp
+        tests/fog_test_helpers.h
         tests/fog_tests.cpp
         tests/fog_tests.h
         tests/front_face_tests.cpp
