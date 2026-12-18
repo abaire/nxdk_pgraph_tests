@@ -37,7 +37,7 @@ static std::string MakeEqualDepthTestName(bool w_buffered, float ofs) {
  *   16777215, no polygon offset, culling off. Every cell's top edge runs from (x0, y0) at z = 100 to (x0 + 64, y0) at
  *   z = 200 (x0 = 70 + 95 * column), and the third vertex is at (x0 + 32, y0 + D). Each row is drawn after clearing
  *   the zeta buffer to 0xFFFFFF and read back before the next row; then everything below the row is cleared, so each
- *   band keeps its own result. Rows (y0 = 40 + 40 * row):
+ *   band keeps its own result. Rows (y0 = 45 + 40 * row):
  *   cull: D = 32, ZMIN_MAX_CONTROL = ZCLAMP_EN_CULL (no other bits), depth LEQUAL with writes, cyan.
  *   clamp: as cull with ZCLAMP_EN_CLAMP, yellow.
  *   equal: as cull drawn in grey, then the same triangle again with ZCLAMP_EN_CLAMP and depth EQUAL in red (as in
@@ -45,12 +45,20 @@ static std::string MakeEqualDepthTestName(bool w_buffered, float ofs) {
  *   strip: as cull with D = 16 * 2^(k - 24), limited to 2^30, so with exact arithmetic the in-range part is the top
  *     16 rows of the cell for k = 24, 32 and 48 (a 16 row tall triangle for k = 24) and less than one row for k = 64,
  *     96 and 120.
- *   With exact plane arithmetic, z at a pixel centre is 150 + (x - x0 - 32) * 100 / 64 + 2^k * (y - y0) / D. In the
- *   cull row only k = 24 is then partly in range (z at the top centre pixel is 150 + 2^k / 64); in the strip row the
- *   top centre pixel is at z 150 + 2^23 / 16 = 0x080096 for k <= 48.
+ *   With exact plane arithmetic, z at a pixel centre is 150 + (x - x0 - 32) * 100 / 64 + 2^k * (y - y0) / D, i.e.
+ *   040096 at the top centre pixel for k = 24 in the cull row and 080096 for k <= 48 in the strip row.
  *   The readout lines print, per cell: the number of pixels of the row's colour in the 64 x 32 box below the top edge
- *   (#), and Z24 at the top centre pixel (x0 + 32, y0) in hex (Z); FFFFFF is both the clear value and the clip
- *   maximum. The same values go to the debug output.
+ *   (#, a full cell triangle is 1024), and Z24 at the top centre pixel (x0 + 32, y0) in hex (Z); FFFFFF is both the
+ *   clear value and the clip maximum. Expected readout (k = 24, 32, 48, 64, 96, 120):
+ *   cull#: 1024 0 0 0 0 0. Only the k = 24 triangle is drawn, in full.
+ *   cullZ: 040094 FFFFFF FFFFFF FFFFFF FFFFFF FFFFFF (k = 24 is 2 below the exact value).
+ *   clamp#: 1024 in every cell; every triangle is drawn in full.
+ *   clampZ: 040094 FFFFFF FFFFFF FFFFFF FFFFFF FFFFFF (clamped to the clip maximum for k >= 32).
+ *   equal#: 1024 in every cell; the whole triangle is red, so the clamped second pass reproduces the first pass depth
+ *     exactly for k = 24, and the clip maximum equals the cleared value for k >= 32.
+ *   strip#: 512 1024 1024 0 0 0. k = 24 shows the full 16 row triangle, k = 32 and 48 a 64 x 16 cyan bar, and
+ *     nothing is drawn for k >= 64.
+ *   stripZ: 080092 080096 080096 FFFFFF FFFFFF FFFFFF (k = 24 is 4 below the exact value, k = 32 and 48 are exact).
  */
 DepthClampTests::DepthClampTests(TestHost &host, std::string output_dir, const Config &config)
     : TestSuite(host, std::move(output_dir), "Depth Clamp", config) {
@@ -341,7 +349,7 @@ void DepthClampTests::TestHugeZVertex() {
   static constexpr int kCellPitchX = 95;
   static constexpr int kCellWidth = 64;
   static constexpr int kCellHeight = 32;
-  static constexpr int kBandTop = 40;
+  static constexpr int kBandTop = 45;
   static constexpr int kBandPitch = 40;
   static constexpr int kFirstReadoutTextRow = 8;
   static constexpr uint32_t kCyan = 0xFF00FFFF;
