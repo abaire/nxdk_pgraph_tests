@@ -278,8 +278,7 @@ static constexpr TextureProjective2DTests::TestConfig kExplicitQTests[] = {
  *   and its blue channel the t texel (0x00 at y 0, 0x80 at y 127, 0x40 elsewhere). Near a whole number N, a ratio
  *   >= N reads texel 0 and a ratio < N the last texel (255 or 127); for negative N, "past" N means below it.
  *   Each cell prints two characters, for s and t: 0 if every pixel read texel 0, 1 if every pixel read the last
- *   texel, M if both occur, ? for any other texel. The codes and the per-axis texel-0 pixel counts also go to the debug
- *   output.
+ *   texel, M if both occur, ? for any other texel.
  *   Rows 1 - 7 (s = t = q + k, ratio about 1): q bits 3E800000, 3E800001, 3EEDB6DB, 3EFFFFFF, 432AAAAB and BEAAAAAB,
  *   and a row labelled G whose q varies across the cell from 3E800000 to 3F000000. Each column adds k (-1, 0, 1, 2, 3,
  *   4, 8, 32, 256) to the bits of q to form c.
@@ -673,7 +672,7 @@ void TextureProjective2DTests::TestUnitRatio() {
     auto fb = static_cast<const uint32_t *>(pb_agp_access(pb_back_buffer()));
     const uint32_t pitch_pixels = pb_back_buffer_pitch() / 4;
 
-    // Prints the s and t codes of a cell and logs them with the texel-0 pixel counts.
+    // Prints the s and t codes of a cell.
     auto read_cell = [fb, pitch_pixels, &cell_left, &cell_top](int text_row, int column) {
       uint32_t pixels = 0;
       uint32_t first[2] = {0, 0};
