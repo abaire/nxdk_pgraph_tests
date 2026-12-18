@@ -40,8 +40,9 @@ static std::string MakeEqualDepthTestName(bool w_buffered, float ofs) {
  *   band keeps its own result. Rows (y0 = 45 + 40 * row):
  *   cull: D = 32, ZMIN_MAX_CONTROL = ZCLAMP_EN_CULL (no other bits), depth LEQUAL with writes, cyan.
  *   clamp: as cull with ZCLAMP_EN_CLAMP, yellow.
- *   equal: as cull drawn in grey, then the same triangle again with ZCLAMP_EN_CLAMP and depth EQUAL in red (as in
- *     depth_equal). Where the first pass drew nothing, the second compares against the cleared value 0xFFFFFF.
+ *   equal: as clamp drawn in grey, then the same triangle again with ZCLAMP_EN_CLAMP and depth EQUAL in red, both with
+ *     the clip maximum lowered to 8388608 (0x800000). The clamped depth then differs from the cleared value 0xFFFFFF,
+ *     so a pixel is red only if the second pass reproduces the depth the first pass wrote.
  *   strip: as cull with D = 16 * 2^(k - 24), limited to 2^30, so with exact arithmetic the in-range part is the top
  *     16 rows of the cell for k = 24, 32 and 48 (a 16 row tall triangle for k = 24) and less than one row for k = 64,
  *     96 and 120.
@@ -55,7 +56,8 @@ static std::string MakeEqualDepthTestName(bool w_buffered, float ofs) {
  *   clamp#: 1024 in every cell; every triangle is drawn in full.
  *   clampZ: 040094 FFFFFF FFFFFF FFFFFF FFFFFF FFFFFF (clamped to the clip maximum for k >= 32).
  *   equal#: 1024 in every cell; the whole triangle is red, so the clamped second pass reproduces the first pass depth
- *     exactly for k = 24, and the clip maximum equals the cleared value for k >= 32.
+ *     exactly, both where it is interpolated and where it is clamped (for every k, the far part of the triangle).
+ *   equalZ: 040094 800000 800000 800000 800000 800000 (clamped to the lowered clip maximum for k >= 32).
  *   strip#: 512 1024 1024 0 0 0. k = 24 shows the full 16 row triangle, k = 32 and 48 a 64 x 16 cyan bar, and
  *     nothing is drawn for k >= 64.
  *   stripZ: 080092 080096 080096 FFFFFF FFFFFF FFFFFF (k = 24 is 4 below the exact value, k = 32 and 48 are exact).
@@ -351,7 +353,9 @@ void DepthClampTests::TestHugeZVertex() {
   static constexpr int kCellHeight = 32;
   static constexpr int kBandTop = 45;
   static constexpr int kBandPitch = 40;
-  static constexpr int kFirstReadoutTextRow = 8;
+  static constexpr int kFirstReadoutTextRow = 7;
+  // Clip maximum of the equal row, below the cleared value so that a pixel the first pass did not write fails EQUAL.
+  static constexpr float kEqualClipMax = 8388608.0f;
   static constexpr uint32_t kCyan = 0xFF00FFFF;
   static constexpr uint32_t kYellow = 0xFFFFFF00;
   static constexpr uint32_t kGrey = 0xFF808080;
@@ -440,10 +444,16 @@ void DepthClampTests::TestHugeZVertex() {
         break;
       case ROW_EQUAL:
         color = kRed;
-        set_mode(false, NV097_SET_DEPTH_FUNC_V_LEQUAL);
+        Pushbuffer::Begin();
+        Pushbuffer::PushF(NV097_SET_CLIP_MAX, kEqualClipMax);
+        Pushbuffer::End();
+        set_mode(true, NV097_SET_DEPTH_FUNC_V_LEQUAL);
         draw_row(row, kGrey, false);
         set_mode(true, NV097_SET_DEPTH_FUNC_V_EQUAL);
         draw_row(row, kRed, false);
+        Pushbuffer::Begin();
+        Pushbuffer::PushF(NV097_SET_CLIP_MAX, 16777215.0f);
+        Pushbuffer::End();
         break;
     }
     host_.PBKitBusyWait();
@@ -454,7 +464,6 @@ void DepthClampTests::TestHugeZVertex() {
         "Failed to copy depth buffer with M2M");
     auto fb = static_cast<const uint32_t *>(pb_agp_access(pb_back_buffer()));
     const uint32_t pitch_pixels = pb_back_buffer_pitch() / 4;
-    PrintMsg("huge_z_vertex %s:", kRowLabels[row]);
     for (int column = 0; column < kNumColumns; ++column) {
       const int left = cell_left(column);
       uint32_t count = 0;
@@ -464,9 +473,7 @@ void DepthClampTests::TestHugeZVertex() {
         }
       }
       readouts[row][column] = {count, depth_rows[left + kCellWidth / 2] >> 8};
-      PrintMsg(" k%d %u %06X", kExponents[column], count, readouts[row][column].zeta);
     }
-    PrintMsg("\n");
 
     // Clears everything below the band so the next row starts from a clean buffer.
     const uint32_t below = top + kCellHeight;
@@ -486,19 +493,14 @@ void DepthClampTests::TestHugeZVertex() {
   }
   int text_row = kFirstReadoutTextRow + 1;
   for (int row = 0; row < NUM_ROWS; ++row) {
-    const bool print_zeta = row != ROW_EQUAL;
     pb_printat(text_row, 0, "%s#", kRowLabels[row]);
-    if (print_zeta) {
-      pb_printat(text_row + 1, 0, "%sZ", kRowLabels[row]);
-    }
+    pb_printat(text_row + 1, 0, "%sZ", kRowLabels[row]);
     for (int column = 0; column < kNumColumns; ++column) {
       const auto &r = readouts[row][column];
       pb_printat(text_row, 7 + 8 * column, "%u", r.count);
-      if (print_zeta) {
-        pb_printat(text_row + 1, 7 + 8 * column, "%06X", r.zeta);
-      }
+      pb_printat(text_row + 1, 7 + 8 * column, "%06X", r.zeta);
     }
-    text_row += print_zeta ? 2 : 1;
+    text_row += 2;
   }
   pb_draw_text_screen();
 
