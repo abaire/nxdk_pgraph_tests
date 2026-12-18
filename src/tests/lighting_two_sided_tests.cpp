@@ -84,10 +84,15 @@ static constexpr char kVertexSideTestName[] = "VertexSide";
  *   N.L -0.6, N.H 0.28; e (-0.8, 0, 0.6) N.L 0.6, N.H -0.28; f (-0.8, 0, -0.6) N.L -0.6, N.H -1.
  *   The last row, labelled P, uses normal g (1, 0, 0) at every vertex and replaces the infinite light by a point light
  *   with the same colors (range 100, attenuation (1, 0, 0)), placed in the triangles' plane halfway between the v0 and
- *   v1 readouts of each group: v0 sees the light at +x (N.L > 0), v1 and v2 at -x (N.L < 0).
- *   If the side is chosen once per triangle from its winding, every front facing vertex is blue and every back facing
- *   vertex red, whatever its normal; a vertex whose readout switches sides with its own N.L in a mixed row shows a
- *   per-vertex choice. The green values show for which N.L and N.H signs each side's specular is gated off.
+ *   v1 readouts of each group. Each readout is its own small triangle, entirely on one side of the light: the v0
+ *   triangle sees the light at +x (N.L > 0), the v1 and v2 triangles at -x (N.L < 0).
+ *   The side is chosen per triangle from its winding, not per vertex: every front facing readout is blue and every
+ *   back facing readout red, whatever the vertex normal (a per-vertex choice would show red on the left or blue on the
+ *   right). Back lighting uses the negated normal and negated N.H. Specular is nonzero only when the side's N.L and N.H
+ *   are both positive; normals d and e (N.L and N.H of different signs) have no specular on either side.
+ *   Front facing readouts: a 005DFF, b 000040, c 00FFB2, d 000040, e 0000B2, f 000040.
+ *   Back facing readouts: a 400000, b FF5D00, c 400000, d B20000, e 400000, f B2FF00.
+ *   P row: front 00F3FC, 000040, 000040; back 400000, FAED00, FFFD00.
  */
 LightingTwoSidedTests::LightingTwoSidedTests(TestHost &host, std::string output_dir, const Config &config)
     : TestSuite(host, std::move(output_dir), "Lighting Two Sided", config) {
@@ -687,6 +692,8 @@ void LightingTwoSidedTests::TestVertexSide() {
 
   Pushbuffer::Begin();
   Pushbuffer::Push(NV097_SET_SHADE_MODEL, NV097_SET_SHADE_MODEL_SMOOTH);
+  Pushbuffer::Push(NV097_SET_FLAT_SHADE_OP, NV097_SET_FLAT_SHADE_OP_VERTEX_LAST);
+  Pushbuffer::Push(NV097_SET_LIGHT_TWO_SIDE_ENABLE, false);
   Pushbuffer::Push(NV097_SET_LIGHTING_ENABLE, false);
   Pushbuffer::Push(NV097_SET_SPECULAR_ENABLE, false);
   Pushbuffer::Push(NV097_SET_LIGHT_ENABLE_MASK, NV097_SET_LIGHT_ENABLE_MASK_LIGHT0_OFF);
