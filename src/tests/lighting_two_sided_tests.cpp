@@ -1,5 +1,6 @@
 #include "lighting_two_sided_tests.h"
 
+#include <light.h>
 #include <pbkit/pbkit.h>
 
 #include "debug_output.h"
@@ -12,6 +13,7 @@ static constexpr char kTestName[] = "TwoSidedLighting";
 static constexpr char kVertexShaderTestName[] = "TwoSidedVertexShader";
 static constexpr char kBackMaterialSourceTestName[] = "BackMaterialSource";
 static constexpr char kBackMaterialSourceAlphaTestName[] = "BackMaterialSourceAlpha";
+static constexpr char kVertexSideTestName[] = "VertexSide";
 
 /**
  * Initializes the test suite and creates test cases.
@@ -65,6 +67,32 @@ static constexpr char kBackMaterialSourceAlphaTestName[] = "BackMaterialSourceAl
  *   vertex specular. All other back fields are from material.
  *   The quads are gray levels matching the back material alpha (0x19), the vertex diffuse alpha (0x4C) and the vertex
  *   specular alpha (0x80); the vertex back alphas are not used.
+ *
+ * @tc VertexSide
+ *   Shows, per vertex, which side's lighting a triangle uses when its vertex normals point to different sides of the
+ *   light. Fixed function lighting with NV097_SET_LIGHT_TWO_SIDE_ENABLE true, culling disabled, specular enabled with
+ *   separate specular, flat shading with FLAT_SHADE_OP FIRST, and one infinite light with direction (0, 0, 1) and half
+ *   vector (0.8, 0, 0.6). Front light colors: ambient (0, 0, 0.25), diffuse (0, 0, 0.75), specular (0, 1, 0). Back
+ *   light colors: ambient (0.25, 0, 0), diffuse (0.75, 0, 0), specular (0, 1, 0). Scene ambient and emission are 0 on
+ *   both sides, color material all from material, and front and back specular params are the Specular_back Pow2_0
+ *   set. The pixel shader outputs diffuse + specular. So a front lit vertex has blue 64 + 191 * max(0, N.L) and red 0,
+ *   a back lit vertex red 64 + 191 * max(0, -N.L) and blue 0, and green is the specular of the side used.
+ *   Each row draws one triangle as six 8 x 16 pixel flat triangles: clockwise (front facing) on the left, counter
+ *   clockwise (back facing) on the right, and in each group once with each of its three vertices first, so each small
+ *   triangle shows one vertex's color, printed as RRGGBB to its right. The row label names the normals of v0, v1, v2:
+ *   a (0, 0, 1) N.L 1, N.H 0.6; b (0, 0, -1) N.L -1, N.H -0.6; c (0.8, 0, 0.6) N.L 0.6, N.H 1; d (0.8, 0, -0.6)
+ *   N.L -0.6, N.H 0.28; e (-0.8, 0, 0.6) N.L 0.6, N.H -0.28; f (-0.8, 0, -0.6) N.L -0.6, N.H -1.
+ *   The last row, labelled P, uses normal g (1, 0, 0) at every vertex and replaces the infinite light by a point light
+ *   with the same colors (range 100, attenuation (1, 0, 0)), placed in the triangles' plane halfway between the v0 and
+ *   v1 readouts of each group. Each readout is its own small triangle, entirely on one side of the light: the v0
+ *   triangle sees the light at +x (N.L > 0), the v1 and v2 triangles at -x (N.L < 0).
+ *   The side is chosen per triangle from its winding, not per vertex: every front facing readout is blue and every
+ *   back facing readout red, whatever the vertex normal (a per-vertex choice would show red on the left or blue on the
+ *   right). Back lighting uses the negated normal and negated N.H. Specular is nonzero only when the side's N.L and N.H
+ *   are both positive; normals d and e (N.L and N.H of different signs) have no specular on either side.
+ *   Front facing readouts: a 005DFF, b 000040, c 00FFB2, d 000040, e 0000B2, f 000040.
+ *   Back facing readouts: a 400000, b FF5D00, c 400000, d B20000, e 400000, f B2FF00.
+ *   P row: front 00F3FC, 000040, 000040; back 400000, FAED00, FFFD00.
  */
 LightingTwoSidedTests::LightingTwoSidedTests(TestHost &host, std::string output_dir, const Config &config)
     : TestSuite(host, std::move(output_dir), "Lighting Two Sided", config) {
@@ -72,6 +100,7 @@ LightingTwoSidedTests::LightingTwoSidedTests(TestHost &host, std::string output_
   tests_[kVertexShaderTestName] = [this]() { TestVertexShader(); };
   tests_[kBackMaterialSourceTestName] = [this]() { TestBackMaterialSource(); };
   tests_[kBackMaterialSourceAlphaTestName] = [this]() { TestBackMaterialSourceAlpha(); };
+  tests_[kVertexSideTestName] = [this]() { TestVertexSide(); };
 }
 
 static void SetLight() {
@@ -531,4 +560,158 @@ void LightingTwoSidedTests::TestBackMaterialSourceAlpha() {
   pb_draw_text_screen();
 
   FinishDraw(kBackMaterialSourceAlphaTestName);
+}
+
+void LightingTwoSidedTests::TestVertexSide() {
+  static constexpr float kNormals[][3] = {
+      {0.f, 0.f, 1.f},    {0.f, 0.f, -1.f},    {0.8f, 0.f, 0.6f}, {0.8f, 0.f, -0.6f},
+      {-0.8f, 0.f, 0.6f}, {-0.8f, 0.f, -0.6f}, {1.f, 0.f, 0.f},
+  };
+  //! Normal indices (a - g) of v0, v1, v2. The last row is lit by a point light instead of the infinite light.
+  static constexpr char kRows[][4] = {"aaa", "bbb", "abb", "baa", "cde", "edc", "dfb", "fda", "ggg"};
+  static constexpr int kPointLightRow = 8;
+  static constexpr float kSpecularParams[] = {-0.170208f, -0.855843f, 1.68563f, -0.0f, -0.494592f, 1.49459f};
+  static constexpr int kFirstRowTextRow = 3;
+  static constexpr int kGroupTextColumns[] = {5, 31};
+  static constexpr int kTextColumnsPerVertex = 8;
+  static constexpr float kTriangleWidth = 8.f;
+  static constexpr float kTriangleHeight = 16.f;
+
+  host_.SetVertexShaderProgram(nullptr);
+  host_.SetXDKDefaultViewportAndFixedFunctionMatrices();
+
+  host_.SetInputColorCombiner(0, TestHost::SRC_DIFFUSE, false, TestHost::MAP_UNSIGNED_IDENTITY, TestHost::SRC_ZERO,
+                              false, TestHost::MAP_UNSIGNED_INVERT, TestHost::SRC_SPECULAR, false,
+                              TestHost::MAP_UNSIGNED_IDENTITY, TestHost::SRC_ZERO, false,
+                              TestHost::MAP_UNSIGNED_INVERT);
+  host_.SetInputAlphaCombiner(0, TestHost::SRC_ZERO, true, TestHost::MAP_UNSIGNED_INVERT, TestHost::SRC_ZERO, false,
+                              TestHost::MAP_UNSIGNED_INVERT);
+
+  Pushbuffer::Begin();
+  Pushbuffer::Push(NV097_SET_LIGHTING_ENABLE, true);
+  Pushbuffer::Push(NV097_SET_SPECULAR_ENABLE, true);
+  Pushbuffer::Push(NV097_SET_LIGHT_CONTROL, NV097_SET_LIGHT_CONTROL_V_SEPARATE_SPECULAR);
+  Pushbuffer::Push(NV097_SET_LIGHT_TWO_SIDE_ENABLE, true);
+  Pushbuffer::Push(NV097_SET_COLOR_MATERIAL, NV097_SET_COLOR_MATERIAL_ALL_FROM_MATERIAL);
+  Pushbuffer::Push(NV097_SET_SCENE_AMBIENT_COLOR, 0, 0, 0);
+  Pushbuffer::Push(NV097_SET_MATERIAL_EMISSION, 0, 0, 0);
+  Pushbuffer::Push(NV097_SET_SCENE_AMBIENT_COLOR_BACK, 0, 0, 0);
+  Pushbuffer::Push(NV097_SET_MATERIAL_EMISSION_BACK, 0, 0, 0);
+  Pushbuffer::PushF(NV097_SET_MATERIAL_ALPHA, 1.f);
+  Pushbuffer::PushF(NV097_SET_BACK_MATERIAL_ALPHA, 1.f);
+  for (uint32_t i = 0; i < 6; ++i) {
+    Pushbuffer::PushF(NV097_SET_SPECULAR_PARAMS + i * 4, kSpecularParams[i]);
+    Pushbuffer::PushF(NV097_SET_SPECULAR_PARAMS_BACK + i * 4, kSpecularParams[i]);
+  }
+  Pushbuffer::PushF(NV097_SET_LIGHT_AMBIENT_COLOR, 0.f, 0.f, 0.25f);
+  Pushbuffer::PushF(NV097_SET_LIGHT_DIFFUSE_COLOR, 0.f, 0.f, 0.75f);
+  Pushbuffer::PushF(NV097_SET_LIGHT_SPECULAR_COLOR, 0.f, 1.f, 0.f);
+  Pushbuffer::PushF(NV097_SET_BACK_LIGHT_AMBIENT_COLOR, 0.25f, 0.f, 0.f);
+  Pushbuffer::PushF(NV097_SET_BACK_LIGHT_DIFFUSE_COLOR, 0.75f, 0.f, 0.f);
+  Pushbuffer::PushF(NV097_SET_BACK_LIGHT_SPECULAR_COLOR, 0.f, 1.f, 0.f);
+  Pushbuffer::PushF(NV097_SET_LIGHT_LOCAL_RANGE, 1e30f);
+  Pushbuffer::PushF(NV097_SET_LIGHT_INFINITE_HALF_VECTOR, 0.8f, 0.f, 0.6f);
+  Pushbuffer::PushF(NV097_SET_LIGHT_INFINITE_DIRECTION, 0.f, 0.f, 1.f);
+  Pushbuffer::Push(NV097_SET_LIGHT_ENABLE_MASK, NV097_SET_LIGHT_ENABLE_MASK_LIGHT0_INFINITE);
+  Pushbuffer::Push(NV097_SET_CULL_FACE_ENABLE, false);
+  Pushbuffer::Push(NV097_SET_FRONT_FACE, NV097_SET_FRONT_FACE_V_CW);
+  Pushbuffer::Push(NV097_SET_SHADE_MODEL, NV097_SET_SHADE_MODEL_FLAT);
+  Pushbuffer::Push(NV097_SET_FLAT_SHADE_OP, NV097_SET_FLAT_SHADE_OP_VERTEX_FIRST);
+  Pushbuffer::End();
+
+  host_.PrepareDraw(0xFF303030);
+
+  // Text row r is at Y = 25 + 25r and text column c at X = 20 + 10c. The small triangle sits in the text column before
+  // its readout.
+  auto triangle_left = [](int group, int vertex) {
+    return static_cast<float>(20 + 10 * (kGroupTextColumns[group] + kTextColumnsPerVertex * vertex));
+  };
+  auto triangle_top = [](int row) { return static_cast<float>(25 + 25 * (kFirstRowTextRow + row)); };
+
+  for (int row = 0; row < static_cast<int>(sizeof(kRows) / sizeof(kRows[0])); ++row) {
+    const float top = triangle_top(row);
+    for (int group = 0; group < 2; ++group) {
+      if (row == kPointLightRow) {
+        // In the triangles' plane, halfway between the v0 and v1 readouts: v0 sees the light at +x, v1 and v2 at -x.
+        const XboxMath::vector_t screen{
+            (triangle_left(group, 0) + triangle_left(group, 1)) * 0.5f + kTriangleWidth * 0.5f,
+            top + kTriangleHeight * 0.5f, 0.f, 1.f};
+        XboxMath::vector_t position;
+        host_.UnprojectPoint(position, screen, 0.f);
+        auto light = PointLight(0, position, 100.f, 1.f, 0.f, 0.f);
+        light.SetAmbient(0.f, 0.f, 0.25f);
+        light.SetDiffuse(0.f, 0.f, 0.75f);
+        light.SetSpecular(0.f, 1.f, 0.f);
+        light.SetBackAmbient(0.25f, 0.f, 0.f);
+        light.SetBackDiffuse(0.75f, 0.f, 0.f);
+        light.SetBackSpecular(0.f, 1.f, 0.f);
+        light.Commit(host_);
+        Pushbuffer::Begin();
+        Pushbuffer::Push(NV097_SET_LIGHT_ENABLE_MASK, light.light_enable_mask());
+        Pushbuffer::End();
+      }
+      for (int first = 0; first < 3; ++first) {
+        const float left = triangle_left(group, first);
+        // v0 bottom left, v1 top left, v2 bottom right: v0, v1, v2 is clockwise on screen.
+        const float positions[3][2] = {
+            {left, top + kTriangleHeight}, {left, top}, {left + kTriangleWidth, top + kTriangleHeight}};
+        // The back facing group visits the vertices in the opposite direction.
+        const int step = group ? 2 : 1;
+        host_.Begin(TestHost::PRIMITIVE_TRIANGLES);
+        for (int i = 0; i < 3; ++i) {
+          const int vertex = (first + i * step) % 3;
+          host_.SetNormal(kNormals[kRows[row][vertex] - 'a']);
+          host_.SetScreenVertex(positions[vertex][0], positions[vertex][1], 0.f);
+        }
+        host_.End();
+      }
+    }
+  }
+
+  host_.PBKitBusyWait();
+  {
+    auto fb = static_cast<const uint32_t *>(pb_agp_access(pb_back_buffer()));
+    const uint32_t pitch_pixels = pb_back_buffer_pitch() / 4;
+    for (int row = 0; row < static_cast<int>(sizeof(kRows) / sizeof(kRows[0])); ++row) {
+      const int text_row = kFirstRowTextRow + row;
+      pb_printat(text_row, 0, "%s%s", row == kPointLightRow ? "P" : "", kRows[row]);
+      PrintMsg("%s:", kRows[row]);
+      for (int group = 0; group < 2; ++group) {
+        for (int vertex = 0; vertex < 3; ++vertex) {
+          // A pixel well inside the triangle.
+          const auto x = static_cast<uint32_t>(triangle_left(group, vertex)) + 2;
+          const auto y = static_cast<uint32_t>(triangle_top(row)) + 12;
+          const uint32_t color = fb[y * pitch_pixels + x] & 0x00FFFFFF;
+          pb_printat(text_row, kGroupTextColumns[group] + kTextColumnsPerVertex * vertex + 1, "%06X", color);
+          PrintMsg(" %06X", color);
+        }
+      }
+      PrintMsg("\n");
+    }
+  }
+
+  Pushbuffer::Begin();
+  Pushbuffer::Push(NV097_SET_SHADE_MODEL, NV097_SET_SHADE_MODEL_SMOOTH);
+  Pushbuffer::Push(NV097_SET_FLAT_SHADE_OP, NV097_SET_FLAT_SHADE_OP_VERTEX_LAST);
+  Pushbuffer::Push(NV097_SET_LIGHT_TWO_SIDE_ENABLE, false);
+  Pushbuffer::Push(NV097_SET_LIGHTING_ENABLE, false);
+  Pushbuffer::Push(NV097_SET_SPECULAR_ENABLE, false);
+  Pushbuffer::Push(NV097_SET_LIGHT_ENABLE_MASK, NV097_SET_LIGHT_ENABLE_MASK_LIGHT0_OFF);
+  Pushbuffer::End();
+
+  pb_printat(0, 0, "%s", kVertexSideTestName);
+  pb_printat(1, kGroupTextColumns[0], "Front facing (CW)");
+  pb_printat(1, kGroupTextColumns[1], "Back facing (CCW)");
+  for (int group = 0; group < 2; ++group) {
+    for (int vertex = 0; vertex < 3; ++vertex) {
+      pb_printat(2, kGroupTextColumns[group] + kTextColumnsPerVertex * vertex + 1, "v%d", vertex);
+    }
+  }
+  pb_printat(12, 0, "Flat, first vertex; L (0,0,1), H (0.8,0,0.6). Front: B");
+  pb_printat(13, 0, "64+191 N.L, G spec. Back: R 64+191 (-N.L), G spec.");
+  pb_printat(14, 0, "a 0,0,1  b 0,0,-1  c .8,0,.6  d .8,0,-.6  e -.8,0,.6");
+  pb_printat(15, 0, "f -.8,0,-.6  g 1,0,0   P: point light between v0, v1");
+  pb_draw_text_screen();
+
+  FinishDraw(kVertexSideTestName);
 }
