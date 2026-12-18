@@ -494,8 +494,8 @@ static std::string FogModeName(uint32_t fog_mode) {
  *  has 8 rows of 256 cells of 2 x 4 pixels; the cell in row r and column c has fog coordinate k = 256r + c (an
  *  integer, so 1.5 - k/4096 is exact). With x = -k/4096 the reference curves are exp 255 * 2^(16x) = 255 * 2^(-k/256),
  *  exp2 255 * 2^(-32x^2) and linear 255 * (0.5 + x). Below each block the page prints the factor at
- *  k = 0, 256, ..., 1792 and the number of cells whose factor differs from the previous cell; the debug output lists
- *  every k at which the factor changes, with the new factor. Every block decreases monotonically, one level per step:
+ *  k = 0, 256, ..., 1792 and the number of cells whose factor differs from the previous cell; the factor at every k
+ *  can be read from the red channel of the cells. Every block decreases monotonically, one level per step:
  *    exp: 255 128 64 32 16 8 4 2; 254 steps (every level from 255 to 1 appears). It halves every 256 cells and
  *    stays within 1.5 of the reference curve. The last steps are on a coarse grid of k: 1377, 1441, 1505, 1569, 1697,
  *    and 1 from k 1889 on.
