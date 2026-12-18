@@ -2,6 +2,8 @@
 
 #include <pbkit/pbkit.h>
 
+#include <algorithm>
+
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wmacro-redefined"
 #include <windows.h>
@@ -996,7 +998,8 @@ static std::string MakeTestName(const char *prim_name, int depthf, bool zbias, b
  * factor 0 (ZS0) into a fresh buffer, and the page prints Z24(ZS1) - Z24(ZS0) at the sample in decimal. In
  * OffsetSetup_Shape and OffsetSetup_Subpixel the sample is a vertex with z = w = 325 at a pixel centre, or lies on a
  * triangle edge whose ends both have z = w = 325, so ZS0 is expected to read 0x000145 there; a value is followed by !
- * if ZS0 read anything else. "-" marks a sample the triangle did not cover.
+ * if ZS0 read anything else, and a line below the table gives the ZS0 value of the flagged cells (or says that none was
+ * flagged). "-" marks a sample the triangle did not cover.
  *
  * @tc OffsetSetup_Shape
  *   Window clip left edge at column 150, top at row 0, as in WBuf24D_TriV_V1_ZB0_ZS1. Every triangle uses one of two
@@ -1015,12 +1018,12 @@ static std::string MakeTestName(const char *prim_name, int depthf, bool zbias, b
  *      edge (Y plane).
  *   The columns move the triangle by p = 0, 1, 2, 3 pixels along its plane's gradient: X rows use x0 = 160 + p,
  *   y0 = 60, so p = 3 is the fourth triangle of WBuf24D_TriV_V1_ZB0_ZS1 (sample (163, 60)); Y rows use x0 = 220,
- *   y0 = p, so p = 3 is the fourth triangle of WBuf24D_TriH_V1_ZB0_ZS1 (sample (220, 3)). No value is flagged with !.
- *   On hardware, the offset depends on the vertex order, not on the plane alone:
- *   SFT reads 403283, 421475, 440927, 461755 for p = 0 to 3 (the TriV_V1_ZB0_ZS1 samples minus 0x145).
- *   FTS, TSF, C, H and R all read 439380, 459200, 480392, 503086 (H matches the TriH_V1_ZB0_ZS1 samples minus 0x145),
- *   and B reads the same to within 1. The X plane rows other than SFT therefore match the Y plane rows.
- *   STF and FST read 15782, 15652, 15782, 15652; TFS reads 17079, 16938, 17079, 16938.
+ *   y0 = p, so p = 3 is the fourth triangle of WBuf24D_TriH_V1_ZB0_ZS1 (sample (220, 3)). No value is flagged with !,
+ * and the page prints "ZS0 = 0x145 at every sample". On hardware, the offset depends on the vertex order, not on the
+ * plane alone: SFT reads 403283, 421475, 440927, 461755 for p = 0 to 3 (the TriV_V1_ZB0_ZS1 samples minus 0x145). FTS,
+ * TSF, C, H and R all read 439380, 459200, 480392, 503086 (H matches the TriH_V1_ZB0_ZS1 samples minus 0x145), and B
+ * reads the same to within 1. The X plane rows other than SFT therefore match the Y plane rows. STF and FST read 15782,
+ * 15652, 15782, 15652; TFS reads 17079, 16938, 17079, 16938.
  *
  * @tc OffsetSetup_Subpixel
  *   As OffsetSetup_Shape with sub-pixel shifts. Row k moves the triangle by k / 16 pixel along the edge that carries
@@ -1028,8 +1031,8 @@ static std::string MakeTestName(const char *prim_name, int depthf, bool zbias, b
  *   (x0 = 160 + p, y0 = 60), the last four the H triangle moved right by k / 16 and sampled one column right of S
  *   (x0 = 220, y0 = p), for p = 0, 1, 2, 3. Rows k = 0 to 7. On hardware, the sub-pixel shift does not change the
  *   offset: the H columns read 439380, 459200, 480392, 503086 in every row, and the SFT columns stay within 3 of
- *   403283, 421476, 440927, 461756. The SFT values of rows k = 0, 3 and 5 are flagged with ! (ZS0 is not 0x145 one row
- *   below S even without a shift).
+ *   403283, 421476, 440927, 461756. All four SFT values of rows k = 0, 3 and 5 are flagged with !, and the page prints
+ *   "ZS0 = 0x144 at every !": in those rows ZS0 one row below S is one below 0x145, even with no shift (k = 0).
  *
  * @tc OffsetSetup_RoofSplit
  *   The RoofQuad of WBuf24D_RoofQuad_V1 (v0 (-1168.6875, 0) and v1 (1808.6875, 0) at z 16572698, w 58.38; v2
@@ -1779,17 +1782,45 @@ uint32_t WBufTests::DrawAndReadZeta(float slope, int x, int y, Func draw) {
 }
 
 template <typename Func>
-void WBufTests::PrintOffset(int text_row, int text_column, int x, int y, bool expect_325, Func draw) {
+void WBufTests::PrintOffset(int text_row, int text_column, int x, int y, Func draw,
+                            std::vector<std::pair<std::string, uint32_t>> *flagged, const std::string &label) {
   const uint32_t offset_z = DrawAndReadZeta(kOffsetRefSlope, x, y, draw);
   const uint32_t plain_z = DrawAndReadZeta(0.0f, x, y, draw);
   if (offset_z == 0xFFFFFFFF || plain_z == 0xFFFFFFFF) {
     pb_printat(text_row, text_column, "-");
-    PrintMsg(" (%d,%d) -", x, y);
     return;
   }
-  const bool flag = expect_325 && plain_z != 0x145;
+  const bool flag = flagged && plain_z != 0x145;
   pb_printat(text_row, text_column, "%u%s", offset_z - plain_z, flag ? "!" : "");
-  PrintMsg(" (%d,%d) %06X-%06X=%u", x, y, offset_z, plain_z, offset_z - plain_z);
+  if (flag) {
+    flagged->emplace_back(label, plain_z);
+  }
+}
+
+//! Prints the ZS0 values of the cells flagged with !: the value if all of them read the same, otherwise each cell.
+static void PrintFlaggedZS0(int text_row, const std::vector<std::pair<std::string, uint32_t>> &flagged) {
+  static constexpr size_t kMaxColumns = 60;
+  if (flagged.empty()) {
+    pb_printat(text_row, 0, "ZS0 = 0x145 at every sample");
+    return;
+  }
+  const bool same = std::all_of(flagged.begin(), flagged.end(),
+                                [&flagged](const auto &entry) { return entry.second == flagged.front().second; });
+  if (same) {
+    pb_printat(text_row, 0, "ZS0 = 0x%X at every !", flagged.front().second);
+    return;
+  }
+  std::string line = "ZS0 at !:";
+  for (const auto &[label, value] : flagged) {
+    char entry[32];
+    snprintf(entry, sizeof(entry), " %s=%X", label.c_str(), value);
+    line += entry;
+  }
+  if (line.size() > kMaxColumns) {
+    line.resize(kMaxColumns - 3);
+    line += "...";
+  }
+  pb_printat(text_row, 0, "%s", line.c_str());
 }
 
 //! Pixel-centre vertex of an OffsetSetup triangle: screen position and w (= z).
@@ -1866,11 +1897,11 @@ void WBufTests::TestOffsetSetupShape() {
 
   BeginOffsetSetup(kOffsetSetupClipLeft);
   pb_printat(1, 0, "    p=0     p=1     p=2     p=3");
+  std::vector<std::pair<std::string, uint32_t>> flagged;
   for (int row = 0; row < static_cast<int>(sizeof(kRows) / sizeof(kRows[0])); ++row) {
     const auto &r = kRows[row];
     const int text_row = 2 + row;
     pb_printat(text_row, 0, "%s", r.label);
-    PrintMsg("%s %s:", kOffsetSetupShape, r.label);
     const bool y_plane = IsOffsetSetupYPlane(r.shape);
     for (int phase = 0; phase < 4; ++phase) {
       const int x0 = y_plane ? kOffsetSetupYPlaneLeft : kOffsetSetupXPlaneLeft + phase;
@@ -1878,11 +1909,13 @@ void WBufTests::TestOffsetSetupShape() {
       OffsetSetupVertex vertices[3];
       MakeOffsetSetupTriangle(r.shape, static_cast<float>(x0), static_cast<float>(y0), vertices);
       const int sample_y = r.shape == SHAPE_FAR_LOW ? y0 + 1 : y0;
-      PrintOffset(text_row, 4 + 8 * phase, x0, sample_y, true,
-                  [this, &vertices, &r]() { DrawOffsetSetupTriangle(host_, vertices, r.order); });
+      PrintOffset(
+          text_row, 4 + 8 * phase, x0, sample_y,
+          [this, &vertices, &r]() { DrawOffsetSetupTriangle(host_, vertices, r.order); }, &flagged,
+          std::string(r.label) + std::to_string(phase));
     }
-    PrintMsg("\n");
   }
+  PrintFlaggedZS0(12, flagged);
   pb_printat(13, 0, "WBuf24D, factor 65536, clip left %u", kOffsetSetupClipLeft);
   pb_printat(14, 0, "X: S (%d+p, %d), Y: S (%d, %d+p)", kOffsetSetupXPlaneLeft, kOffsetSetupXPlaneTop,
              kOffsetSetupYPlaneLeft, kOffsetSetupYPlaneTop);
@@ -1896,11 +1929,11 @@ void WBufTests::TestOffsetSetupSubpixel() {
   BeginOffsetSetup(kOffsetSetupClipLeft);
   pb_printat(1, 0, "k SFT down k/16, p=0..3");
   pb_printat(1, 30, "H right k/16, p=0..3");
+  std::vector<std::pair<std::string, uint32_t>> flagged;
   for (int k = 0; k < 8; ++k) {
     const int text_row = 2 + k;
     const float shift = static_cast<float>(k) / 16.0f;
     pb_printat(text_row, 0, "%d", k);
-    PrintMsg("%s k %d:", kOffsetSetupSubpixel, k);
     for (int column = 0; column < 8; ++column) {
       const bool y_plane = column >= 4;
       const int phase = column & 3;
@@ -1909,15 +1942,17 @@ void WBufTests::TestOffsetSetupSubpixel() {
       OffsetSetupVertex vertices[3];
       MakeOffsetSetupTriangle(y_plane ? SHAPE_TRIH : SHAPE_TRIV, static_cast<float>(x0) + (y_plane ? shift : 0.0f),
                               static_cast<float>(y0) + (y_plane ? 0.0f : shift), vertices);
-      PrintOffset(text_row, 2 + 7 * column, y_plane ? x0 + 1 : x0, y_plane ? y0 : y0 + 1, true,
-                  [this, &vertices]() { DrawOffsetSetupTriangle(host_, vertices, kOrder); });
+      PrintOffset(
+          text_row, 2 + 7 * column, y_plane ? x0 + 1 : x0, y_plane ? y0 : y0 + 1,
+          [this, &vertices]() { DrawOffsetSetupTriangle(host_, vertices, kOrder); }, &flagged,
+          "k" + std::to_string(k) + (y_plane ? "H" : "S") + std::to_string(phase));
     }
-    PrintMsg("\n");
   }
   pb_printat(11, 0, "WBuf24D, factor 65536, clip left %u", kOffsetSetupClipLeft);
   pb_printat(12, 0, "SFT: S (%d+p, %d), read 1 row below S", kOffsetSetupXPlaneLeft, kOffsetSetupXPlaneTop);
   pb_printat(13, 0, "H: S (%d, %d+p), read 1 column right of S", kOffsetSetupYPlaneLeft, kOffsetSetupYPlaneTop);
   pb_printat(14, 0, "Z24(ZS1)-Z24(ZS0); ! ZS0 not 0x145");
+  PrintFlaggedZS0(15, flagged);
   EndOffsetSetup(kOffsetSetupSubpixel);
 }
 
@@ -1957,9 +1992,8 @@ void WBufTests::TestOffsetSetupRoofSplit() {
     host_.SetWindowClip(host_.GetFramebufferWidth(), host_.GetFramebufferHeight(), clip_left, 0);
     for (const auto &shape : kShapes) {
       pb_printat(text_row, 0, "%s%s", shape.label, clip_left ? "c" : "");
-      PrintMsg("%s %s clip %u:", kOffsetSetupRoofSplit, shape.label, clip_left);
       for (int column = 0; column < static_cast<int>(sizeof(kSamples) / sizeof(kSamples[0])); ++column) {
-        PrintOffset(text_row, 4 + 7 * column, kSamples[column][0], kSamples[column][1], false, [this, &shape]() {
+        PrintOffset(text_row, 4 + 7 * column, kSamples[column][0], kSamples[column][1], [this, &shape]() {
           host_.Begin(shape.count == 4 ? TestHost::PRIMITIVE_QUADS : TestHost::PRIMITIVE_TRIANGLES);
           host_.SetDiffuse(0.0f, 1.0f, 1.0f);
           for (int i = 0; i < shape.count; ++i) {
@@ -1969,7 +2003,6 @@ void WBufTests::TestOffsetSetupRoofSplit() {
           host_.End();
         });
       }
-      PrintMsg("\n");
       ++text_row;
     }
   }

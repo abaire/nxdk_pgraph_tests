@@ -1,6 +1,10 @@
 #ifndef NXDK_PGRAPH_TESTS_WBUF_TESTS_H
 #define NXDK_PGRAPH_TESTS_WBUF_TESTS_H
 
+#include <string>
+#include <utility>
+#include <vector>
+
 #include "test_suite.h"
 
 class TestHost;
@@ -33,9 +37,12 @@ class WBufTests : public TestSuite {
   //! if the pixel still holds the clear value.
   template <typename Func>
   uint32_t DrawAndReadZeta(float slope, int x, int y, Func draw);
-  //! Draws with factor 65536 and 0 and prints Z24(ZS1) - Z24(ZS0) at (x, y) to the given text cell.
+  //! Draws with factor 65536 and 0 and prints Z24(ZS1) - Z24(ZS0) at (x, y) to the given text cell. If flagged is
+  //! given, ZS0 is expected to be 0x145: otherwise the value is followed by ! and (label, ZS0) is appended to
+  //! flagged.
   template <typename Func>
-  void PrintOffset(int text_row, int text_column, int x, int y, bool expect_325, Func draw);
+  void PrintOffset(int text_row, int text_column, int x, int y, Func draw,
+                   std::vector<std::pair<std::string, uint32_t>> *flagged = nullptr, const std::string &label = {});
 
   void TestOffsetSetupShape();
   void TestOffsetSetupSubpixel();
