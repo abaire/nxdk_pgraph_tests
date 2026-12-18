@@ -2,13 +2,18 @@
 
 #include <pbkit/pbkit.h>
 
+#include <cmath>
+
 #include "../test_host.h"
 #include "debug_output.h"
+#include "shaders/passthrough_vertex_shader.h"
 #include "shaders/perspective_vertex_shader.h"
 #include "texture_generator.h"
+#include "third_party/gpu_m2m.h"
 
 static constexpr char kTestDepthClamp[] = "depth_clamp";
 static constexpr char kTestEqualDepth[] = "depth_equal";
+static constexpr char kTestHugeZVertex[] = "huge_z_vertex";
 static constexpr float kZBias = -500000.0f;
 static constexpr float kWBufferZBias = -5.0f;
 
@@ -23,6 +28,30 @@ static std::string MakeEqualDepthTestName(bool w_buffered, float ofs) {
   return std::string(kTestEqualDepth) + (w_buffered ? "_WBuf" : "") + ofs_buf;
 }
 
+/**
+ * Initializes the test suite and creates test cases.
+ *
+ * @tc huge_z_vertex
+ *   Triangles with two vertices inside the depth clip range and the third at z = 2^k, for k = 24, 32, 48, 64, 96 and
+ *   120 in the columns. Passthrough vertex program (screen space, w = 1), Z24S8 fixed point z-buffer, clip range 0 to
+ *   16777215, no polygon offset, culling off. Every cell's top edge runs from (x0, y0) at z = 100 to (x0 + 64, y0) at
+ *   z = 200 (x0 = 70 + 95 * column), and the third vertex is at (x0 + 32, y0 + D). Each row is drawn after clearing
+ *   the zeta buffer to 0xFFFFFF and read back before the next row; then everything below the row is cleared, so each
+ *   band keeps its own result. Rows (y0 = 40 + 40 * row):
+ *   cull: D = 32, ZMIN_MAX_CONTROL = ZCLAMP_EN_CULL (no other bits), depth LEQUAL with writes, cyan.
+ *   clamp: as cull with ZCLAMP_EN_CLAMP, yellow.
+ *   equal: as cull drawn in grey, then the same triangle again with ZCLAMP_EN_CLAMP and depth EQUAL in red (as in
+ *     depth_equal). Where the first pass drew nothing, the second compares against the cleared value 0xFFFFFF.
+ *   strip: as cull with D = 16 * 2^(k - 24), limited to 2^30, so with exact arithmetic the in-range part is the top
+ *     16 rows of the cell for k = 24, 32 and 48 (a 16 row tall triangle for k = 24) and less than one row for k = 64,
+ *     96 and 120.
+ *   With exact plane arithmetic, z at a pixel centre is 150 + (x - x0 - 32) * 100 / 64 + 2^k * (y - y0) / D. In the
+ *   cull row only k = 24 is then partly in range (z at the top centre pixel is 150 + 2^k / 64); in the strip row the
+ *   top centre pixel is at z 150 + 2^23 / 16 = 0x080096 for k <= 48.
+ *   The readout lines print, per cell: the number of pixels of the row's colour in the 64 x 32 box below the top edge
+ *   (#), and Z24 at the top centre pixel (x0 + 32, y0) in hex (Z); FFFFFF is both the clear value and the clip
+ *   maximum. The same values go to the debug output.
+ */
 DepthClampTests::DepthClampTests(TestHost &host, std::string output_dir, const Config &config)
     : TestSuite(host, std::move(output_dir), "Depth Clamp", config) {
   for (auto w_buffered : {false, true}) {
@@ -47,6 +76,7 @@ DepthClampTests::DepthClampTests(TestHost &host, std::string output_dir, const C
       };
     }
   }
+  tests_[kTestHugeZVertex] = [this]() { this->TestHugeZVertex(); };
 }
 
 void DepthClampTests::Initialize() { TestSuite::Initialize(); }
@@ -302,4 +332,180 @@ void DepthClampTests::TestEqualDepth(bool w_buffered, float ofs) {
   pb_draw_text_screen();
 
   FinishDraw(MakeEqualDepthTestName(w_buffered, ofs));
+}
+
+void DepthClampTests::TestHugeZVertex() {
+  static constexpr int kExponents[] = {24, 32, 48, 64, 96, 120};
+  static constexpr int kNumColumns = sizeof(kExponents) / sizeof(kExponents[0]);
+  static constexpr int kCellLeft = 70;
+  static constexpr int kCellPitchX = 95;
+  static constexpr int kCellWidth = 64;
+  static constexpr int kCellHeight = 32;
+  static constexpr int kBandTop = 40;
+  static constexpr int kBandPitch = 40;
+  static constexpr int kFirstReadoutTextRow = 8;
+  static constexpr uint32_t kCyan = 0xFF00FFFF;
+  static constexpr uint32_t kYellow = 0xFFFFFF00;
+  static constexpr uint32_t kGrey = 0xFF808080;
+  static constexpr uint32_t kRed = 0xFFFF0000;
+  enum Row { ROW_CULL, ROW_CLAMP, ROW_EQUAL, ROW_STRIP, NUM_ROWS };
+  static constexpr const char *kRowLabels[] = {"cull", "clamp", "equal", "strip"};
+
+  host_.SetSurfaceFormat(TestHost::SCF_A8R8G8B8, TestHost::SZF_Z24S8, host_.GetFramebufferWidth(),
+                         host_.GetFramebufferHeight());
+  auto shader = std::make_shared<PassthroughVertexShader>();
+  host_.SetVertexShaderProgram(shader);
+  host_.SetWindowClip(host_.GetFramebufferWidth(), host_.GetFramebufferHeight());
+  host_.PrepareDraw(0xFF000000, 0xFFFFFF);
+  host_.SetTextureStageEnabled(0, false);
+  host_.SetShaderStageProgram(TestHost::STAGE_NONE);
+  host_.SetFinalCombiner0Just(TestHost::SRC_DIFFUSE);
+  host_.SetFinalCombiner1Just(TestHost::SRC_DIFFUSE, true);
+  host_.SetBlend(false);
+
+  Pushbuffer::Begin();
+  Pushbuffer::Push(NV097_SET_CULL_FACE_ENABLE, false);
+  Pushbuffer::Push(NV097_SET_DEPTH_TEST_ENABLE, true);
+  Pushbuffer::Push(NV097_SET_DEPTH_MASK, true);
+  Pushbuffer::Push(NV097_SET_COMPRESS_ZBUFFER_EN, false);
+  Pushbuffer::Push(NV097_SET_STENCIL_TEST_ENABLE, false);
+  Pushbuffer::Push(NV097_SET_STENCIL_MASK, 0);
+  Pushbuffer::PushF(NV097_SET_CLIP_MIN, 0.0f);
+  Pushbuffer::PushF(NV097_SET_CLIP_MAX, 16777215.0f);
+  Pushbuffer::Push(NV097_SET_CONTROL0, 0x100000);
+  Pushbuffer::PushF(NV097_SET_POLYGON_OFFSET_BIAS, 0.0f);
+  Pushbuffer::PushF(NV097_SET_POLYGON_OFFSET_SCALE_FACTOR, 0.0f);
+  Pushbuffer::Push(NV097_SET_POLY_OFFSET_FILL_ENABLE, false);
+  Pushbuffer::End();
+
+  auto cell_left = [](int column) { return kCellLeft + kCellPitchX * column; };
+  auto band_top = [](int row) { return kBandTop + kBandPitch * row; };
+
+  auto set_mode = [](bool clamp, uint32_t depth_func) {
+    Pushbuffer::Begin();
+    Pushbuffer::Push(NV097_SET_ZMIN_MAX_CONTROL,
+                     clamp ? NV097_SET_ZMIN_MAX_CONTROL_ZCLAMP_EN_CLAMP : NV097_SET_ZMIN_MAX_CONTROL_ZCLAMP_EN_CULL);
+    Pushbuffer::Push(NV097_SET_DEPTH_FUNC, depth_func);
+    Pushbuffer::End();
+  };
+
+  auto draw_row = [this, &cell_left, &band_top](int row, uint32_t color, bool strip) {
+    const auto top = static_cast<float>(band_top(row));
+    host_.Begin(TestHost::PRIMITIVE_TRIANGLES);
+    host_.SetDiffuse(static_cast<float>((color >> 16) & 0xFF) / 255.0f,
+                     static_cast<float>((color >> 8) & 0xFF) / 255.0f, static_cast<float>(color & 0xFF) / 255.0f);
+    for (int column = 0; column < kNumColumns; ++column) {
+      const auto left = static_cast<float>(cell_left(column));
+      const int k = kExponents[column];
+      const float depth = strip ? std::fmin(ldexpf(16.0f, k - 24), 0x1p30f) : static_cast<float>(kCellHeight);
+      host_.SetVertex(left, top, 100.0f, 1.0f);
+      host_.SetVertex(left + static_cast<float>(kCellWidth), top, 200.0f, 1.0f);
+      host_.SetVertex(left + static_cast<float>(kCellWidth / 2), top + depth, ldexpf(1.0f, k), 1.0f);
+    }
+    host_.End();
+  };
+
+  struct Readout {
+    uint32_t count;
+    uint32_t zeta;
+  };
+  Readout readouts[NUM_ROWS][kNumColumns];
+
+  const uint32_t depth_pitch = pb_depth_stencil_pitch();
+  const uint32_t band_size = depth_pitch * kCellHeight;
+  auto depth_rows = static_cast<uint32_t *>(MmAllocateContiguousMemoryEx(band_size, 0, MAXRAM, 0, PAGE_READWRITE));
+  ASSERT(depth_rows && "Failed to allocate contiguous buffer for depth readback");
+
+  for (int row = 0; row < NUM_ROWS; ++row) {
+    uint32_t color = kCyan;
+    // LEQUAL, so that a depth clamped to the clip maximum still passes against the cleared buffer.
+    switch (row) {
+      case ROW_CULL:
+      case ROW_STRIP:
+        set_mode(false, NV097_SET_DEPTH_FUNC_V_LEQUAL);
+        draw_row(row, kCyan, row == ROW_STRIP);
+        break;
+      case ROW_CLAMP:
+        color = kYellow;
+        set_mode(true, NV097_SET_DEPTH_FUNC_V_LEQUAL);
+        draw_row(row, kYellow, false);
+        break;
+      case ROW_EQUAL:
+        color = kRed;
+        set_mode(false, NV097_SET_DEPTH_FUNC_V_LEQUAL);
+        draw_row(row, kGrey, false);
+        set_mode(true, NV097_SET_DEPTH_FUNC_V_EQUAL);
+        draw_row(row, kRed, false);
+        break;
+    }
+    host_.PBKitBusyWait();
+
+    const int top = band_top(row);
+    ASSERT(
+        gpum_copy(depth_rows, static_cast<const uint8_t *>(pb_depth_stencil_buffer()) + top * depth_pitch, band_size) &&
+        "Failed to copy depth buffer with M2M");
+    auto fb = static_cast<const uint32_t *>(pb_agp_access(pb_back_buffer()));
+    const uint32_t pitch_pixels = pb_back_buffer_pitch() / 4;
+    PrintMsg("huge_z_vertex %s:", kRowLabels[row]);
+    for (int column = 0; column < kNumColumns; ++column) {
+      const int left = cell_left(column);
+      uint32_t count = 0;
+      for (int y = top; y < top + kCellHeight; ++y) {
+        for (int x = left; x < left + kCellWidth; ++x) {
+          count += (fb[y * pitch_pixels + x] & 0x00FFFFFF) == (color & 0x00FFFFFF);
+        }
+      }
+      readouts[row][column] = {count, depth_rows[left + kCellWidth / 2] >> 8};
+      PrintMsg(" k%d %u %06X", kExponents[column], count, readouts[row][column].zeta);
+    }
+    PrintMsg("\n");
+
+    // Clears everything below the band so the next row starts from a clean buffer.
+    const uint32_t below = top + kCellHeight;
+    host_.ClearColorRegion(0xFF000000, 0, below, host_.GetFramebufferWidth(), host_.GetFramebufferHeight() - below);
+    host_.ClearDepthStencilRegion(0xFFFFFF, 0, 0, below, host_.GetFramebufferWidth(),
+                                  host_.GetFramebufferHeight() - below);
+  }
+  MmFreeContiguousMemory(depth_rows);
+
+  pb_printat(0, 0, "%s", kTestHugeZVertex);
+  for (int row = 0; row < NUM_ROWS; ++row) {
+    pb_printat((band_top(row) - 5) / 25, 0, "%s", kRowLabels[row]);
+  }
+  pb_printat(kFirstReadoutTextRow, 0, "k");
+  for (int column = 0; column < kNumColumns; ++column) {
+    pb_printat(kFirstReadoutTextRow, 7 + 8 * column, "%d", kExponents[column]);
+  }
+  int text_row = kFirstReadoutTextRow + 1;
+  for (int row = 0; row < NUM_ROWS; ++row) {
+    const bool print_zeta = row != ROW_EQUAL;
+    pb_printat(text_row, 0, "%s#", kRowLabels[row]);
+    if (print_zeta) {
+      pb_printat(text_row + 1, 0, "%sZ", kRowLabels[row]);
+    }
+    for (int column = 0; column < kNumColumns; ++column) {
+      const auto &r = readouts[row][column];
+      pb_printat(text_row, 7 + 8 * column, "%u", r.count);
+      if (print_zeta) {
+        pb_printat(text_row + 1, 7 + 8 * column, "%06X", r.zeta);
+      }
+    }
+    text_row += print_zeta ? 2 : 1;
+  }
+  pb_draw_text_screen();
+
+  FinishDraw(kTestHugeZVertex);
+
+  host_.SetBlend();
+  Pushbuffer::Begin();
+  Pushbuffer::Push(NV097_SET_CULL_FACE_ENABLE, true);
+  Pushbuffer::Push(NV097_SET_DEPTH_TEST_ENABLE, false);
+  Pushbuffer::Push(NV097_SET_DEPTH_FUNC, NV097_SET_DEPTH_FUNC_V_LESS);
+  Pushbuffer::Push(NV097_SET_STENCIL_MASK, 0xFF);
+  Pushbuffer::Push(NV097_SET_ZMIN_MAX_CONTROL, NV097_SET_ZMIN_MAX_CONTROL_CULL_NEAR_FAR_EN_TRUE |
+                                                   NV097_SET_ZMIN_MAX_CONTROL_ZCLAMP_EN_CULL |
+                                                   NV097_SET_ZMIN_MAX_CONTROL_CULL_IGNORE_W_FALSE);
+  Pushbuffer::End();
+  host_.SetupControl0();
+  host_.SetDepthClip(0.0f, host_.GetMaxDepthBufferValue());
 }

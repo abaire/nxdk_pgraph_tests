@@ -19,6 +19,7 @@ class DepthClampTests : public TestSuite {
  private:
   void Test(bool w_buffered, bool clamp, bool zbias, bool full_range, bool vsh);
   void TestEqualDepth(bool w_buffered, float ofs);
+  void TestHugeZVertex();
 };
 
 #endif  // NXDK_PGRAPH_TESTS_DEPTH_CLAMP_TESTS_H
