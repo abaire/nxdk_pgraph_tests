@@ -27,6 +27,7 @@ static constexpr const char kTestWZeroLenPolyLine[] = "w_zero_len_poly_line";
 static constexpr const char kTestWZeroLenLineStrip[] = "w_zero_len_line_strip";
 static constexpr const char kTestWFarVertexFirstFF[] = "w_far_vertex_first_ff";
 static constexpr const char kTestWFarVertexFirstProg[] = "w_far_vertex_first_prog";
+static constexpr const char kTestTinyWReadout[] = "tiny_w_readout";
 static constexpr float kMinW = 5.421011e-20f;
 static constexpr float kMaxW = 1.8446744e19f;
 static constexpr float kNegW2Pow127 = -0x1p127f;
@@ -688,6 +689,41 @@ static void print_precision_warning() {
  *   a cyan triangle with vertices (2^34, 2^34), (240, 100) and (440, 100). Both bands are drawn at 45 degrees down and
  *   to the right: a thin yellow band from (96, 96) to (481, 479) and a 200-pixel-wide cyan band from (240, 100) to
  *   (440, 100) leaving the right and bottom edges of the screen.
+ *
+ * @tc tiny_w_readout
+ *   Reads the perspective-interpolated texture coordinate and colour of triangles with one tiny-w corner to 12 and 8
+ *   bits per pixel. Passthrough vertex program, texture perspective enabled, blending disabled. Each cell is one
+ *   triangle with screen corners (x0, y0 + 30) and (x0 + 56, y0 + 30) at w = 1 and (x0 + 28, y0) at w = 2^-k, for
+ *   k = 8, 12, 16, 20, 24, 28, 32, 36 and 40 in the columns. x0 = 76 + 62 * column and y0 = 42 + 37 * row.
+ *   Rows 1 - 4 sample a point sampled 4096 x 1 linear A8R8G8B8 texture whose texel i has red i / 16, green
+ *   16 * (i % 16) + 8 and blue 0x80, so every pixel shows its texel index, floor(s), to 12 bits. The w = 1 corners
+ *   have s = 0 and s = 4096 and t = 0.5 everywhere; the tiny-w corner has s = 2048.5 (row "c", texel centre),
+ *   2048 + 2^-12 (row "+1u", one ulp above the texel 2048 edge), 2048 - 2^-13 (row "-1u", one ulp below it) and
+ *   2048 - 2^-9 (row "-16u", 16 ulps below it). Exact perspective interpolation gives
+ *   s = s2 + w2 * (l0 * (s0 - s2) + l1 * (s1 - s2)) / (l2 + w2 * (l0 + l1)) for screen barycentrics l0, l1, l2.
+ *   Row 5 ("rgb") draws the same triangles with diffuse red, green and blue corners (blue at the tiny-w corner), as
+ *   in corner_w_prog. Row 6 ("ramp") uses diffuse red 0, 1 and 128.5 / 255 and green 1, 0 and 128.5 / 255, with blue
+ *   0, 0 and 1. The texture is not used in rows 5 and 6.
+ *   Below the cells, one line per row prints, for every column, the value at pixel (x0 + 8, y0 + 29): the texel index
+ *   in rows 1 - 4 (? if the pixel is not a texel colour) and green and blue in hex in rows 5 and 6. At that pixel
+ *   centre the screen barycentrics are l2 = 1 / 60, l1 = (8.5 - 28 l2) / 56 and l0 = 1 - l1 - l2.
+ *   On hardware every pixel of rows 1 - 4 is a texel colour, purple for texel 2048 and green for 2047 near the
+ *   tiny-w corner. The readouts for k = 8 to 40 are:
+ *   c: 1776 2027 2047 2048 2048 2048 2048 2048 2048 (exact floor(s) at every pixel).
+ *   +1u: 1776 2027 2046 2047 2047 2048 2048 2048 2048.
+ *   -1u: 1776 2027 2046 2047 2047 2048 2048 2048 2048 (the exact s is below 2048 in every column).
+ *   -16u: 1776 2027 2046 2047 2047 2047 2047 2047 2047.
+ *   The texel index is never below floor(exact s). Where it differs, it is one higher: the exact s is just below an
+ *   integer, by up to about 0.00085 (3.5 * 2^-12), yet pixels with s as little as 0.00042 (1.7 * 2^-12) below 2048
+ *   still read 2047. The -1u cells for k >= 28 are entirely texel 2048 (purple), although the exact s is below 2048
+ *   everywhere except at the bottom right; the -16u cells for k >= 28 and the +1u cells for k >= 32 match
+ *   floor(exact s) at every pixel.
+ *   rgb: 08CF 01FB 01FE 01FE 01FE 01FE 00FF 00FF 00FF. The k = 16 cell is entirely (0, 1, 254), although the exact
+ *   colour rounds to (0, 0, 255) everywhere in it. (0, 0, 255) first appears at the tiny-w corner at k = 20, covers
+ *   roughly the top two thirds of the cell at k = 24 and all but the bottom row at k = 28, and fills the cell for
+ *   k >= 32.
+ *   ramp: 90CF 81FB 80FE 80FE 80FE 80FE 80FF 80FF 80FF. The tiny-w corner's 128.5 / 255 reads 128 in red and green;
+ *   blue follows the rgb row.
  */
 WParamTests::WParamTests(TestHost &host, std::string output_dir, const Config &config)
     : TestSuite(host, std::move(output_dir), "W param", config) {
@@ -778,6 +814,7 @@ WParamTests::WParamTests(TestHost &host, std::string output_dir, const Config &c
   tests_[kTestWZeroLenLineStrip] = [this]() { this->TestZeroLenLineStrip(); };
   tests_[kTestWFarVertexFirstFF] = [this]() { this->TestCornerW(CornerWMode::FF_FIXED, kW2PowNeg40, true); };
   tests_[kTestWFarVertexFirstProg] = [this]() { this->TestFarVertexFirstProg(); };
+  tests_[kTestTinyWReadout] = [this]() { this->TestTinyWReadout(); };
 }
 
 void WParamTests::Initialize() {
@@ -2077,4 +2114,177 @@ void WParamTests::TestFarVertexFirstProg() {
 
   FinishDraw(kTestWFarVertexFirstProg);
   RestoreZeroLenLineState(host_);
+}
+
+void WParamTests::TestTinyWReadout() {
+  static constexpr int kExponents[] = {8, 12, 16, 20, 24, 28, 32, 36, 40};
+  static constexpr int kNumColumns = sizeof(kExponents) / sizeof(kExponents[0]);
+  //! s at the tiny-w corner for the texture rows.
+  struct TextureRow {
+    const char *label;
+    float s;
+  };
+  static constexpr TextureRow kTextureRows[] = {
+      {"c", 2048.5f},
+      {"+1u", 2048.0f + 0x1p-12f},
+      {"-1u", 2048.0f - 0x1p-13f},
+      {"-16u", 2048.0f - 0x1p-9f},
+  };
+  static constexpr int kNumTextureRows = sizeof(kTextureRows) / sizeof(kTextureRows[0]);
+  static constexpr int kNumRows = kNumTextureRows + 2;
+  static constexpr uint32_t kTextureWidth = 4096;
+  static constexpr int kCellLeft = 76;
+  static constexpr int kCellPitchX = 62;
+  static constexpr int kCellTop = 42;
+  static constexpr int kCellPitchY = 37;
+  static constexpr int kCellWidth = 56;
+  static constexpr int kCellHeight = 30;
+  static constexpr int kSampleDX = 8;
+  static constexpr int kFirstReadoutTextRow = 10;
+  static constexpr uint32_t kTexelMarker = 0x80;
+
+  auto shader = std::make_shared<PassthroughVertexShader>();
+  host_.SetVertexShaderProgram(shader);
+  host_.SetWindowClip(host_.GetFramebufferWidth(), host_.GetFramebufferHeight());
+  host_.SetBlend(false);
+  host_.PrepareDraw(0xFF000000);
+
+  {
+    auto texels = reinterpret_cast<uint32_t *>(host_.GetTextureMemory());
+    for (uint32_t i = 0; i < kTextureWidth; ++i) {
+      texels[i] = 0xFF000000 | ((i >> 4) << 16) | ((((i & 0x0F) << 4) | 0x08) << 8) | kTexelMarker;
+    }
+  }
+  host_.SetTextureStageEnabled(0, true);
+  host_.SetShaderStageProgram(TestHost::STAGE_2D_PROJECTIVE);
+  host_.SetTextureFormat(GetTextureFormatInfo(NV097_SET_TEXTURE_FORMAT_COLOR_LU_IMAGE_A8R8G8B8));
+  auto &texture_stage = host_.GetTextureStage(0);
+  texture_stage.SetTextureDimensions(kTextureWidth, 1);
+  texture_stage.SetImageDimensions(kTextureWidth, 1);
+  host_.SetupTextureStages();
+  host_.SetFinalCombiner1Just(TestHost::SRC_ZERO, true, true);
+
+  host_.SetupControl0(true, false, true);
+  {
+    Pushbuffer::Begin();
+    Pushbuffer::Push(NV097_SET_ZMIN_MAX_CONTROL, NV097_SET_ZMIN_MAX_CONTROL_ZCLAMP_EN_CLAMP);
+    Pushbuffer::Push(NV097_SET_CULL_FACE_ENABLE, false);
+    Pushbuffer::End();
+  }
+
+  auto cell_left = [](int column) { return kCellLeft + kCellPitchX * column; };
+  auto cell_top = [](int row) { return kCellTop + kCellPitchY * row; };
+
+  struct Corner {
+    float s;
+    float r;
+    float g;
+    float b;
+  };
+  auto draw_cell = [this, &cell_left, &cell_top](int row, int column, const Corner corners[3]) {
+    const auto left = static_cast<float>(cell_left(column));
+    const auto top = static_cast<float>(cell_top(row));
+    const auto bottom = top + static_cast<float>(kCellHeight);
+    const float w = ldexpf(1.0f, -kExponents[column]);
+    host_.Begin(TestHost::PRIMITIVE_TRIANGLES);
+    host_.SetDiffuse(corners[0].r, corners[0].g, corners[0].b);
+    host_.SetTexCoord0(corners[0].s, 0.5f);
+    host_.SetVertex(left, bottom, 0.0f, 1.0f);
+    host_.SetDiffuse(corners[1].r, corners[1].g, corners[1].b);
+    host_.SetTexCoord0(corners[1].s, 0.5f);
+    host_.SetVertex(left + static_cast<float>(kCellWidth), bottom, 0.0f, 1.0f);
+    host_.SetDiffuse(corners[2].r, corners[2].g, corners[2].b);
+    host_.SetTexCoord0(corners[2].s, 0.5f);
+    host_.SetVertex(left + static_cast<float>(kCellWidth / 2), top, 0.0f, w);
+    host_.End();
+  };
+
+  host_.SetFinalCombiner0Just(TestHost::SRC_TEX0);
+  for (int row = 0; row < kNumTextureRows; ++row) {
+    const Corner corners[3] = {{0.0f, 0.0f, 0.0f, 0.0f},
+                               {static_cast<float>(kTextureWidth), 0.0f, 0.0f, 0.0f},
+                               {kTextureRows[row].s, 0.0f, 0.0f, 0.0f}};
+    for (int column = 0; column < kNumColumns; ++column) {
+      draw_cell(row, column, corners);
+    }
+  }
+
+  host_.SetTextureStageEnabled(0, false);
+  host_.SetShaderStageProgram(TestHost::STAGE_NONE);
+  host_.SetFinalCombiner0Just(TestHost::SRC_DIFFUSE);
+  {
+    static constexpr float kMid = 128.5f / 255.0f;
+    const Corner rgb[3] = {{0.0f, 1.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 1.0f, 0.0f}, {0.0f, 0.0f, 0.0f, 1.0f}};
+    const Corner ramp[3] = {{0.0f, 0.0f, 1.0f, 0.0f}, {0.0f, 1.0f, 0.0f, 0.0f}, {0.0f, kMid, kMid, 1.0f}};
+    for (int column = 0; column < kNumColumns; ++column) {
+      draw_cell(kNumTextureRows, column, rgb);
+      draw_cell(kNumTextureRows + 1, column, ramp);
+    }
+  }
+
+  host_.PBKitBusyWait();
+  {
+    auto fb = static_cast<const uint32_t *>(pb_agp_access(pb_back_buffer()));
+    const uint32_t pitch_pixels = pb_back_buffer_pitch() / 4;
+
+    // Prints a texture row value as the texel index, a colour row value as green and blue.
+    auto format_pixel = [](char *buf, size_t size, uint32_t pixel, bool texture_row) {
+      if (!texture_row) {
+        snprintf(buf, size, "%02X%02X", (pixel >> 8) & 0xFF, pixel & 0xFF);
+      } else if ((pixel & 0xFF) != kTexelMarker || (pixel & 0x0F00) != 0x0800) {
+        snprintf(buf, size, "?");
+      } else {
+        snprintf(buf, size, "%u", (((pixel >> 16) & 0xFF) << 4) | ((pixel >> 12) & 0x0F));
+      }
+    };
+
+    static constexpr const char *kColourRowLabels[] = {"rgb", "ramp"};
+    for (int row = 0; row < kNumRows; ++row) {
+      const bool texture_row = row < kNumTextureRows;
+      const char *label = texture_row ? kTextureRows[row].label : kColourRowLabels[row - kNumTextureRows];
+      // Row label beside the cells and in front of its readout line.
+      pb_printat((cell_top(row) + kCellHeight / 2 - 21) / 25, 0, "%s", label);
+      pb_printat(kFirstReadoutTextRow + row, 0, "%s", label);
+      PrintMsg("tiny_w_readout row %s:", label);
+      const int y = cell_top(row) + kCellHeight - 1;
+      for (int column = 0; column < kNumColumns; ++column) {
+        char buf[16];
+        format_pixel(buf, sizeof(buf), fb[y * pitch_pixels + cell_left(column) + kSampleDX], texture_row);
+        pb_printat(kFirstReadoutTextRow + row, 5 + 6 * column, "%s", buf);
+        PrintMsg(" %s", buf);
+      }
+      PrintMsg("\n");
+
+      for (int column = 0; column < kNumColumns; ++column) {
+        PrintMsg("  k %d bottom row:", kExponents[column]);
+        for (int x = cell_left(column); x < cell_left(column) + kCellWidth; ++x) {
+          char buf[16];
+          format_pixel(buf, sizeof(buf), fb[y * pitch_pixels + x], texture_row);
+          PrintMsg(" %s", buf);
+        }
+        PrintMsg("\n");
+      }
+    }
+  }
+
+  pb_printat(0, 0, "k");
+  for (int column = 0; column < kNumColumns; ++column) {
+    pb_printat(0, (cell_left(column) + kCellWidth / 2 - 25) / 10, "%d", kExponents[column]);
+  }
+  pb_draw_text_screen();
+
+  FinishDraw(kTestTinyWReadout);
+
+  host_.SetupControl0();
+  host_.SetFinalCombiner0Just(TestHost::SRC_DIFFUSE);
+  host_.SetFinalCombiner1Just(TestHost::SRC_DIFFUSE, true);
+  host_.SetBlend();
+  {
+    Pushbuffer::Begin();
+    Pushbuffer::Push(NV097_SET_ZMIN_MAX_CONTROL, NV097_SET_ZMIN_MAX_CONTROL_CULL_NEAR_FAR_EN_TRUE |
+                                                     NV097_SET_ZMIN_MAX_CONTROL_ZCLAMP_EN_CULL |
+                                                     NV097_SET_ZMIN_MAX_CONTROL_CULL_IGNORE_W_FALSE);
+    Pushbuffer::Push(NV097_SET_CULL_FACE_ENABLE, true);
+    Pushbuffer::End();
+  }
 }
