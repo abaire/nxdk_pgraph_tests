@@ -492,13 +492,16 @@ static std::string FogModeName(uint32_t fog_mode) {
  *  the hardware evaluates the exp and exp2 curves. Fixed function fog with FOG_X generation and fog params
  *  (1.5, -1/4096, 0); fog color black, diffuse white, so the red channel of a pixel is the fog factor. Each block
  *  has 8 rows of 256 cells of 2 x 4 pixels; the cell in row r and column c has fog coordinate k = 256r + c (an
- *  integer, so 1.5 - k/4096 is exact). With x = -k/4096 the ideal factors are:
- *    exp: 255 * 2^(16x) = 255 * 2^(-k/256), one 1/256 step of the exponent per cell.
- *    exp2: 255 * 2^(-32x^2), from 255 at k 0 to about 1 at k 2047.
- *    linear: 255 * (0.5 + x), from 127.5 down to 0; a control that shows the input steps arrive unchanged.
- *  The red channel of every cell is the measured factor. Below each block the page prints the factor at
+ *  integer, so 1.5 - k/4096 is exact). With x = -k/4096 the reference curves are exp 255 * 2^(16x) = 255 * 2^(-k/256),
+ *  exp2 255 * 2^(-32x^2) and linear 255 * (0.5 + x). Below each block the page prints the factor at
  *  k = 0, 256, ..., 1792 and the number of cells whose factor differs from the previous cell; the debug output lists
- *  every k at which the factor changes, with the new factor.
+ *  every k at which the factor changes, with the new factor. Every block decreases monotonically, one level per step:
+ *    exp: 255 128 64 32 16 8 4 2; 254 steps (every level from 255 to 1 appears). It halves every 256 cells and
+ *    stays within 1.5 of the reference curve. The last steps are on a coarse grid of k: 1377, 1441, 1505, 1569, 1697,
+ *    and 1 from k 1889 on.
+ *    exp2: 255 234 180 117 64 29 11 4; 254 steps, within 1.1 of the reference curve. The first step (to 254) is at
+ *    k 33, and it reads 1 from k 1953 on.
+ *    linear: 127 111 95 79 63 47 31 15; 127 steps, one every 16 or 17 cells starting at k 10, and 0 from k 2033 on.
  */
 FogEyeSpaceWTests::FogEyeSpaceWTests(TestHost &host, std::string output_dir, const Config &config)
     : TestSuite(host, std::move(output_dir), "Fog eye space W", config) {
