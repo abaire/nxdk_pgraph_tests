@@ -282,17 +282,20 @@ static constexpr TextureProjective2DTests::TestConfig kExplicitQTests[] = {
  *   output.
  *   Rows 1 - 7 (s = t = q + k, ratio about 1): q bits 3E800000, 3E800001, 3EEDB6DB, 3EFFFFFF, 432AAAAB and BEAAAAAB,
  *   and a row labelled G whose q varies across the cell from 3E800000 to 3F000000. Each column adds k (-1, 0, 1, 2, 3,
- *   4, 8, 32, 256) to the bits of q to form c. An exact divide reads 00 from k = 0 on and 11 at k = -1; a reciprocal
- *   with an error of n ulps reads 11 until k exceeds n.
- *   Rows 8 - 12 (labelled with q's bits and V or H) use exact (coordinate, q) pairs read from an emulator's render of
- *   Texgen_normal_map ShiftVMinus (V: the t coordinate) and ShiftHMinus (H: the s coordinate), where the coordinate
- *   divided by q lies just past a whole number N: -31.0000233 (q 3C64703D), +31.0000233 (q BC64703D), -6.0000007
- *   (q BD89FF6B), -7.0000008 (q 3D649DCC) and -18.0000084 (q BC981F1E). The middle column "ex" is the exact pair. The
- *   other columns keep q and change the coordinate so that c / q lies about 64, 16, 4 and 1 ulps of N before N
- *   (closer to zero) and 1, 4, 16 and 64 ulps past it; the exact offsets are listed with kFaceRows. The column where
- *   the code changes gives the error of the divide for that q. On those golden pages the V rows' exact pairs read texel
- *   0, 127, 0 and 127 (in row order, skipping H), the H row texel 0; these were inferred from the golden images by
- *   comparison with the emulator's render, not read directly.
+ *   4, 8, 32, 256) to the bits of q to form c.
+ *   On hardware every cell of rows 1 - 6 reads 11 at k = -1. Row 3E800000 reads 00 from k = 0 on; rows 3E800001,
+ *   3EFFFFFF, 432AAAAB and BEAAAAAB read 11 at k = 0 and 00 from k = 1 on; row 3EEDB6DB reads 11 up to k = 1 and 00
+ *   from k = 2 on. Row G reads MM from k = -1 to k = 3 and 00 from k = 4 on.
+ *   Rows 8 - 12 (labelled with q's bits and V or H) keep q fixed and pick the coordinate so that c / q lies just around
+ *   a whole number N: -31 (q 3C64703D), +31 (q BC64703D), -6 (q BD89FF6B), -7 (q 3D649DCC) and -18 (q BC981F1E). The
+ *   columns are about 64, 16, 4 and 1 ulps of N before N (closer to zero) and 1, 4, 16 and 64 ulps past it; the exact
+ *   offsets are listed with kFaceRows. The "ex" column is a coordinate taken from an emulator's render of
+ *   Texgen_normal_map ShiftVMinus (V) and ShiftHMinus (H); it is not between the -1 and +1 columns: it lies about 12
+ *   ulps past N in rows 3C64703D and BC64703D, is the +1 coordinate in row BD89FF6B (1.4 ulps), 1.7 ulps past N in row
+ *   3D649DCC, and is the +4 coordinate in row BC981F1E.
+ *   On hardware row 3C64703D reads 00 in the columns before N and 11 from "ex" on, and row BC64703D 11 before N and 00
+ *   from "ex" on. Rows BD89FF6B and 3D649DCC read 00 up to the +1 column, including "ex", and 11 from +4 on. Row
+ *   BC981F1E reads 00 up to -1 and at +1, and 11 at "ex" and from +4 on.
  */
 TextureProjective2DTests::TextureProjective2DTests(TestHost &host, std::string output_dir, const Config &config)
     : TestSuite(host, std::move(output_dir), "Texture projective 2D", config) {
