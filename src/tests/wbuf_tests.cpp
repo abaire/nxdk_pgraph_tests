@@ -996,9 +996,7 @@ static std::string MakeTestName(const char *prim_name, int depthf, bool zbias, b
  * factor 0 (ZS0) into a fresh buffer, and the page prints Z24(ZS1) - Z24(ZS0) at the sample in decimal. In
  * OffsetSetup_Shape and OffsetSetup_Subpixel the sample is a vertex with z = w = 325 at a pixel centre, or lies on a
  * triangle edge whose ends both have z = w = 325, so ZS0 is expected to read 0x000145 there; a value is followed by !
- * if ZS0 read anything else. Where ZS0 reads 0x000145 the printed value is floor(o) for the offset o in 24-bit units,
- * assuming the offset is added before the depth value is truncated. "-" marks a sample the triangle did not cover. The
- * values also go to the debug output.
+ * if ZS0 read anything else. "-" marks a sample the triangle did not cover.
  *
  * @tc OffsetSetup_Shape
  *   Window clip left edge at column 150, top at row 0, as in WBuf24D_TriV_V1_ZB0_ZS1. Every triangle uses one of two
@@ -1017,15 +1015,21 @@ static std::string MakeTestName(const char *prim_name, int depthf, bool zbias, b
  *      edge (Y plane).
  *   The columns move the triangle by p = 0, 1, 2, 3 pixels along its plane's gradient: X rows use x0 = 160 + p,
  *   y0 = 60, so p = 3 is the fourth triangle of WBuf24D_TriV_V1_ZB0_ZS1 (sample (163, 60)); Y rows use x0 = 220,
- *   y0 = p, so p = 3 is the fourth triangle of WBuf24D_TriH_V1_ZB0_ZS1 (sample (220, 3)). Since the triangles of one
- *   plane differ only in shape, vertex order and position, equal values within a column mean the offset depends on the
- *   plane alone.
+ *   y0 = p, so p = 3 is the fourth triangle of WBuf24D_TriH_V1_ZB0_ZS1 (sample (220, 3)). No value is flagged with !.
+ *   On hardware, the offset depends on the vertex order, not on the plane alone:
+ *   SFT reads 403283, 421475, 440927, 461755 for p = 0 to 3 (the TriV_V1_ZB0_ZS1 samples minus 0x145).
+ *   FTS, TSF, C, H and R all read 439380, 459200, 480392, 503086 (H matches the TriH_V1_ZB0_ZS1 samples minus 0x145),
+ *   and B reads the same to within 1. The X plane rows other than SFT therefore match the Y plane rows.
+ *   STF and FST read 15782, 15652, 15782, 15652; TFS reads 17079, 16938, 17079, 16938.
  *
  * @tc OffsetSetup_Subpixel
  *   As OffsetSetup_Shape with sub-pixel shifts. Row k moves the triangle by k / 16 pixel along the edge that carries
  *   the sample: the first four columns are the SFT triangle moved down by k / 16 and sampled one row below S
  *   (x0 = 160 + p, y0 = 60), the last four the H triangle moved right by k / 16 and sampled one column right of S
- *   (x0 = 220, y0 = p), for p = 0, 1, 2, 3. Rows k = 0 to 7.
+ *   (x0 = 220, y0 = p), for p = 0, 1, 2, 3. Rows k = 0 to 7. On hardware, the sub-pixel shift does not change the
+ *   offset: the H columns read 439380, 459200, 480392, 503086 in every row, and the SFT columns stay within 3 of
+ *   403283, 421476, 440927, 461756. The SFT values of rows k = 0, 3 and 5 are flagged with ! (ZS0 is not 0x145 one row
+ *   below S even without a shift).
  *
  * @tc OffsetSetup_RoofSplit
  *   The RoofQuad of WBuf24D_RoofQuad_V1 (v0 (-1168.6875, 0) and v1 (1808.6875, 0) at z 16572698, w 58.38; v2
@@ -1034,8 +1038,12 @@ static std::string MakeTestName(const char *prim_name, int depthf, bool zbias, b
  *   the v1-v3 diagonal). Each is drawn with the window clip left edge at column 0 and, in the rows with the suffix c,
  *   at column 150 (as in WBuf24D_RoofQuad_V1). The columns are the samples (159, 0), (159, 320), (159, 448), (60, 448),
  *   (480, 96), (480, 416), (600, 448) and (300, 460); w is not exactly representable there, so a value is
- *   floor(w + o) - floor(w). Comparing T1 - T4 with Q shows which triangle of the quad each sample's offset comes
- *   from, and whether a triangle's offset depends on the diagonal it was split on.
+ *   floor(w + o) - floor(w). On hardware:
+ *   Q reads 6510 where T1 covers the sample and 31938 (31937 at s7) where T2 does: the quad is split on v0-v2 and each
+ *   sample takes the offset of its triangle. T3 reads 6510 at every covered sample, T4 31938.
+ *   With clip left 150, Qc reads 6466 (6467 at s1) where T1c covers the sample and 44202 (44201 at s7) where T2c does,
+ *   matching WBuf24D_RoofQuad_V1_ZB0_ZS1 minus ZB0_ZS0 at s0 to s2; T3c reads 6466 (6467 at s1) and T4c still reads
+ *   31938. s3 lies left of the clip and reads - in every c row.
  */
 WBufTests::WBufTests(TestHost &host, std::string output_dir, const Config &config)
     : TestSuite(host, std::move(output_dir), "W buffering", config) {
@@ -1886,7 +1894,8 @@ void WBufTests::TestOffsetSetupSubpixel() {
   static constexpr int kOrder[3] = {0, 1, 2};
 
   BeginOffsetSetup(kOffsetSetupClipLeft);
-  pb_printat(1, 0, "k   SFT down k/16, p=0..3        H right k/16, p=0..3");
+  pb_printat(1, 0, "k SFT down k/16, p=0..3");
+  pb_printat(1, 30, "H right k/16, p=0..3");
   for (int k = 0; k < 8; ++k) {
     const int text_row = 2 + k;
     const float shift = static_cast<float>(k) / 16.0f;
