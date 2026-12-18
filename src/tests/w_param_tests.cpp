@@ -694,7 +694,7 @@ static void print_precision_warning() {
  *   Reads the perspective-interpolated texture coordinate and colour of triangles with one tiny-w corner to 12 and 8
  *   bits per pixel. Passthrough vertex program, texture perspective enabled, blending disabled. Each cell is one
  *   triangle with screen corners (x0, y0 + 30) and (x0 + 56, y0 + 30) at w = 1 and (x0 + 28, y0) at w = 2^-k, for
- *   k = 8, 12, 16, 20, 24, 28, 32, 36 and 40 in the columns. x0 = 76 + 62 * column and y0 = 36 + 37 * row.
+ *   k = 8, 12, 16, 20, 24, 28, 32, 36 and 40 in the columns. x0 = 76 + 62 * column and y0 = 42 + 37 * row.
  *   Rows 1 - 4 sample a point sampled 4096 x 1 linear A8R8G8B8 texture whose texel i has red i / 16, green
  *   16 * (i % 16) + 8 and blue 0x80, so every pixel shows its texel index, floor(s), to 12 bits. The w = 1 corners
  *   have s = 0 and s = 4096 and t = 0.5 everywhere; the tiny-w corner has s = 2048.5 (row "c", texel centre),
@@ -705,9 +705,25 @@ static void print_precision_warning() {
  *   in corner_w_prog. Row 6 ("ramp") uses diffuse red 0, 1 and 128.5 / 255 and green 1, 0 and 128.5 / 255, with blue
  *   0, 0 and 1. The texture is not used in rows 5 and 6.
  *   Below the cells, one line per row prints, for every column, the value at pixel (x0 + 8, y0 + 29): the texel index
- *   in rows 1 - 4 (? if the pixel is not a texel colour) and red and green in hex in rows 5 and 6. At that pixel centre
- *   the screen barycentrics are l2 = 1 / 60, l1 = (8.5 - 28 l2) / 56 and l0 = 1 - l1 - l2. The per-row values and the
- *   whole bottom row of every cell also go to the debug output.
+ *   in rows 1 - 4 (? if the pixel is not a texel colour) and green and blue in hex in rows 5 and 6. At that pixel
+ *   centre the screen barycentrics are l2 = 1 / 60, l1 = (8.5 - 28 l2) / 56 and l0 = 1 - l1 - l2.
+ *   On hardware every pixel of rows 1 - 4 is a texel colour, purple for texel 2048 and green for 2047 near the
+ *   tiny-w corner. The readouts for k = 8 to 40 are:
+ *   c: 1776 2027 2047 2048 2048 2048 2048 2048 2048 (exact floor(s) at every pixel).
+ *   +1u: 1776 2027 2046 2047 2047 2048 2048 2048 2048.
+ *   -1u: 1776 2027 2046 2047 2047 2048 2048 2048 2048 (the exact s is below 2048 in every column).
+ *   -16u: 1776 2027 2046 2047 2047 2047 2047 2047 2047.
+ *   The texel index is never below floor(exact s). Where it differs, it is one higher: the exact s is just below an
+ *   integer, by up to about 0.00085 (3.5 * 2^-12), yet pixels with s as little as 0.00042 (1.7 * 2^-12) below 2048
+ *   still read 2047. The -1u cells for k >= 28 are entirely texel 2048 (purple), although the exact s is below 2048
+ *   everywhere except at the bottom right; the -16u cells for k >= 28 and the +1u cells for k >= 32 match
+ *   floor(exact s) at every pixel.
+ *   rgb: 08CF 01FB 01FE 01FE 01FE 01FE 00FF 00FF 00FF. The k = 16 cell is entirely (0, 1, 254), although the exact
+ *   colour rounds to (0, 0, 255) everywhere in it. (0, 0, 255) first appears at the tiny-w corner at k = 20, covers
+ *   roughly the top two thirds of the cell at k = 24 and all but the bottom row at k = 28, and fills the cell for
+ *   k >= 32.
+ *   ramp: 90CF 81FB 80FE 80FE 80FE 80FE 80FF 80FF 80FF. The tiny-w corner's 128.5 / 255 reads 128 in red and green;
+ *   blue follows the rgb row.
  */
 WParamTests::WParamTests(TestHost &host, std::string output_dir, const Config &config)
     : TestSuite(host, std::move(output_dir), "W param", config) {
@@ -2119,7 +2135,7 @@ void WParamTests::TestTinyWReadout() {
   static constexpr uint32_t kTextureWidth = 4096;
   static constexpr int kCellLeft = 76;
   static constexpr int kCellPitchX = 62;
-  static constexpr int kCellTop = 36;
+  static constexpr int kCellTop = 42;
   static constexpr int kCellPitchY = 37;
   static constexpr int kCellWidth = 56;
   static constexpr int kCellHeight = 30;
@@ -2211,10 +2227,10 @@ void WParamTests::TestTinyWReadout() {
     auto fb = static_cast<const uint32_t *>(pb_agp_access(pb_back_buffer()));
     const uint32_t pitch_pixels = pb_back_buffer_pitch() / 4;
 
-    // Prints a texture row value as the texel index, a colour row value as red and green.
+    // Prints a texture row value as the texel index, a colour row value as green and blue.
     auto format_pixel = [](char *buf, size_t size, uint32_t pixel, bool texture_row) {
       if (!texture_row) {
-        snprintf(buf, size, "%02X%02X", (pixel >> 16) & 0xFF, (pixel >> 8) & 0xFF);
+        snprintf(buf, size, "%02X%02X", (pixel >> 8) & 0xFF, pixel & 0xFF);
       } else if ((pixel & 0xFF) != kTexelMarker || (pixel & 0x0F00) != 0x0800) {
         snprintf(buf, size, "?");
       } else {
