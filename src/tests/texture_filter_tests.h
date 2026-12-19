@@ -63,6 +63,8 @@ class TextureFilterTests : public TestSuite {
   void TestTie(const TieTest &test);
   //! Draws the convolution kernel grids around a single white texel at (texel_x, texel_y).
   void TestConvolution2DKernel(const char *name, uint32_t texel_x, uint32_t texel_y);
+  //! Copies a full-height texture one texel per pixel and reports which texel row each screen row sampled.
+  void TestTallCopyRows();
 
   //! Sets all state shared by every test: shaders, texture stage enables, stage 0 addressing, combiners, blending, and
   //! depth/stencil tests.

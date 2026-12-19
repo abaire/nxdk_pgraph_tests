@@ -507,6 +507,7 @@ TextureFilterTests::TextureFilterTests(TestHost &host, std::string output_dir, c
   for (const auto &test : kConvolutionKernelTests) {
     tests_[test.name] = [this, &test]() { TestConvolution2DKernel(test.name, test.texel_x, test.texel_y); };
   }
+  tests_["TallCopyRows"] = [this]() { TestTallCopyRows(); };
 }
 
 void TextureFilterTests::Initialize() { TestSuite::Initialize(); }
@@ -844,4 +845,100 @@ void TextureFilterTests::TestConvolution2DKernel(const char *name, uint32_t texe
   pb_draw_text_screen();
 
   FinishDraw(name);
+}
+
+/**
+ * @tc TallCopyRows
+ *   Copies a 128 x 480 linear A8R8G8B8 texture to the screen one texel per pixel, in four 128-pixel wide columns that
+ *   cover every screen row (y 0 to 480). Each texel encodes its row: red = row & 0xFF, green = row >> 8, blue = 255 on
+ *   odd rows and 0 on even rows (bilinear blending of two rows shows in blue at 1/255 of a texel). The columns
+ *   differ in the texture coordinate v at the top edge (v = 0 at y = 0 is a texel centre per pixel centre) and in the
+ *   magnification filter: point sampled with v offsets 0, -0.5 + 1/16 and -0.5 + 1/64 (sample points 1/16 and 1/64 of
+ *   a texel below a texel edge), and bilinear with offset 0. Below each column the page prints the first screen row
+ *   whose sampled row (point sampled) differs, or whose blue value (bilinear) is more than 2 off what exact
+ *   interpolation reads, with the
+ *   blue value there, or "none"; the image holds every pixel.
+ */
+void TextureFilterTests::TestTallCopyRows() {
+  static constexpr uint32_t kWidth = 128;
+  static constexpr uint32_t kHeight = 480;
+  struct Column {
+    float v_offset;
+    bool bilinear;
+    const char *label;
+  };
+  static constexpr Column kColumns[] = {
+      {0.f, false, "pt 0"},
+      {-0.5f + 1.f / 16.f, false, "pt -.5+1/16"},
+      {-0.5f + 1.f / 64.f, false, "pt -.5+1/64"},
+      {0.f, true, "bilinear 0"},
+  };
+
+  SetCommonState();
+  host_.PrepareDraw(0xFF000000);
+
+  static uint32_t texels[kWidth * kHeight];
+  for (uint32_t y = 0; y < kHeight; ++y) {
+    for (uint32_t x = 0; x < kWidth; ++x) {
+      texels[y * kWidth + x] = 0xFF000000 | ((y & 0xFF) << 16) | ((y >> 8) << 8) | ((y & 1) ? 0xFF : 0x00);
+    }
+  }
+  host_.PBKitBusyWait();
+  memcpy(host_.GetTextureMemoryForStage(0), texels, sizeof(texels));
+
+  auto &stage = host_.GetTextureStage(0);
+  stage.SetFormat(GetTextureFormatInfo(NV097_SET_TEXTURE_FORMAT_COLOR_LU_IMAGE_A8R8G8B8));
+  stage.SetImageDimensions(kWidth, kHeight);
+
+  const uint32_t columns = sizeof(kColumns) / sizeof(kColumns[0]);
+  const float gap = (host_.GetFramebufferWidthF() - kWidth * columns) / static_cast<float>(columns + 1);
+  for (uint32_t c = 0; c < columns; ++c) {
+    stage.SetFilter(0, TextureStage::K_QUINCUNX, TextureStage::MIN_BOX_LOD0,
+                    kColumns[c].bilinear ? TextureStage::MAG_TENT_LOD0 : TextureStage::MAG_BOX_LOD0);
+    host_.SetupTextureStages();
+    const float left = gap + (gap + kWidth) * static_cast<float>(c);
+    const float v0 = kColumns[c].v_offset;
+    host_.Begin(TestHost::PRIMITIVE_QUADS);
+    host_.SetTexCoord0(0.f, v0);
+    host_.SetVertex(left, 0.f, 0.f, 1.f);
+    host_.SetTexCoord0(kWidth, v0);
+    host_.SetVertex(left + kWidth, 0.f, 0.f, 1.f);
+    host_.SetTexCoord0(kWidth, v0 + kHeight);
+    host_.SetVertex(left + kWidth, kHeight, 0.f, 1.f);
+    host_.SetTexCoord0(0.f, v0 + kHeight);
+    host_.SetVertex(left, kHeight, 0.f, 1.f);
+    host_.End();
+  }
+
+  host_.PBKitBusyWait();
+  {
+    auto fb = static_cast<const uint32_t *>(pb_agp_access(pb_back_buffer()));
+    const uint32_t pitch_pixels = pb_back_buffer_pitch() / 4;
+    for (uint32_t c = 0; c < columns; ++c) {
+      const uint32_t x = static_cast<uint32_t>(gap + (gap + kWidth) * static_cast<float>(c)) + kWidth / 2;
+      int first = -1;
+      uint32_t blue = 0;
+      for (uint32_t y = 0; y < kHeight && first < 0; ++y) {
+        const uint32_t pixel = fb[y * pitch_pixels + x];
+        const uint32_t row = ((pixel >> 16) & 0xFF) | (((pixel >> 8) & 0xFF) << 8);
+        blue = pixel & 0xFF;
+        const int blue_error = static_cast<int>(blue) - static_cast<int>((y & 1) ? 0xFFu : 0u);
+        const bool expected = kColumns[c].bilinear ? blue_error >= -2 && blue_error <= 2 : row == y;
+        if (!expected) {
+          first = static_cast<int>(y);
+        }
+      }
+      const int text_col = static_cast<int>((gap + (gap + kWidth) * static_cast<float>(c)) / 10.f);
+      pb_printat(1, text_col, (char *)"%s", kColumns[c].label);
+      if (first < 0) {
+        pb_printat(2, text_col, (char *)"none");
+      } else {
+        pb_printat(2, text_col, (char *)"y %d b %u", first, static_cast<unsigned>(blue));
+      }
+    }
+  }
+
+  pb_printat(0, 0, (char *)"TallCopyRows");
+  pb_draw_text_screen();
+  FinishDraw("TallCopyRows");
 }
