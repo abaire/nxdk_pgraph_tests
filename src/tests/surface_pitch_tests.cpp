@@ -12,16 +12,21 @@ static constexpr uint32_t kDefaultDMAChannelA = 3;
 // From pbkit.c, DMA_COLOR is set to channel 9 by default
 static constexpr uint32_t kDefaultDMAColorChannel = 9;
 
+// NV097_SET_CONTEXT_DMA_ZETA is set to channel 10 by default.
+static constexpr uint32_t kDefaultDMAZetaChannel = 10;
+
 static constexpr uint32_t kTextureSize = 128;
 static constexpr uint32_t kTexturePitch = kTextureSize * 4;
 static constexpr uint32_t kSmallTextureSize = kTextureSize / 2;
 static constexpr uint32_t kSmallTexturePitch = kSmallTextureSize * 4;
 
 static constexpr const char kSwizzlePitchTest[] = "Swizzle";
+static constexpr const char kSwizzledColorZetaTest[] = "SwizzledColorZeta";
 
 SurfacePitchTests::SurfacePitchTests(TestHost &host, std::string output_dir, const Config &config)
     : TestSuite(host, std::move(output_dir), "Surface pitch", config) {
   tests_[kSwizzlePitchTest] = [this]() { TestSwizzle(); };
+  tests_[kSwizzledColorZetaTest] = [this]() { TestSwizzledColorZeta(); };
 }
 
 void SurfacePitchTests::Initialize() {
@@ -153,6 +158,143 @@ void SurfacePitchTests::TestSwizzle() {
 
   pb_draw_text_screen();
   FinishDraw(kSwizzlePitchTest);
+}
+
+/**
+ * @tc SwizzledColorZeta
+ *   Whether the zeta surface is read or written while the colour surface is swizzled. A 128 x 128 Z24S8 zeta buffer
+ *   (pitch 512) is filled by the CPU with depth 0 in its left half (x < 64 in linear order) and 0xFFFFFF in its right
+ *   half, stencil 0. A green quad over the whole 128 x 128 target at depth z = 0x800000 is then drawn with the depth
+ *   test on (LESS) and depth writes on, twice: on the left into a linear A8R8G8B8 colour surface (the control: its
+ *   left half is rejected, its right half drawn and its depth written), on the right into a swizzled one, with the same
+ *   zeta offset, pitch and pattern. Each colour surface is shown as it is laid out (linear, swizzled); below each the
+ *   page prints how many colour pixels are green and how many zeta words changed. A zeta buffer that is ignored with a
+ *   swizzled colour surface reads 16384 drawn and 0 changed.
+ */
+void SurfacePitchTests::TestSwizzledColorZeta() {
+  host_.PrepareDraw(0xFC212111);
+
+  const uint32_t kFramebufferPitch = host_.GetFramebufferWidth() * 4;
+  const auto kColor = reinterpret_cast<uint32_t>(host_.GetTextureMemory());
+  const uint32_t kColorTargets[] = {kColor, kColor + kTexturePitch * kTextureSize};
+  const uint32_t kZeta = kColorTargets[1] + kTexturePitch * kTextureSize;
+  static constexpr float kZ = 8388608.f;
+
+  auto fill_zeta = [this, kZeta]() {
+    host_.PBKitBusyWait();
+    auto zeta = reinterpret_cast<uint32_t *>(kZeta);
+    for (uint32_t y = 0; y < kTextureSize; ++y) {
+      for (uint32_t x = 0; x < kTextureSize; ++x) {
+        zeta[y * kTextureSize + x] = x < kTextureSize / 2 ? 0x00000000 : 0xFFFFFF00;
+      }
+    }
+  };
+  auto count = [this, kZeta](uint32_t color_addr, uint32_t *green, uint32_t *changed) {
+    host_.PBKitBusyWait();
+    auto color = reinterpret_cast<const uint32_t *>(color_addr);
+    auto zeta = reinterpret_cast<const uint32_t *>(kZeta);
+    *green = 0;
+    *changed = 0;
+    for (uint32_t y = 0; y < kTextureSize; ++y) {
+      for (uint32_t x = 0; x < kTextureSize; ++x) {
+        const uint32_t i = y * kTextureSize + x;
+        *green += (color[i] & 0x00FFFFFF) == 0x0000FF00;
+        *changed += zeta[i] != (x < kTextureSize / 2 ? 0x00000000u : 0xFFFFFF00u);
+      }
+    }
+  };
+
+  uint32_t green[2];
+  uint32_t changed[2];
+  for (uint32_t i = 0; i < 2; ++i) {
+    fill_zeta();
+    host_.SetSurfaceFormatImmediate(TestHost::SCF_A8R8G8B8, TestHost::SZF_Z24S8, kTextureSize, kTextureSize, i == 1);
+    host_.SetDepthClip(0.0f, host_.GetMaxDepthBufferValue());
+    Pushbuffer::Begin();
+    Pushbuffer::Push(NV097_SET_SURFACE_PITCH, SET_MASK(NV097_SET_SURFACE_PITCH_COLOR, kTexturePitch) |
+                                                  SET_MASK(NV097_SET_SURFACE_PITCH_ZETA, kTexturePitch));
+    Pushbuffer::Push(NV097_SET_CONTEXT_DMA_COLOR, kDefaultDMAChannelA);
+    Pushbuffer::Push(NV097_SET_CONTEXT_DMA_ZETA, kDefaultDMAChannelA);
+    Pushbuffer::Push(NV097_SET_SURFACE_COLOR_OFFSET, VRAM_ADDR(kColorTargets[i]));
+    Pushbuffer::Push(NV097_SET_SURFACE_ZETA_OFFSET, VRAM_ADDR(kZeta));
+    Pushbuffer::Push(NV097_SET_CLEAR_RECT_HORIZONTAL, (kTextureSize - 1) << 16, (kTextureSize - 1) << 16);
+    Pushbuffer::Push(NV097_SET_ZSTENCIL_CLEAR_VALUE, 0, 0xFF000000, NV097_CLEAR_SURFACE_COLOR);
+    Pushbuffer::Push(NV097_SET_DEPTH_TEST_ENABLE, true);
+    Pushbuffer::Push(NV097_SET_DEPTH_FUNC, NV097_SET_DEPTH_FUNC_V_LESS);
+    Pushbuffer::Push(NV097_SET_DEPTH_MASK, true);
+    Pushbuffer::Push(NV097_SET_STENCIL_TEST_ENABLE, false);
+    Pushbuffer::End();
+
+    host_.Begin(TestHost::PRIMITIVE_QUADS);
+    host_.SetDiffuse(0xFF00FF00);
+    host_.SetVertex(0.0f, 0.0f, kZ, 1.0f);
+    host_.SetVertex(kTextureSize, 0.0f, kZ, 1.0f);
+    host_.SetVertex(kTextureSize, kTextureSize, kZ, 1.0f);
+    host_.SetVertex(0.0f, kTextureSize, kZ, 1.0f);
+    host_.End();
+
+    Pushbuffer::Begin();
+    Pushbuffer::Push(NV097_SET_DEPTH_TEST_ENABLE, false);
+    Pushbuffer::End();
+    count(kColorTargets[i], &green[i], &changed[i]);
+  }
+
+  host_.SetSurfaceFormatImmediate(TestHost::SCF_A8R8G8B8, TestHost::SZF_Z24S8, host_.GetFramebufferWidth(),
+                                  host_.GetFramebufferHeight());
+  Pushbuffer::Begin();
+  Pushbuffer::Push(NV097_SET_CONTEXT_DMA_COLOR, kDefaultDMAColorChannel);
+  Pushbuffer::Push(NV097_SET_CONTEXT_DMA_ZETA, kDefaultDMAZetaChannel);
+  Pushbuffer::Push(NV097_SET_SURFACE_COLOR_OFFSET, 0);
+  Pushbuffer::Push(NV097_SET_SURFACE_ZETA_OFFSET, 0);
+  Pushbuffer::Push(NV097_SET_SURFACE_PITCH, SET_MASK(NV097_SET_SURFACE_PITCH_COLOR, kFramebufferPitch) |
+                                                SET_MASK(NV097_SET_SURFACE_PITCH_ZETA, kFramebufferPitch));
+  Pushbuffer::End();
+
+  host_.SetFinalCombiner0Just(TestHost::SRC_TEX0);
+  host_.SetTextureStageEnabled(0, true);
+  host_.SetShaderStageProgram(TestHost::STAGE_2D_PROJECTIVE);
+  auto &texture_stage = host_.GetTextureStage(0);
+  static constexpr float kScale = 2.0f;
+  const float kSide = kTextureSize * kScale;
+  const float kGap = (host_.GetFramebufferWidthF() - kSide * 2.0f) / 3.0f;
+  const float kTop = 80.f;
+  auto draw_quad = [this, kSide, kTop](float left, float max_uv, uint32_t addr) {
+    Pushbuffer::Begin();
+    Pushbuffer::Push(NV097_SET_TEXTURE_OFFSET, VRAM_ADDR(addr));
+    Pushbuffer::End();
+    host_.Begin(TestHost::PRIMITIVE_QUADS);
+    host_.SetTexCoord0(0.0f, 0.0f);
+    host_.SetVertex(left, kTop, 0.1f, 1.0f);
+    host_.SetTexCoord0(max_uv, 0.0f);
+    host_.SetVertex(left + kSide, kTop, 0.1f, 1.0f);
+    host_.SetTexCoord0(max_uv, max_uv);
+    host_.SetVertex(left + kSide, kTop + kSide, 0.1f, 1.0f);
+    host_.SetTexCoord0(0.0f, max_uv);
+    host_.SetVertex(left, kTop + kSide, 0.1f, 1.0f);
+    host_.End();
+  };
+  texture_stage.SetFormat(GetTextureFormatInfo(NV097_SET_TEXTURE_FORMAT_COLOR_LU_IMAGE_A8R8G8B8));
+  texture_stage.SetImageDimensions(kTextureSize, kTextureSize);
+  host_.SetupTextureStages();
+  draw_quad(kGap, static_cast<float>(kTextureSize), kColorTargets[0]);
+  texture_stage.SetFormat(GetTextureFormatInfo(NV097_SET_TEXTURE_FORMAT_COLOR_SZ_A8R8G8B8));
+  texture_stage.SetTextureDimensions(kTextureSize, kTextureSize);
+  host_.SetupTextureStages();
+  draw_quad(kGap * 2.0f + kSide, 1.0f, kColorTargets[1]);
+
+  host_.SetFinalCombiner0Just(TestHost::SRC_DIFFUSE);
+  host_.SetTextureStageEnabled(0, false);
+  host_.SetShaderStageProgram(TestHost::STAGE_NONE);
+
+  pb_printat(1, 7, (char *)"Linear colour");
+  pb_printat(1, 34, (char *)"Swizzled colour");
+  for (uint32_t i = 0; i < 2; ++i) {
+    const int col = i == 0 ? 7 : 34;
+    pb_printat(13, col, (char *)"green %u", static_cast<unsigned>(green[i]));
+    pb_printat(14, col, (char *)"zeta changed %u", static_cast<unsigned>(changed[i]));
+  }
+  pb_draw_text_screen();
+  FinishDraw(kSwizzledColorZetaTest);
 }
 
 void SurfacePitchTests::DrawResults(const uint32_t *result_textures, const uint32_t demo_memory) const {
