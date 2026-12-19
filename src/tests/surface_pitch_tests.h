@@ -14,6 +14,7 @@ class SurfacePitchTests : public TestSuite {
 
  private:
   void TestSwizzle();
+  void TestSwizzledPartialClear();
 
   void DrawResults(const uint32_t *result_textures, const uint32_t demo_memory) const;
 };

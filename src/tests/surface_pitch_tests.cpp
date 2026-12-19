@@ -18,10 +18,12 @@ static constexpr uint32_t kSmallTextureSize = kTextureSize / 2;
 static constexpr uint32_t kSmallTexturePitch = kSmallTextureSize * 4;
 
 static constexpr const char kSwizzlePitchTest[] = "Swizzle";
+static constexpr const char kSwizzledPartialClearTest[] = "SwizzledPartialClear";
 
 SurfacePitchTests::SurfacePitchTests(TestHost &host, std::string output_dir, const Config &config)
     : TestSuite(host, std::move(output_dir), "Surface pitch", config) {
   tests_[kSwizzlePitchTest] = [this]() { TestSwizzle(); };
+  tests_[kSwizzledPartialClearTest] = [this]() { TestSwizzledPartialClear(); };
 }
 
 void SurfacePitchTests::Initialize() {
@@ -153,6 +155,93 @@ void SurfacePitchTests::TestSwizzle() {
 
   pb_draw_text_screen();
   FinishDraw(kSwizzlePitchTest);
+}
+
+/**
+ * @tc SwizzledPartialClear
+ *   Clears part of a swizzled 128 x 128 A8R8G8B8 color surface with CLEAR_SURFACE: the whole surface to blue, then the
+ *   rectangle (32, 16) to (95, 47) (CLEAR_RECT) to yellow and the rectangle (8, 72) to (23, 119) to red. The surface
+ *   memory is then shown twice: on the left read as a swizzled 128 x 128 texture, on the right read as a linear
+ *   128 x 128 texture of pitch 512. A clear that follows the surface's swizzle shows the two rectangles on the left; a
+ *   clear that writes the rectangles as if the surface were linear shows them on the right (and scattered on the left).
+ */
+void SurfacePitchTests::TestSwizzledPartialClear() {
+  host_.PrepareDraw(0xFC212111);
+
+  const uint32_t kFramebufferPitch = host_.GetFramebufferWidth() * 4;
+  const auto kTarget = reinterpret_cast<uint32_t>(host_.GetTextureMemory());
+
+  host_.SetSurfaceFormatImmediate(TestHost::SCF_A8R8G8B8, TestHost::SZF_Z24S8, kTextureSize, kTextureSize, true);
+  Pushbuffer::Begin();
+  Pushbuffer::Push(NV097_SET_SURFACE_PITCH, SET_MASK(NV097_SET_SURFACE_PITCH_COLOR, kTexturePitch) |
+                                                SET_MASK(NV097_SET_SURFACE_PITCH_ZETA, kFramebufferPitch));
+  Pushbuffer::Push(NV097_SET_CONTEXT_DMA_COLOR, kDefaultDMAChannelA);
+  Pushbuffer::Push(NV097_SET_SURFACE_COLOR_OFFSET, VRAM_ADDR(kTarget));
+  Pushbuffer::End();
+
+  auto clear_rect = [](uint32_t left, uint32_t top, uint32_t right, uint32_t bottom, uint32_t argb) {
+    Pushbuffer::Begin();
+    Pushbuffer::Push(NV097_SET_CLEAR_RECT_HORIZONTAL, (right << 16) | left, (bottom << 16) | top);
+    Pushbuffer::Push(NV097_SET_ZSTENCIL_CLEAR_VALUE, 0, argb, NV097_CLEAR_SURFACE_COLOR);
+    Pushbuffer::End();
+  };
+  clear_rect(0, 0, kTextureSize - 1, kTextureSize - 1, 0xFF2020C0);
+  clear_rect(32, 16, 95, 47, 0xFFE0E020);
+  clear_rect(8, 72, 23, 119, 0xFFE02020);
+
+  host_.SetSurfaceFormatImmediate(TestHost::SCF_A8R8G8B8, TestHost::SZF_Z24S8, host_.GetFramebufferWidth(),
+                                  host_.GetFramebufferHeight());
+  Pushbuffer::Begin();
+  Pushbuffer::Push(NV097_SET_CONTEXT_DMA_COLOR, kDefaultDMAColorChannel);
+  Pushbuffer::Push(NV097_SET_SURFACE_COLOR_OFFSET, 0);
+  Pushbuffer::Push(NV097_SET_SURFACE_PITCH, SET_MASK(NV097_SET_SURFACE_PITCH_COLOR, kFramebufferPitch) |
+                                                SET_MASK(NV097_SET_SURFACE_PITCH_ZETA, kFramebufferPitch));
+  Pushbuffer::End();
+
+  host_.SetFinalCombiner0Just(TestHost::SRC_TEX0);
+  host_.SetTextureStageEnabled(0, true);
+  host_.SetShaderStageProgram(TestHost::STAGE_2D_PROJECTIVE);
+  auto &texture_stage = host_.GetTextureStage(0);
+
+  static constexpr float kScale = 2.0f;
+  const float kSide = kTextureSize * kScale;
+  const float kGap = (host_.GetFramebufferWidthF() - kSide * 2.0f) / 3.0f;
+  const float kTop = (host_.GetFramebufferHeightF() - kSide) * 0.5f;
+  auto draw_quad = [this, kSide, kTop](float left, float max_uv) {
+    host_.Begin(TestHost::PRIMITIVE_QUADS);
+    host_.SetTexCoord0(0.0f, 0.0f);
+    host_.SetVertex(left, kTop, 0.1f, 1.0f);
+    host_.SetTexCoord0(max_uv, 0.0f);
+    host_.SetVertex(left + kSide, kTop, 0.1f, 1.0f);
+    host_.SetTexCoord0(max_uv, max_uv);
+    host_.SetVertex(left + kSide, kTop + kSide, 0.1f, 1.0f);
+    host_.SetTexCoord0(0.0f, max_uv);
+    host_.SetVertex(left, kTop + kSide, 0.1f, 1.0f);
+    host_.End();
+  };
+
+  Pushbuffer::Begin();
+  Pushbuffer::Push(NV097_SET_TEXTURE_OFFSET, VRAM_ADDR(kTarget));
+  Pushbuffer::End();
+
+  texture_stage.SetFormat(GetTextureFormatInfo(NV097_SET_TEXTURE_FORMAT_COLOR_SZ_A8R8G8B8));
+  texture_stage.SetTextureDimensions(kTextureSize, kTextureSize);
+  host_.SetupTextureStages();
+  draw_quad(kGap, 1.0f);
+
+  texture_stage.SetFormat(GetTextureFormatInfo(NV097_SET_TEXTURE_FORMAT_COLOR_LU_IMAGE_A8R8G8B8));
+  texture_stage.SetImageDimensions(kTextureSize, kTextureSize);
+  host_.SetupTextureStages();
+  draw_quad(kGap * 2.0f + kSide, static_cast<float>(kTextureSize));
+
+  host_.SetFinalCombiner0Just(TestHost::SRC_DIFFUSE);
+  host_.SetTextureStageEnabled(0, false);
+  host_.SetShaderStageProgram(TestHost::STAGE_NONE);
+
+  pb_printat(1, 8, (char *)"Read swizzled");
+  pb_printat(1, 36, (char *)"Read linear");
+  pb_draw_text_screen();
+  FinishDraw(kSwizzledPartialClearTest);
 }
 
 void SurfacePitchTests::DrawResults(const uint32_t *result_textures, const uint32_t demo_memory) const {
