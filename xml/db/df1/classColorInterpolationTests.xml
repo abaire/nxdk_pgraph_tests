@@ -1,0 +1,181 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.15.0" xml:lang="en-US">
+  <compounddef id="db/df1/classColorInterpolationTests" kind="class" language="C++" prot="public">
+    <compoundname>ColorInterpolationTests</compoundname>
+    <basecompoundref refid="d2/d3e/classTestSuite" prot="public" virt="non-virtual">TestSuite</basecompoundref>
+    <includes refid="de/d23/color__interpolation__tests_8h" local="no">color_interpolation_tests.h</includes>
+    <sectiondef kind="public-func">
+      <memberdef kind="function" id="db/df1/classColorInterpolationTests_1ad56663dfd83a5313c3e108be59312d70" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type></type>
+        <definition>ColorInterpolationTests::ColorInterpolationTests</definition>
+        <argsstring>(TestHost &amp;host, std::string output_dir, const Config &amp;config)</argsstring>
+        <name>ColorInterpolationTests</name>
+        <qualifiedname>ColorInterpolationTests::ColorInterpolationTests</qualifiedname>
+        <param>
+          <type><ref refid="d6/d80/classTestHost" kindref="compound">TestHost</ref> &amp;</type>
+          <declname>host</declname>
+        </param>
+        <param>
+          <type>std::string</type>
+          <declname>output_dir</declname>
+        </param>
+        <param>
+          <type>const <ref refid="da/d85/structTestSuite_1_1Config" kindref="compound">Config</ref> &amp;</type>
+          <declname>config</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Initializes the test suite and creates test cases.</para>
+<para><simplesect kind="remark"><para>QuantizationPoint Tests whether a vertex colour is quantized to 8 bits before it is interpolated (at the vertices) or after (per pixel). A passthrough vertex program draws three smooth shaded 512 x 50 pixel quads (x = 64 to 576, w = 1) into the A8R8G8B8 framebuffer. The two left vertices and the two right vertices of each quad carry the same colour, given as floats via NV097_SET_DIFFUSE_COLOR4F in units of 1/255: Main: R 99.30 -&gt; 100.40, G 150.70 -&gt; 149.60, B 50.40 -&gt; 51.30. Ctrl: R and B 100.06 -&gt; 100.44, G 100.44 -&gt; 100.06. Sym: R and B 100.45 -&gt; 100.55, G 100.55 -&gt; 100.45. Under each label the page prints, per channel, the byte at the left and right ends of the quad&apos;s middle row, the number of columns at which the byte changes and the column (0 - 511, from the quad&apos;s left edge) of the first change. Per pixel rounding would step Main R and G near column 93 and B near column 57; quantizing at the vertices steps every channel once near column 256. On hardware the colours are rounded to the nearest byte at the vertices and the rounded bytes are interpolated: Main reads R 99 &gt; 100 n1 @253, G 151 &gt; 150 n1 @255, B 50 &gt; 51 n1 @253. Ctrl reads 100 &gt; 100 n0 in every channel. Sym reads R 100 &gt; 101 n1 @253, G 101 &gt; 100 n1 @255, B 100 &gt; 101 n1 @253. A rising channel steps at column 253 and a falling one at column 255.</para>
+</simplesect>
+<simplesect kind="remark"><para>PerspectiveOff_W Tests whether vertex w changes Gouraud colour interpolation, byte for byte, when NV097_SET_CONTROL0 bit 20 (texture perspective) is cleared. A passthrough vertex program draws five 256 x 20 pixel quads (x = 192 to 448) whose left vertices are green (0, 1, 0) and whose right vertices are red (1, 0, 0); screen x and y do not depend on w. The label gives the left and right vertex w and whether bit 20 is set. For each quad&apos;s middle row the page prints the red byte at column 128 of the quad, the number of columns (of 256) whose red byte differs from the &quot;1/1 off&quot; row, and the smallest and largest difference. Every quad is a smooth green to red gradient. With bit 20 cleared, the 1/4, 0/1 and inf/1 rows are identical to &quot;1/1 off&quot; in every column (red 129 at column 128, 0 differing columns, +0+0): w does not affect colour. &quot;1/4 on&quot; is perspective correct: green extends much further to the right, red is 52 at column 128 and all 256 columns differ from &quot;1/1 off&quot;, by -84 to +0. </para>
+</simplesect>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/color_interpolation_tests.h" line="15" column="3" bodyfile="src/tests/color_interpolation_tests.cpp" bodystart="83" bodyend="87"/>
+      </memberdef>
+      <memberdef kind="function" id="db/df1/classColorInterpolationTests_1a1af4a4c8d4d24661ec0c4fccaaddc6a1" prot="public" static="no" const="no" explicit="no" inline="no" virt="virtual">
+        <type>void</type>
+        <definition>void ColorInterpolationTests::Initialize</definition>
+        <argsstring>() override</argsstring>
+        <name>Initialize</name>
+        <qualifiedname>ColorInterpolationTests::Initialize</qualifiedname>
+        <reimplements refid="d2/d3e/classTestSuite_1a1c4756eb905d6d4d35e1630107396c38">Initialize</reimplements>
+        <briefdescription>
+<para>Called to initialize the test suite. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/color_interpolation_tests.h" line="17" column="8" bodyfile="src/tests/color_interpolation_tests.cpp" bodystart="89" bodyend="93"/>
+      </memberdef>
+    </sectiondef>
+    <sectiondef kind="private-func">
+      <memberdef kind="function" id="db/df1/classColorInterpolationTests_1a445b867e522a22026cbcd144bf2c7f2d" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void ColorInterpolationTests::TestQuantizationPoint</definition>
+        <argsstring>(const std::string &amp;name)</argsstring>
+        <name>TestQuantizationPoint</name>
+        <qualifiedname>ColorInterpolationTests::TestQuantizationPoint</qualifiedname>
+        <param>
+          <type>const std::string &amp;</type>
+          <declname>name</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/color_interpolation_tests.h" line="20" column="8" bodyfile="src/tests/color_interpolation_tests.cpp" bodystart="95" bodyend="160"/>
+      </memberdef>
+      <memberdef kind="function" id="db/df1/classColorInterpolationTests_1a20227d997c640a703fc22195770a24f7" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void ColorInterpolationTests::TestPerspectiveOffW</definition>
+        <argsstring>(const std::string &amp;name)</argsstring>
+        <name>TestPerspectiveOffW</name>
+        <qualifiedname>ColorInterpolationTests::TestPerspectiveOffW</qualifiedname>
+        <param>
+          <type>const std::string &amp;</type>
+          <declname>name</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/color_interpolation_tests.h" line="21" column="8" bodyfile="src/tests/color_interpolation_tests.cpp" bodystart="162" bodyend="237"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+<para>Tests the precision of Gouraud colour interpolation. </para>
+    </detaileddescription>
+    <inheritancegraph>
+      <node id="1">
+        <label>ColorInterpolationTests</label>
+        <link refid="db/df1/classColorInterpolationTests"/>
+        <childnode refid="2" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="2">
+        <label>TestSuite</label>
+        <link refid="d2/d3e/classTestSuite"/>
+      </node>
+    </inheritancegraph>
+    <collaborationgraph>
+      <node id="1">
+        <label>ColorInterpolationTests</label>
+        <link refid="db/df1/classColorInterpolationTests"/>
+        <childnode refid="2" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="4">
+        <label>NV2AState</label>
+      </node>
+      <node id="5">
+        <label>PGRAPHDiffToken</label>
+        <link refid="dd/df8/structPGRAPHDiffToken"/>
+      </node>
+      <node id="3">
+        <label>TestHost</label>
+        <link refid="d6/d80/classTestHost"/>
+        <childnode refid="4" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="2">
+        <label>TestSuite</label>
+        <link refid="d2/d3e/classTestSuite"/>
+        <childnode refid="3" relation="usage">
+          <edgelabel>host_</edgelabel>
+        </childnode>
+        <childnode refid="5" relation="usage">
+          <edgelabel>pgraph_diff_</edgelabel>
+        </childnode>
+      </node>
+    </collaborationgraph>
+    <location file="src/tests/color_interpolation_tests.h" line="13" column="1" bodyfile="src/tests/color_interpolation_tests.h" bodystart="13" bodyend="22"/>
+    <listofallmembers>
+      <member refid="d2/d3e/classTestSuite_1a1bb705ad4344ceb8237e0cb60f1c352d" prot="protected" virt="non-virtual"><scope>ColorInterpolationTests</scope><name>allow_saving_</name></member>
+      <member refid="db/df1/classColorInterpolationTests_1ad56663dfd83a5313c3e108be59312d70" prot="public" virt="non-virtual"><scope>ColorInterpolationTests</scope><name>ColorInterpolationTests</name></member>
+      <member refid="d2/d3e/classTestSuite_1a28742e0a5438926d43d0814c9694836f" prot="public" virt="virtual"><scope>ColorInterpolationTests</scope><name>Deinitialize</name></member>
+      <member refid="d2/d3e/classTestSuite_1a7ce09368bd59391f6a9685224cdb8a43" prot="protected" virt="non-virtual"><scope>ColorInterpolationTests</scope><name>delay_milliseconds_between_tests_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a165d9da1dec525ffdd299e2dcfaec2ef" prot="public" virt="non-virtual"><scope>ColorInterpolationTests</scope><name>DisableTests</name></member>
+      <member refid="d2/d3e/classTestSuite_1ac65ad3a2e3cfa4fe555fc1fa95e0a60b" prot="protected" virt="non-virtual"><scope>ColorInterpolationTests</scope><name>enable_pgraph_region_diff_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a391930dfd9c57a4e7cbe8734120dfc73" prot="protected" virt="non-virtual"><scope>ColorInterpolationTests</scope><name>enable_progress_log_</name></member>
+      <member refid="d2/d3e/classTestSuite_1ac2af46c389b567bb3c2aed2829e7450e" prot="protected" virt="non-virtual"><scope>ColorInterpolationTests</scope><name>FinishDraw</name></member>
+      <member refid="d2/d3e/classTestSuite_1a9208c80e870bdb3e0f7fa6d53053c15a" prot="protected" virt="non-virtual"><scope>ColorInterpolationTests</scope><name>FinishDrawNoSave</name></member>
+      <member refid="d2/d3e/classTestSuite_1a518ce9987a1a5037f9083651c056c746" prot="protected" virt="non-virtual"><scope>ColorInterpolationTests</scope><name>ftp_logger_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a7059e61572d914cff83ae22da3ea1957" prot="public" virt="non-virtual"><scope>ColorInterpolationTests</scope><name>HasEnabledTests</name></member>
+      <member refid="d2/d3e/classTestSuite_1a454f5c2050b66b598a2f2fcffd45ae48" prot="protected" virt="non-virtual"><scope>ColorInterpolationTests</scope><name>host_</name></member>
+      <member refid="db/df1/classColorInterpolationTests_1a1af4a4c8d4d24661ec0c4fccaaddc6a1" prot="public" virt="virtual"><scope>ColorInterpolationTests</scope><name>Initialize</name></member>
+      <member refid="d2/d3e/classTestSuite_1ad87fbc52b4011398c9adb39ab62bb018" prot="protected" virt="non-virtual"><scope>ColorInterpolationTests</scope><name>interactive_only_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a3158c3988345729a898ef5f9290ad00f" prot="protected" virt="non-virtual"><scope>ColorInterpolationTests</scope><name>interactive_only_tests_</name></member>
+      <member refid="d2/d3e/classTestSuite_1ac26e1edd73faf7d732c0e41e816d654e" prot="public" virt="non-virtual"><scope>ColorInterpolationTests</scope><name>IsInteractiveOnly</name></member>
+      <member refid="d2/d3e/classTestSuite_1a15144024801f2f885727f7926c826c87" prot="public" virt="non-virtual"><scope>ColorInterpolationTests</scope><name>Name</name></member>
+      <member refid="d2/d3e/classTestSuite_1a2e81678d3ac733d517616bd67a837465" prot="protected" virt="non-virtual"><scope>ColorInterpolationTests</scope><name>output_dir_</name></member>
+      <member refid="d2/d3e/classTestSuite_1adc29cb178f12adee9cbabd1451a0d3b1" prot="protected" virt="non-virtual"><scope>ColorInterpolationTests</scope><name>pgraph_diff_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a2ac26a0f362b04bdf3b29c2e68e24cb9" prot="public" virt="non-virtual"><scope>ColorInterpolationTests</scope><name>Run</name></member>
+      <member refid="d2/d3e/classTestSuite_1a35c74b1c3e18a066517b885c23323dd9" prot="public" virt="non-virtual"><scope>ColorInterpolationTests</scope><name>RunAll</name></member>
+      <member refid="d2/d3e/classTestSuite_1a0d580dbb0e1630ecdc989d5c852e8f91" prot="protected" virt="non-virtual"><scope>ColorInterpolationTests</scope><name>SetDefaultTextureFormat</name></member>
+      <member refid="d2/d3e/classTestSuite_1a94c9bf323dd57396c2768e21690bf0d7" prot="public" virt="non-virtual"><scope>ColorInterpolationTests</scope><name>SetSavingAllowed</name></member>
+      <member refid="d2/d3e/classTestSuite_1af001b219ae1d7798d9df21b5bb8b9976" prot="public" virt="virtual"><scope>ColorInterpolationTests</scope><name>SetupTest</name></member>
+      <member refid="d2/d3e/classTestSuite_1ac59f02a9549a146ed62e6185c0acec8b" prot="protected" virt="non-virtual"><scope>ColorInterpolationTests</scope><name>suite_name_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a92d01e0978cf79ad0883532c73434515" prot="public" virt="non-virtual"><scope>ColorInterpolationTests</scope><name>TagNV2ATrace</name></member>
+      <member refid="d2/d3e/classTestSuite_1a4a67d49ad17fafd018be9871cc0910c3" prot="public" virt="virtual"><scope>ColorInterpolationTests</scope><name>TearDownTest</name></member>
+      <member refid="d2/d3e/classTestSuite_1a80f0bc74d8d511547708827e5a549a63" prot="public" virt="non-virtual"><scope>ColorInterpolationTests</scope><name>TestNames</name></member>
+      <member refid="db/df1/classColorInterpolationTests_1a20227d997c640a703fc22195770a24f7" prot="private" virt="non-virtual"><scope>ColorInterpolationTests</scope><name>TestPerspectiveOffW</name></member>
+      <member refid="db/df1/classColorInterpolationTests_1a445b867e522a22026cbcd144bf2c7f2d" prot="private" virt="non-virtual"><scope>ColorInterpolationTests</scope><name>TestQuantizationPoint</name></member>
+      <member refid="d2/d3e/classTestSuite_1a1eaaf3893135b062cd0a09d2a1a2ac0f" prot="protected" virt="non-virtual"><scope>ColorInterpolationTests</scope><name>tests_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a57b1ed01dd40328456bf0854043ca68b" prot="public" virt="non-virtual"><scope>ColorInterpolationTests</scope><name>TestSuite</name></member>
+      <member refid="d2/d3e/classTestSuite_1a5957b74827526f04ff525b750decafd7" prot="public" virt="non-virtual"><scope>ColorInterpolationTests</scope><name>TestSuite</name></member>
+      <member refid="d2/d3e/classTestSuite_1a1743f0a04119de901cb819111d51192d" prot="public" virt="virtual"><scope>ColorInterpolationTests</scope><name>~TestSuite</name></member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>

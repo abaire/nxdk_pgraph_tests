@@ -1,0 +1,79 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.15.0" xml:lang="en-US">
+  <compounddef id="d6/d8c/structFogEyeSpaceWTests_1_1FogModeColumn" kind="struct" language="C++" prot="public">
+    <compoundname>FogEyeSpaceWTests::FogModeColumn</compoundname>
+    <includes refid="df/dfb/fog__eye__space__w__tests_8h" local="no">fog_eye_space_w_tests.h</includes>
+    <sectiondef kind="public-attrib">
+      <memberdef kind="variable" id="d6/d8c/structFogEyeSpaceWTests_1_1FogModeColumn_1a13bcef33d0785e958ffad041ce85958c" prot="public" static="no" mutable="no">
+        <type>uint32_t</type>
+        <definition>uint32_t FogEyeSpaceWTests::FogModeColumn::fog_gen_mode</definition>
+        <argsstring></argsstring>
+        <name>fog_gen_mode</name>
+        <qualifiedname>FogEyeSpaceWTests::FogModeColumn::fog_gen_mode</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/fog_eye_space_w_tests.h" line="74" column="14" bodyfile="src/tests/fog_eye_space_w_tests.h" bodystart="74" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="d6/d8c/structFogEyeSpaceWTests_1_1FogModeColumn_1a84101aeb9037eaaf6e041b551d3469f5" prot="public" static="no" mutable="no">
+        <type>uint32_t</type>
+        <definition>uint32_t FogEyeSpaceWTests::FogModeColumn::fog_mode</definition>
+        <argsstring></argsstring>
+        <name>fog_mode</name>
+        <qualifiedname>FogEyeSpaceWTests::FogModeColumn::fog_mode</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/fog_eye_space_w_tests.h" line="75" column="14" bodyfile="src/tests/fog_eye_space_w_tests.h" bodystart="75" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="d6/d8c/structFogEyeSpaceWTests_1_1FogModeColumn_1a2645a3b428232b19b2617888bc08e0c7" prot="public" static="no" mutable="no">
+        <type>uint32_t</type>
+        <definition>uint32_t FogEyeSpaceWTests::FogModeColumn::text_col</definition>
+        <argsstring></argsstring>
+        <name>text_col</name>
+        <qualifiedname>FogEyeSpaceWTests::FogModeColumn::text_col</qualifiedname>
+        <briefdescription>
+<para>Text column at which the column&apos;s quads start. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/fog_eye_space_w_tests.h" line="77" column="14" bodyfile="src/tests/fog_eye_space_w_tests.h" bodystart="77" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="d6/d8c/structFogEyeSpaceWTests_1_1FogModeColumn_1a0dda6ef8acd8b4d2f4b19ef065abdc98" prot="public" static="no" mutable="no">
+        <type>const char *</type>
+        <definition>const char* FogEyeSpaceWTests::FogModeColumn::header[2]</definition>
+        <argsstring>[2]</argsstring>
+        <name>header</name>
+        <qualifiedname>FogEyeSpaceWTests::FogModeColumn::header</qualifiedname>
+        <briefdescription>
+<para>Header text printed in text rows 0 and 1 above the column; may be nullptr. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/fog_eye_space_w_tests.h" line="79" column="16" bodyfile="src/tests/fog_eye_space_w_tests.h" bodystart="79" bodyend="-1"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+<para>A column of quads drawn with one fog gen mode and fog mode. </para>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <location file="src/tests/fog_eye_space_w_tests.h" line="73" column="3" bodyfile="src/tests/fog_eye_space_w_tests.h" bodystart="73" bodyend="80"/>
+    <listofallmembers>
+      <member refid="d6/d8c/structFogEyeSpaceWTests_1_1FogModeColumn_1a13bcef33d0785e958ffad041ce85958c" prot="public" virt="non-virtual"><scope>FogEyeSpaceWTests::FogModeColumn</scope><name>fog_gen_mode</name></member>
+      <member refid="d6/d8c/structFogEyeSpaceWTests_1_1FogModeColumn_1a84101aeb9037eaaf6e041b551d3469f5" prot="public" virt="non-virtual"><scope>FogEyeSpaceWTests::FogModeColumn</scope><name>fog_mode</name></member>
+      <member refid="d6/d8c/structFogEyeSpaceWTests_1_1FogModeColumn_1a0dda6ef8acd8b4d2f4b19ef065abdc98" prot="public" virt="non-virtual"><scope>FogEyeSpaceWTests::FogModeColumn</scope><name>header</name></member>
+      <member refid="d6/d8c/structFogEyeSpaceWTests_1_1FogModeColumn_1a2645a3b428232b19b2617888bc08e0c7" prot="public" virt="non-virtual"><scope>FogEyeSpaceWTests::FogModeColumn</scope><name>text_col</name></member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>

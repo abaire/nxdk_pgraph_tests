@@ -1,0 +1,75 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.15.0" xml:lang="en-US">
+  <compounddef id="df/df1/structCell" kind="struct" language="C++" prot="public">
+    <compoundname>Cell</compoundname>
+    <sectiondef kind="public-attrib">
+      <memberdef kind="variable" id="df/df1/structCell_1aefbd8c1ce3200870ab613528e970d64a" prot="public" static="no" mutable="no">
+        <type>uint32_t</type>
+        <definition>uint32_t Cell::x</definition>
+        <argsstring></argsstring>
+        <name>x</name>
+        <qualifiedname>Cell::x</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/image_blit_tests.cpp" line="159" column="12" bodyfile="src/tests/image_blit_tests.cpp" bodystart="159" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="df/df1/structCell_1a295435ac8948c8302986694d27f4772b" prot="public" static="no" mutable="no">
+        <type>uint32_t</type>
+        <definition>uint32_t Cell::y</definition>
+        <argsstring></argsstring>
+        <name>y</name>
+        <qualifiedname>Cell::y</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/image_blit_tests.cpp" line="160" column="12" bodyfile="src/tests/image_blit_tests.cpp" bodystart="160" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="df/df1/structCell_1a080bc4def0234edc716abf002ff1390a" prot="public" static="no" mutable="no">
+        <type>int</type>
+        <definition>int Cell::label_row</definition>
+        <argsstring></argsstring>
+        <name>label_row</name>
+        <qualifiedname>Cell::label_row</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/image_blit_tests.cpp" line="161" column="7" bodyfile="src/tests/image_blit_tests.cpp" bodystart="161" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="df/df1/structCell_1a6665b42f9e7bb6688562efd64c362916" prot="public" static="no" mutable="no">
+        <type>int</type>
+        <definition>int Cell::label_column</definition>
+        <argsstring></argsstring>
+        <name>label_column</name>
+        <qualifiedname>Cell::label_column</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/image_blit_tests.cpp" line="162" column="7" bodyfile="src/tests/image_blit_tests.cpp" bodystart="162" bodyend="-1"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <location file="src/tests/image_blit_tests.cpp" line="158" column="1" bodyfile="src/tests/image_blit_tests.cpp" bodystart="158" bodyend="163"/>
+    <listofallmembers>
+      <member refid="df/df1/structCell_1a6665b42f9e7bb6688562efd64c362916" prot="public" virt="non-virtual"><scope>Cell</scope><name>label_column</name></member>
+      <member refid="df/df1/structCell_1a080bc4def0234edc716abf002ff1390a" prot="public" virt="non-virtual"><scope>Cell</scope><name>label_row</name></member>
+      <member refid="df/df1/structCell_1aefbd8c1ce3200870ab613528e970d64a" prot="public" virt="non-virtual"><scope>Cell</scope><name>x</name></member>
+      <member refid="df/df1/structCell_1a295435ac8948c8302986694d27f4772b" prot="public" virt="non-virtual"><scope>Cell</scope><name>y</name></member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>

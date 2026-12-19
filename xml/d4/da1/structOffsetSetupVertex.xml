@@ -1,0 +1,61 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.15.0" xml:lang="en-US">
+  <compounddef id="d4/da1/structOffsetSetupVertex" kind="struct" language="C++" prot="public">
+    <compoundname>OffsetSetupVertex</compoundname>
+    <sectiondef kind="public-attrib">
+      <memberdef kind="variable" id="d4/da1/structOffsetSetupVertex_1a049fcf3a74a2278dc0a72a64812db837" prot="public" static="no" mutable="no">
+        <type>float</type>
+        <definition>float OffsetSetupVertex::x</definition>
+        <argsstring></argsstring>
+        <name>x</name>
+        <qualifiedname>OffsetSetupVertex::x</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/wbuf_tests.cpp" line="1828" column="9" bodyfile="src/tests/wbuf_tests.cpp" bodystart="1828" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="d4/da1/structOffsetSetupVertex_1a5e1ef612db62d500e56b1417af2a77cb" prot="public" static="no" mutable="no">
+        <type>float</type>
+        <definition>float OffsetSetupVertex::y</definition>
+        <argsstring></argsstring>
+        <name>y</name>
+        <qualifiedname>OffsetSetupVertex::y</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/wbuf_tests.cpp" line="1829" column="9" bodyfile="src/tests/wbuf_tests.cpp" bodystart="1829" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="d4/da1/structOffsetSetupVertex_1a5c002dc0b776f0cf2d9fae7ca35234d7" prot="public" static="no" mutable="no">
+        <type>float</type>
+        <definition>float OffsetSetupVertex::w</definition>
+        <argsstring></argsstring>
+        <name>w</name>
+        <qualifiedname>OffsetSetupVertex::w</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/wbuf_tests.cpp" line="1830" column="9" bodyfile="src/tests/wbuf_tests.cpp" bodystart="1830" bodyend="-1"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+<para>Pixel-centre vertex of an OffsetSetup triangle: screen position and w (= z). </para>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <location file="src/tests/wbuf_tests.cpp" line="1827" column="1" bodyfile="src/tests/wbuf_tests.cpp" bodystart="1827" bodyend="1831"/>
+    <listofallmembers>
+      <member refid="d4/da1/structOffsetSetupVertex_1a5c002dc0b776f0cf2d9fae7ca35234d7" prot="public" virt="non-virtual"><scope>OffsetSetupVertex</scope><name>w</name></member>
+      <member refid="d4/da1/structOffsetSetupVertex_1a049fcf3a74a2278dc0a72a64812db837" prot="public" virt="non-virtual"><scope>OffsetSetupVertex</scope><name>x</name></member>
+      <member refid="d4/da1/structOffsetSetupVertex_1a5e1ef612db62d500e56b1417af2a77cb" prot="public" virt="non-virtual"><scope>OffsetSetupVertex</scope><name>y</name></member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>

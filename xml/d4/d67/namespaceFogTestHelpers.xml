@@ -1,0 +1,206 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.15.0" xml:lang="en-US">
+  <compounddef id="d4/d67/namespaceFogTestHelpers" kind="namespace" language="C++">
+    <compoundname>FogTestHelpers</compoundname>
+    <sectiondef kind="func">
+      <memberdef kind="function" id="da/d66/fog__test__helpers_8cpp_1aa44f038cb871097be3e05aac9369a652" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>const char *</type>
+        <definition>const char * FogTestHelpers::FogModeName</definition>
+        <argsstring>(uint32_t fog_mode)</argsstring>
+        <name>FogModeName</name>
+        <qualifiedname>FogTestHelpers::FogModeName</qualifiedname>
+        <param>
+          <type>uint32_t</type>
+          <declname>fog_mode</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/fog_test_helpers.cpp" line="14" column="12" bodyfile="src/tests/fog_test_helpers.cpp" bodystart="14" bodyend="32" declfile="src/tests/fog_test_helpers.h" declline="10" declcolumn="12"/>
+      </memberdef>
+      <memberdef kind="function" id="da/d66/fog__test__helpers_8cpp_1a618a6c70fce69e6ef587e24fadf8f7d5" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>uint32_t</type>
+        <definition>uint32_t FogTestHelpers::FloatBits</definition>
+        <argsstring>(float value)</argsstring>
+        <name>FloatBits</name>
+        <qualifiedname>FogTestHelpers::FloatBits</qualifiedname>
+        <param>
+          <type>float</type>
+          <declname>value</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/fog_test_helpers.cpp" line="34" column="10" bodyfile="src/tests/fog_test_helpers.cpp" bodystart="34" bodyend="38" declfile="src/tests/fog_test_helpers.h" declline="12" declcolumn="10"/>
+      </memberdef>
+      <memberdef kind="function" id="da/d66/fog__test__helpers_8cpp_1adf0d51b657582fec1be9d15fb2476554" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void FogTestHelpers::SetFogCoordBits</definition>
+        <argsstring>(uint32_t bits)</argsstring>
+        <name>SetFogCoordBits</name>
+        <qualifiedname>FogTestHelpers::SetFogCoordBits</qualifiedname>
+        <param>
+          <type>uint32_t</type>
+          <declname>bits</declname>
+        </param>
+        <briefdescription>
+<para>Sets the fog coordinate attribute from raw bits so that signaling NaNs reach the hardware unaltered. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/fog_test_helpers.cpp" line="40" column="6" bodyfile="src/tests/fog_test_helpers.cpp" bodystart="40" bodyend="44" declfile="src/tests/fog_test_helpers.h" declline="15" declcolumn="6"/>
+      </memberdef>
+      <memberdef kind="function" id="da/d66/fog__test__helpers_8cpp_1a8bb2a01373963c029fa5fd7718900a8c" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void FogTestHelpers::SetFogParams</definition>
+        <argsstring>(float bias, float multiplier)</argsstring>
+        <name>SetFogParams</name>
+        <qualifiedname>FogTestHelpers::SetFogParams</qualifiedname>
+        <param>
+          <type>float</type>
+          <declname>bias</declname>
+        </param>
+        <param>
+          <type>float</type>
+          <declname>multiplier</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/fog_test_helpers.cpp" line="46" column="6" bodyfile="src/tests/fog_test_helpers.cpp" bodystart="46" bodyend="50" declfile="src/tests/fog_test_helpers.h" declline="17" declcolumn="6"/>
+      </memberdef>
+      <memberdef kind="function" id="da/d66/fog__test__helpers_8cpp_1a89bf47798f349942625cb514fd3d3869" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void FogTestHelpers::SetFogAlphaFinalCombiner</definition>
+        <argsstring>(TestHost &amp;host)</argsstring>
+        <name>SetFogAlphaFinalCombiner</name>
+        <qualifiedname>FogTestHelpers::SetFogAlphaFinalCombiner</qualifiedname>
+        <param>
+          <type><ref refid="d6/d80/classTestHost" kindref="compound">TestHost</ref> &amp;</type>
+          <declname>host</declname>
+        </param>
+        <briefdescription>
+<para>Routes the fog factor to the output as an opaque grey value. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/fog_test_helpers.cpp" line="52" column="6" bodyfile="src/tests/fog_test_helpers.cpp" bodystart="52" bodyend="55" declfile="src/tests/fog_test_helpers.h" declline="20" declcolumn="6"/>
+      </memberdef>
+      <memberdef kind="function" id="da/d66/fog__test__helpers_8cpp_1aa96c8aa050176836d7ffdc91f1e00c88" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void FogTestHelpers::SetupVshFogAlpha</definition>
+        <argsstring>(TestHost &amp;host, uint32_t fog_mode)</argsstring>
+        <name>SetupVshFogAlpha</name>
+        <qualifiedname>FogTestHelpers::SetupVshFogAlpha</qualifiedname>
+        <param>
+          <type><ref refid="d6/d80/classTestHost" kindref="compound">TestHost</ref> &amp;</type>
+          <declname>host</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>fog_mode</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Activates a vertex program that takes screen space positions and copies the fog coordinate attribute to oFog, and routes the fog factor to the output as an opaque grey value. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/fog_test_helpers.cpp" line="57" column="6" bodyfile="src/tests/fog_test_helpers.cpp" bodystart="57" bodyend="71" declfile="src/tests/fog_test_helpers.h" declline="24" declcolumn="6"/>
+      </memberdef>
+      <memberdef kind="function" id="da/d66/fog__test__helpers_8cpp_1ae9114084f907ad400a9ec89c012575ac" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void FogTestHelpers::PrintFogFactor</definition>
+        <argsstring>(uint32_t text_row, uint32_t text_col, uint32_t x, uint32_t y)</argsstring>
+        <name>PrintFogFactor</name>
+        <qualifiedname>FogTestHelpers::PrintFogFactor</qualifiedname>
+        <param>
+          <type>uint32_t</type>
+          <declname>text_row</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>text_col</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>x</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>y</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Prints the red channel of the given backbuffer pixel, or &quot;?&quot; if the pixel is not grey and therefore was not written by the fog alpha combiner. The caller must wait for the GPU to finish first. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/fog_test_helpers.cpp" line="73" column="6" bodyfile="src/tests/fog_test_helpers.cpp" bodystart="73" bodyend="85" declfile="src/tests/fog_test_helpers.h" declline="28" declcolumn="6"/>
+      </memberdef>
+      <memberdef kind="function" id="da/d66/fog__test__helpers_8cpp_1aee82184b89b2cdb48758c2c7be282177" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void FogTestHelpers::DrawFogQuad</definition>
+        <argsstring>(TestHost &amp;host, float left, float top, float width, float height, uint32_t left_bits, uint32_t right_bits)</argsstring>
+        <name>DrawFogQuad</name>
+        <qualifiedname>FogTestHelpers::DrawFogQuad</qualifiedname>
+        <param>
+          <type><ref refid="d6/d80/classTestHost" kindref="compound">TestHost</ref> &amp;</type>
+          <declname>host</declname>
+        </param>
+        <param>
+          <type>float</type>
+          <declname>left</declname>
+        </param>
+        <param>
+          <type>float</type>
+          <declname>top</declname>
+        </param>
+        <param>
+          <type>float</type>
+          <declname>width</declname>
+        </param>
+        <param>
+          <type>float</type>
+          <declname>height</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>left_bits</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>right_bits</declname>
+        </param>
+        <briefdescription>
+<para>Draws a screen space quad whose left edge vertices have the fog value left_bits and right edge vertices right_bits. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/fog_test_helpers.cpp" line="87" column="6" bodyfile="src/tests/fog_test_helpers.cpp" bodystart="87" bodyend="101" declfile="src/tests/fog_test_helpers.h" declline="31" declcolumn="6"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <location file="src/tests/fog_test_helpers.cpp" line="12" column="1"/>
+  </compounddef>
+</doxygen>

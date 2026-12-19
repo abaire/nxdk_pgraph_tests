@@ -1,0 +1,191 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.15.0" xml:lang="en-US">
+  <compounddef id="d9/db2/classInlineArrayAttributeAlignmentTests" kind="class" language="C++" prot="public">
+    <compoundname>InlineArrayAttributeAlignmentTests</compoundname>
+    <basecompoundref refid="d2/d3e/classTestSuite" prot="public" virt="non-virtual">TestSuite</basecompoundref>
+    <includes refid="d5/dd6/inline__array__attribute__alignment__tests_8h" local="no">inline_array_attribute_alignment_tests.h</includes>
+    <sectiondef kind="public-func">
+      <memberdef kind="function" id="d9/db2/classInlineArrayAttributeAlignmentTests_1a187b9f0ea3e7d876c7c4354abeb0a894" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type></type>
+        <definition>InlineArrayAttributeAlignmentTests::InlineArrayAttributeAlignmentTests</definition>
+        <argsstring>(TestHost &amp;host, std::string output_dir, const Config &amp;config)</argsstring>
+        <name>InlineArrayAttributeAlignmentTests</name>
+        <qualifiedname>InlineArrayAttributeAlignmentTests::InlineArrayAttributeAlignmentTests</qualifiedname>
+        <param>
+          <type><ref refid="d6/d80/classTestHost" kindref="compound">TestHost</ref> &amp;</type>
+          <declname>host</declname>
+        </param>
+        <param>
+          <type>std::string</type>
+          <declname>output_dir</declname>
+        </param>
+        <param>
+          <type>const <ref refid="da/d85/structTestSuite_1_1Config" kindref="compound">Config</ref> &amp;</type>
+          <declname>config</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Initializes the test suite and creates test cases.</para>
+<para><simplesect kind="remark"><para>Mid_Padded Draws 8 cells via NV097_INLINE_ARRAY, each a 4x4 grid of quads with a float3 screen-space position and a UB_D3D x4 diffuse color (passthrough vertex shader, final combiner outputs diffuse). Every cell except &quot;None&quot; also enables a &quot;spacer&quot; attribute in the weight slot, which sits between position and diffuse and is ignored by the shader: UB_OGL x1, x2, x3, S1 x1, x3, or S32K x1, x3. Each cell is confined to its own region via the window clip. The spacer is zero-padded to a 4-byte boundary, so diffuse starts at byte 16 (byte 20 for the 6-byte spacers) and the vertex stride is 20 or 24 bytes. All 8 cells are identical to the &quot;None&quot; cell, showing that the hardware starts each inline array attribute on a 4-byte boundary.</para>
+</simplesect>
+<simplesect kind="remark"><para>Mid_Packed Same as Mid_Padded, but the spacer is not padded. Diffuse immediately follows the spacer at byte 13, 14, 15, or 18, and the vertex stride is 17, 18, 19, or 22 bytes. This matches xemu&apos;s layout prior to <ulink url="https://github.com/xemu-project/xemu/commit/0a43ed5f33a866fdd0d6921d3e266fa44e382d39">https://github.com/xemu-project/xemu/commit/0a43ed5f33a866fdd0d6921d3e266fa44e382d39</ulink> The &quot;None&quot; cell renders the 4x4 grid. Every other cell is garbled (wrong colors and exploded geometry, clipped to the cell) because the hardware reads the data as if every attribute were padded to 4 bytes.</para>
+</simplesect>
+<simplesect kind="remark"><para>End_Padded Same as Mid_Padded, but the spacer is placed in slot 15, after diffuse, so it only affects the vertex stride. The spacer is zero-padded to a 4-byte boundary, giving a vertex stride of 20 or 24 bytes. All 8 cells are identical to the &quot;None&quot; cell, showing that the hardware rounds the inline array vertex stride up to a multiple of 4 bytes.</para>
+</simplesect>
+<simplesect kind="remark"><para>End_Packed Same as End_Padded, but the spacer is not padded, giving a vertex stride of 17, 18, 19, or 22 bytes. This matches xemu&apos;s layout prior to <ulink url="https://github.com/xemu-project/xemu/commit/0a43ed5f33a866fdd0d6921d3e266fa44e382d39">https://github.com/xemu-project/xemu/commit/0a43ed5f33a866fdd0d6921d3e266fa44e382d39</ulink> (the cause of the vertex explosion in NHL Hitz Pro, xemu#1850). The &quot;None&quot; cell renders the 4x4 grid. Every other cell is garbled (exploded geometry, clipped to the cell) because the hardware reads each vertex after the first from the wrong offset. </para>
+</simplesect>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/inline_array_attribute_alignment_tests.h" line="20" column="3" bodyfile="src/tests/inline_array_attribute_alignment_tests.cpp" bodystart="203" bodyend="213"/>
+      </memberdef>
+      <memberdef kind="function" id="d9/db2/classInlineArrayAttributeAlignmentTests_1abaa7f621d565f71c459949ecd2062d2a" prot="public" static="no" const="no" explicit="no" inline="no" virt="virtual">
+        <type>void</type>
+        <definition>void InlineArrayAttributeAlignmentTests::Initialize</definition>
+        <argsstring>() override</argsstring>
+        <name>Initialize</name>
+        <qualifiedname>InlineArrayAttributeAlignmentTests::Initialize</qualifiedname>
+        <reimplements refid="d2/d3e/classTestSuite_1a1c4756eb905d6d4d35e1630107396c38">Initialize</reimplements>
+        <briefdescription>
+<para>Called to initialize the test suite. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/inline_array_attribute_alignment_tests.h" line="22" column="8" bodyfile="src/tests/inline_array_attribute_alignment_tests.cpp" bodystart="215" bodyend="222"/>
+      </memberdef>
+      <memberdef kind="function" id="d9/db2/classInlineArrayAttributeAlignmentTests_1a188e0f6dfc810fb8050d9ffb7ff17829" prot="public" static="no" const="no" explicit="no" inline="no" virt="virtual">
+        <type>void</type>
+        <definition>void InlineArrayAttributeAlignmentTests::TearDownTest</definition>
+        <argsstring>() override</argsstring>
+        <name>TearDownTest</name>
+        <qualifiedname>InlineArrayAttributeAlignmentTests::TearDownTest</qualifiedname>
+        <reimplements refid="d2/d3e/classTestSuite_1a4a67d49ad17fafd018be9871cc0910c3">TearDownTest</reimplements>
+        <briefdescription>
+<para>Called after running an individual test within this suite. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/inline_array_attribute_alignment_tests.h" line="23" column="8" bodyfile="src/tests/inline_array_attribute_alignment_tests.cpp" bodystart="224" bodyend="228"/>
+      </memberdef>
+    </sectiondef>
+    <sectiondef kind="private-func">
+      <memberdef kind="function" id="d9/db2/classInlineArrayAttributeAlignmentTests_1a5e54071cc1522b33bc13e45d59be2ec4" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void InlineArrayAttributeAlignmentTests::Test</definition>
+        <argsstring>(const std::string &amp;name, uint32_t spacer_slot, bool padded)</argsstring>
+        <name>Test</name>
+        <qualifiedname>InlineArrayAttributeAlignmentTests::Test</qualifiedname>
+        <param>
+          <type>const std::string &amp;</type>
+          <declname>name</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>spacer_slot</declname>
+        </param>
+        <param>
+          <type>bool</type>
+          <declname>padded</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/inline_array_attribute_alignment_tests.h" line="26" column="8" bodyfile="src/tests/inline_array_attribute_alignment_tests.cpp" bodystart="230" bodyend="253"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+<para>Tests the layout of vertex attributes within NV097_INLINE_ARRAY data when an attribute&apos;s total size is not a multiple of 4 bytes. The hardware starts every attribute on a 4-byte boundary, so the vertex stride is always a multiple of 4 bytes.</para>
+<para>See <ulink url="https://github.com/xemu-project/xemu/issues/1850">https://github.com/xemu-project/xemu/issues/1850</ulink> </para>
+    </detaileddescription>
+    <inheritancegraph>
+      <node id="1">
+        <label>InlineArrayAttributeAlignmentTests</label>
+        <link refid="d9/db2/classInlineArrayAttributeAlignmentTests"/>
+        <childnode refid="2" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="2">
+        <label>TestSuite</label>
+        <link refid="d2/d3e/classTestSuite"/>
+      </node>
+    </inheritancegraph>
+    <collaborationgraph>
+      <node id="1">
+        <label>InlineArrayAttributeAlignmentTests</label>
+        <link refid="d9/db2/classInlineArrayAttributeAlignmentTests"/>
+        <childnode refid="2" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="4">
+        <label>NV2AState</label>
+      </node>
+      <node id="5">
+        <label>PGRAPHDiffToken</label>
+        <link refid="dd/df8/structPGRAPHDiffToken"/>
+      </node>
+      <node id="3">
+        <label>TestHost</label>
+        <link refid="d6/d80/classTestHost"/>
+        <childnode refid="4" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="2">
+        <label>TestSuite</label>
+        <link refid="d2/d3e/classTestSuite"/>
+        <childnode refid="3" relation="usage">
+          <edgelabel>host_</edgelabel>
+        </childnode>
+        <childnode refid="5" relation="usage">
+          <edgelabel>pgraph_diff_</edgelabel>
+        </childnode>
+      </node>
+    </collaborationgraph>
+    <location file="src/tests/inline_array_attribute_alignment_tests.h" line="18" column="1" bodyfile="src/tests/inline_array_attribute_alignment_tests.h" bodystart="18" bodyend="27"/>
+    <listofallmembers>
+      <member refid="d2/d3e/classTestSuite_1a1bb705ad4344ceb8237e0cb60f1c352d" prot="protected" virt="non-virtual"><scope>InlineArrayAttributeAlignmentTests</scope><name>allow_saving_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a28742e0a5438926d43d0814c9694836f" prot="public" virt="virtual"><scope>InlineArrayAttributeAlignmentTests</scope><name>Deinitialize</name></member>
+      <member refid="d2/d3e/classTestSuite_1a7ce09368bd59391f6a9685224cdb8a43" prot="protected" virt="non-virtual"><scope>InlineArrayAttributeAlignmentTests</scope><name>delay_milliseconds_between_tests_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a165d9da1dec525ffdd299e2dcfaec2ef" prot="public" virt="non-virtual"><scope>InlineArrayAttributeAlignmentTests</scope><name>DisableTests</name></member>
+      <member refid="d2/d3e/classTestSuite_1ac65ad3a2e3cfa4fe555fc1fa95e0a60b" prot="protected" virt="non-virtual"><scope>InlineArrayAttributeAlignmentTests</scope><name>enable_pgraph_region_diff_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a391930dfd9c57a4e7cbe8734120dfc73" prot="protected" virt="non-virtual"><scope>InlineArrayAttributeAlignmentTests</scope><name>enable_progress_log_</name></member>
+      <member refid="d2/d3e/classTestSuite_1ac2af46c389b567bb3c2aed2829e7450e" prot="protected" virt="non-virtual"><scope>InlineArrayAttributeAlignmentTests</scope><name>FinishDraw</name></member>
+      <member refid="d2/d3e/classTestSuite_1a9208c80e870bdb3e0f7fa6d53053c15a" prot="protected" virt="non-virtual"><scope>InlineArrayAttributeAlignmentTests</scope><name>FinishDrawNoSave</name></member>
+      <member refid="d2/d3e/classTestSuite_1a518ce9987a1a5037f9083651c056c746" prot="protected" virt="non-virtual"><scope>InlineArrayAttributeAlignmentTests</scope><name>ftp_logger_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a7059e61572d914cff83ae22da3ea1957" prot="public" virt="non-virtual"><scope>InlineArrayAttributeAlignmentTests</scope><name>HasEnabledTests</name></member>
+      <member refid="d2/d3e/classTestSuite_1a454f5c2050b66b598a2f2fcffd45ae48" prot="protected" virt="non-virtual"><scope>InlineArrayAttributeAlignmentTests</scope><name>host_</name></member>
+      <member refid="d9/db2/classInlineArrayAttributeAlignmentTests_1abaa7f621d565f71c459949ecd2062d2a" prot="public" virt="virtual"><scope>InlineArrayAttributeAlignmentTests</scope><name>Initialize</name></member>
+      <member refid="d9/db2/classInlineArrayAttributeAlignmentTests_1a187b9f0ea3e7d876c7c4354abeb0a894" prot="public" virt="non-virtual"><scope>InlineArrayAttributeAlignmentTests</scope><name>InlineArrayAttributeAlignmentTests</name></member>
+      <member refid="d2/d3e/classTestSuite_1ad87fbc52b4011398c9adb39ab62bb018" prot="protected" virt="non-virtual"><scope>InlineArrayAttributeAlignmentTests</scope><name>interactive_only_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a3158c3988345729a898ef5f9290ad00f" prot="protected" virt="non-virtual"><scope>InlineArrayAttributeAlignmentTests</scope><name>interactive_only_tests_</name></member>
+      <member refid="d2/d3e/classTestSuite_1ac26e1edd73faf7d732c0e41e816d654e" prot="public" virt="non-virtual"><scope>InlineArrayAttributeAlignmentTests</scope><name>IsInteractiveOnly</name></member>
+      <member refid="d2/d3e/classTestSuite_1a15144024801f2f885727f7926c826c87" prot="public" virt="non-virtual"><scope>InlineArrayAttributeAlignmentTests</scope><name>Name</name></member>
+      <member refid="d2/d3e/classTestSuite_1a2e81678d3ac733d517616bd67a837465" prot="protected" virt="non-virtual"><scope>InlineArrayAttributeAlignmentTests</scope><name>output_dir_</name></member>
+      <member refid="d2/d3e/classTestSuite_1adc29cb178f12adee9cbabd1451a0d3b1" prot="protected" virt="non-virtual"><scope>InlineArrayAttributeAlignmentTests</scope><name>pgraph_diff_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a2ac26a0f362b04bdf3b29c2e68e24cb9" prot="public" virt="non-virtual"><scope>InlineArrayAttributeAlignmentTests</scope><name>Run</name></member>
+      <member refid="d2/d3e/classTestSuite_1a35c74b1c3e18a066517b885c23323dd9" prot="public" virt="non-virtual"><scope>InlineArrayAttributeAlignmentTests</scope><name>RunAll</name></member>
+      <member refid="d2/d3e/classTestSuite_1a0d580dbb0e1630ecdc989d5c852e8f91" prot="protected" virt="non-virtual"><scope>InlineArrayAttributeAlignmentTests</scope><name>SetDefaultTextureFormat</name></member>
+      <member refid="d2/d3e/classTestSuite_1a94c9bf323dd57396c2768e21690bf0d7" prot="public" virt="non-virtual"><scope>InlineArrayAttributeAlignmentTests</scope><name>SetSavingAllowed</name></member>
+      <member refid="d2/d3e/classTestSuite_1af001b219ae1d7798d9df21b5bb8b9976" prot="public" virt="virtual"><scope>InlineArrayAttributeAlignmentTests</scope><name>SetupTest</name></member>
+      <member refid="d2/d3e/classTestSuite_1ac59f02a9549a146ed62e6185c0acec8b" prot="protected" virt="non-virtual"><scope>InlineArrayAttributeAlignmentTests</scope><name>suite_name_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a92d01e0978cf79ad0883532c73434515" prot="public" virt="non-virtual"><scope>InlineArrayAttributeAlignmentTests</scope><name>TagNV2ATrace</name></member>
+      <member refid="d9/db2/classInlineArrayAttributeAlignmentTests_1a188e0f6dfc810fb8050d9ffb7ff17829" prot="public" virt="virtual"><scope>InlineArrayAttributeAlignmentTests</scope><name>TearDownTest</name></member>
+      <member refid="d9/db2/classInlineArrayAttributeAlignmentTests_1a5e54071cc1522b33bc13e45d59be2ec4" prot="private" virt="non-virtual"><scope>InlineArrayAttributeAlignmentTests</scope><name>Test</name></member>
+      <member refid="d2/d3e/classTestSuite_1a80f0bc74d8d511547708827e5a549a63" prot="public" virt="non-virtual"><scope>InlineArrayAttributeAlignmentTests</scope><name>TestNames</name></member>
+      <member refid="d2/d3e/classTestSuite_1a1eaaf3893135b062cd0a09d2a1a2ac0f" prot="protected" virt="non-virtual"><scope>InlineArrayAttributeAlignmentTests</scope><name>tests_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a57b1ed01dd40328456bf0854043ca68b" prot="public" virt="non-virtual"><scope>InlineArrayAttributeAlignmentTests</scope><name>TestSuite</name></member>
+      <member refid="d2/d3e/classTestSuite_1a5957b74827526f04ff525b750decafd7" prot="public" virt="non-virtual"><scope>InlineArrayAttributeAlignmentTests</scope><name>TestSuite</name></member>
+      <member refid="d2/d3e/classTestSuite_1a1743f0a04119de901cb819111d51192d" prot="public" virt="virtual"><scope>InlineArrayAttributeAlignmentTests</scope><name>~TestSuite</name></member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>

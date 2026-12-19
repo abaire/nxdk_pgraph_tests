@@ -1,0 +1,75 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.15.0" xml:lang="en-US">
+  <compounddef id="d1/dbf/structFFCompositeRoundingTests_1_1Case" kind="struct" language="C++" prot="public">
+    <compoundname>FFCompositeRoundingTests::Case</compoundname>
+    <sectiondef kind="public-attrib">
+      <memberdef kind="variable" id="d1/dbf/structFFCompositeRoundingTests_1_1Case_1aae358106916001d59d9844be1c48e2e6" prot="public" static="no" mutable="no">
+        <type>const char *</type>
+        <definition>const char* FFCompositeRoundingTests::Case::label</definition>
+        <argsstring></argsstring>
+        <name>label</name>
+        <qualifiedname>FFCompositeRoundingTests::Case::label</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/ff_composite_rounding_tests.h" line="19" column="16" bodyfile="src/tests/ff_composite_rounding_tests.h" bodystart="19" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="d1/dbf/structFFCompositeRoundingTests_1_1Case_1a91cbfd4dc26931c6409191c51dbfa9c0" prot="public" static="no" mutable="no">
+        <type>uint32_t</type>
+        <definition>uint32_t FFCompositeRoundingTests::Case::a</definition>
+        <argsstring></argsstring>
+        <name>a</name>
+        <qualifiedname>FFCompositeRoundingTests::Case::a</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/ff_composite_rounding_tests.h" line="20" column="14" bodyfile="src/tests/ff_composite_rounding_tests.h" bodystart="20" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="d1/dbf/structFFCompositeRoundingTests_1_1Case_1a93cf37e141ffedbbe691e6927baaacab" prot="public" static="no" mutable="no">
+        <type>uint32_t</type>
+        <definition>uint32_t FFCompositeRoundingTests::Case::b</definition>
+        <argsstring></argsstring>
+        <name>b</name>
+        <qualifiedname>FFCompositeRoundingTests::Case::b</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/ff_composite_rounding_tests.h" line="21" column="14" bodyfile="src/tests/ff_composite_rounding_tests.h" bodystart="21" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="d1/dbf/structFFCompositeRoundingTests_1_1Case_1aac157739d6f84cf044ac93cbd4882416" prot="public" static="no" mutable="no">
+        <type>uint32_t</type>
+        <definition>uint32_t FFCompositeRoundingTests::Case::c</definition>
+        <argsstring></argsstring>
+        <name>c</name>
+        <qualifiedname>FFCompositeRoundingTests::Case::c</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/ff_composite_rounding_tests.h" line="22" column="14" bodyfile="src/tests/ff_composite_rounding_tests.h" bodystart="22" bodyend="-1"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <location file="src/tests/ff_composite_rounding_tests.h" line="18" column="3" bodyfile="src/tests/ff_composite_rounding_tests.h" bodystart="18" bodyend="23"/>
+    <listofallmembers>
+      <member refid="d1/dbf/structFFCompositeRoundingTests_1_1Case_1a91cbfd4dc26931c6409191c51dbfa9c0" prot="public" virt="non-virtual"><scope>FFCompositeRoundingTests::Case</scope><name>a</name></member>
+      <member refid="d1/dbf/structFFCompositeRoundingTests_1_1Case_1a93cf37e141ffedbbe691e6927baaacab" prot="public" virt="non-virtual"><scope>FFCompositeRoundingTests::Case</scope><name>b</name></member>
+      <member refid="d1/dbf/structFFCompositeRoundingTests_1_1Case_1aac157739d6f84cf044ac93cbd4882416" prot="public" virt="non-virtual"><scope>FFCompositeRoundingTests::Case</scope><name>c</name></member>
+      <member refid="d1/dbf/structFFCompositeRoundingTests_1_1Case_1aae358106916001d59d9844be1c48e2e6" prot="public" virt="non-virtual"><scope>FFCompositeRoundingTests::Case</scope><name>label</name></member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>

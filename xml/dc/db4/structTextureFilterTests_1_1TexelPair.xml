@@ -1,0 +1,47 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.15.0" xml:lang="en-US">
+  <compounddef id="dc/db4/structTextureFilterTests_1_1TexelPair" kind="struct" language="C++" prot="public">
+    <compoundname>TextureFilterTests::TexelPair</compoundname>
+    <includes refid="de/dc4/texture__filter__tests_8h" local="no">texture_filter_tests.h</includes>
+    <sectiondef kind="public-attrib">
+      <memberdef kind="variable" id="dc/db4/structTextureFilterTests_1_1TexelPair_1a8a48ce858b2639d7b0bd2c54a202e50d" prot="public" static="no" mutable="no">
+        <type>uint32_t</type>
+        <definition>uint32_t TextureFilterTests::TexelPair::left</definition>
+        <argsstring></argsstring>
+        <name>left</name>
+        <qualifiedname>TextureFilterTests::TexelPair::left</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_filter_tests.h" line="31" column="14" bodyfile="src/tests/texture_filter_tests.h" bodystart="31" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="dc/db4/structTextureFilterTests_1_1TexelPair_1a61c702147c36c044f296fb24afaef73a" prot="public" static="no" mutable="no">
+        <type>uint32_t</type>
+        <definition>uint32_t TextureFilterTests::TexelPair::right</definition>
+        <argsstring></argsstring>
+        <name>right</name>
+        <qualifiedname>TextureFilterTests::TexelPair::right</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_filter_tests.h" line="32" column="14" bodyfile="src/tests/texture_filter_tests.h" bodystart="32" bodyend="-1"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+<para>Raw texel values of two horizontally adjacent texels. </para>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <location file="src/tests/texture_filter_tests.h" line="30" column="3" bodyfile="src/tests/texture_filter_tests.h" bodystart="30" bodyend="33"/>
+    <listofallmembers>
+      <member refid="dc/db4/structTextureFilterTests_1_1TexelPair_1a8a48ce858b2639d7b0bd2c54a202e50d" prot="public" virt="non-virtual"><scope>TextureFilterTests::TexelPair</scope><name>left</name></member>
+      <member refid="dc/db4/structTextureFilterTests_1_1TexelPair_1a61c702147c36c044f296fb24afaef73a" prot="public" virt="non-virtual"><scope>TextureFilterTests::TexelPair</scope><name>right</name></member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>

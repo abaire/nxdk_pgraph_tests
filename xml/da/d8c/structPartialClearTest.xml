@@ -1,0 +1,76 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.15.0" xml:lang="en-US">
+  <compounddef id="da/d8c/structPartialClearTest" kind="struct" language="C++" prot="public">
+    <compoundname>PartialClearTest</compoundname>
+    <sectiondef kind="public-attrib">
+      <memberdef kind="variable" id="da/d8c/structPartialClearTest_1ab8f2413ca9acba844e301f466f16f382" prot="public" static="no" mutable="no">
+        <type>const char *</type>
+        <definition>const char* PartialClearTest::name</definition>
+        <argsstring></argsstring>
+        <name>name</name>
+        <qualifiedname>PartialClearTest::name</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/surface_alpha_tests.cpp" line="42" column="14" bodyfile="src/tests/surface_alpha_tests.cpp" bodystart="42" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="da/d8c/structPartialClearTest_1a057620fce3935e865ace8a90ea853cc2" prot="public" static="no" mutable="no">
+        <type>TestHost::SurfaceColorFormat</type>
+        <definition>TestHost::SurfaceColorFormat PartialClearTest::format</definition>
+        <argsstring></argsstring>
+        <name>format</name>
+        <qualifiedname>PartialClearTest::format</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/surface_alpha_tests.cpp" line="43" column="32" bodyfile="src/tests/surface_alpha_tests.cpp" bodystart="43" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="da/d8c/structPartialClearTest_1adbf67e540d0759c37217267c54211c4d" prot="public" static="no" mutable="no">
+        <type>uint32_t</type>
+        <definition>uint32_t PartialClearTest::fill_word</definition>
+        <argsstring></argsstring>
+        <name>fill_word</name>
+        <qualifiedname>PartialClearTest::fill_word</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/surface_alpha_tests.cpp" line="44" column="12" bodyfile="src/tests/surface_alpha_tests.cpp" bodystart="44" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="da/d8c/structPartialClearTest_1a575b55a3c0eb3c8be20dbe03979054e5" prot="public" static="no" mutable="no">
+        <type>uint32_t</type>
+        <definition>uint32_t PartialClearTest::clear_value</definition>
+        <argsstring></argsstring>
+        <name>clear_value</name>
+        <qualifiedname>PartialClearTest::clear_value</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>NV097_SET_COLOR_CLEAR_VALUE, in the surface&apos;s own pixel layout. The X bits are the opposite of what the format forces. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/surface_alpha_tests.cpp" line="47" column="12" bodyfile="src/tests/surface_alpha_tests.cpp" bodystart="47" bodyend="-1"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <location file="src/tests/surface_alpha_tests.cpp" line="41" column="1" bodyfile="src/tests/surface_alpha_tests.cpp" bodystart="41" bodyend="48"/>
+    <listofallmembers>
+      <member refid="da/d8c/structPartialClearTest_1a575b55a3c0eb3c8be20dbe03979054e5" prot="public" virt="non-virtual"><scope>PartialClearTest</scope><name>clear_value</name></member>
+      <member refid="da/d8c/structPartialClearTest_1adbf67e540d0759c37217267c54211c4d" prot="public" virt="non-virtual"><scope>PartialClearTest</scope><name>fill_word</name></member>
+      <member refid="da/d8c/structPartialClearTest_1a057620fce3935e865ace8a90ea853cc2" prot="public" virt="non-virtual"><scope>PartialClearTest</scope><name>format</name></member>
+      <member refid="da/d8c/structPartialClearTest_1ab8f2413ca9acba844e301f466f16f382" prot="public" virt="non-virtual"><scope>PartialClearTest</scope><name>name</name></member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>

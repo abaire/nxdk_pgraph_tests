@@ -1,0 +1,25 @@
+var searchData=
+[
+  ['case_0',['Case',['../d1/dbf/structFFCompositeRoundingTests_1_1Case.html',1,'FFCompositeRoundingTests']]],
+  ['cell_1',['Cell',['../df/df1/structCell.html',1,'Cell'],['../d4/d85/structFFWExceptionalTests_1_1Cell.html',1,'FFWExceptionalTests::Cell']]],
+  ['cellshape_2',['CellShape',['../d9/d95/classSmoothingTests.html#adc90b33b52fd2ebbe9311a0f1ad88630',1,'SmoothingTests']]],
+  ['centerx_3',['CenterX',['../d6/d80/classTestHost.html#a6d7644613f0f313c03f990038d995d36',1,'TestHost']]],
+  ['centery_4',['CenterY',['../d6/d80/classTestHost.html#a20f1c9bc7b1155623f1c0fc470de45a9',1,'TestHost']]],
+  ['clear_5fvalue_5',['clear_value',['../da/d8c/structPartialClearTest.html#a575b55a3c0eb3c8be20dbe03979054e5',1,'PartialClearTest']]],
+  ['cleartests_6',['ClearTests',['../d1/d38/classClearTests.html',1,'ClearTests'],['../d1/d38/classClearTests.html#a5bf78a9fd9100e27dfdd4373061b2979',1,'ClearTests::ClearTests()']]],
+  ['clip_5forigin_7',['clip_origin',['../dc/d56/structSmoothingTests_1_1SmoothingCell.html#a5e760fb45e5727b3ddd073d0214a0d50',1,'SmoothingTests::SmoothingCell']]],
+  ['clippingprecisiontests_8',['ClippingPrecisionTests',['../d0/db3/classClippingPrecisionTests.html',1,'']]],
+  ['cliprect_9',['ClipRect',['../d4/d57/structSurfaceClipTests_1_1ClipRect.html',1,'SurfaceClipTests::ClipRect'],['../d5/da3/structSurfaceFormatTests_1_1ClipRect.html',1,'SurfaceFormatTests::ClipRect'],['../d2/d24/structWindowClipTests_1_1ClipRect.html',1,'WindowClipTests::ClipRect']]],
+  ['clipregion_10',['ClipRegion',['../da/de5/structClipRegion.html',1,'']]],
+  ['colorinterpolationtests_11',['ColorInterpolationTests',['../db/df1/classColorInterpolationTests.html',1,'ColorInterpolationTests'],['../db/df1/classColorInterpolationTests.html#ad56663dfd83a5313c3e108be59312d70',1,'ColorInterpolationTests::ColorInterpolationTests()']]],
+  ['colorkeytests_12',['ColorKeyTests',['../d1/d50/classColorKeyTests.html',1,'ColorKeyTests'],['../d1/d50/classColorKeyTests.html#a1508839b36a031077a829cac121f3a42',1,'ColorKeyTests::ColorKeyTests()']]],
+  ['colormaskblendtests_13',['ColorMaskBlendTests',['../d0/d16/classColorMaskBlendTests.html',1,'']]],
+  ['colorspaceconverttests_14',['ColorSpaceConvertTests',['../d3/dd1/classColorSpaceConvertTests.html',1,'ColorSpaceConvertTests'],['../d3/dd1/classColorSpaceConvertTests.html#a9f89087892fecc921da4ed14ab26c0ad',1,'ColorSpaceConvertTests::ColorSpaceConvertTests()']]],
+  ['colorzetadisabletests_15',['ColorZetaDisableTests',['../d0/d91/classColorZetaDisableTests.html',1,'']]],
+  ['colorzetaoverlaptests_16',['ColorZetaOverlapTests',['../db/d92/classColorZetaOverlapTests.html',1,'ColorZetaOverlapTests'],['../db/d92/classColorZetaOverlapTests.html#a7fa21c21c3c57ccf19d13d97aa059be1',1,'ColorZetaOverlapTests::ColorZetaOverlapTests()']]],
+  ['combinertests_17',['CombinerTests',['../dd/d5f/classCombinerTests.html',1,'CombinerTests'],['../dd/d5f/classCombinerTests.html#a22e1b490ddafbcb985d1aae44ccf9017',1,'CombinerTests::CombinerTests()']]],
+  ['config_18',['Config',['../da/d85/structTestSuite_1_1Config.html',1,'TestSuite']]],
+  ['contextswitchtests_19',['ContextSwitchTests',['../d6/d2e/classContextSwitchTests.html',1,'ContextSwitchTests'],['../d6/d2e/classContextSwitchTests.html#a1b1f076d7cc459cb79cef31843d12979',1,'ContextSwitchTests::ContextSwitchTests()']]],
+  ['convolutionkerneltest_20',['ConvolutionKernelTest',['../d1/dce/structConvolutionKernelTest.html',1,'']]],
+  ['copyto_21',['CopyTo',['../d7/d68/structImageResource.html#a6689ac92fba85f1380d9d2b2a059800b',1,'ImageResource']]]
+];
