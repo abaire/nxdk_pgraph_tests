@@ -31,6 +31,7 @@ class FFWExceptionalTests : public TestSuite {
 
  private:
   void Test(const std::string& name, const std::vector<Cell>& cells, XYScale xy_scale);
+  void TestUserRange();
 };
 
 #endif  // NXDK_PGRAPH_TESTS_FF_W_EXCEPTIONAL_TESTS_H
