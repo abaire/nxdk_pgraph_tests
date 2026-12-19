@@ -36,6 +36,7 @@ class LightingNormalTests : public TestSuite {
  private:
   void CreateGeometry();
   void Test(bool set_normal, const float* normal, DrawMode draw_mode);
+  void TestRotatedModelView();
 
   static std::string MakeTestName(bool set_normal, const float* normal, DrawMode draw_mode);
 

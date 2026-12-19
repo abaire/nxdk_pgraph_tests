@@ -2,11 +2,14 @@
 
 #include <pbkit/pbkit.h>
 
+#include <cmath>
+
 #include "debug_output.h"
 #include "pbkit_ext.h"
 #include "shaders/passthrough_vertex_shader.h"
 #include "test_host.h"
 #include "vertex_buffer.h"
+#include "xbox_math_matrix.h"
 
 struct MaterialParams {
   bool set_normal;
@@ -23,6 +26,8 @@ static constexpr MaterialParams kTests[] = {
     {true, {0.24253562503633297f, 0.0f, 0.9701425001453319f}},
 };
 
+static constexpr char kRotatedModelViewTest[] = "RotatedModelView";
+
 static constexpr LightingNormalTests::DrawMode kDrawMode[] = {
     LightingNormalTests::DRAW_ARRAYS,
     LightingNormalTests::DRAW_INLINE_BUFFERS,
@@ -38,6 +43,7 @@ LightingNormalTests::LightingNormalTests(TestHost& host, std::string output_dir,
       tests_[name] = [this, params, draw_mode]() { Test(params.set_normal, params.normal, draw_mode); };
     }
   }
+  tests_[kRotatedModelViewTest] = [this]() { TestRotatedModelView(); };
 }
 
 static void SetLightAndMaterial() {
@@ -204,6 +210,88 @@ void LightingNormalTests::Test(bool set_normal, const float* normal, DrawMode dr
 
   std::string name = MakeTestName(set_normal, normal, draw_mode);
   FinishDraw(name);
+}
+
+/**
+ * @tc RotatedModelView
+ *   How the fixed function turns normals into eye space under a rotated model-view. The model-view is a rotation of
+ *   (0.3, 0.5, 0) radians followed by the XDK default view; pbkit sends its inverse to SET_INVERSE_MODEL_VIEW_MATRIX as
+ *   usual.
+ *   A quad with normal (0, 0, -1) is lit by one infinite light (diffuse 0, 1, 0.7) with normalization on. The light
+ *   points along the normal as rule A turns it: each eye-space component is the normal's dot product with one row of
+ *   the inverse (the inverse transpose, as GL needs). Rule B sums the rows weighted by the normal's components (the
+ *   inverse itself). The page prints the green both rules predict and the green read back at the centre of the quad.
+ */
+void LightingNormalTests::TestRotatedModelView() {
+  host_.PrepareDraw(0xFF303030);
+
+  matrix4_t saved_model_view;
+  MatrixCopyMatrix(saved_model_view, host_.GetFixedFunctionModelViewMatrix());
+
+  matrix4_t view;
+  TestHost::BuildDefaultXDKModelViewMatrix(view);
+  matrix4_t model;
+  MatrixSetIdentity(model);
+  vector_t rotation = {0.3f, 0.5f, 0.0f, 0.0f};
+  MatrixRotate(model, rotation);
+  matrix4_t model_view;
+  MatrixMultMatrix(model, view, model_view);
+  host_.SetFixedFunctionModelViewMatrix(model_view);
+
+  matrix4_t inverse;
+  MatrixInvert(model_view, inverse);
+  static constexpr float kNormal[3] = {0.0f, 0.0f, -1.0f};
+  float a[3] = {0.0f, 0.0f, 0.0f};
+  float b[3] = {0.0f, 0.0f, 0.0f};
+  for (int j = 0; j < 3; ++j) {
+    for (int i = 0; i < 3; ++i) {
+      a[j] += kNormal[i] * inverse[j][i];
+      b[j] += kNormal[i] * inverse[i][j];
+    }
+  }
+  auto normalize = [](float* v) {
+    const float length = std::sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
+    for (int i = 0; i < 3; ++i) {
+      v[i] /= length;
+    }
+  };
+  normalize(a);
+  normalize(b);
+  const float b_dot = std::fmax(a[0] * b[0] + a[1] * b[1] + a[2] * b[2], 0.0f);
+
+  Pushbuffer::Begin();
+  Pushbuffer::Push(NV097_SET_SHADE_MODEL, NV097_SET_SHADE_MODEL_SMOOTH);
+  Pushbuffer::Push(NV097_SET_LIGHT_CONTROL, 0x20001);
+  Pushbuffer::Push(NV097_SET_NORMALIZATION_ENABLE, true);
+  Pushbuffer::PushF(NV097_SET_LIGHT_INFINITE_DIRECTION, a[0], a[1], a[2]);
+  Pushbuffer::End();
+
+  host_.Begin(TestHost::PRIMITIVE_QUADS);
+  host_.SetNormal(kNormal[0], kNormal[1], kNormal[2]);
+  host_.SetVertex(-1.5f, 1.5f, 0.0f, 1.0f);
+  host_.SetVertex(1.5f, 1.5f, 0.0f, 1.0f);
+  host_.SetVertex(1.5f, -1.5f, 0.0f, 1.0f);
+  host_.SetVertex(-1.5f, -1.5f, 0.0f, 1.0f);
+  host_.End();
+
+  host_.PBKitBusyWait();
+  auto fb = static_cast<const uint32_t*>(pb_agp_access(pb_back_buffer()));
+  const uint32_t pitch_pixels = pb_back_buffer_pitch() / 4;
+  const uint32_t centre = fb[(host_.GetFramebufferHeight() / 2) * pitch_pixels + host_.GetFramebufferWidth() / 2];
+
+  Pushbuffer::Begin();
+  Pushbuffer::Push(NV097_SET_NORMALIZATION_ENABLE, false);
+  Pushbuffer::PushF(NV097_SET_LIGHT_INFINITE_DIRECTION, 0.0f, 0.0f, 1.0f);
+  Pushbuffer::End();
+  host_.SetFixedFunctionModelViewMatrix(saved_model_view);
+
+  pb_print("Rotated model-view, N (0, 0, -1)\n");
+  pb_print("Rule A (row dots): G %d\n", 255);
+  pb_print("Rule B (row sum): G %d\n", static_cast<int>(b_dot * 255.0f + 0.5f));
+  pb_print("Centre pixel: 0x%08X (G %d)\n", static_cast<unsigned>(centre), static_cast<int>((centre >> 8) & 0xFF));
+  pb_draw_text_screen();
+
+  FinishDraw(kRotatedModelViewTest);
 }
 
 std::string LightingNormalTests::MakeTestName(bool set_normal, const float* normal, DrawMode draw_mode) {
