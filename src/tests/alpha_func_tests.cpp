@@ -10,6 +10,7 @@ struct TestConfig {
 };
 
 static constexpr char kRampPlacementTest[] = "AlphaRampPlacement";
+static constexpr char kRampVertexOrderTest[] = "AlphaRampOrder";
 
 static const TestConfig testConfigs[]{
     {"AlphaFuncNever", NV097_SET_ALPHA_FUNC_V_NEVER},
@@ -102,6 +103,33 @@ static const TestConfig testConfigs[]{
  *  So the 0x7F columns depend on the ramp direction (rising sits ~3 pixels left of the screen-linear x ~319 - 321,
  *  falling on it) and on the triangle / its vertex order, but not on vertical position or draw order.
  */
+/**
+ * @tc AlphaRampOrder_XR
+ *  Asks which vertex of a triangle sets where the columns of an interpolated alpha ramp equal 0x7F, the question left
+ *  open by AlphaRampPlacement (the 0x7F columns move with the triangle and its vertex order). Every band is one white
+ *  triangle (PRIMITIVE_TRIANGLES, culling off) drawn with NV097_SET_ALPHA_FUNC_V_EQUAL and reference 0x7F, alpha 0 at
+ *  x = 64 rising to 1 at x = 576 (alpha depends on x only), 16 pixels tall, bands 18 pixels apart from y = 40.
+ *  Bands 0 - 5, 6 - 11, 12 - 17 and 18 - 23 are the right triangles with corners (in units of the band, u along x,
+ *  v down) A (0,0) B (1,0) C (1,1); A (0,0) B (1,1) C (0,1); A (1,0) B (1,1) C (0,1); and A (1,0) B (0,1) C (0,0),
+ *  each in the vertex orders ABC, ACB, BAC, BCA, CAB and CBA. The exact 0x7F columns are x = 318 - 319.
+ *
+ * @tc AlphaRampOrder_XF
+ *  As AlphaRampOrder_XR with alpha 1 at x = 64 falling to 0 at x = 576. The exact 0x7F columns are x = 320 - 321.
+ *
+ * @tc AlphaRampOrder_YR
+ *  As AlphaRampOrder_XR turned by 90 degrees: alpha 0 at y = 40 rising to 1 at y = 440 (alpha depends on y only), each
+ *  triangle 16 pixels wide, columns 24 pixels apart from x = 36, u along y and v along x. Shows whether the y gradient
+ *  behaves like the x gradient.
+ *
+ * @tc AlphaRampOrder_YF
+ *  As AlphaRampOrder_YR with alpha 1 at y = 40 falling to 0 at y = 440.
+ *
+ * @tc AlphaRampOrder_XR_Steep
+ *  As AlphaRampOrder_XR with the ramp spanning 64 pixels, x = 288 to 352 (about 4 alpha steps per pixel), and
+ *  NV097_SET_ALPHA_FUNC_V_GREATER instead of EQUAL, so the band is drawn from the first column whose alpha is above
+ *  0x7F to the right end. Exact interpolation starts it at x = 320 (alpha 0x7E at x = 319, 0x82 at x = 320); a
+ *  placement offset of a fraction of a pixel moves the start.
+ */
 AlphaFuncTests::AlphaFuncTests(TestHost& host, std::string output_dir, const Config& config)
     : TestSuite(host, std::move(output_dir), "Alpha func", config) {
   for (auto testConfig : testConfigs) {
@@ -119,6 +147,26 @@ AlphaFuncTests::AlphaFuncTests(TestHost& host, std::string output_dir, const Con
   }
 
   tests_[kRampPlacementTest] = [this]() { TestRampPlacement(kRampPlacementTest); };
+  struct OrderPage {
+    const char* suffix;
+    bool vertical;
+    bool rising;
+    float span;
+    uint32_t alpha_func = NV097_SET_ALPHA_FUNC_V_EQUAL;
+  };
+  static constexpr OrderPage kOrderPages[] = {
+      {"_XR", false, true, 512.f},
+      {"_XF", false, false, 512.f},
+      {"_YR", true, true, 400.f},
+      {"_YF", true, false, 400.f},
+      {"_XR_Steep", false, true, 64.f, NV097_SET_ALPHA_FUNC_V_GREATER},
+  };
+  for (auto& page : kOrderPages) {
+    std::string test_name = std::string(kRampVertexOrderTest) + page.suffix;
+    tests_[test_name] = [this, test_name, page]() {
+      TestRampVertexOrder(test_name, page.vertical, page.rising, page.span, page.alpha_func);
+    };
+  }
 }
 
 void AlphaFuncTests::Initialize() {
@@ -258,6 +306,55 @@ void AlphaFuncTests::TestRampPlacement(const std::string& name) {
   pb_printat(11, 0, "R: alpha 0->1, F: 1->0, N: 0.495->0.505 (x 64..576)");
   pb_printat(12, 0, "TL: TL,TR,BR,BL  TR: TR,BR,BL,TL");
   pb_printat(13, 0, "Rows 6-8 repeat rows 1-3 lower down");
+  pb_draw_text_screen();
+  FinishDraw(name);
+}
+
+void AlphaFuncTests::TestRampVertexOrder(const std::string& name, bool vertical, bool rising, float span,
+                                         uint32_t alpha_func) {
+  // Right triangles as (u, v) corners: u runs along the ramp, v across it.
+  static constexpr float kShapes[4][3][2] = {
+      {{0.f, 0.f}, {1.f, 0.f}, {1.f, 1.f}},
+      {{0.f, 0.f}, {1.f, 1.f}, {0.f, 1.f}},
+      {{1.f, 0.f}, {1.f, 1.f}, {0.f, 1.f}},
+      {{1.f, 0.f}, {0.f, 1.f}, {0.f, 0.f}},
+  };
+  static constexpr uint32_t kOrders[6][3] = {{0, 1, 2}, {0, 2, 1}, {1, 0, 2}, {1, 2, 0}, {2, 0, 1}, {2, 1, 0}};
+  static constexpr float kThickness = 16.f;
+
+  host_.PrepareDraw(0xFF222322);
+
+  host_.SetAlphaReference(0x7F);
+  host_.SetAlphaFunc(true, alpha_func);
+  Pushbuffer::Begin();
+  Pushbuffer::Push(NV097_SET_CULL_FACE_ENABLE, false);
+  Pushbuffer::End();
+
+  const float ramp_start = vertical ? 40.f : 320.f - span * 0.5f;
+  for (uint32_t band = 0; band < 24; ++band) {
+    const auto& shape = kShapes[band / 6];
+    const auto& order = kOrders[band % 6];
+    const float across = vertical ? 36.f + 24.f * static_cast<float>(band) : 40.f + 18.f * static_cast<float>(band);
+
+    host_.Begin(TestHost::PRIMITIVE_TRIANGLES);
+    for (auto corner : order) {
+      const float u = shape[corner][0];
+      const float v = shape[corner][1];
+      const float along = ramp_start + u * span;
+      const float side = across + v * kThickness;
+      host_.SetDiffuse(1.f, 1.f, 1.f, rising ? u : 1.f - u);
+      if (vertical) {
+        host_.SetVertex(side, along, 0.1f, 1.0f);
+      } else {
+        host_.SetVertex(along, side, 0.1f, 1.0f);
+      }
+    }
+    host_.End();
+  }
+
+  host_.SetAlphaFunc(false);
+
+  pb_printat(0, 0, "%s", name.c_str());
   pb_draw_text_screen();
   FinishDraw(name);
 }
