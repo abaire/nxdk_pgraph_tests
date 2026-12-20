@@ -1,6 +1,8 @@
 #ifndef NXDK_PGRAPH_TESTS_SURFACE_PITCH_TESTS_H
 #define NXDK_PGRAPH_TESTS_SURFACE_PITCH_TESTS_H
 
+#include <pbkit/pbkit.h>
+
 #include <memory>
 #include <string>
 
@@ -14,7 +16,9 @@ class SurfacePitchTests : public TestSuite {
 
  private:
   void TestSwizzle();
-  void TestSwizzledColorZeta();
+  void TestSwizzledColorZeta(const char *name, bool zeta_offset_zero);
+
+  struct s_CtxDma zeta_dma_ctx_{};
 
   void DrawResults(const uint32_t *result_textures, const uint32_t demo_memory) const;
 };

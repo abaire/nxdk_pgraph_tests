@@ -22,11 +22,13 @@ static constexpr uint32_t kSmallTexturePitch = kSmallTextureSize * 4;
 
 static constexpr const char kSwizzlePitchTest[] = "Swizzle";
 static constexpr const char kSwizzledColorZetaTest[] = "SwizzledColorZeta";
+static constexpr const char kSwizzledColorZetaOffset0Test[] = "SwizzledColorZetaOffset0";
 
 SurfacePitchTests::SurfacePitchTests(TestHost &host, std::string output_dir, const Config &config)
     : TestSuite(host, std::move(output_dir), "Surface pitch", config) {
   tests_[kSwizzlePitchTest] = [this]() { TestSwizzle(); };
-  tests_[kSwizzledColorZetaTest] = [this]() { TestSwizzledColorZeta(); };
+  tests_[kSwizzledColorZetaTest] = [this]() { TestSwizzledColorZeta(kSwizzledColorZetaTest, false); };
+  tests_[kSwizzledColorZetaOffset0Test] = [this]() { TestSwizzledColorZeta(kSwizzledColorZetaOffset0Test, true); };
 }
 
 void SurfacePitchTests::Initialize() {
@@ -35,6 +37,9 @@ void SurfacePitchTests::Initialize() {
   host_.SetVertexShaderProgram(shader);
 
   host_.SetFinalCombiner1Just(TestHost::SRC_ZERO, true, true);
+
+  pb_create_dma_ctx(kNextContextChannel, DMA_CLASS_3D, 0, MAXRAM, &zeta_dma_ctx_);
+  pb_bind_channel(&zeta_dma_ctx_);
 }
 
 void SurfacePitchTests::TestSwizzle() {
@@ -170,8 +175,15 @@ void SurfacePitchTests::TestSwizzle() {
  *   zeta offset, pitch and pattern. Each colour surface is shown as it is laid out (linear, swizzled); below each the
  *   page prints how many colour pixels are green and how many zeta words changed. A zeta buffer that is ignored with a
  *   swizzled colour surface reads 16384 drawn and 0 changed.
+ *
+ * @tc SwizzledColorZetaOffset0
+ *   As SwizzledColorZeta with NV097_SET_SURFACE_ZETA_OFFSET 0: the zeta surface is reached through its own DMA object
+ *   whose base is the zeta buffer, so the buffer, its pattern and the colour surfaces are the same as in
+ *   SwizzledColorZeta and only the offset differs. Asks whether a zeta offset of 0 is taken as an address like any
+ *   other (the counts match SwizzledColorZeta) or turns the zeta surface off (16384 drawn and 0 changed). A title draws
+ *   into a swizzled colour surface with the zeta surface at DMA base 0 and offset 0.
  */
-void SurfacePitchTests::TestSwizzledColorZeta() {
+void SurfacePitchTests::TestSwizzledColorZeta(const char *name, bool zeta_offset_zero) {
   host_.PrepareDraw(0xFC212111);
 
   const uint32_t kFramebufferPitch = host_.GetFramebufferWidth() * 4;
@@ -206,6 +218,9 @@ void SurfacePitchTests::TestSwizzledColorZeta() {
 
   uint32_t green[2];
   uint32_t changed[2];
+  if (zeta_offset_zero) {
+    pb_set_dma_address(&zeta_dma_ctx_, reinterpret_cast<void *>(kZeta), kTexturePitch * kTextureSize - 1);
+  }
   for (uint32_t i = 0; i < 2; ++i) {
     fill_zeta();
     host_.SetSurfaceFormatImmediate(TestHost::SCF_A8R8G8B8, TestHost::SZF_Z24S8, kTextureSize, kTextureSize, i == 1);
@@ -214,9 +229,9 @@ void SurfacePitchTests::TestSwizzledColorZeta() {
     Pushbuffer::Push(NV097_SET_SURFACE_PITCH, SET_MASK(NV097_SET_SURFACE_PITCH_COLOR, kTexturePitch) |
                                                   SET_MASK(NV097_SET_SURFACE_PITCH_ZETA, kTexturePitch));
     Pushbuffer::Push(NV097_SET_CONTEXT_DMA_COLOR, kDefaultDMAChannelA);
-    Pushbuffer::Push(NV097_SET_CONTEXT_DMA_ZETA, kDefaultDMAChannelA);
+    Pushbuffer::Push(NV097_SET_CONTEXT_DMA_ZETA, zeta_offset_zero ? zeta_dma_ctx_.ChannelID : kDefaultDMAChannelA);
     Pushbuffer::Push(NV097_SET_SURFACE_COLOR_OFFSET, VRAM_ADDR(kColorTargets[i]));
-    Pushbuffer::Push(NV097_SET_SURFACE_ZETA_OFFSET, VRAM_ADDR(kZeta));
+    Pushbuffer::Push(NV097_SET_SURFACE_ZETA_OFFSET, zeta_offset_zero ? 0 : VRAM_ADDR(kZeta));
     Pushbuffer::Push(NV097_SET_CLEAR_RECT_HORIZONTAL, (kTextureSize - 1) << 16, (kTextureSize - 1) << 16);
     Pushbuffer::Push(NV097_SET_ZSTENCIL_CLEAR_VALUE, 0, 0xFF000000, NV097_CLEAR_SURFACE_COLOR);
     Pushbuffer::Push(NV097_SET_DEPTH_TEST_ENABLE, true);
@@ -294,7 +309,7 @@ void SurfacePitchTests::TestSwizzledColorZeta() {
     pb_printat(14, col, (char *)"zeta changed %u", static_cast<unsigned>(changed[i]));
   }
   pb_draw_text_screen();
-  FinishDraw(kSwizzledColorZetaTest);
+  FinishDraw(name);
 }
 
 void SurfacePitchTests::DrawResults(const uint32_t *result_textures, const uint32_t demo_memory) const {
