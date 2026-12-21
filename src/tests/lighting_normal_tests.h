@@ -17,6 +17,8 @@ using namespace PBKitPlusPlus;
  * Tests behavior when lighting is enabled but a normal is not provided in the vertex data.
  *
  * The observed behavior on hardware is that the last set normal is reused for the unspecified vertices.
+ *
+ * RotatedModelView checks how normals are transformed into eye space by a rotated, non-uniformly scaled model-view.
  */
 class LightingNormalTests : public TestSuite {
  public:
