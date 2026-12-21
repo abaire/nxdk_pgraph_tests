@@ -1,0 +1,61 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.15.0" xml:lang="en-US">
+  <compounddef id="d1/d5f/structStoredTest" kind="struct" language="C++" prot="public">
+    <compoundname>StoredTest</compoundname>
+    <sectiondef kind="public-attrib">
+      <memberdef kind="variable" id="d1/d5f/structStoredTest_1a26b4d9d08ff060eebf5ffb94b3dc0ee5" prot="public" static="no" mutable="no">
+        <type>const char *</type>
+        <definition>const char* StoredTest::name</definition>
+        <argsstring></argsstring>
+        <name>name</name>
+        <qualifiedname>StoredTest::name</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/surface_alpha_tests.cpp" line="23" column="14" bodyfile="src/tests/surface_alpha_tests.cpp" bodystart="23" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="d1/d5f/structStoredTest_1a85b59ed090ce9cc8840ca512ee7b90b9" prot="public" static="no" mutable="no">
+        <type>TestHost::SurfaceColorFormat</type>
+        <definition>TestHost::SurfaceColorFormat StoredTest::format</definition>
+        <argsstring></argsstring>
+        <name>format</name>
+        <qualifiedname>StoredTest::format</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/surface_alpha_tests.cpp" line="24" column="32" bodyfile="src/tests/surface_alpha_tests.cpp" bodystart="24" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="d1/d5f/structStoredTest_1a0d1ce9ecf634c03a8549859ccd3e0760" prot="public" static="no" mutable="no">
+        <type>uint32_t</type>
+        <definition>uint32_t StoredTest::fill_word</definition>
+        <argsstring></argsstring>
+        <name>fill_word</name>
+        <qualifiedname>StoredTest::fill_word</qualifiedname>
+        <briefdescription>
+<para>The pixel word written into the whole surface by the CPU before drawing. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/surface_alpha_tests.cpp" line="26" column="12" bodyfile="src/tests/surface_alpha_tests.cpp" bodystart="26" bodyend="-1"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <location file="src/tests/surface_alpha_tests.cpp" line="22" column="1" bodyfile="src/tests/surface_alpha_tests.cpp" bodystart="22" bodyend="27"/>
+    <listofallmembers>
+      <member refid="d1/d5f/structStoredTest_1a0d1ce9ecf634c03a8549859ccd3e0760" prot="public" virt="non-virtual"><scope>StoredTest</scope><name>fill_word</name></member>
+      <member refid="d1/d5f/structStoredTest_1a85b59ed090ce9cc8840ca512ee7b90b9" prot="public" virt="non-virtual"><scope>StoredTest</scope><name>format</name></member>
+      <member refid="d1/d5f/structStoredTest_1a26b4d9d08ff060eebf5ffb94b3dc0ee5" prot="public" virt="non-virtual"><scope>StoredTest</scope><name>name</name></member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>

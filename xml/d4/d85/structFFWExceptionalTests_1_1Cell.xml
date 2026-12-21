@@ -1,0 +1,45 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.15.0" xml:lang="en-US">
+  <compounddef id="d4/d85/structFFWExceptionalTests_1_1Cell" kind="struct" language="C++" prot="public">
+    <compoundname>FFWExceptionalTests::Cell</compoundname>
+    <sectiondef kind="public-attrib">
+      <memberdef kind="variable" id="d4/d85/structFFWExceptionalTests_1_1Cell_1a770b59016876e80c687d351e7b5bf876" prot="public" static="no" mutable="no">
+        <type>uint32_t</type>
+        <definition>uint32_t FFWExceptionalTests::Cell::bits</definition>
+        <argsstring></argsstring>
+        <name>bits</name>
+        <qualifiedname>FFWExceptionalTests::Cell::bits</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/ff_w_exceptional_tests.h" line="20" column="14" bodyfile="src/tests/ff_w_exceptional_tests.h" bodystart="20" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="d4/d85/structFFWExceptionalTests_1_1Cell_1add6dfae18cb5ff836b5054d842da5f42" prot="public" static="no" mutable="no">
+        <type>const char *</type>
+        <definition>const char* FFWExceptionalTests::Cell::label</definition>
+        <argsstring></argsstring>
+        <name>label</name>
+        <qualifiedname>FFWExceptionalTests::Cell::label</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/ff_w_exceptional_tests.h" line="21" column="16" bodyfile="src/tests/ff_w_exceptional_tests.h" bodystart="21" bodyend="-1"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <location file="src/tests/ff_w_exceptional_tests.h" line="19" column="3" bodyfile="src/tests/ff_w_exceptional_tests.h" bodystart="19" bodyend="22"/>
+    <listofallmembers>
+      <member refid="d4/d85/structFFWExceptionalTests_1_1Cell_1a770b59016876e80c687d351e7b5bf876" prot="public" virt="non-virtual"><scope>FFWExceptionalTests::Cell</scope><name>bits</name></member>
+      <member refid="d4/d85/structFFWExceptionalTests_1_1Cell_1add6dfae18cb5ff836b5054d842da5f42" prot="public" virt="non-virtual"><scope>FFWExceptionalTests::Cell</scope><name>label</name></member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>

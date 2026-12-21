@@ -1,0 +1,833 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.15.0" xml:lang="en-US">
+  <compounddef id="d1/dac/classBlendTests" kind="class" language="C++" prot="public">
+    <compoundname>BlendTests</compoundname>
+    <basecompoundref refid="d2/d3e/classTestSuite" prot="public" virt="non-virtual">TestSuite</basecompoundref>
+    <includes refid="de/d05/blend__tests_8h" local="no">blend_tests.h</includes>
+    <innerclass refid="d8/dc4/structBlendTests_1_1Instruction" prot="public">BlendTests::Instruction</innerclass>
+    <sectiondef kind="public-func">
+      <memberdef kind="function" id="d1/dac/classBlendTests_1aa9e1263fd4cf2a15dedd7743a3cb9d47" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type></type>
+        <definition>BlendTests::BlendTests</definition>
+        <argsstring>(TestHost &amp;host, std::string output_dir, const Config &amp;config)</argsstring>
+        <name>BlendTests</name>
+        <qualifiedname>BlendTests::BlendTests</qualifiedname>
+        <param>
+          <type><ref refid="d6/d80/classTestHost" kindref="compound">TestHost</ref> &amp;</type>
+          <declname>host</declname>
+        </param>
+        <param>
+          <type>std::string</type>
+          <declname>output_dir</declname>
+        </param>
+        <param>
+          <type>const <ref refid="da/d85/structTestSuite_1_1Config" kindref="compound">Config</ref> &amp;</type>
+          <declname>config</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Initializes the test suite and creates test cases.</para>
+<para>Each #spot_&lt;sfactor&gt;_&lt;equation&gt; test renders 15 cells into a 512x512 A8R8G8B8 surface that is pre-filled with an 8 pixel checkerboard of 0x33333333 and 0xFF000000, then composites that surface with SRC_ALPHA/ONE_MINUS_SRC_ALPHA over a checkerboard background. The cells are laid out in rows of five, one per destination factor in the order ZERO, ONE, SRC_COLOR, ONE_MINUS_SRC_COLOR, SRC_ALPHA, ONE_MINUS_SRC_ALPHA, DST_ALPHA, ONE_MINUS_DST_ALPHA, DST_COLOR, ONE_MINUS_DST_COLOR, SRC_ALPHA_SATURATE, CONSTANT_COLOR, ONE_MINUS_CONSTANT_COLOR, CONSTANT_ALPHA, ONE_MINUS_CONSTANT_ALPHA. The blend constant color is 0x55555555. Each cell contains a column of green, red, blue and white swatches with alpha 0xDD whose color channels are blended and alpha is written unblended, a column of white, blue, red and green swatches with alpha 0xDD whose color and alpha are both blended, and a stack of concentric green, red, blue and white squares with alphas 0x7F, 0xFF, 0x80 and 0x00 whose colors are written unblended and alpha is blended.</para>
+<para>The &lt;sfactor&gt;_&lt;equation&gt;_&lt;dfactor&gt; tests are interactive only. Each renders the same three groups as one cell of the corresponding #spot test, enlarged, over a 16 pixel checkerboard, and produces the same per-channel results.</para>
+<para><simplesect kind="remark"><para>#spot_0_ADD Renders one cell per destination factor with source factor ZERO and blend equation V_FUNC_ADD. Each channel is source * sfactor + destination * dfactor, saturated at 0xFF.</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_1_ADD Renders one cell per destination factor with source factor ONE and blend equation V_FUNC_ADD. Each channel is source * sfactor + destination * dfactor, saturated at 0xFF.</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_srcRGB_ADD Renders one cell per destination factor with source factor SRC_COLOR and blend equation V_FUNC_ADD. Each channel is source * sfactor + destination * dfactor, saturated at 0xFF.</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_1-srcRGB_ADD Renders one cell per destination factor with source factor ONE_MINUS_SRC_COLOR and blend equation V_FUNC_ADD. Each channel is source * sfactor + destination * dfactor, saturated at 0xFF.</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_srcA_ADD Renders one cell per destination factor with source factor SRC_ALPHA and blend equation V_FUNC_ADD. Each channel is source * sfactor + destination * dfactor, saturated at 0xFF.</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_1-srcA_ADD Renders one cell per destination factor with source factor ONE_MINUS_SRC_ALPHA and blend equation V_FUNC_ADD. Each channel is source * sfactor + destination * dfactor, saturated at 0xFF.</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_dstA_ADD Renders one cell per destination factor with source factor DST_ALPHA and blend equation V_FUNC_ADD. Each channel is source * sfactor + destination * dfactor, saturated at 0xFF.</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_1-dstA_ADD Renders one cell per destination factor with source factor ONE_MINUS_DST_ALPHA and blend equation V_FUNC_ADD. Each channel is source * sfactor + destination * dfactor, saturated at 0xFF.</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_dstRGB_ADD Renders one cell per destination factor with source factor DST_COLOR and blend equation V_FUNC_ADD. Each channel is source * sfactor + destination * dfactor, saturated at 0xFF.</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_1-dstRGB_ADD Renders one cell per destination factor with source factor ONE_MINUS_DST_COLOR and blend equation V_FUNC_ADD. Each channel is source * sfactor + destination * dfactor, saturated at 0xFF.</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_srcAsat_ADD Renders one cell per destination factor with source factor SRC_ALPHA_SATURATE and blend equation V_FUNC_ADD. Each channel is source * sfactor + destination * dfactor, saturated at 0xFF.</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_cRGB_ADD Renders one cell per destination factor with source factor CONSTANT_COLOR and blend equation V_FUNC_ADD. Each channel is source * sfactor + destination * dfactor, saturated at 0xFF.</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_1-cRGB_ADD Renders one cell per destination factor with source factor ONE_MINUS_CONSTANT_COLOR and blend equation V_FUNC_ADD. Each channel is source * sfactor + destination * dfactor, saturated at 0xFF.</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_cA_ADD Renders one cell per destination factor with source factor CONSTANT_ALPHA and blend equation V_FUNC_ADD. Each channel is source * sfactor + destination * dfactor, saturated at 0xFF.</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_1-cA_ADD Renders one cell per destination factor with source factor ONE_MINUS_CONSTANT_ALPHA and blend equation V_FUNC_ADD. Each channel is source * sfactor + destination * dfactor, saturated at 0xFF.</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_0_SUB Renders one cell per destination factor with source factor ZERO and blend equation V_FUNC_SUBTRACT. Each channel is source * sfactor - destination * dfactor, clamped at 0x00.</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_1_SUB Renders one cell per destination factor with source factor ONE and blend equation V_FUNC_SUBTRACT. Each channel is source * sfactor - destination * dfactor, clamped at 0x00.</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_srcRGB_SUB Renders one cell per destination factor with source factor SRC_COLOR and blend equation V_FUNC_SUBTRACT. Each channel is source * sfactor - destination * dfactor, clamped at 0x00.</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_1-srcRGB_SUB Renders one cell per destination factor with source factor ONE_MINUS_SRC_COLOR and blend equation V_FUNC_SUBTRACT. Each channel is source * sfactor - destination * dfactor, clamped at 0x00.</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_srcA_SUB Renders one cell per destination factor with source factor SRC_ALPHA and blend equation V_FUNC_SUBTRACT. Each channel is source * sfactor - destination * dfactor, clamped at 0x00.</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_1-srcA_SUB Renders one cell per destination factor with source factor ONE_MINUS_SRC_ALPHA and blend equation V_FUNC_SUBTRACT. Each channel is source * sfactor - destination * dfactor, clamped at 0x00.</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_dstA_SUB Renders one cell per destination factor with source factor DST_ALPHA and blend equation V_FUNC_SUBTRACT. Each channel is source * sfactor - destination * dfactor, clamped at 0x00.</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_1-dstA_SUB Renders one cell per destination factor with source factor ONE_MINUS_DST_ALPHA and blend equation V_FUNC_SUBTRACT. Each channel is source * sfactor - destination * dfactor, clamped at 0x00.</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_dstRGB_SUB Renders one cell per destination factor with source factor DST_COLOR and blend equation V_FUNC_SUBTRACT. Each channel is source * sfactor - destination * dfactor, clamped at 0x00.</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_1-dstRGB_SUB Renders one cell per destination factor with source factor ONE_MINUS_DST_COLOR and blend equation V_FUNC_SUBTRACT. Each channel is source * sfactor - destination * dfactor, clamped at 0x00.</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_srcAsat_SUB Renders one cell per destination factor with source factor SRC_ALPHA_SATURATE and blend equation V_FUNC_SUBTRACT. Each channel is source * sfactor - destination * dfactor, clamped at 0x00.</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_cRGB_SUB Renders one cell per destination factor with source factor CONSTANT_COLOR and blend equation V_FUNC_SUBTRACT. Each channel is source * sfactor - destination * dfactor, clamped at 0x00.</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_1-cRGB_SUB Renders one cell per destination factor with source factor ONE_MINUS_CONSTANT_COLOR and blend equation V_FUNC_SUBTRACT. Each channel is source * sfactor - destination * dfactor, clamped at 0x00.</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_cA_SUB Renders one cell per destination factor with source factor CONSTANT_ALPHA and blend equation V_FUNC_SUBTRACT. Each channel is source * sfactor - destination * dfactor, clamped at 0x00.</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_1-cA_SUB Renders one cell per destination factor with source factor ONE_MINUS_CONSTANT_ALPHA and blend equation V_FUNC_SUBTRACT. Each channel is source * sfactor - destination * dfactor, clamped at 0x00.</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_0_REVSUB Renders one cell per destination factor with source factor ZERO and blend equation V_FUNC_REVERSE_SUBTRACT. Each channel is destination * dfactor - source * sfactor, clamped at 0x00.</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_1_REVSUB Renders one cell per destination factor with source factor ONE and blend equation V_FUNC_REVERSE_SUBTRACT. Each channel is destination * dfactor - source * sfactor, clamped at 0x00.</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_srcRGB_REVSUB Renders one cell per destination factor with source factor SRC_COLOR and blend equation V_FUNC_REVERSE_SUBTRACT. Each channel is destination * dfactor - source * sfactor, clamped at 0x00.</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_1-srcRGB_REVSUB Renders one cell per destination factor with source factor ONE_MINUS_SRC_COLOR and blend equation V_FUNC_REVERSE_SUBTRACT. Each channel is destination * dfactor - source * sfactor, clamped at 0x00.</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_srcA_REVSUB Renders one cell per destination factor with source factor SRC_ALPHA and blend equation V_FUNC_REVERSE_SUBTRACT. Each channel is destination * dfactor - source * sfactor, clamped at 0x00.</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_1-srcA_REVSUB Renders one cell per destination factor with source factor ONE_MINUS_SRC_ALPHA and blend equation V_FUNC_REVERSE_SUBTRACT. Each channel is destination * dfactor - source * sfactor, clamped at 0x00.</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_dstA_REVSUB Renders one cell per destination factor with source factor DST_ALPHA and blend equation V_FUNC_REVERSE_SUBTRACT. Each channel is destination * dfactor - source * sfactor, clamped at 0x00.</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_1-dstA_REVSUB Renders one cell per destination factor with source factor ONE_MINUS_DST_ALPHA and blend equation V_FUNC_REVERSE_SUBTRACT. Each channel is destination * dfactor - source * sfactor, clamped at 0x00.</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_dstRGB_REVSUB Renders one cell per destination factor with source factor DST_COLOR and blend equation V_FUNC_REVERSE_SUBTRACT. Each channel is destination * dfactor - source * sfactor, clamped at 0x00.</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_1-dstRGB_REVSUB Renders one cell per destination factor with source factor ONE_MINUS_DST_COLOR and blend equation V_FUNC_REVERSE_SUBTRACT. Each channel is destination * dfactor - source * sfactor, clamped at 0x00.</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_srcAsat_REVSUB Renders one cell per destination factor with source factor SRC_ALPHA_SATURATE and blend equation V_FUNC_REVERSE_SUBTRACT. Each channel is destination * dfactor - source * sfactor, clamped at 0x00.</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_cRGB_REVSUB Renders one cell per destination factor with source factor CONSTANT_COLOR and blend equation V_FUNC_REVERSE_SUBTRACT. Each channel is destination * dfactor - source * sfactor, clamped at 0x00.</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_1-cRGB_REVSUB Renders one cell per destination factor with source factor ONE_MINUS_CONSTANT_COLOR and blend equation V_FUNC_REVERSE_SUBTRACT. Each channel is destination * dfactor - source * sfactor, clamped at 0x00.</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_cA_REVSUB Renders one cell per destination factor with source factor CONSTANT_ALPHA and blend equation V_FUNC_REVERSE_SUBTRACT. Each channel is destination * dfactor - source * sfactor, clamped at 0x00.</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_1-cA_REVSUB Renders one cell per destination factor with source factor ONE_MINUS_CONSTANT_ALPHA and blend equation V_FUNC_REVERSE_SUBTRACT. Each channel is destination * dfactor - source * sfactor, clamped at 0x00.</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_0_MIN Renders one cell per destination factor with source factor ZERO and blend equation V_MIN. The blend factors have no effect, so every cell is identical. Each channel is the minimum of source and destination.</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_1_MIN Renders one cell per destination factor with source factor ONE and blend equation V_MIN. The blend factors have no effect, so every cell is identical. Each channel is the minimum of source and destination.</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_srcRGB_MIN Renders one cell per destination factor with source factor SRC_COLOR and blend equation V_MIN. The blend factors have no effect, so every cell is identical. Each channel is the minimum of source and destination.</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_1-srcRGB_MIN Renders one cell per destination factor with source factor ONE_MINUS_SRC_COLOR and blend equation V_MIN. The blend factors have no effect, so every cell is identical. Each channel is the minimum of source and destination.</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_srcA_MIN Renders one cell per destination factor with source factor SRC_ALPHA and blend equation V_MIN. The blend factors have no effect, so every cell is identical. Each channel is the minimum of source and destination.</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_1-srcA_MIN Renders one cell per destination factor with source factor ONE_MINUS_SRC_ALPHA and blend equation V_MIN. The blend factors have no effect, so every cell is identical. Each channel is the minimum of source and destination.</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_dstA_MIN Renders one cell per destination factor with source factor DST_ALPHA and blend equation V_MIN. The blend factors have no effect, so every cell is identical. Each channel is the minimum of source and destination.</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_1-dstA_MIN Renders one cell per destination factor with source factor ONE_MINUS_DST_ALPHA and blend equation V_MIN. The blend factors have no effect, so every cell is identical. Each channel is the minimum of source and destination.</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_dstRGB_MIN Renders one cell per destination factor with source factor DST_COLOR and blend equation V_MIN. The blend factors have no effect, so every cell is identical. Each channel is the minimum of source and destination.</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_1-dstRGB_MIN Renders one cell per destination factor with source factor ONE_MINUS_DST_COLOR and blend equation V_MIN. The blend factors have no effect, so every cell is identical. Each channel is the minimum of source and destination.</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_srcAsat_MIN Renders one cell per destination factor with source factor SRC_ALPHA_SATURATE and blend equation V_MIN. The blend factors have no effect, so every cell is identical. Each channel is the minimum of source and destination.</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_cRGB_MIN Renders one cell per destination factor with source factor CONSTANT_COLOR and blend equation V_MIN. The blend factors have no effect, so every cell is identical. Each channel is the minimum of source and destination.</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_1-cRGB_MIN Renders one cell per destination factor with source factor ONE_MINUS_CONSTANT_COLOR and blend equation V_MIN. The blend factors have no effect, so every cell is identical. Each channel is the minimum of source and destination.</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_cA_MIN Renders one cell per destination factor with source factor CONSTANT_ALPHA and blend equation V_MIN. The blend factors have no effect, so every cell is identical. Each channel is the minimum of source and destination.</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_1-cA_MIN Renders one cell per destination factor with source factor ONE_MINUS_CONSTANT_ALPHA and blend equation V_MIN. The blend factors have no effect, so every cell is identical. Each channel is the minimum of source and destination.</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_0_MAX Renders one cell per destination factor with source factor ZERO and blend equation V_MAX. The blend factors have no effect, so every cell is identical. Each channel is the maximum of source and destination.</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_1_MAX Renders one cell per destination factor with source factor ONE and blend equation V_MAX. The blend factors have no effect, so every cell is identical. Each channel is the maximum of source and destination.</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_srcRGB_MAX Renders one cell per destination factor with source factor SRC_COLOR and blend equation V_MAX. The blend factors have no effect, so every cell is identical. Each channel is the maximum of source and destination.</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_1-srcRGB_MAX Renders one cell per destination factor with source factor ONE_MINUS_SRC_COLOR and blend equation V_MAX. The blend factors have no effect, so every cell is identical. Each channel is the maximum of source and destination.</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_srcA_MAX Renders one cell per destination factor with source factor SRC_ALPHA and blend equation V_MAX. The blend factors have no effect, so every cell is identical. Each channel is the maximum of source and destination.</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_1-srcA_MAX Renders one cell per destination factor with source factor ONE_MINUS_SRC_ALPHA and blend equation V_MAX. The blend factors have no effect, so every cell is identical. Each channel is the maximum of source and destination.</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_dstA_MAX Renders one cell per destination factor with source factor DST_ALPHA and blend equation V_MAX. The blend factors have no effect, so every cell is identical. Each channel is the maximum of source and destination.</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_1-dstA_MAX Renders one cell per destination factor with source factor ONE_MINUS_DST_ALPHA and blend equation V_MAX. The blend factors have no effect, so every cell is identical. Each channel is the maximum of source and destination.</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_dstRGB_MAX Renders one cell per destination factor with source factor DST_COLOR and blend equation V_MAX. The blend factors have no effect, so every cell is identical. Each channel is the maximum of source and destination.</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_1-dstRGB_MAX Renders one cell per destination factor with source factor ONE_MINUS_DST_COLOR and blend equation V_MAX. The blend factors have no effect, so every cell is identical. Each channel is the maximum of source and destination.</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_srcAsat_MAX Renders one cell per destination factor with source factor SRC_ALPHA_SATURATE and blend equation V_MAX. The blend factors have no effect, so every cell is identical. Each channel is the maximum of source and destination.</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_cRGB_MAX Renders one cell per destination factor with source factor CONSTANT_COLOR and blend equation V_MAX. The blend factors have no effect, so every cell is identical. Each channel is the maximum of source and destination.</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_1-cRGB_MAX Renders one cell per destination factor with source factor ONE_MINUS_CONSTANT_COLOR and blend equation V_MAX. The blend factors have no effect, so every cell is identical. Each channel is the maximum of source and destination.</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_cA_MAX Renders one cell per destination factor with source factor CONSTANT_ALPHA and blend equation V_MAX. The blend factors have no effect, so every cell is identical. Each channel is the maximum of source and destination.</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_1-cA_MAX Renders one cell per destination factor with source factor ONE_MINUS_CONSTANT_ALPHA and blend equation V_MAX. The blend factors have no effect, so every cell is identical. Each channel is the maximum of source and destination.</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_0_SADD Renders one cell per destination factor with source factor ZERO and blend equation V_FUNC_ADD_SIGNED. The blend factors have no effect, so every cell is identical. Each channel is the destination plus the source interpreted as a two&apos;s complement byte, saturated to [0x00, 0xFF].</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_1_SADD Renders one cell per destination factor with source factor ONE and blend equation V_FUNC_ADD_SIGNED. The blend factors have no effect, so every cell is identical. Each channel is the destination plus the source interpreted as a two&apos;s complement byte, saturated to [0x00, 0xFF].</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_srcRGB_SADD Renders one cell per destination factor with source factor SRC_COLOR and blend equation V_FUNC_ADD_SIGNED. The blend factors have no effect, so every cell is identical. Each channel is the destination plus the source interpreted as a two&apos;s complement byte, saturated to [0x00, 0xFF].</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_1-srcRGB_SADD Renders one cell per destination factor with source factor ONE_MINUS_SRC_COLOR and blend equation V_FUNC_ADD_SIGNED. The blend factors have no effect, so every cell is identical. Each channel is the destination plus the source interpreted as a two&apos;s complement byte, saturated to [0x00, 0xFF].</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_srcA_SADD Renders one cell per destination factor with source factor SRC_ALPHA and blend equation V_FUNC_ADD_SIGNED. The blend factors have no effect, so every cell is identical. Each channel is the destination plus the source interpreted as a two&apos;s complement byte, saturated to [0x00, 0xFF].</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_1-srcA_SADD Renders one cell per destination factor with source factor ONE_MINUS_SRC_ALPHA and blend equation V_FUNC_ADD_SIGNED. The blend factors have no effect, so every cell is identical. Each channel is the destination plus the source interpreted as a two&apos;s complement byte, saturated to [0x00, 0xFF].</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_dstA_SADD Renders one cell per destination factor with source factor DST_ALPHA and blend equation V_FUNC_ADD_SIGNED. The blend factors have no effect, so every cell is identical. Each channel is the destination plus the source interpreted as a two&apos;s complement byte, saturated to [0x00, 0xFF].</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_1-dstA_SADD Renders one cell per destination factor with source factor ONE_MINUS_DST_ALPHA and blend equation V_FUNC_ADD_SIGNED. The blend factors have no effect, so every cell is identical. Each channel is the destination plus the source interpreted as a two&apos;s complement byte, saturated to [0x00, 0xFF].</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_dstRGB_SADD Renders one cell per destination factor with source factor DST_COLOR and blend equation V_FUNC_ADD_SIGNED. The blend factors have no effect, so every cell is identical. Each channel is the destination plus the source interpreted as a two&apos;s complement byte, saturated to [0x00, 0xFF].</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_1-dstRGB_SADD Renders one cell per destination factor with source factor ONE_MINUS_DST_COLOR and blend equation V_FUNC_ADD_SIGNED. The blend factors have no effect, so every cell is identical. Each channel is the destination plus the source interpreted as a two&apos;s complement byte, saturated to [0x00, 0xFF].</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_srcAsat_SADD Renders one cell per destination factor with source factor SRC_ALPHA_SATURATE and blend equation V_FUNC_ADD_SIGNED. The blend factors have no effect, so every cell is identical. Each channel is the destination plus the source interpreted as a two&apos;s complement byte, saturated to [0x00, 0xFF].</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_cRGB_SADD Renders one cell per destination factor with source factor CONSTANT_COLOR and blend equation V_FUNC_ADD_SIGNED. The blend factors have no effect, so every cell is identical. Each channel is the destination plus the source interpreted as a two&apos;s complement byte, saturated to [0x00, 0xFF].</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_1-cRGB_SADD Renders one cell per destination factor with source factor ONE_MINUS_CONSTANT_COLOR and blend equation V_FUNC_ADD_SIGNED. The blend factors have no effect, so every cell is identical. Each channel is the destination plus the source interpreted as a two&apos;s complement byte, saturated to [0x00, 0xFF].</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_cA_SADD Renders one cell per destination factor with source factor CONSTANT_ALPHA and blend equation V_FUNC_ADD_SIGNED. The blend factors have no effect, so every cell is identical. Each channel is the destination plus the source interpreted as a two&apos;s complement byte, saturated to [0x00, 0xFF].</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_1-cA_SADD Renders one cell per destination factor with source factor ONE_MINUS_CONSTANT_ALPHA and blend equation V_FUNC_ADD_SIGNED. The blend factors have no effect, so every cell is identical. Each channel is the destination plus the source interpreted as a two&apos;s complement byte, saturated to [0x00, 0xFF].</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_0_SREVSUB Renders one cell per destination factor with source factor ZERO and blend equation V_FUNC_REVERSE_SUBTRACT_SIGNED. The blend factors have no effect, so every cell is identical. Each channel is the destination minus the source interpreted as a two&apos;s complement byte, saturated to [0x00, 0xFF].</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_1_SREVSUB Renders one cell per destination factor with source factor ONE and blend equation V_FUNC_REVERSE_SUBTRACT_SIGNED. The blend factors have no effect, so every cell is identical. Each channel is the destination minus the source interpreted as a two&apos;s complement byte, saturated to [0x00, 0xFF].</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_srcRGB_SREVSUB Renders one cell per destination factor with source factor SRC_COLOR and blend equation V_FUNC_REVERSE_SUBTRACT_SIGNED. The blend factors have no effect, so every cell is identical. Each channel is the destination minus the source interpreted as a two&apos;s complement byte, saturated to [0x00, 0xFF].</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_1-srcRGB_SREVSUB Renders one cell per destination factor with source factor ONE_MINUS_SRC_COLOR and blend equation V_FUNC_REVERSE_SUBTRACT_SIGNED. The blend factors have no effect, so every cell is identical. Each channel is the destination minus the source interpreted as a two&apos;s complement byte, saturated to [0x00, 0xFF].</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_srcA_SREVSUB Renders one cell per destination factor with source factor SRC_ALPHA and blend equation V_FUNC_REVERSE_SUBTRACT_SIGNED. The blend factors have no effect, so every cell is identical. Each channel is the destination minus the source interpreted as a two&apos;s complement byte, saturated to [0x00, 0xFF].</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_1-srcA_SREVSUB Renders one cell per destination factor with source factor ONE_MINUS_SRC_ALPHA and blend equation V_FUNC_REVERSE_SUBTRACT_SIGNED. The blend factors have no effect, so every cell is identical. Each channel is the destination minus the source interpreted as a two&apos;s complement byte, saturated to [0x00, 0xFF].</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_dstA_SREVSUB Renders one cell per destination factor with source factor DST_ALPHA and blend equation V_FUNC_REVERSE_SUBTRACT_SIGNED. The blend factors have no effect, so every cell is identical. Each channel is the destination minus the source interpreted as a two&apos;s complement byte, saturated to [0x00, 0xFF].</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_1-dstA_SREVSUB Renders one cell per destination factor with source factor ONE_MINUS_DST_ALPHA and blend equation V_FUNC_REVERSE_SUBTRACT_SIGNED. The blend factors have no effect, so every cell is identical. Each channel is the destination minus the source interpreted as a two&apos;s complement byte, saturated to [0x00, 0xFF].</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_dstRGB_SREVSUB Renders one cell per destination factor with source factor DST_COLOR and blend equation V_FUNC_REVERSE_SUBTRACT_SIGNED. The blend factors have no effect, so every cell is identical. Each channel is the destination minus the source interpreted as a two&apos;s complement byte, saturated to [0x00, 0xFF].</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_1-dstRGB_SREVSUB Renders one cell per destination factor with source factor ONE_MINUS_DST_COLOR and blend equation V_FUNC_REVERSE_SUBTRACT_SIGNED. The blend factors have no effect, so every cell is identical. Each channel is the destination minus the source interpreted as a two&apos;s complement byte, saturated to [0x00, 0xFF].</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_srcAsat_SREVSUB Renders one cell per destination factor with source factor SRC_ALPHA_SATURATE and blend equation V_FUNC_REVERSE_SUBTRACT_SIGNED. The blend factors have no effect, so every cell is identical. Each channel is the destination minus the source interpreted as a two&apos;s complement byte, saturated to [0x00, 0xFF].</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_cRGB_SREVSUB Renders one cell per destination factor with source factor CONSTANT_COLOR and blend equation V_FUNC_REVERSE_SUBTRACT_SIGNED. The blend factors have no effect, so every cell is identical. Each channel is the destination minus the source interpreted as a two&apos;s complement byte, saturated to [0x00, 0xFF].</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_1-cRGB_SREVSUB Renders one cell per destination factor with source factor ONE_MINUS_CONSTANT_COLOR and blend equation V_FUNC_REVERSE_SUBTRACT_SIGNED. The blend factors have no effect, so every cell is identical. Each channel is the destination minus the source interpreted as a two&apos;s complement byte, saturated to [0x00, 0xFF].</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_cA_SREVSUB Renders one cell per destination factor with source factor CONSTANT_ALPHA and blend equation V_FUNC_REVERSE_SUBTRACT_SIGNED. The blend factors have no effect, so every cell is identical. Each channel is the destination minus the source interpreted as a two&apos;s complement byte, saturated to [0x00, 0xFF].</para>
+</simplesect>
+<simplesect kind="remark"><para>#spot_1-cA_SREVSUB Renders one cell per destination factor with source factor ONE_MINUS_CONSTANT_ALPHA and blend equation V_FUNC_REVERSE_SUBTRACT_SIGNED. The blend factors have no effect, so every cell is identical. Each channel is the destination minus the source interpreted as a two&apos;s complement byte, saturated to [0x00, 0xFF].</para>
+</simplesect>
+<simplesect kind="remark"><para>SignedAdd Fills a 128x32 linear A8R8G8B8 surface in texture memory with 0xFFC08040 and renders four vertical strips into it with blend equation V_FUNC_ADD_SIGNED and factors ONE/ONE. Every channel of each strip&apos;s diffuse color has the same byte: 0x01, 0xFF, 0x7F, and 0x80 from left to right. The CPU-read value at the center of each strip is printed. Each destination channel differs, so a single strip shows mid-range arithmetic (0x80), saturation towards 0xFF (0xC0, 0xFF), and saturation towards 0x00 (0x40). The source is added to the destination as a two&apos;s complement byte, saturating at 0x00 and 0xFF: the strips read 0xFFC18141, 0xFEBF7F3F, 0xFFFFFFBF, and 0x7F400000.</para>
+</simplesect>
+<simplesect kind="remark"><para>SignedReverseSubtract Identical to SignedAdd, except that the blend equation is V_FUNC_REVERSE_SUBTRACT_SIGNED. The source, as a two&apos;s complement byte, is subtracted from the destination, saturating at 0x00 and 0xFF: the strips read 0xFEBF7F3F, 0xFFC18141, 0x80410100, and 0xFFFFFFC0.</para>
+</simplesect>
+<simplesect kind="remark"><para>SignedAddOrder Renders six vertical 32x32 strips into a 192x32 linear A8R8G8B8 surface in texture memory with blend equation V_FUNC_ADD_SIGNED and factors ONE/ONE, depth and stencil tests disabled. Each strip is pre-filled with a flat destination byte (same in all channels) and receives two overlapping quads covering the whole strip, drawn in order with flat diffuse colors whose channels all have the same byte. Bytes are listed as destination, first quad, second quad: strip 0: 0x01, 0xFE, 0x02, both quads in a single begin/end pair strip 1: 0xFE, 0xFE, 0x02, single begin/end pair strip 2: 0x80, 0xFE, 0x02, single begin/end pair strip 3: 0x01, 0xFE, 0x02, quads in separate begin/end pairs strip 4: 0xFE, 0x02, 0xFE, single begin/end pair strip 5: 0x01, 0x02, 0xFE, single begin/end pair The CPU-read value at the center of each strip is printed. Each quad is applied in draw order and saturated before the next, including within a single begin/end pair: the strips read 0x02020202, 0xFEFEFEFE, 0x80808080, 0x02020202, 0xFDFDFDFD, and 0x01010101.</para>
+</simplesect>
+<simplesect kind="remark"><para>SignedReverseSubtractOrder Identical to SignedAddOrder, except that the blend equation is V_FUNC_REVERSE_SUBTRACT_SIGNED and the source bytes are swapped (0x02 and 0xFE exchanged). Bytes are listed as destination, first quad, second quad: strip 0: 0x01, 0x02, 0xFE, single begin/end pair strip 1: 0xFE, 0x02, 0xFE, single begin/end pair strip 2: 0x80, 0x02, 0xFE, single begin/end pair strip 3: 0x01, 0x02, 0xFE, quads in separate begin/end pairs strip 4: 0xFE, 0xFE, 0x02, single begin/end pair strip 5: 0x01, 0xFE, 0x02, single begin/end pair As with SignedAddOrder, each quad is applied in draw order and saturated before the next: the strips read 0x02020202, 0xFEFEFEFE, 0x80808080, 0x02020202, 0xFDFDFDFD, and 0x01010101.</para>
+</simplesect>
+<simplesect kind="remark"><para>SignedAddDrawArrays Renders four vertical 32x32 strips into a 128x32 linear A8R8G8B8 surface in texture memory, with a Z24S8 zeta buffer, blend equation V_FUNC_ADD_SIGNED and factors ONE/ONE, stencil test disabled. Each strip is pre-filled with a flat destination byte (same in all channels) and receives two quads covering the whole strip, each drawn by its own BEGIN(QUADS), DRAW_ARRAYS, END sequence from a single vertex buffer, with the two sequences pushed back to back. Diffuse colors have the same byte in all channels. The depth buffer is cleared to the far value and, for strip 3 only, the depth test is enabled with LESS and depth writes on. Values are listed as destination, first quad, second quad: strip 0: 0x01, 0xFE, 0x02, no depth test strip 1: 0xFE, 0x02, 0xFE, no depth test strip 2: 0xFE, 0xFE, 0x02, no depth test strip 3: 0x80, 0x02, 0x02, depth test on, first quad nearer than the second The CPU-read value at the center of each strip is printed. Each quad is applied in draw order and saturated before the next, and the second quad of strip 3 fails the depth test against the depth written by the first: the strips read 0x02020202, 0xFDFDFDFD, 0xFEFEFEFE, and 0x82828282.</para>
+</simplesect>
+<simplesect kind="remark"><para>SignedReverseSubtractDrawArrays Identical to SignedAddDrawArrays, except that the blend equation is V_FUNC_REVERSE_SUBTRACT_SIGNED and the source bytes are negated (0x02 and 0xFE exchanged). The strips read the same values as in SignedAddDrawArrays: 0x02020202, 0xFDFDFDFD, 0xFEFEFEFE, and 0x82828282.</para>
+</simplesect>
+<simplesect kind="remark"><para>SignedAddOverlapDepth Renders into a 32x32 linear A8R8G8B8 surface in texture memory pre-filled with 0x80808080, with a Z24S8 zeta buffer cleared to the far value, blend equation V_FUNC_ADD_SIGNED and factors ONE/ONE. The depth test is enabled with LESS and depth writes on, and the stencil test is disabled. A single begin/end pair draws two quads covering the whole surface: the first is nearer and has diffuse bytes 0x02, the second is farther and has diffuse bytes 0x02. The CPU-read value at the center is printed. The second quad fails the depth test against the depth written by the first, so the surface reads 0x82828282.</para>
+</simplesect>
+<simplesect kind="remark"><para>SignedReverseSubtractOverlapDepth Identical to SignedAddOverlapDepth, except that the blend equation is V_FUNC_REVERSE_SUBTRACT_SIGNED and the diffuse bytes are 0xFE. The second quad is rejected as in that test, so the surface reads 0x82828282.</para>
+</simplesect>
+<simplesect kind="remark"><para>SignedAddOverlapStencil Renders into a 32x32 linear A8R8G8B8 surface in texture memory pre-filled with 0x80808080, with a Z24S8 zeta buffer cleared to depth far and stencil 0, blend equation V_FUNC_ADD_SIGNED and factors ONE/ONE. The depth test is disabled. The stencil test is enabled with func EQUAL, reference 0, mask 0xFF, write mask 0xFF, and ops KEEP/KEEP/INCR for fail/zfail/zpass. A single begin/end pair draws two quads covering the whole surface, both with diffuse bytes 0x02. The CPU-read value at the center is printed. The second quad fails the stencil test against the stencil written by the first, so the surface reads 0x82828282.</para>
+</simplesect>
+<simplesect kind="remark"><para>SignedReverseSubtractOverlapStencil Identical to SignedAddOverlapStencil, except that the blend equation is V_FUNC_REVERSE_SUBTRACT_SIGNED and the diffuse bytes are 0xFE. The second quad is rejected as in that test, so the surface reads 0x82828282.</para>
+</simplesect>
+<simplesect kind="remark"><para>SignedAddTriangleStrip Renders twelve 32x32 cells into a 384x32 linear A8R8G8B8 surface in texture memory pre-filled with 0x10101010, with a Z24S8 zeta buffer, blend equation V_FUNC_ADD_SIGNED and factors ONE/ONE, depth and stencil tests disabled, flat shading, front face CCW, and cull face BACK. Each cell is one begin/end pair drawing a TRIANGLE_STRIP of five vertices at (0,0), (0,32), (32,0), (0,0), (0,32) relative to the cell, so all three triangles cover the same pixels. The first and third triangles are counter-clockwise on screen; the second, whose vertex order the strip reverses, is clockwise. Diffuse colors have the same byte in all channels: 0xEC, 0x04, 0x08, 0x40, 0x20 with FLAT_SHADE_OP FIRST and 0x40, 0x20, 0xEC, 0x04, 0x08 with LAST, so the provoking vertices of the three triangles (vertex i for FIRST, i + 2 for LAST) have bytes 0xEC, 0x04, 0x08 in draw order. From left to right, the cells cover every combination of submission (inline SET_VERTEX4F vertices, DRAW_ARRAYS, ARRAY_ELEMENT16/32 inline elements), FLAT_SHADE_OP (FIRST, LAST), and culling (off, on). The CPU-read value at (10, 10) in each cell is printed. Each triangle is applied in draw order and saturated before the next, so 0x10 - 0x14 saturates to 0x00 and then 0x04 and 0x08 are added. Cells without culling read 0x0C0C0C0C. With culling, the clockwise second triangle is discarded and the cells read 0x08080808.</para>
+</simplesect>
+<simplesect kind="remark"><para>SignedAddTriangleFan Identical to SignedAddTriangleStrip, except that each cell draws a TRIANGLE_FAN with its hub at (0,0) and the remaining vertices at (0,32), (32,0), (0,32), (32,0). Triangle i uses the hub and vertices i + 1 and i + 2; the first and third are counter-clockwise and the second is clockwise. Diffuse bytes are 0x30, 0xEC, 0x04, 0x08, 0x40 with FLAT_SHADE_OP FIRST and 0x30, 0x40, 0xEC, 0x04, 0x08 with LAST, so the provoking vertices (vertex i + 1 for FIRST, i + 2 for LAST, never the hub) have bytes 0xEC, 0x04, 0x08 in draw order. As in SignedAddTriangleStrip, cells without culling read 0x0C0C0C0C and cells with culling read 0x08080808.</para>
+</simplesect>
+<simplesect kind="remark"><para>SignedAddQuadStrip Identical to SignedAddTriangleStrip, except that each cell draws a QUAD_STRIP of eight vertices at (2,2), (2,30), (30,2), (30,30), repeated twice. Quad i uses vertices 2i, 2i + 1, 2i + 3, 2i + 2, so all three quads cover the same pixels; the first and third are counter-clockwise and the second is clockwise. Diffuse bytes are 0x40, 0x40, 0x40, 0xEC, 0x40, 0x04, 0x40, 0x08 with either FLAT_SHADE_OP, so the provoking vertices (vertex 2i + 3 in both modes) have bytes 0xEC, 0x04, 0x08 in draw order. The CPU-read value at (16, 8) in each cell is printed. As in SignedAddTriangleStrip, cells without culling read 0x0C0C0C0C and cells with culling read 0x08080808. </para>
+</simplesect>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/blend_tests.h" line="67" column="3" bodyfile="src/tests/blend_tests.cpp" bodystart="672" bodyend="746"/>
+      </memberdef>
+      <memberdef kind="function" id="d1/dac/classBlendTests_1a99e61844b6ec5faabb9201090efa89b8" prot="public" static="no" const="no" explicit="no" inline="no" virt="virtual">
+        <type>void</type>
+        <definition>void BlendTests::Initialize</definition>
+        <argsstring>() override</argsstring>
+        <name>Initialize</name>
+        <qualifiedname>BlendTests::Initialize</qualifiedname>
+        <reimplements refid="d2/d3e/classTestSuite_1a1c4756eb905d6d4d35e1630107396c38">Initialize</reimplements>
+        <briefdescription>
+<para>Called to initialize the test suite. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/blend_tests.h" line="69" column="8" bodyfile="src/tests/blend_tests.cpp" bodystart="748" bodyend="761"/>
+      </memberdef>
+    </sectiondef>
+    <sectiondef kind="private-func">
+      <memberdef kind="function" id="d1/dac/classBlendTests_1a6e74984a93e346c903698358f8243dc0" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void BlendTests::TestDetailed</definition>
+        <argsstring>(const std::string &amp;name, uint32_t blend_function, uint32_t src_factor, uint32_t dst_factor)</argsstring>
+        <name>TestDetailed</name>
+        <qualifiedname>BlendTests::TestDetailed</qualifiedname>
+        <param>
+          <type>const std::string &amp;</type>
+          <declname>name</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>blend_function</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>src_factor</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>dst_factor</declname>
+        </param>
+        <briefdescription>
+<para>Tests interactions of NV097_SET_BLEND_EQUATION, NV097_SET_BLEND_FUNC_SFACTOR, and NV097_SET_BLEND_FUNC_DFACTOR. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/blend_tests.h" line="73" column="8" bodyfile="src/tests/blend_tests.cpp" bodystart="1405" bodyend="1487"/>
+      </memberdef>
+      <memberdef kind="function" id="d1/dac/classBlendTests_1af33fb6ed9ec0caa38391ee1ffd4cb0f7" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void BlendTests::TestSpot</definition>
+        <argsstring>(const std::string &amp;name, uint32_t blend_function, uint32_t src_factor)</argsstring>
+        <name>TestSpot</name>
+        <qualifiedname>BlendTests::TestSpot</qualifiedname>
+        <param>
+          <type>const std::string &amp;</type>
+          <declname>name</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>blend_function</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>src_factor</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Tests interactions of NV097_SET_BLEND_EQUATION, NV097_SET_BLEND_FUNC_SFACTOR, and NV097_SET_BLEND_FUNC_DFACTOR. Unlike TestDetailed, this composits multiple subtests with every possible DFACTOR in one image. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/blend_tests.h" line="77" column="8" bodyfile="src/tests/blend_tests.cpp" bodystart="1338" bodyend="1403"/>
+      </memberdef>
+      <memberdef kind="function" id="d1/dac/classBlendTests_1a98ff77ea2d915f0a1cfa78e811727066" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void BlendTests::TestSigned</definition>
+        <argsstring>(const char *name, uint32_t blend_equation, const char *equation_name)</argsstring>
+        <name>TestSigned</name>
+        <qualifiedname>BlendTests::TestSigned</qualifiedname>
+        <param>
+          <type>const char *</type>
+          <declname>name</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>blend_equation</declname>
+        </param>
+        <param>
+          <type>const char *</type>
+          <declname>equation_name</declname>
+        </param>
+        <briefdescription>
+<para>Tests the per-channel result of a signed blend equation with ONE/ONE factors. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/blend_tests.h" line="80" column="8" bodyfile="src/tests/blend_tests.cpp" bodystart="804" bodyend="860"/>
+      </memberdef>
+      <memberdef kind="function" id="d1/dac/classBlendTests_1a09986a471b66f17b1a0d8d7034159a66" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void BlendTests::TestSignedOrder</definition>
+        <argsstring>(const char *name, uint32_t blend_equation, const char *equation_name)</argsstring>
+        <name>TestSignedOrder</name>
+        <qualifiedname>BlendTests::TestSignedOrder</qualifiedname>
+        <param>
+          <type>const char *</type>
+          <declname>name</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>blend_equation</declname>
+        </param>
+        <param>
+          <type>const char *</type>
+          <declname>equation_name</declname>
+        </param>
+        <briefdescription>
+<para>Tests saturation order of signed blend equations with two overlapping quads in a single draw. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/blend_tests.h" line="83" column="8" bodyfile="src/tests/blend_tests.cpp" bodystart="862" bodyend="949"/>
+      </memberdef>
+      <memberdef kind="function" id="d1/dac/classBlendTests_1aee7201f5e9e88cb1069ab897ff145f56" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void BlendTests::TestSignedDrawArrays</definition>
+        <argsstring>(const char *name, uint32_t blend_equation, const char *equation_name)</argsstring>
+        <name>TestSignedDrawArrays</name>
+        <qualifiedname>BlendTests::TestSignedDrawArrays</qualifiedname>
+        <param>
+          <type>const char *</type>
+          <declname>name</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>blend_equation</declname>
+        </param>
+        <param>
+          <type>const char *</type>
+          <declname>equation_name</declname>
+        </param>
+        <briefdescription>
+<para>Tests saturation order of signed blend equations with consecutive BEGIN/DRAW_ARRAYS/END sequences. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/blend_tests.h" line="86" column="8" bodyfile="src/tests/blend_tests.cpp" bodystart="951" bodyend="1065"/>
+      </memberdef>
+      <memberdef kind="function" id="d1/dac/classBlendTests_1a99a928e5aa7385a4e2af8781a95e008f" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void BlendTests::TestSignedOverlap</definition>
+        <argsstring>(const char *name, uint32_t blend_equation, const char *equation_name, bool use_stencil)</argsstring>
+        <name>TestSignedOverlap</name>
+        <qualifiedname>BlendTests::TestSignedOverlap</qualifiedname>
+        <param>
+          <type>const char *</type>
+          <declname>name</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>blend_equation</declname>
+        </param>
+        <param>
+          <type>const char *</type>
+          <declname>equation_name</declname>
+        </param>
+        <param>
+          <type>bool</type>
+          <declname>use_stencil</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Tests signed blend equations with two overlapping quads in one draw, the second of which is rejected by either the depth test or the stencil test after the first writes zeta. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/blend_tests.h" line="90" column="8" bodyfile="src/tests/blend_tests.cpp" bodystart="1067" bodyend="1140"/>
+      </memberdef>
+      <memberdef kind="function" id="d1/dac/classBlendTests_1a3eb6210675b97885d2eb2bfaf307015f" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void BlendTests::TestSignedPrimitive</definition>
+        <argsstring>(const char *name, TestHost::DrawPrimitive primitive)</argsstring>
+        <name>TestSignedPrimitive</name>
+        <qualifiedname>BlendTests::TestSignedPrimitive</qualifiedname>
+        <param>
+          <type>const char *</type>
+          <declname>name</declname>
+        </param>
+        <param>
+          <type>TestHost::DrawPrimitive</type>
+          <declname>primitive</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Tests V_FUNC_ADD_SIGNED with flat shaded, exactly overlapping primitives of a single TRIANGLE_STRIP, TRIANGLE_FAN, or QUAD_STRIP draw, submitted as inline vertices, DRAW_ARRAYS, or inline elements, with each provoking vertex mode and with back face culling on and off. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/blend_tests.h" line="95" column="8" bodyfile="src/tests/blend_tests.cpp" bodystart="1142" bodyend="1336"/>
+      </memberdef>
+      <memberdef kind="function" id="d1/dac/classBlendTests_1a68c9437849fdb92a4fa43c48f022746a" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void BlendTests::DrawAlphaStack</definition>
+        <argsstring>(uint32_t blend_function, uint32_t src_factor, uint32_t dst_factor, float left=0.f, float top=0.f, float quad_size=256.f, float increment=24.f)</argsstring>
+        <name>DrawAlphaStack</name>
+        <qualifiedname>BlendTests::DrawAlphaStack</qualifiedname>
+        <param>
+          <type>uint32_t</type>
+          <declname>blend_function</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>src_factor</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>dst_factor</declname>
+        </param>
+        <param>
+          <type>float</type>
+          <declname>left</declname>
+          <defval>0.f</defval>
+        </param>
+        <param>
+          <type>float</type>
+          <declname>top</declname>
+          <defval>0.f</defval>
+        </param>
+        <param>
+          <type>float</type>
+          <declname>quad_size</declname>
+          <defval>256.f</defval>
+        </param>
+        <param>
+          <type>float</type>
+          <declname>increment</declname>
+          <defval>24.f</defval>
+        </param>
+        <briefdescription>
+<para>Renders a series of concentric squares in green, red, blue, and white with their alpha channels blended. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/blend_tests.h" line="98" column="8" bodyfile="src/tests/blend_tests.cpp" bodystart="1489" bodyend="1512"/>
+      </memberdef>
+      <memberdef kind="function" id="d1/dac/classBlendTests_1a2c314b443e182d60ed11c978ab127b31" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void BlendTests::DrawColorStack</definition>
+        <argsstring>(uint32_t blend_function, uint32_t src_factor, uint32_t dst_factor, float left=0.f, float top=0.f, float color_swatch_size=64.f)</argsstring>
+        <name>DrawColorStack</name>
+        <qualifiedname>BlendTests::DrawColorStack</qualifiedname>
+        <param>
+          <type>uint32_t</type>
+          <declname>blend_function</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>src_factor</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>dst_factor</declname>
+        </param>
+        <param>
+          <type>float</type>
+          <declname>left</declname>
+          <defval>0.f</defval>
+        </param>
+        <param>
+          <type>float</type>
+          <declname>top</declname>
+          <defval>0.f</defval>
+        </param>
+        <param>
+          <type>float</type>
+          <declname>color_swatch_size</declname>
+          <defval>64.f</defval>
+        </param>
+        <briefdescription>
+<para>Renders a column of squares in green, red, blue, with their color channels blended. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/blend_tests.h" line="102" column="8" bodyfile="src/tests/blend_tests.cpp" bodystart="1514" bodyend="1532"/>
+      </memberdef>
+      <memberdef kind="function" id="d1/dac/classBlendTests_1a92d2079923b1ba524dc1d1e70af79d84" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void BlendTests::DrawColorAndAlphaStack</definition>
+        <argsstring>(uint32_t blend_function, uint32_t src_factor, uint32_t dst_factor, float left=0.f, float top=0.f, float color_swatch_size=64.f)</argsstring>
+        <name>DrawColorAndAlphaStack</name>
+        <qualifiedname>BlendTests::DrawColorAndAlphaStack</qualifiedname>
+        <param>
+          <type>uint32_t</type>
+          <declname>blend_function</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>src_factor</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>dst_factor</declname>
+        </param>
+        <param>
+          <type>float</type>
+          <declname>left</declname>
+          <defval>0.f</defval>
+        </param>
+        <param>
+          <type>float</type>
+          <declname>top</declname>
+          <defval>0.f</defval>
+        </param>
+        <param>
+          <type>float</type>
+          <declname>color_swatch_size</declname>
+          <defval>64.f</defval>
+        </param>
+        <briefdescription>
+<para>Renders a column of squares in green, red, blue, with their color and alpha channels blended. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/blend_tests.h" line="106" column="8" bodyfile="src/tests/blend_tests.cpp" bodystart="1534" bodyend="1564"/>
+      </memberdef>
+      <memberdef kind="function" id="d1/dac/classBlendTests_1a5e01db9a2f7b612e7cabde296a584a79" prot="private" static="no" const="yes" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void BlendTests::DrawCheckerboardBackground</definition>
+        <argsstring>(bool use_small_checkers=false) const</argsstring>
+        <name>DrawCheckerboardBackground</name>
+        <qualifiedname>BlendTests::DrawCheckerboardBackground</qualifiedname>
+        <param>
+          <type>bool</type>
+          <declname>use_small_checkers</declname>
+          <defval>false</defval>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/blend_tests.h" line="109" column="8" bodyfile="src/tests/blend_tests.cpp" bodystart="1566" bodyend="1597"/>
+      </memberdef>
+      <memberdef kind="function" id="d1/dac/classBlendTests_1a69fcc7a011bd9814c891bc522f87b090" prot="private" static="no" const="yes" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void BlendTests::DrawQuad</definition>
+        <argsstring>(float left, float top, float right, float bottom, uint32_t color, uint32_t func, uint32_t sfactor, uint32_t dfactor, bool blend_rgb, bool blend_alpha) const</argsstring>
+        <name>DrawQuad</name>
+        <qualifiedname>BlendTests::DrawQuad</qualifiedname>
+        <param>
+          <type>float</type>
+          <declname>left</declname>
+        </param>
+        <param>
+          <type>float</type>
+          <declname>top</declname>
+        </param>
+        <param>
+          <type>float</type>
+          <declname>right</declname>
+        </param>
+        <param>
+          <type>float</type>
+          <declname>bottom</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>color</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>func</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>sfactor</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>dfactor</declname>
+        </param>
+        <param>
+          <type>bool</type>
+          <declname>blend_rgb</declname>
+        </param>
+        <param>
+          <type>bool</type>
+          <declname>blend_alpha</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Renders a quad where either the alpha channel or color channels are modulated by the given blend settings depending on <computeroutput>blend_alpha</computeroutput>. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/blend_tests.h" line="113" column="8" bodyfile="src/tests/blend_tests.cpp" bodystart="1620" bodyend="1654"/>
+      </memberdef>
+      <memberdef kind="function" id="d1/dac/classBlendTests_1adaaa1a0864d830769ca5444433333d49" prot="private" static="no" const="yes" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void BlendTests::RenderToTextureStart</definition>
+        <argsstring>(uint32_t stage, uint32_t texture_pitch) const</argsstring>
+        <name>RenderToTextureStart</name>
+        <qualifiedname>BlendTests::RenderToTextureStart</qualifiedname>
+        <param>
+          <type>uint32_t</type>
+          <declname>stage</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>texture_pitch</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/blend_tests.h" line="116" column="8" bodyfile="src/tests/blend_tests.cpp" bodystart="1599" bodyend="1608"/>
+      </memberdef>
+      <memberdef kind="function" id="d1/dac/classBlendTests_1a99a0976400930a242ce852b76221d6db" prot="private" static="no" const="yes" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void BlendTests::RenderToTextureEnd</definition>
+        <argsstring>() const</argsstring>
+        <name>RenderToTextureEnd</name>
+        <qualifiedname>BlendTests::RenderToTextureEnd</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/blend_tests.h" line="117" column="8" bodyfile="src/tests/blend_tests.cpp" bodystart="1610" bodyend="1618"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+<para>Tests the effects of NV097_SET_BLEND_EQUATION, NV097_SET_BLEND_FUNC_SFACTOR, and NV097_SET_BLEND_FUNC_DFACTOR on rendering unsigned textures.</para>
+<para>All test names are of the form &lt;sfactor&gt;-&lt;equation&gt;-&lt;dfactor&gt; where:</para>
+<para>sfactor/dfactor are one of: 0 - ZERO, 1 - ONE, srcRGB - SRC_COLOR, 1-srcRGB - ONE_MINUS_SRC_COLOR, srcA - SRC_ALPHA, 1-srcA - ONE_MINUS_SRC_ALPHA, dstA - DST_ALPHA, 1-dstA - ONE_MINUS_DST_ALPHA, dstRGB - DST_COLOR, 1-dstRGB - ONE_MINUS_DST_COLOR, srcAsat - SRC_ALPHA_SATURATE, cRGB - CONSTANT_COLOR, 1-cRGB - ONE_MINUS_CONSTANT_COLOR, cA - CONSTANT_ALPHA, 1-cA - ONE_MINUS_CONSTANT_ALPHA</para>
+<para>equation is one of: ADD - NV097_SET_BLEND_EQUATION_V_FUNC_ADD, SUB - NV097_SET_BLEND_EQUATION_V_FUNC_SUBTRACT, REVSUB - NV097_SET_BLEND_EQUATION_V_FUNC_REVERSE_SUBTRACT, MIN - NV097_SET_BLEND_EQUATION_V_MIN, MAX - NV097_SET_BLEND_EQUATION_V_MAX, SADD - NV097_SET_BLEND_EQUATION_V_FUNC_ADD_SIGNED, SREVSUB - NV097_SET_BLEND_EQUATION_V_FUNC_REVERSE_SUBTRACT_SIGNED,</para>
+<para>The left, center, and right renders are all composited against a 16 pixel checkerboard pattern alternating between a background color and fully opaque black.</para>
+<para>On the left side of the screen, a column of squares is rendered with colors blended with the checkerboard and alpha always set to 0xDD.</para>
+<para>In the center of the screen, a stack of concentric squares is rendered with colors that are not blended and alpha values blended with the checkerboard (the first 16x16 will be blended with the BG color, the next with full opaque black, etc...). Each square is composited with the previous square from outside to inside, so the outermost is only blended with the checkerboard, the next is blended with both the checkerboard and the result of the outermost blend, etc...</para>
+<para>On the right side of the screen, a column of squares is rendered with both color and alpha values blended. </para>
+    </detaileddescription>
+    <inheritancegraph>
+      <node id="1">
+        <label>BlendTests</label>
+        <link refid="d1/dac/classBlendTests"/>
+        <childnode refid="2" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="2">
+        <label>TestSuite</label>
+        <link refid="d2/d3e/classTestSuite"/>
+      </node>
+    </inheritancegraph>
+    <collaborationgraph>
+      <node id="1">
+        <label>BlendTests</label>
+        <link refid="d1/dac/classBlendTests"/>
+        <childnode refid="2" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="4">
+        <label>NV2AState</label>
+      </node>
+      <node id="5">
+        <label>PGRAPHDiffToken</label>
+        <link refid="dd/df8/structPGRAPHDiffToken"/>
+      </node>
+      <node id="3">
+        <label>TestHost</label>
+        <link refid="d6/d80/classTestHost"/>
+        <childnode refid="4" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="2">
+        <label>TestSuite</label>
+        <link refid="d2/d3e/classTestSuite"/>
+        <childnode refid="3" relation="usage">
+          <edgelabel>host_</edgelabel>
+        </childnode>
+        <childnode refid="5" relation="usage">
+          <edgelabel>pgraph_diff_</edgelabel>
+        </childnode>
+      </node>
+    </collaborationgraph>
+    <location file="src/tests/blend_tests.h" line="57" column="1" bodyfile="src/tests/blend_tests.h" bodystart="57" bodyend="118"/>
+    <listofallmembers>
+      <member refid="d2/d3e/classTestSuite_1a1bb705ad4344ceb8237e0cb60f1c352d" prot="protected" virt="non-virtual"><scope>BlendTests</scope><name>allow_saving_</name></member>
+      <member refid="d1/dac/classBlendTests_1aa9e1263fd4cf2a15dedd7743a3cb9d47" prot="public" virt="non-virtual"><scope>BlendTests</scope><name>BlendTests</name></member>
+      <member refid="d2/d3e/classTestSuite_1a28742e0a5438926d43d0814c9694836f" prot="public" virt="virtual"><scope>BlendTests</scope><name>Deinitialize</name></member>
+      <member refid="d2/d3e/classTestSuite_1a7ce09368bd59391f6a9685224cdb8a43" prot="protected" virt="non-virtual"><scope>BlendTests</scope><name>delay_milliseconds_between_tests_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a165d9da1dec525ffdd299e2dcfaec2ef" prot="public" virt="non-virtual"><scope>BlendTests</scope><name>DisableTests</name></member>
+      <member refid="d1/dac/classBlendTests_1a68c9437849fdb92a4fa43c48f022746a" prot="private" virt="non-virtual"><scope>BlendTests</scope><name>DrawAlphaStack</name></member>
+      <member refid="d1/dac/classBlendTests_1a5e01db9a2f7b612e7cabde296a584a79" prot="private" virt="non-virtual"><scope>BlendTests</scope><name>DrawCheckerboardBackground</name></member>
+      <member refid="d1/dac/classBlendTests_1a92d2079923b1ba524dc1d1e70af79d84" prot="private" virt="non-virtual"><scope>BlendTests</scope><name>DrawColorAndAlphaStack</name></member>
+      <member refid="d1/dac/classBlendTests_1a2c314b443e182d60ed11c978ab127b31" prot="private" virt="non-virtual"><scope>BlendTests</scope><name>DrawColorStack</name></member>
+      <member refid="d1/dac/classBlendTests_1a69fcc7a011bd9814c891bc522f87b090" prot="private" virt="non-virtual"><scope>BlendTests</scope><name>DrawQuad</name></member>
+      <member refid="d2/d3e/classTestSuite_1ac65ad3a2e3cfa4fe555fc1fa95e0a60b" prot="protected" virt="non-virtual"><scope>BlendTests</scope><name>enable_pgraph_region_diff_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a391930dfd9c57a4e7cbe8734120dfc73" prot="protected" virt="non-virtual"><scope>BlendTests</scope><name>enable_progress_log_</name></member>
+      <member refid="d2/d3e/classTestSuite_1ac2af46c389b567bb3c2aed2829e7450e" prot="protected" virt="non-virtual"><scope>BlendTests</scope><name>FinishDraw</name></member>
+      <member refid="d2/d3e/classTestSuite_1a9208c80e870bdb3e0f7fa6d53053c15a" prot="protected" virt="non-virtual"><scope>BlendTests</scope><name>FinishDrawNoSave</name></member>
+      <member refid="d2/d3e/classTestSuite_1a518ce9987a1a5037f9083651c056c746" prot="protected" virt="non-virtual"><scope>BlendTests</scope><name>ftp_logger_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a7059e61572d914cff83ae22da3ea1957" prot="public" virt="non-virtual"><scope>BlendTests</scope><name>HasEnabledTests</name></member>
+      <member refid="d2/d3e/classTestSuite_1a454f5c2050b66b598a2f2fcffd45ae48" prot="protected" virt="non-virtual"><scope>BlendTests</scope><name>host_</name></member>
+      <member refid="d1/dac/classBlendTests_1a99e61844b6ec5faabb9201090efa89b8" prot="public" virt="virtual"><scope>BlendTests</scope><name>Initialize</name></member>
+      <member refid="d2/d3e/classTestSuite_1ad87fbc52b4011398c9adb39ab62bb018" prot="protected" virt="non-virtual"><scope>BlendTests</scope><name>interactive_only_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a3158c3988345729a898ef5f9290ad00f" prot="protected" virt="non-virtual"><scope>BlendTests</scope><name>interactive_only_tests_</name></member>
+      <member refid="d2/d3e/classTestSuite_1ac26e1edd73faf7d732c0e41e816d654e" prot="public" virt="non-virtual"><scope>BlendTests</scope><name>IsInteractiveOnly</name></member>
+      <member refid="d2/d3e/classTestSuite_1a15144024801f2f885727f7926c826c87" prot="public" virt="non-virtual"><scope>BlendTests</scope><name>Name</name></member>
+      <member refid="d2/d3e/classTestSuite_1a2e81678d3ac733d517616bd67a837465" prot="protected" virt="non-virtual"><scope>BlendTests</scope><name>output_dir_</name></member>
+      <member refid="d2/d3e/classTestSuite_1adc29cb178f12adee9cbabd1451a0d3b1" prot="protected" virt="non-virtual"><scope>BlendTests</scope><name>pgraph_diff_</name></member>
+      <member refid="d1/dac/classBlendTests_1a99a0976400930a242ce852b76221d6db" prot="private" virt="non-virtual"><scope>BlendTests</scope><name>RenderToTextureEnd</name></member>
+      <member refid="d1/dac/classBlendTests_1adaaa1a0864d830769ca5444433333d49" prot="private" virt="non-virtual"><scope>BlendTests</scope><name>RenderToTextureStart</name></member>
+      <member refid="d2/d3e/classTestSuite_1a2ac26a0f362b04bdf3b29c2e68e24cb9" prot="public" virt="non-virtual"><scope>BlendTests</scope><name>Run</name></member>
+      <member refid="d2/d3e/classTestSuite_1a35c74b1c3e18a066517b885c23323dd9" prot="public" virt="non-virtual"><scope>BlendTests</scope><name>RunAll</name></member>
+      <member refid="d2/d3e/classTestSuite_1a0d580dbb0e1630ecdc989d5c852e8f91" prot="protected" virt="non-virtual"><scope>BlendTests</scope><name>SetDefaultTextureFormat</name></member>
+      <member refid="d2/d3e/classTestSuite_1a94c9bf323dd57396c2768e21690bf0d7" prot="public" virt="non-virtual"><scope>BlendTests</scope><name>SetSavingAllowed</name></member>
+      <member refid="d2/d3e/classTestSuite_1af001b219ae1d7798d9df21b5bb8b9976" prot="public" virt="virtual"><scope>BlendTests</scope><name>SetupTest</name></member>
+      <member refid="d2/d3e/classTestSuite_1ac59f02a9549a146ed62e6185c0acec8b" prot="protected" virt="non-virtual"><scope>BlendTests</scope><name>suite_name_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a92d01e0978cf79ad0883532c73434515" prot="public" virt="non-virtual"><scope>BlendTests</scope><name>TagNV2ATrace</name></member>
+      <member refid="d2/d3e/classTestSuite_1a4a67d49ad17fafd018be9871cc0910c3" prot="public" virt="virtual"><scope>BlendTests</scope><name>TearDownTest</name></member>
+      <member refid="d1/dac/classBlendTests_1a6e74984a93e346c903698358f8243dc0" prot="private" virt="non-virtual"><scope>BlendTests</scope><name>TestDetailed</name></member>
+      <member refid="d2/d3e/classTestSuite_1a80f0bc74d8d511547708827e5a549a63" prot="public" virt="non-virtual"><scope>BlendTests</scope><name>TestNames</name></member>
+      <member refid="d2/d3e/classTestSuite_1a1eaaf3893135b062cd0a09d2a1a2ac0f" prot="protected" virt="non-virtual"><scope>BlendTests</scope><name>tests_</name></member>
+      <member refid="d1/dac/classBlendTests_1a98ff77ea2d915f0a1cfa78e811727066" prot="private" virt="non-virtual"><scope>BlendTests</scope><name>TestSigned</name></member>
+      <member refid="d1/dac/classBlendTests_1aee7201f5e9e88cb1069ab897ff145f56" prot="private" virt="non-virtual"><scope>BlendTests</scope><name>TestSignedDrawArrays</name></member>
+      <member refid="d1/dac/classBlendTests_1a09986a471b66f17b1a0d8d7034159a66" prot="private" virt="non-virtual"><scope>BlendTests</scope><name>TestSignedOrder</name></member>
+      <member refid="d1/dac/classBlendTests_1a99a928e5aa7385a4e2af8781a95e008f" prot="private" virt="non-virtual"><scope>BlendTests</scope><name>TestSignedOverlap</name></member>
+      <member refid="d1/dac/classBlendTests_1a3eb6210675b97885d2eb2bfaf307015f" prot="private" virt="non-virtual"><scope>BlendTests</scope><name>TestSignedPrimitive</name></member>
+      <member refid="d1/dac/classBlendTests_1af33fb6ed9ec0caa38391ee1ffd4cb0f7" prot="private" virt="non-virtual"><scope>BlendTests</scope><name>TestSpot</name></member>
+      <member refid="d2/d3e/classTestSuite_1a57b1ed01dd40328456bf0854043ca68b" prot="public" virt="non-virtual"><scope>BlendTests</scope><name>TestSuite</name></member>
+      <member refid="d2/d3e/classTestSuite_1a5957b74827526f04ff525b750decafd7" prot="public" virt="non-virtual"><scope>BlendTests</scope><name>TestSuite</name></member>
+      <member refid="d2/d3e/classTestSuite_1a1743f0a04119de901cb819111d51192d" prot="public" virt="virtual"><scope>BlendTests</scope><name>~TestSuite</name></member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>

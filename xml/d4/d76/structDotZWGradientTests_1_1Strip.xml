@@ -1,0 +1,62 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.15.0" xml:lang="en-US">
+  <compounddef id="d4/d76/structDotZWGradientTests_1_1Strip" kind="struct" language="C++" prot="public">
+    <compoundname>DotZWGradientTests::Strip</compoundname>
+    <includes refid="d4/d82/dot__zw__gradient__tests_8h" local="no">dot_zw_gradient_tests.h</includes>
+    <sectiondef kind="public-attrib">
+      <memberdef kind="variable" id="d4/d76/structDotZWGradientTests_1_1Strip_1a3338ebae68f074b2cce788919e1d257c" prot="public" static="no" mutable="no">
+        <type>const char *</type>
+        <definition>const char* DotZWGradientTests::Strip::label</definition>
+        <argsstring></argsstring>
+        <name>label</name>
+        <qualifiedname>DotZWGradientTests::Strip::label</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/dot_zw_gradient_tests.h" line="20" column="16" bodyfile="src/tests/dot_zw_gradient_tests.h" bodystart="20" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="d4/d76/structDotZWGradientTests_1_1Strip_1a2cf6302ed82f3d471cf8364813c17f80" prot="public" static="no" mutable="no">
+        <type>float</type>
+        <definition>float DotZWGradientTests::Strip::z[4]</definition>
+        <argsstring>[4]</argsstring>
+        <name>z</name>
+        <qualifiedname>DotZWGradientTests::Strip::z</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/dot_zw_gradient_tests.h" line="21" column="11" bodyfile="src/tests/dot_zw_gradient_tests.h" bodystart="21" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="d4/d76/structDotZWGradientTests_1_1Strip_1ae51578f981786fd5a75bde2a0fd82ae5" prot="public" static="no" mutable="no">
+        <type>float</type>
+        <definition>float DotZWGradientTests::Strip::w[4]</definition>
+        <argsstring>[4]</argsstring>
+        <name>w</name>
+        <qualifiedname>DotZWGradientTests::Strip::w</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/dot_zw_gradient_tests.h" line="22" column="11" bodyfile="src/tests/dot_zw_gradient_tests.h" bodystart="22" bodyend="-1"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+<para>Per-corner values of the two dot products, in the order upper left, upper right, lower right, lower left. </para>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <location file="src/tests/dot_zw_gradient_tests.h" line="19" column="3" bodyfile="src/tests/dot_zw_gradient_tests.h" bodystart="19" bodyend="23"/>
+    <listofallmembers>
+      <member refid="d4/d76/structDotZWGradientTests_1_1Strip_1a3338ebae68f074b2cce788919e1d257c" prot="public" virt="non-virtual"><scope>DotZWGradientTests::Strip</scope><name>label</name></member>
+      <member refid="d4/d76/structDotZWGradientTests_1_1Strip_1ae51578f981786fd5a75bde2a0fd82ae5" prot="public" virt="non-virtual"><scope>DotZWGradientTests::Strip</scope><name>w</name></member>
+      <member refid="d4/d76/structDotZWGradientTests_1_1Strip_1a2cf6302ed82f3d471cf8364813c17f80" prot="public" virt="non-virtual"><scope>DotZWGradientTests::Strip</scope><name>z</name></member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>

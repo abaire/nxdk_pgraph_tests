@@ -1,0 +1,63 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.15.0" xml:lang="en-US">
+  <compounddef id="d6/d54/structDitherFieldStats" kind="struct" language="C++" prot="public">
+    <compoundname>DitherFieldStats</compoundname>
+    <sectiondef kind="public-attrib">
+      <memberdef kind="variable" id="d6/d54/structDitherFieldStats_1a57e194cd1d328944b89aaca89f1ffc08" prot="public" static="no" mutable="no">
+        <type>uint32_t</type>
+        <definition>uint32_t DitherFieldStats::min</definition>
+        <argsstring></argsstring>
+        <name>min</name>
+        <qualifiedname>DitherFieldStats::min</qualifiedname>
+        <briefdescription>
+<para>Lowest stored value of the field in the block. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/surface_format_tests.cpp" line="642" column="12" bodyfile="src/tests/surface_format_tests.cpp" bodystart="642" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="d6/d54/structDitherFieldStats_1ab6227b0aa97623e46d5b9bac3c40e2be" prot="public" static="no" mutable="no">
+        <type>uint32_t</type>
+        <definition>uint32_t DitherFieldStats::plus_one</definition>
+        <argsstring></argsstring>
+        <name>plus_one</name>
+        <qualifiedname>DitherFieldStats::plus_one</qualifiedname>
+        <briefdescription>
+<para>Pixels whose field is min + 1. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/surface_format_tests.cpp" line="644" column="12" bodyfile="src/tests/surface_format_tests.cpp" bodystart="644" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="d6/d54/structDitherFieldStats_1a4b606df1e379b9ee84369a56b760dd19" prot="public" static="no" mutable="no">
+        <type>bool</type>
+        <definition>bool DitherFieldStats::other</definition>
+        <argsstring></argsstring>
+        <name>other</name>
+        <qualifiedname>DitherFieldStats::other</qualifiedname>
+        <briefdescription>
+<para>Some pixel&apos;s field was above min + 1. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/surface_format_tests.cpp" line="646" column="8" bodyfile="src/tests/surface_format_tests.cpp" bodystart="646" bodyend="-1"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <location file="src/tests/surface_format_tests.cpp" line="640" column="1" bodyfile="src/tests/surface_format_tests.cpp" bodystart="640" bodyend="647"/>
+    <listofallmembers>
+      <member refid="d6/d54/structDitherFieldStats_1a57e194cd1d328944b89aaca89f1ffc08" prot="public" virt="non-virtual"><scope>DitherFieldStats</scope><name>min</name></member>
+      <member refid="d6/d54/structDitherFieldStats_1a4b606df1e379b9ee84369a56b760dd19" prot="public" virt="non-virtual"><scope>DitherFieldStats</scope><name>other</name></member>
+      <member refid="d6/d54/structDitherFieldStats_1ab6227b0aa97623e46d5b9bac3c40e2be" prot="public" virt="non-virtual"><scope>DitherFieldStats</scope><name>plus_one</name></member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>

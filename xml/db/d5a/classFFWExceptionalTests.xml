@@ -1,0 +1,214 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.15.0" xml:lang="en-US">
+  <compounddef id="db/d5a/classFFWExceptionalTests" kind="class" language="C++" prot="public">
+    <compoundname>FFWExceptionalTests</compoundname>
+    <basecompoundref refid="d2/d3e/classTestSuite" prot="public" virt="non-virtual">TestSuite</basecompoundref>
+    <includes refid="da/dd2/ff__w__exceptional__tests_8h" local="no">ff_w_exceptional_tests.h</includes>
+    <innerclass refid="d4/d85/structFFWExceptionalTests_1_1Cell" prot="public">FFWExceptionalTests::Cell</innerclass>
+    <sectiondef kind="public-type">
+      <memberdef kind="enum" id="db/d5a/classFFWExceptionalTests_1ada66a9edbaa06ba4976160ddfb6e064f" prot="public" static="no" strong="yes">
+        <type></type>
+        <name>XYScale</name>
+        <qualifiedname>FFWExceptionalTests::XYScale</qualifiedname>
+        <enumvalue id="db/d5a/classFFWExceptionalTests_1ada66a9edbaa06ba4976160ddfb6e064faa8aca19c7f22ac9721847c833bdb8fb9" prot="public">
+          <name>BY_W</name>
+          <briefdescription>
+          </briefdescription>
+          <detaileddescription>
+          </detaileddescription>
+        </enumvalue>
+        <enumvalue id="db/d5a/classFFWExceptionalTests_1ada66a9edbaa06ba4976160ddfb6e064faeccae2d9e65893450f366f0be631ef72" prot="public">
+          <name>UNSCALED</name>
+          <briefdescription>
+          </briefdescription>
+          <detaileddescription>
+          </detaileddescription>
+        </enumvalue>
+        <enumvalue id="db/d5a/classFFWExceptionalTests_1ada66a9edbaa06ba4976160ddfb6e064fa6e708ec70500e1408b1695e3ff417d5a" prot="public">
+          <name>BY_2_POW_NEG_64</name>
+          <briefdescription>
+          </briefdescription>
+          <detaileddescription>
+          </detaileddescription>
+        </enumvalue>
+        <briefdescription>
+<para>Factor applied to the x and y clip coordinates of the test quad. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/ff_w_exceptional_tests.h" line="25" column="3" bodyfile="src/tests/ff_w_exceptional_tests.h" bodystart="25" bodyend="29"/>
+      </memberdef>
+    </sectiondef>
+    <sectiondef kind="public-func">
+      <memberdef kind="function" id="db/d5a/classFFWExceptionalTests_1a1457eff8113e2fb92e20c20eff53b3fe" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type></type>
+        <definition>FFWExceptionalTests::FFWExceptionalTests</definition>
+        <argsstring>(TestHost &amp;host, std::string output_dir, const Config &amp;config)</argsstring>
+        <name>FFWExceptionalTests</name>
+        <qualifiedname>FFWExceptionalTests::FFWExceptionalTests</qualifiedname>
+        <param>
+          <type><ref refid="d6/d80/classTestHost" kindref="compound">TestHost</ref> &amp;</type>
+          <declname>host</declname>
+        </param>
+        <param>
+          <type>std::string</type>
+          <declname>output_dir</declname>
+        </param>
+        <param>
+          <type>const <ref refid="da/d85/structTestSuite_1_1Config" kindref="compound">Config</ref> &amp;</type>
+          <declname>config</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Initializes the test suite and creates test cases.</para>
+<para>Every page uses the fixed function pipeline with identity model view and projection matrices, viewport offset (320, 240), viewport scale 0, texture perspective enabled and no texture. Eight flat quads are drawn in a 4x2 grid, one per w value, each centered at the cell center c with a half size of 36 pixels. Unless noted otherwise, the clip space corner is ((c + o) * w, (c + o) * w, 0, w) so that a plain division yields c + o. All corners share one w, which is pushed as a raw dword. Before each cyan test quad, a dark gray reference square is drawn at the same place with w = 1. The top row uses four positive w values and the bottom row the same values with the sign bit set. Under each cell are the label, the raw w bits and three flags that are &quot;1&quot; if the center pixel, a pixel 4 pixels inside the right edge of the reference square and a pixel 4 pixels outside it are cyan (a matching quad reads 110).</para>
+<para><simplesect kind="remark"><para>FF_W_Denormal w = 2^-127, 2^-139, 2^-149 (smallest denormal) and 0x007FFFFF (largest denormal), positive and negative. The x and y clip coordinates are (c + o) * 2^-64 rather than scaled by w. All eight quads, including those with a negative w, exactly cover their reference squares and read 110, as if w were replaced by +2^-64.</para>
+</simplesect>
+<simplesect kind="remark"><para>FF_W_NaN w = NaN with bit patterns 0x7FC00000, 0x7F800001, 0x7FFFFFFF and 0x7FA00000, positive and negative. The x and y clip coordinates are the plain offsets (not scaled by w). No cyan is drawn anywhere: all eight cells show only the gray reference square and read 000.</para>
+</simplesect>
+<simplesect kind="remark"><para>FF_W_Threshold w = 2^-65, 2^-64, 2^-63 and 2^-62, positive and negative. The 2^-64, 2^-63 and 2^-62 quads exactly cover their reference squares and read 110. The 2^-65 quad is drawn as if w were clamped to 2^-64: it is half the size of the reference (36x36) and centered at half the offset of its cell from the viewport center, at (210, 180), overlapping the 2^-64 label; its own cell reads 000. None of the negative w quads are drawn.</para>
+</simplesect>
+<simplesect kind="remark"><para>FF_W_Large w = 2^63, 2^64, 2^65 and 2^100, positive and negative. The 2^63 and 2^64 quads exactly cover their reference squares and read 110. The 2^65 quad is drawn as if w were clamped to 2^64: it is twice the size of the reference (144x144) and centered at twice the offset of its cell from the viewport center, at (440, 0), so only its lower half is visible at the top of the screen; its own cell reads 000. The 2^100 quad is entirely off screen. None of the negative w quads are drawn.</para>
+</simplesect>
+<simplesect kind="remark"><para>FF_UserRange The fixed function in the user transform range (SET_TRANSFORM_EXECUTION_MODE mode FIXED, range USER) instead of the privileged range (0x4) it is normally run in. With the default fixed function matrices, the top band is a control drawn in the privileged range (green); the large quad covering everything below y = 160 (red) is drawn in the user range. The number of pixels below y = 160 that are not the background colour is printed at the bottom. The green band is drawn, but the user range draws nothing: no red appears anywhere and the count reads 0. </para>
+</simplesect>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/ff_w_exceptional_tests.h" line="31" column="3" bodyfile="src/tests/ff_w_exceptional_tests.cpp" bodystart="107" bodyend="114"/>
+      </memberdef>
+    </sectiondef>
+    <sectiondef kind="private-func">
+      <memberdef kind="function" id="db/d5a/classFFWExceptionalTests_1aff2e02595f68ede40fc2514ca28c6d03" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void FFWExceptionalTests::Test</definition>
+        <argsstring>(const std::string &amp;name, const std::vector&lt; Cell &gt; &amp;cells, XYScale xy_scale)</argsstring>
+        <name>Test</name>
+        <qualifiedname>FFWExceptionalTests::Test</qualifiedname>
+        <param>
+          <type>const std::string &amp;</type>
+          <declname>name</declname>
+        </param>
+        <param>
+          <type>const std::vector&lt; <ref refid="df/df1/structCell" kindref="compound">Cell</ref> &gt; &amp;</type>
+          <declname>cells</declname>
+        </param>
+        <param>
+          <type><ref refid="db/d5a/classFFWExceptionalTests_1ada66a9edbaa06ba4976160ddfb6e064f" kindref="member">XYScale</ref></type>
+          <declname>xy_scale</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/ff_w_exceptional_tests.h" line="34" column="8" bodyfile="src/tests/ff_w_exceptional_tests.cpp" bodystart="116" bodyend="215"/>
+      </memberdef>
+      <memberdef kind="function" id="db/d5a/classFFWExceptionalTests_1a78f1d7c70c7716bd4bbad6e80cdea62c" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void FFWExceptionalTests::TestUserRange</definition>
+        <argsstring>()</argsstring>
+        <name>TestUserRange</name>
+        <qualifiedname>FFWExceptionalTests::TestUserRange</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/ff_w_exceptional_tests.h" line="35" column="8" bodyfile="src/tests/ff_w_exceptional_tests.cpp" bodystart="217" bodyend="291"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+<para>Tests how the fixed function pipeline treats unusual vertex w values (denormal, NaN, near the clamp thresholds and large but finite) in the perspective divide of a flat quad. Also tests the fixed function pipeline run in the user transform range instead of the privileged one. </para>
+    </detaileddescription>
+    <inheritancegraph>
+      <node id="1">
+        <label>FFWExceptionalTests</label>
+        <link refid="db/d5a/classFFWExceptionalTests"/>
+        <childnode refid="2" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="2">
+        <label>TestSuite</label>
+        <link refid="d2/d3e/classTestSuite"/>
+      </node>
+    </inheritancegraph>
+    <collaborationgraph>
+      <node id="1">
+        <label>FFWExceptionalTests</label>
+        <link refid="db/d5a/classFFWExceptionalTests"/>
+        <childnode refid="2" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="4">
+        <label>NV2AState</label>
+      </node>
+      <node id="5">
+        <label>PGRAPHDiffToken</label>
+        <link refid="dd/df8/structPGRAPHDiffToken"/>
+      </node>
+      <node id="3">
+        <label>TestHost</label>
+        <link refid="d6/d80/classTestHost"/>
+        <childnode refid="4" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="2">
+        <label>TestSuite</label>
+        <link refid="d2/d3e/classTestSuite"/>
+        <childnode refid="3" relation="usage">
+          <edgelabel>host_</edgelabel>
+        </childnode>
+        <childnode refid="5" relation="usage">
+          <edgelabel>pgraph_diff_</edgelabel>
+        </childnode>
+      </node>
+    </collaborationgraph>
+    <location file="src/tests/ff_w_exceptional_tests.h" line="17" column="1" bodyfile="src/tests/ff_w_exceptional_tests.h" bodystart="17" bodyend="36"/>
+    <listofallmembers>
+      <member refid="d2/d3e/classTestSuite_1a1bb705ad4344ceb8237e0cb60f1c352d" prot="protected" virt="non-virtual"><scope>FFWExceptionalTests</scope><name>allow_saving_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a28742e0a5438926d43d0814c9694836f" prot="public" virt="virtual"><scope>FFWExceptionalTests</scope><name>Deinitialize</name></member>
+      <member refid="d2/d3e/classTestSuite_1a7ce09368bd59391f6a9685224cdb8a43" prot="protected" virt="non-virtual"><scope>FFWExceptionalTests</scope><name>delay_milliseconds_between_tests_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a165d9da1dec525ffdd299e2dcfaec2ef" prot="public" virt="non-virtual"><scope>FFWExceptionalTests</scope><name>DisableTests</name></member>
+      <member refid="d2/d3e/classTestSuite_1ac65ad3a2e3cfa4fe555fc1fa95e0a60b" prot="protected" virt="non-virtual"><scope>FFWExceptionalTests</scope><name>enable_pgraph_region_diff_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a391930dfd9c57a4e7cbe8734120dfc73" prot="protected" virt="non-virtual"><scope>FFWExceptionalTests</scope><name>enable_progress_log_</name></member>
+      <member refid="db/d5a/classFFWExceptionalTests_1a1457eff8113e2fb92e20c20eff53b3fe" prot="public" virt="non-virtual"><scope>FFWExceptionalTests</scope><name>FFWExceptionalTests</name></member>
+      <member refid="d2/d3e/classTestSuite_1ac2af46c389b567bb3c2aed2829e7450e" prot="protected" virt="non-virtual"><scope>FFWExceptionalTests</scope><name>FinishDraw</name></member>
+      <member refid="d2/d3e/classTestSuite_1a9208c80e870bdb3e0f7fa6d53053c15a" prot="protected" virt="non-virtual"><scope>FFWExceptionalTests</scope><name>FinishDrawNoSave</name></member>
+      <member refid="d2/d3e/classTestSuite_1a518ce9987a1a5037f9083651c056c746" prot="protected" virt="non-virtual"><scope>FFWExceptionalTests</scope><name>ftp_logger_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a7059e61572d914cff83ae22da3ea1957" prot="public" virt="non-virtual"><scope>FFWExceptionalTests</scope><name>HasEnabledTests</name></member>
+      <member refid="d2/d3e/classTestSuite_1a454f5c2050b66b598a2f2fcffd45ae48" prot="protected" virt="non-virtual"><scope>FFWExceptionalTests</scope><name>host_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a1c4756eb905d6d4d35e1630107396c38" prot="public" virt="virtual"><scope>FFWExceptionalTests</scope><name>Initialize</name></member>
+      <member refid="d2/d3e/classTestSuite_1ad87fbc52b4011398c9adb39ab62bb018" prot="protected" virt="non-virtual"><scope>FFWExceptionalTests</scope><name>interactive_only_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a3158c3988345729a898ef5f9290ad00f" prot="protected" virt="non-virtual"><scope>FFWExceptionalTests</scope><name>interactive_only_tests_</name></member>
+      <member refid="d2/d3e/classTestSuite_1ac26e1edd73faf7d732c0e41e816d654e" prot="public" virt="non-virtual"><scope>FFWExceptionalTests</scope><name>IsInteractiveOnly</name></member>
+      <member refid="d2/d3e/classTestSuite_1a15144024801f2f885727f7926c826c87" prot="public" virt="non-virtual"><scope>FFWExceptionalTests</scope><name>Name</name></member>
+      <member refid="d2/d3e/classTestSuite_1a2e81678d3ac733d517616bd67a837465" prot="protected" virt="non-virtual"><scope>FFWExceptionalTests</scope><name>output_dir_</name></member>
+      <member refid="d2/d3e/classTestSuite_1adc29cb178f12adee9cbabd1451a0d3b1" prot="protected" virt="non-virtual"><scope>FFWExceptionalTests</scope><name>pgraph_diff_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a2ac26a0f362b04bdf3b29c2e68e24cb9" prot="public" virt="non-virtual"><scope>FFWExceptionalTests</scope><name>Run</name></member>
+      <member refid="d2/d3e/classTestSuite_1a35c74b1c3e18a066517b885c23323dd9" prot="public" virt="non-virtual"><scope>FFWExceptionalTests</scope><name>RunAll</name></member>
+      <member refid="d2/d3e/classTestSuite_1a0d580dbb0e1630ecdc989d5c852e8f91" prot="protected" virt="non-virtual"><scope>FFWExceptionalTests</scope><name>SetDefaultTextureFormat</name></member>
+      <member refid="d2/d3e/classTestSuite_1a94c9bf323dd57396c2768e21690bf0d7" prot="public" virt="non-virtual"><scope>FFWExceptionalTests</scope><name>SetSavingAllowed</name></member>
+      <member refid="d2/d3e/classTestSuite_1af001b219ae1d7798d9df21b5bb8b9976" prot="public" virt="virtual"><scope>FFWExceptionalTests</scope><name>SetupTest</name></member>
+      <member refid="d2/d3e/classTestSuite_1ac59f02a9549a146ed62e6185c0acec8b" prot="protected" virt="non-virtual"><scope>FFWExceptionalTests</scope><name>suite_name_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a92d01e0978cf79ad0883532c73434515" prot="public" virt="non-virtual"><scope>FFWExceptionalTests</scope><name>TagNV2ATrace</name></member>
+      <member refid="d2/d3e/classTestSuite_1a4a67d49ad17fafd018be9871cc0910c3" prot="public" virt="virtual"><scope>FFWExceptionalTests</scope><name>TearDownTest</name></member>
+      <member refid="db/d5a/classFFWExceptionalTests_1aff2e02595f68ede40fc2514ca28c6d03" prot="private" virt="non-virtual"><scope>FFWExceptionalTests</scope><name>Test</name></member>
+      <member refid="d2/d3e/classTestSuite_1a80f0bc74d8d511547708827e5a549a63" prot="public" virt="non-virtual"><scope>FFWExceptionalTests</scope><name>TestNames</name></member>
+      <member refid="d2/d3e/classTestSuite_1a1eaaf3893135b062cd0a09d2a1a2ac0f" prot="protected" virt="non-virtual"><scope>FFWExceptionalTests</scope><name>tests_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a57b1ed01dd40328456bf0854043ca68b" prot="public" virt="non-virtual"><scope>FFWExceptionalTests</scope><name>TestSuite</name></member>
+      <member refid="d2/d3e/classTestSuite_1a5957b74827526f04ff525b750decafd7" prot="public" virt="non-virtual"><scope>FFWExceptionalTests</scope><name>TestSuite</name></member>
+      <member refid="db/d5a/classFFWExceptionalTests_1a78f1d7c70c7716bd4bbad6e80cdea62c" prot="private" virt="non-virtual"><scope>FFWExceptionalTests</scope><name>TestUserRange</name></member>
+      <member refid="db/d5a/classFFWExceptionalTests_1ada66a9edbaa06ba4976160ddfb6e064f" prot="public" virt="non-virtual"><scope>FFWExceptionalTests</scope><name>XYScale</name></member>
+      <member refid="d2/d3e/classTestSuite_1a1743f0a04119de901cb819111d51192d" prot="public" virt="virtual"><scope>FFWExceptionalTests</scope><name>~TestSuite</name></member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>

@@ -1,0 +1,45 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.15.0" xml:lang="en-US">
+  <compounddef id="db/d35/structUnsupportedCombination" kind="struct" language="C++" prot="public">
+    <compoundname>UnsupportedCombination</compoundname>
+    <sectiondef kind="public-attrib">
+      <memberdef kind="variable" id="db/d35/structUnsupportedCombination_1ab167b01b6afaf3e7fe38ccd857817c05" prot="public" static="no" mutable="no">
+        <type>uint32_t</type>
+        <definition>uint32_t UnsupportedCombination::operation</definition>
+        <argsstring></argsstring>
+        <name>operation</name>
+        <qualifiedname>UnsupportedCombination::operation</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/image_blit_tests.cpp" line="83" column="12" bodyfile="src/tests/image_blit_tests.cpp" bodystart="83" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="db/d35/structUnsupportedCombination_1a9c1714691ab204d63764e93a04f10713" prot="public" static="no" mutable="no">
+        <type>uint32_t</type>
+        <definition>uint32_t UnsupportedCombination::format</definition>
+        <argsstring></argsstring>
+        <name>format</name>
+        <qualifiedname>UnsupportedCombination::format</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/image_blit_tests.cpp" line="84" column="12" bodyfile="src/tests/image_blit_tests.cpp" bodystart="84" bodyend="-1"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <location file="src/tests/image_blit_tests.cpp" line="82" column="1" bodyfile="src/tests/image_blit_tests.cpp" bodystart="82" bodyend="85"/>
+    <listofallmembers>
+      <member refid="db/d35/structUnsupportedCombination_1a9c1714691ab204d63764e93a04f10713" prot="public" virt="non-virtual"><scope>UnsupportedCombination</scope><name>format</name></member>
+      <member refid="db/d35/structUnsupportedCombination_1ab167b01b6afaf3e7fe38ccd857817c05" prot="public" virt="non-virtual"><scope>UnsupportedCombination</scope><name>operation</name></member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>
