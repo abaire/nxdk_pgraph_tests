@@ -27,6 +27,7 @@ static constexpr MaterialParams kTests[] = {
 };
 
 static constexpr char kRotatedModelViewTest[] = "RotatedModelView";
+static constexpr char kRotatedScaledModelViewTest[] = "RotatedScaledModelView";
 
 static constexpr LightingNormalTests::DrawMode kDrawMode[] = {
     LightingNormalTests::DRAW_ARRAYS,
@@ -43,7 +44,8 @@ LightingNormalTests::LightingNormalTests(TestHost& host, std::string output_dir,
       tests_[name] = [this, params, draw_mode]() { Test(params.set_normal, params.normal, draw_mode); };
     }
   }
-  tests_[kRotatedModelViewTest] = [this]() { TestRotatedModelView(); };
+  tests_[kRotatedModelViewTest] = [this]() { TestRotatedModelView(false); };
+  tests_[kRotatedScaledModelViewTest] = [this]() { TestRotatedModelView(true); };
 }
 
 static void SetLightAndMaterial() {
@@ -214,17 +216,26 @@ void LightingNormalTests::Test(bool set_normal, const float* normal, DrawMode dr
 
 /**
  * @tc RotatedModelView
- *   How the fixed function turns normals into eye space. The model-view is a rotation of (0.3, 0.5, 0) radians, the XDK
- *   default view, then a non-uniform eye-space scale of (2, 0.5, 1); pbkit sends its inverse to
- *   SET_INVERSE_MODEL_VIEW_MATRIX as usual. The scale makes the three candidate rules give different normals:
- *   A: each eye-space component is the normal's dot product with one row of the inverse (the inverse transpose).
- *   B: the rows of the inverse are summed, weighted by the normal's components (the inverse itself).
- *   F: the normal is transformed by the model-view, like a position without translation.
- *   A quad with normal (0, 0, -1) is lit by one infinite light (diffuse 0, 1, 0.7) with normalization on, pointing
- *   along the normal that rule A gives. The page prints the green each rule predicts (A 255, B 111, F 196) and the
- *   pixel read back at the centre of the quad. Hardware follows rule A: the quad is fully lit, 0xFF00FFB3 (G 255).
+ *   How the fixed function turns normals into eye space under a rotated model-view. The model-view is a rotation of
+ *   (0.3, 0.5, 0) radians followed by the XDK default view; pbkit sends its inverse to SET_INVERSE_MODEL_VIEW_MATRIX as
+ *   usual.
+ *   A quad with normal (0, 0, -1) is lit by one infinite light (diffuse 0, 1, 0.7) with normalization on. The light
+ *   points along the normal as rule A turns it: each eye-space component is the normal's dot product with one row of
+ *   the inverse (the inverse transpose, as GL needs). Rule B sums the rows weighted by the normal's components (the
+ *   inverse itself). The page prints the green both rules predict and the green read back at the centre of the quad.
+ *   The page predicts G 255 for rule A and G 104 for rule B. Hardware follows rule A: the quad is fully lit,
+ *   0xFF00FFB2 (G 255).
+ *
+ * @tc RotatedScaledModelView
+ *   As RotatedModelView, with a non-uniform eye-space scale of (2, 0.5, 1) after the view and a smaller quad so it
+ *   stays on screen. A pure rotation is its own inverse transpose, so in RotatedModelView rule A gives the same normal
+ *   as a third rule, F: transforming the normal by the model-view itself, like a position without translation. The
+ *   scale makes A, B and F give different normals. The page prints the green each rule predicts and the pixel read
+ *   back at the centre of the quad.
+ *   The page predicts G 255 for rule A, G 111 for rule B and G 196 for rule F. Hardware follows rule A: the quad is
+ *   fully lit, 0xFF00FFB3 (G 255).
  */
-void LightingNormalTests::TestRotatedModelView() {
+void LightingNormalTests::TestRotatedModelView(bool scaled) {
   host_.PrepareDraw(0xFF303030);
 
   matrix4_t view;
@@ -235,8 +246,10 @@ void LightingNormalTests::TestRotatedModelView() {
   MatrixRotate(model, rotation);
   matrix4_t model_view;
   MatrixMultMatrix(model, view, model_view);
-  vector_t scale = {2.0f, 0.5f, 1.0f, 1.0f};
-  MatrixScale(model_view, scale);
+  if (scaled) {
+    vector_t scale = {2.0f, 0.5f, 1.0f, 1.0f};
+    MatrixScale(model_view, scale);
+  }
   host_.SetFixedFunctionModelViewMatrix(model_view);
 
   matrix4_t inverse;
@@ -275,10 +288,11 @@ void LightingNormalTests::TestRotatedModelView() {
 
   host_.Begin(TestHost::PRIMITIVE_QUADS);
   host_.SetNormal(kNormal[0], kNormal[1], kNormal[2]);
-  host_.SetVertex(-1.0f, 1.0f, 0.0f, 1.0f);
-  host_.SetVertex(1.0f, 1.0f, 0.0f, 1.0f);
-  host_.SetVertex(1.0f, -1.0f, 0.0f, 1.0f);
-  host_.SetVertex(-1.0f, -1.0f, 0.0f, 1.0f);
+  const float half_size = scaled ? 1.0f : 1.5f;
+  host_.SetVertex(-half_size, half_size, 0.0f, 1.0f);
+  host_.SetVertex(half_size, half_size, 0.0f, 1.0f);
+  host_.SetVertex(half_size, -half_size, 0.0f, 1.0f);
+  host_.SetVertex(-half_size, -half_size, 0.0f, 1.0f);
   host_.End();
 
   host_.PBKitBusyWait();
@@ -292,14 +306,20 @@ void LightingNormalTests::TestRotatedModelView() {
   Pushbuffer::End();
   host_.SetXDKDefaultViewportAndFixedFunctionMatrices();
 
-  pb_print("Rotated, scaled model-view, N (0, 0, -1)\n");
-  pb_print("Rule A (inverse transpose): G %d\n", predicted_green(a));
-  pb_print("Rule B (inverse): G %d\n", predicted_green(b));
-  pb_print("Rule F (model-view): G %d\n", predicted_green(f));
+  if (scaled) {
+    pb_print("Rotated, scaled model-view, N (0, 0, -1)\n");
+    pb_print("Rule A (inverse transpose): G %d\n", predicted_green(a));
+    pb_print("Rule B (inverse): G %d\n", predicted_green(b));
+    pb_print("Rule F (model-view): G %d\n", predicted_green(f));
+  } else {
+    pb_print("Rotated model-view, N (0, 0, -1)\n");
+    pb_print("Rule A (row dots): G %d\n", predicted_green(a));
+    pb_print("Rule B (row sum): G %d\n", predicted_green(b));
+  }
   pb_print("Centre pixel: 0x%08X (G %d)\n", static_cast<unsigned>(centre), static_cast<int>((centre >> 8) & 0xFF));
   pb_draw_text_screen();
 
-  FinishDraw(kRotatedModelViewTest);
+  FinishDraw(scaled ? kRotatedScaledModelViewTest : kRotatedModelViewTest);
 }
 
 std::string LightingNormalTests::MakeTestName(bool set_normal, const float* normal, DrawMode draw_mode) {
