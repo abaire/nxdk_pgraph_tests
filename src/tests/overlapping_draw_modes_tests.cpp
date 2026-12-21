@@ -261,12 +261,16 @@ void OverlappingDrawModesTests::TestXemuSquashOptimizationSingleDrawArrays() {
 
 /**
  * @tc VertexCacheAcrossDraws
- *   Whether the post-transform vertex cache keeps vertices from one indexed draw to the next, and for how many other
- *   indices. Each column starts with NV097_BREAK_VERTEX_BUFFER_CACHE, draws a quad from indices 0-3 (ARRAY_ELEMENT16,
- *   green, top square), then a list of degenerate triangles of N other indices (off screen; N in the column header),
- *   waits for the GPU, rewrites vertices 0-3 in memory to a red square lower down and draws indices 0-3 again with no
- *   cache break. Red in the lower square: the second draw fetched and transformed the vertices again. Green in the top
- *   square and no red: it reused the transformed vertices of the first draw (partly reused: a shape across both).
+ *   Whether vertex data fetched by one indexed draw is reused by the next draw of the same indices, and how many other
+ *   indices evict it. Each column starts with NV097_BREAK_VERTEX_BUFFER_CACHE, draws a quad from indices 0-3
+ *   (ARRAY_ELEMENT16, green, top square), then a list of degenerate triangles of N other indices (off screen; N in the
+ *   column header), waits for the GPU, rewrites vertices 0-3 in memory to a red square lower down and draws indices
+ *   0-3 again with no cache break and no change to the vertex array state. Red in the lower square: the second draw
+ *   fetched the vertices again; green in the top square only: it reused the data of the first draw.
+ *   Expected (hardware): nothing is drawn in the lower square in any column. N = 0 to 16: the top square is solid
+ *   green. N = 24: the top square is green with its lower right corner (vertex 2) shading to red. N = 32: the top
+ *   square shades from green to red at its top left and lower right corners (vertices 0 and 2). The positions stay
+ *   stale while some diffuse colours are refetched, so the reuse is per attribute fetch, not per transformed vertex.
  */
 void OverlappingDrawModesTests::TestVertexCacheAcrossDraws() {
   static constexpr uint32_t kFillers[] = {0, 2, 4, 8, 12, 16, 24, 32};
@@ -297,6 +301,23 @@ void OverlappingDrawModesTests::TestVertexCacheAcrossDraws() {
     buffer->Unlock();
   };
 
+  auto draw_elements = [](const std::vector<uint32_t> &indices) {
+    if (indices.empty()) {
+      return;
+    }
+    Pushbuffer::Begin();
+    Pushbuffer::Push(NV097_SET_BEGIN_END, TestHost::PRIMITIVE_TRIANGLES);
+    uint32_t i = 0;
+    for (; i + 1 < indices.size(); i += 2) {
+      Pushbuffer::Push(NV097_ARRAY_ELEMENT16, (indices[i] & 0xFFFF) | (indices[i + 1] << 16));
+    }
+    if (i < indices.size()) {
+      Pushbuffer::Push(NV097_ARRAY_ELEMENT32, indices[i]);
+    }
+    Pushbuffer::Push(NV097_SET_BEGIN_END, NV097_SET_BEGIN_END_OP_END);
+    Pushbuffer::End();
+  };
+
   for (uint32_t column = 0; column < kColumns; ++column) {
     const float left = kFirstLeft + kPitch * static_cast<float>(column);
     buffer = host_.AllocateVertexBuffer(kVerticesPerColumn);
@@ -323,13 +344,13 @@ void OverlappingDrawModesTests::TestVertexCacheAcrossDraws() {
     Pushbuffer::Push(NV097_BREAK_VERTEX_BUFFER_CACHE, 0);
     Pushbuffer::End();
     host_.DrawInlineElements16(quad);
-    if (!fillers.empty()) {
-      host_.DrawInlineElements16(fillers);
-    }
+    // DrawInlineElements16 re-sends the vertex array state and breaks the cache after a Lock(), so later draws reuse
+    // the attribute setup of the first one.
+    draw_elements(fillers);
     host_.PBKitBusyWait();
 
     set_square(left, kLowerTop, 1.f, 0.f, 0.f);
-    host_.DrawInlineElements16(quad);
+    draw_elements(quad);
     host_.PBKitBusyWait();
 
     pb_printat(3, static_cast<int>(left / 10.f), (char *)"%u", static_cast<unsigned>(kFillers[column]));
