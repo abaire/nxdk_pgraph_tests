@@ -11,6 +11,8 @@ static const char kDrawArrDrawArrTest[] = "DrwArr_DrwArr";
 static const char kXemuSquashOptimizationTest[] = "SquashOpt";
 static const char kXemuSquashOptimizationSingleDrawArraysTest[] = "SquashOptSingleArray";
 static const char kVertexCacheAcrossDrawsTest[] = "VertexCacheAcrossDraws";
+static const char kVertexCacheAcrossDraws17To24Test[] = "VertexCacheAcrossDraws_17_24";
+static const char kVertexCacheAcrossDraws25To32Test[] = "VertexCacheAcrossDraws_25_32";
 
 static constexpr float kLeft = -2.75f;
 static constexpr float kRight = 2.75f;
@@ -23,7 +25,15 @@ OverlappingDrawModesTests::OverlappingDrawModesTests(TestHost &host, std::string
   tests_[kDrawArrDrawArrTest] = [this]() { TestDrawArrayDrawArray(); };
   tests_[kXemuSquashOptimizationTest] = [this]() { TestXemuSquashOptimization(); };
   tests_[kXemuSquashOptimizationSingleDrawArraysTest] = [this]() { TestXemuSquashOptimizationSingleDrawArrays(); };
-  tests_[kVertexCacheAcrossDrawsTest] = [this]() { TestVertexCacheAcrossDraws(); };
+  tests_[kVertexCacheAcrossDrawsTest] = [this]() {
+    TestVertexCacheAcrossDraws(kVertexCacheAcrossDrawsTest, {0, 2, 4, 8, 12, 16, 24, 32});
+  };
+  tests_[kVertexCacheAcrossDraws17To24Test] = [this]() {
+    TestVertexCacheAcrossDraws(kVertexCacheAcrossDraws17To24Test, {17, 18, 19, 20, 21, 22, 23, 24});
+  };
+  tests_[kVertexCacheAcrossDraws25To32Test] = [this]() {
+    TestVertexCacheAcrossDraws(kVertexCacheAcrossDraws25To32Test, {25, 26, 27, 28, 29, 30, 31, 32});
+  };
 }
 
 void OverlappingDrawModesTests::Initialize() {
@@ -266,19 +276,32 @@ void OverlappingDrawModesTests::TestXemuSquashOptimizationSingleDrawArrays() {
  *   (ARRAY_ELEMENT16, green, top square), then a list of degenerate triangles of N other indices (off screen; N in the
  *   column header), waits for the GPU, rewrites vertices 0-3 in memory to a red square lower down and draws indices
  *   0-3 again with no cache break and no change to the vertex array state. Red in the lower square: the second draw
- *   fetched the vertices again; green in the top square only: it reused the data of the first draw.
- *   Expected (hardware): nothing is drawn in the lower square in any column. N = 0 to 16: the top square is solid
- *   green. N = 24: the top square is green with its lower right corner (vertex 2) shading to red. N = 32: the top
- *   square shades from green to red at its top left and lower right corners (vertices 0 and 2). The positions stay
- *   stale while some diffuse colours are refetched, so the reuse is per attribute fetch, not per transformed vertex.
+ *   fetched the vertices again; green in the top square only: it reused the data of the first draw. The first column
+ *   ("brk") is a control: no other indices, and a cache break just before the second draw.
+ *   Columns N = 0, 2, 4, 8, 12, 16, 24 and 32.
+ *   Expected (hardware): the control column draws the red square in the lower position. No other column draws
+ *   anything in the lower square. N = 0 to 16: the top square is solid green. N = 24: the top square is green with
+ *   its lower right corner (vertex 2) red. N = 32: the top left and lower right corners (vertices 0 and 2) are red.
+ *   The positions stay stale while some diffuse colours are fetched again.
+ *
+ * @tc VertexCacheAcrossDraws_17_24
+ *   As VertexCacheAcrossDraws, with N = 17 to 24.
+ *   Expected (hardware): the control column draws the red square in the lower position. N = 17 to 22: the top square
+ *   is solid green. N = 23 and 24: the lower right corner (vertex 2) is red.
+ *
+ * @tc VertexCacheAcrossDraws_25_32
+ *   As VertexCacheAcrossDraws, with N = 25 to 32.
+ *   Expected (hardware): the control column draws the red square in the lower position. N = 25: the lower right
+ *   corner (vertex 2) is red. N = 26 to 32: the top left and lower right corners (vertices 0 and 2) are red.
  */
-void OverlappingDrawModesTests::TestVertexCacheAcrossDraws() {
-  static constexpr uint32_t kFillers[] = {0, 2, 4, 8, 12, 16, 24, 32};
-  static constexpr uint32_t kColumns = sizeof(kFillers) / sizeof(kFillers[0]);
+void OverlappingDrawModesTests::TestVertexCacheAcrossDraws(const char *name,
+                                                           const std::vector<uint32_t> &fillers_per_column) {
+  // Column 0 is the control: no other indices, and a cache break before the second draw.
+  const uint32_t kColumns = fillers_per_column.size() + 1;
   static constexpr uint32_t kVerticesPerColumn = 64;
   static constexpr float kSide = 48.f;
-  static constexpr float kPitch = 76.f;
-  static constexpr float kFirstLeft = 22.f;
+  static constexpr float kPitch = 70.f;
+  static constexpr float kFirstLeft = 12.f;
   static constexpr float kTop = 120.f;
   static constexpr float kLowerTop = 260.f;
 
@@ -332,8 +355,10 @@ void OverlappingDrawModesTests::TestVertexCacheAcrossDraws() {
     }
 
     std::vector<uint32_t> quad = {0, 1, 2, 0, 2, 3};
+    const bool control = column == 0;
+    const uint32_t num_fillers = control ? 0 : fillers_per_column[column - 1];
     std::vector<uint32_t> fillers;
-    for (uint32_t i = 0; i < kFillers[column]; ++i) {
+    for (uint32_t i = 0; i < num_fillers; ++i) {
       fillers.push_back(4 + i);
     }
     while (fillers.size() % 3) {
@@ -350,16 +375,26 @@ void OverlappingDrawModesTests::TestVertexCacheAcrossDraws() {
     host_.PBKitBusyWait();
 
     set_square(left, kLowerTop, 1.f, 0.f, 0.f);
+    if (control) {
+      Pushbuffer::Begin();
+      Pushbuffer::Push(NV097_BREAK_VERTEX_BUFFER_CACHE, 0);
+      Pushbuffer::End();
+    }
     draw_elements(quad);
     host_.PBKitBusyWait();
 
-    pb_printat(3, static_cast<int>(left / 10.f), (char *)"%u", static_cast<unsigned>(kFillers[column]));
+    if (control) {
+      pb_printat(3, static_cast<int>(left / 10.f), (char *)"brk");
+    } else {
+      pb_printat(3, static_cast<int>(left / 10.f), (char *)"%u", static_cast<unsigned>(num_fillers));
+    }
   }
 
-  pb_printat(0, 0, (char *)"%s", kVertexCacheAcrossDrawsTest);
+  pb_printat(0, 0, (char *)"%s", name);
   pb_printat(1, 0, (char *)"N other indices between the two draws of indices 0-3:");
+  pb_printat(2, 0, (char *)"brk: cache break before the second draw (control)");
   pb_draw_text_screen();
-  FinishDraw(kVertexCacheAcrossDrawsTest);
+  FinishDraw(name);
   host_.SetVertexShaderProgram(nullptr);
   host_.SetXDKDefaultViewportAndFixedFunctionMatrices();
 }
