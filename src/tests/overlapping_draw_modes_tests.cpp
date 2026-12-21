@@ -2,6 +2,8 @@
 
 #include <pbkit/pbkit.h>
 
+#include <cstddef>
+
 #include "pbkit_ext.h"
 #include "shaders/passthrough_vertex_shader.h"
 #include "vertex_buffer.h"
@@ -13,6 +15,10 @@ static const char kXemuSquashOptimizationSingleDrawArraysTest[] = "SquashOptSing
 static const char kVertexCacheAcrossDrawsTest[] = "VertexCacheAcrossDraws";
 static const char kVertexCacheAcrossDraws17To24Test[] = "VertexCacheAcrossDraws_17_24";
 static const char kVertexCacheAcrossDraws25To32Test[] = "VertexCacheAcrossDraws_25_32";
+static const char kVertexCacheProbePD208Test[] = "VertexCacheProbe_PD_208";
+static const char kVertexCacheProbePDT208Test[] = "VertexCacheProbe_PDT_208";
+static const char kVertexCacheProbePD64Test[] = "VertexCacheProbe_PD_64";
+static const char kVertexCacheProbePD32Test[] = "VertexCacheProbe_PD_32";
 
 static constexpr float kLeft = -2.75f;
 static constexpr float kRight = 2.75f;
@@ -34,6 +40,18 @@ OverlappingDrawModesTests::OverlappingDrawModesTests(TestHost &host, std::string
   tests_[kVertexCacheAcrossDraws25To32Test] = [this]() {
     TestVertexCacheAcrossDraws(kVertexCacheAcrossDraws25To32Test, {25, 26, 27, 28, 29, 30, 31, 32});
   };
+  {
+    static constexpr uint32_t kPD = TestHost::POSITION | TestHost::DIFFUSE;
+    static constexpr uint32_t kPDT = kPD | TestHost::TEXCOORD0;
+    tests_[kVertexCacheProbePD208Test] = [this]() {
+      TestVertexCacheProbe(kVertexCacheProbePD208Test, kPD, sizeof(PBKitPlusPlus::Vertex));
+    };
+    tests_[kVertexCacheProbePDT208Test] = [this]() {
+      TestVertexCacheProbe(kVertexCacheProbePDT208Test, kPDT, sizeof(PBKitPlusPlus::Vertex));
+    };
+    tests_[kVertexCacheProbePD64Test] = [this]() { TestVertexCacheProbe(kVertexCacheProbePD64Test, kPD, 64); };
+    tests_[kVertexCacheProbePD32Test] = [this]() { TestVertexCacheProbe(kVertexCacheProbePD32Test, kPD, 32); };
+  }
 }
 
 void OverlappingDrawModesTests::Initialize() {
@@ -395,6 +413,153 @@ void OverlappingDrawModesTests::TestVertexCacheAcrossDraws(const char *name,
   pb_printat(2, 0, (char *)"brk: cache break before the second draw (control)");
   pb_draw_text_screen();
   FinishDraw(name);
+  host_.SetVertexShaderProgram(nullptr);
+  host_.SetXDKDefaultViewportAndFixedFunctionMatrices();
+}
+
+/**
+ * @tc VertexCacheProbe_PD_208
+ *   Records, per vertex and attribute, which data an indexed draw takes from the vertex cache after N other indices.
+ *   Each of the 33 squares starts with NV097_BREAK_VERTEX_BUFFER_CACHE and draws a green quad from indices 0-3
+ *   (0, 1, 2, 0, 2, 3), then degenerate off screen triangles of N other indices (N = 0 to 31, left to right and top to
+ *   bottom), waits for the GPU, rewrites vertices 0-3 in memory to a square 40 pixels lower with one diffuse colour per
+ *   vertex and draws indices 0-3 again with no cache break. A corner in the lower square: that vertex's position was
+ *   fetched again. A corner coloured red (vertex 0), blue (vertex 1), yellow (vertex 2) or magenta (vertex 3): that
+ *   vertex's diffuse colour was fetched again; green: it came from the cache. The first square ("brk") is a control
+ *   with a cache break before the second draw.
+ *   Position and diffuse enabled, 208 byte stride (position at offset 0, diffuse at offset 48).
+ *
+ * @tc VertexCacheProbe_PDT_208
+ *   As VertexCacheProbe_PD_208, with texture coordinate 0 also enabled (offset 144), as in VertexCacheAcrossDraws.
+ *
+ * @tc VertexCacheProbe_PD_64
+ *   As VertexCacheProbe_PD_208, with a 64 byte stride (position at offset 0, diffuse at offset 48).
+ *
+ * @tc VertexCacheProbe_PD_32
+ *   As VertexCacheProbe_PD_208, with a 32 byte stride (position at offset 0, diffuse at offset 48, so vertex i's
+ *   diffuse colour follows vertex i + 1's position).
+ */
+void OverlappingDrawModesTests::TestVertexCacheProbe(const char *name, uint32_t enabled_fields, uint32_t stride) {
+  static constexpr uint32_t kSquares = 33;
+  static constexpr uint32_t kSquaresPerRow = 11;
+  static constexpr uint32_t kVertices = 64;
+  static constexpr float kSide = 32.f;
+  static constexpr float kPitch = 56.f;
+  static constexpr float kFirstLeft = 12.f;
+  static constexpr float kFirstTop = 125.f;
+  static constexpr float kRowPitch = 125.f;
+  static constexpr float kLowerOffset = 40.f;
+  static constexpr uint32_t kDiffuseOffset = offsetof(PBKitPlusPlus::Vertex, diffuse);
+  static constexpr float kCodes[4][3] = {{1.f, 0.f, 0.f}, {0.f, 0.f, 1.f}, {1.f, 1.f, 0.f}, {1.f, 0.f, 1.f}};
+
+  host_.SetVertexShaderProgram(std::make_shared<PassthroughVertexShader>());
+  host_.PrepareDraw(0xFE242424);
+  Pushbuffer::Begin();
+  Pushbuffer::Push(NV097_SET_CULL_FACE_ENABLE, false);
+  Pushbuffer::Push(NV097_SET_DEPTH_TEST_ENABLE, false);
+  Pushbuffer::End();
+  host_.OverrideVertexAttributeStride(TestHost::POSITION, stride);
+  host_.OverrideVertexAttributeStride(TestHost::DIFFUSE, stride);
+
+  // Vertex i's position is at i * stride, its diffuse colour at i * stride + kDiffuseOffset.
+  const uint32_t buffer_vertices =
+      (kVertices * stride + sizeof(PBKitPlusPlus::Vertex) - 1) / sizeof(PBKitPlusPlus::Vertex);
+  std::shared_ptr<VertexBuffer> buffer;
+  auto set_vertex = [stride](uint8_t *base, uint32_t i, float x, float y, const float *rgb) {
+    auto pos = reinterpret_cast<float *>(base + i * stride);
+    pos[0] = x;
+    pos[1] = y;
+    pos[2] = 0.f;
+    pos[3] = 1.f;
+    auto diffuse = reinterpret_cast<float *>(base + i * stride + kDiffuseOffset);
+    diffuse[0] = rgb[0];
+    diffuse[1] = rgb[1];
+    diffuse[2] = rgb[2];
+    diffuse[3] = 1.f;
+  };
+  auto set_square = [&](float left, float top, const float(*colors)[3]) {
+    auto base = reinterpret_cast<uint8_t *>(buffer->Lock());
+    const float xs[4] = {left, left + kSide, left + kSide, left};
+    const float ys[4] = {top, top, top + kSide, top + kSide};
+    for (uint32_t i = 0; i < 4; ++i) {
+      set_vertex(base, i, xs[i], ys[i], colors[i]);
+    }
+    buffer->Unlock();
+  };
+
+  auto draw_elements = [](const std::vector<uint32_t> &indices) {
+    Pushbuffer::Begin();
+    Pushbuffer::Push(NV097_SET_BEGIN_END, TestHost::PRIMITIVE_TRIANGLES);
+    uint32_t i = 0;
+    for (; i + 1 < indices.size(); i += 2) {
+      Pushbuffer::Push(NV097_ARRAY_ELEMENT16, (indices[i] & 0xFFFF) | (indices[i + 1] << 16));
+    }
+    if (i < indices.size()) {
+      Pushbuffer::Push(NV097_ARRAY_ELEMENT32, indices[i]);
+    }
+    Pushbuffer::Push(NV097_SET_BEGIN_END, NV097_SET_BEGIN_END_OP_END);
+    Pushbuffer::End();
+  };
+
+  static constexpr float kGreen[4][3] = {{0.f, 1.f, 0.f}, {0.f, 1.f, 0.f}, {0.f, 1.f, 0.f}, {0.f, 1.f, 0.f}};
+  static constexpr float kWhite[3] = {1.f, 1.f, 1.f};
+  const std::vector<uint32_t> quad = {0, 1, 2, 0, 2, 3};
+  for (uint32_t square = 0; square < kSquares; ++square) {
+    const float left = kFirstLeft + kPitch * static_cast<float>(square % kSquaresPerRow);
+    const float top = kFirstTop + kRowPitch * static_cast<float>(square / kSquaresPerRow);
+    buffer = host_.AllocateVertexBuffer(buffer_vertices);
+    set_square(left, top, kGreen);
+    {
+      auto base = reinterpret_cast<uint8_t *>(buffer->Lock());
+      for (uint32_t i = 4; i < kVertices; ++i) {
+        set_vertex(base, i, -64.f, -64.f, kWhite);
+      }
+      buffer->Unlock();
+    }
+
+    const bool control = square == 0;
+    const uint32_t num_others = control ? 0 : square - 1;
+    std::vector<uint32_t> others;
+    for (uint32_t i = 0; i < num_others; ++i) {
+      others.push_back(4 + i);
+    }
+    while (others.size() % 3) {
+      others.push_back(others.back());
+    }
+
+    Pushbuffer::Begin();
+    Pushbuffer::Push(NV097_BREAK_VERTEX_BUFFER_CACHE, 0);
+    Pushbuffer::End();
+    host_.DrawInlineElements16(quad, enabled_fields);
+    if (!others.empty()) {
+      draw_elements(others);
+    }
+    host_.PBKitBusyWait();
+
+    set_square(left, top + kLowerOffset, kCodes);
+    if (control) {
+      Pushbuffer::Begin();
+      Pushbuffer::Push(NV097_BREAK_VERTEX_BUFFER_CACHE, 0);
+      Pushbuffer::End();
+    }
+    draw_elements(quad);
+    host_.PBKitBusyWait();
+
+    const int label_row = static_cast<int>(top / 25.f) - 2;
+    const int label_col = static_cast<int>(left / 10.f);
+    if (control) {
+      pb_printat(label_row, label_col, (char *)"brk");
+    } else {
+      pb_printat(label_row, label_col, (char *)"%u", static_cast<unsigned>(num_others));
+    }
+  }
+
+  pb_printat(0, 0, (char *)"%s", name);
+  pb_printat(1, 0, (char *)"N other indices between the two draws of indices 0-3");
+  pb_printat(2, 0, (char *)"v0 red v1 blue v2 yellow v3 magenta: fetched again");
+  pb_draw_text_screen();
+  FinishDraw(name);
+  host_.ClearAllVertexAttributeStrideOverrides();
   host_.SetVertexShaderProgram(nullptr);
   host_.SetXDKDefaultViewportAndFixedFunctionMatrices();
 }
