@@ -3,12 +3,16 @@
 #include <pbkit/pbkit.h>
 
 #include "pbkit_ext.h"
+#include "shaders/passthrough_vertex_shader.h"
 #include "vertex_buffer.h"
 
 static const char kArrElDrawArrArrElTest[] = "ArrElm_DrwArr_ArrElm";
 static const char kDrawArrDrawArrTest[] = "DrwArr_DrwArr";
 static const char kXemuSquashOptimizationTest[] = "SquashOpt";
 static const char kXemuSquashOptimizationSingleDrawArraysTest[] = "SquashOptSingleArray";
+static const char kVertexCacheAcrossDrawsTest[] = "VertexCacheAcrossDraws";
+static const char kVertexCacheAcrossDraws17To24Test[] = "VertexCacheAcrossDraws_17_24";
+static const char kVertexCacheAcrossDraws25To32Test[] = "VertexCacheAcrossDraws_25_32";
 
 static constexpr float kLeft = -2.75f;
 static constexpr float kRight = 2.75f;
@@ -21,6 +25,15 @@ OverlappingDrawModesTests::OverlappingDrawModesTests(TestHost &host, std::string
   tests_[kDrawArrDrawArrTest] = [this]() { TestDrawArrayDrawArray(); };
   tests_[kXemuSquashOptimizationTest] = [this]() { TestXemuSquashOptimization(); };
   tests_[kXemuSquashOptimizationSingleDrawArraysTest] = [this]() { TestXemuSquashOptimizationSingleDrawArrays(); };
+  tests_[kVertexCacheAcrossDrawsTest] = [this]() {
+    TestVertexCacheAcrossDraws(kVertexCacheAcrossDrawsTest, {0, 2, 4, 8, 12, 16, 24, 32});
+  };
+  tests_[kVertexCacheAcrossDraws17To24Test] = [this]() {
+    TestVertexCacheAcrossDraws(kVertexCacheAcrossDraws17To24Test, {17, 18, 19, 20, 21, 22, 23, 24});
+  };
+  tests_[kVertexCacheAcrossDraws25To32Test] = [this]() {
+    TestVertexCacheAcrossDraws(kVertexCacheAcrossDraws25To32Test, {25, 26, 27, 28, 29, 30, 31, 32});
+  };
 }
 
 void OverlappingDrawModesTests::Initialize() {
@@ -254,4 +267,134 @@ void OverlappingDrawModesTests::TestXemuSquashOptimizationSingleDrawArrays() {
   Pushbuffer::End();
 
   FinishDraw(kXemuSquashOptimizationSingleDrawArraysTest);
+}
+
+/**
+ * @tc VertexCacheAcrossDraws
+ *   Whether vertex data fetched by one indexed draw is reused by the next draw of the same indices, and how many other
+ *   indices evict it. Each column starts with NV097_BREAK_VERTEX_BUFFER_CACHE, draws a quad from indices 0-3
+ *   (ARRAY_ELEMENT16, green, top square), then a list of degenerate triangles of N other indices (off screen; N in the
+ *   column header), waits for the GPU, rewrites vertices 0-3 in memory to a red square lower down and draws indices
+ *   0-3 again with no cache break and no change to the vertex array state. Red in the lower square: the second draw
+ *   fetched the vertices again; green in the top square only: it reused the data of the first draw. The first column
+ *   ("brk") is a control: no other indices, and a cache break just before the second draw.
+ *   Columns N = 0, 2, 4, 8, 12, 16, 24 and 32.
+ *   Expected (hardware): the control column draws the red square in the lower position. No other column draws
+ *   anything in the lower square. N = 0 to 16: the top square is solid green. N = 24: the top square is green with
+ *   its lower right corner (vertex 2) red. N = 32: the top left and lower right corners (vertices 0 and 2) are red.
+ *   The positions stay stale while some diffuse colours are fetched again.
+ *
+ * @tc VertexCacheAcrossDraws_17_24
+ *   As VertexCacheAcrossDraws, with N = 17 to 24.
+ *   Expected (hardware): the control column draws the red square in the lower position. N = 17 to 22: the top square
+ *   is solid green. N = 23 and 24: the lower right corner (vertex 2) is red.
+ *
+ * @tc VertexCacheAcrossDraws_25_32
+ *   As VertexCacheAcrossDraws, with N = 25 to 32.
+ *   Expected (hardware): the control column draws the red square in the lower position. N = 25: the lower right
+ *   corner (vertex 2) is red. N = 26 to 32: the top left and lower right corners (vertices 0 and 2) are red.
+ */
+void OverlappingDrawModesTests::TestVertexCacheAcrossDraws(const char *name,
+                                                           const std::vector<uint32_t> &fillers_per_column) {
+  // Column 0 is the control: no other indices, and a cache break before the second draw.
+  const uint32_t kColumns = fillers_per_column.size() + 1;
+  static constexpr uint32_t kVerticesPerColumn = 64;
+  static constexpr float kSide = 48.f;
+  static constexpr float kPitch = 70.f;
+  static constexpr float kFirstLeft = 12.f;
+  static constexpr float kTop = 120.f;
+  static constexpr float kLowerTop = 260.f;
+
+  host_.SetVertexShaderProgram(std::make_shared<PassthroughVertexShader>());
+  host_.PrepareDraw(0xFE242424);
+  Pushbuffer::Begin();
+  Pushbuffer::Push(NV097_SET_CULL_FACE_ENABLE, false);
+  Pushbuffer::Push(NV097_SET_DEPTH_TEST_ENABLE, false);
+  Pushbuffer::End();
+
+  std::shared_ptr<VertexBuffer> buffer;
+  auto set_square = [&buffer](float left, float top, float r, float g, float b) {
+    auto vertex = buffer->Lock();
+    const float xs[4] = {left, left + kSide, left + kSide, left};
+    const float ys[4] = {top, top, top + kSide, top + kSide};
+    for (uint32_t i = 0; i < 4; ++i, ++vertex) {
+      vertex->SetPosition(xs[i], ys[i], 0.f, 1.f);
+      vertex->SetDiffuse(r, g, b);
+    }
+    buffer->Unlock();
+  };
+
+  auto draw_elements = [](const std::vector<uint32_t> &indices) {
+    if (indices.empty()) {
+      return;
+    }
+    Pushbuffer::Begin();
+    Pushbuffer::Push(NV097_SET_BEGIN_END, TestHost::PRIMITIVE_TRIANGLES);
+    uint32_t i = 0;
+    for (; i + 1 < indices.size(); i += 2) {
+      Pushbuffer::Push(NV097_ARRAY_ELEMENT16, (indices[i] & 0xFFFF) | (indices[i + 1] << 16));
+    }
+    if (i < indices.size()) {
+      Pushbuffer::Push(NV097_ARRAY_ELEMENT32, indices[i]);
+    }
+    Pushbuffer::Push(NV097_SET_BEGIN_END, NV097_SET_BEGIN_END_OP_END);
+    Pushbuffer::End();
+  };
+
+  for (uint32_t column = 0; column < kColumns; ++column) {
+    const float left = kFirstLeft + kPitch * static_cast<float>(column);
+    buffer = host_.AllocateVertexBuffer(kVerticesPerColumn);
+    set_square(left, kTop, 0.f, 1.f, 0.f);
+    {
+      auto vertex = buffer->Lock() + 4;
+      for (uint32_t i = 4; i < kVerticesPerColumn; ++i, ++vertex) {
+        vertex->SetPosition(-64.f, -64.f, 0.f, 1.f);
+        vertex->SetDiffuse(1.f, 1.f, 1.f);
+      }
+      buffer->Unlock();
+    }
+
+    std::vector<uint32_t> quad = {0, 1, 2, 0, 2, 3};
+    const bool control = column == 0;
+    const uint32_t num_fillers = control ? 0 : fillers_per_column[column - 1];
+    std::vector<uint32_t> fillers;
+    for (uint32_t i = 0; i < num_fillers; ++i) {
+      fillers.push_back(4 + i);
+    }
+    while (fillers.size() % 3) {
+      fillers.push_back(fillers.back());
+    }
+
+    Pushbuffer::Begin();
+    Pushbuffer::Push(NV097_BREAK_VERTEX_BUFFER_CACHE, 0);
+    Pushbuffer::End();
+    host_.DrawInlineElements16(quad);
+    // DrawInlineElements16 re-sends the vertex array state and breaks the cache after a Lock(), so later draws reuse
+    // the attribute setup of the first one.
+    draw_elements(fillers);
+    host_.PBKitBusyWait();
+
+    set_square(left, kLowerTop, 1.f, 0.f, 0.f);
+    if (control) {
+      Pushbuffer::Begin();
+      Pushbuffer::Push(NV097_BREAK_VERTEX_BUFFER_CACHE, 0);
+      Pushbuffer::End();
+    }
+    draw_elements(quad);
+    host_.PBKitBusyWait();
+
+    if (control) {
+      pb_printat(3, static_cast<int>(left / 10.f), (char *)"brk");
+    } else {
+      pb_printat(3, static_cast<int>(left / 10.f), (char *)"%u", static_cast<unsigned>(num_fillers));
+    }
+  }
+
+  pb_printat(0, 0, (char *)"%s", name);
+  pb_printat(1, 0, (char *)"N other indices between the two draws of indices 0-3:");
+  pb_printat(2, 0, (char *)"brk: cache break before the second draw (control)");
+  pb_draw_text_screen();
+  FinishDraw(name);
+  host_.SetVertexShaderProgram(nullptr);
+  host_.SetXDKDefaultViewportAndFixedFunctionMatrices();
 }

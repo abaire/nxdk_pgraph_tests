@@ -22,6 +22,7 @@ class OverlappingDrawModesTests : public TestSuite {
   void TestDrawArrayDrawArray();
   void TestXemuSquashOptimization();
   void TestXemuSquashOptimizationSingleDrawArrays();
+  void TestVertexCacheAcrossDraws(const char* name, const std::vector<uint32_t>& fillers_per_column);
 
  private:
   std::vector<uint32_t> index_buffer_;
