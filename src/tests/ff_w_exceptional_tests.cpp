@@ -96,6 +96,13 @@ void PushVertexRaw(uint32_t x_bits, uint32_t y_bits, uint32_t z_bits, uint32_t w
  *   (144x144) and centered at twice the offset of its cell from the viewport center, at (440, 0), so only its lower
  *   half is visible at the top of the screen; its own cell reads 000. The 2^100 quad is entirely off screen. None of
  *   the negative w quads are drawn.
+ *
+ * @tc FF_UserRange
+ *   The fixed function in the user transform range (SET_TRANSFORM_EXECUTION_MODE mode FIXED, range USER) instead of the
+ *   privileged range (0x4) it is normally run in. With the default fixed function matrices, the top band is a control
+ *   drawn in the privileged range (green); the large quad covering everything below y = 160 (red) is drawn in the user
+ *   range. The number of pixels below y = 160 that are not the background colour is printed at the bottom. The green
+ *   band is drawn, but the user range draws nothing: no red appears anywhere and the count reads 0.
  */
 FFWExceptionalTests::FFWExceptionalTests(TestHost& host, std::string output_dir, const Config& config)
     : TestSuite(host, std::move(output_dir), "FF w exceptional", config) {
@@ -103,6 +110,7 @@ FFWExceptionalTests::FFWExceptionalTests(TestHost& host, std::string output_dir,
   tests_["FF_W_NaN"] = [this]() { Test("FF_W_NaN", kNaNCells, XYScale::UNSCALED); };
   tests_["FF_W_Threshold"] = [this]() { Test("FF_W_Threshold", kThresholdCells, XYScale::BY_W); };
   tests_["FF_W_Large"] = [this]() { Test("FF_W_Large", kLargeCells, XYScale::BY_W); };
+  tests_["FF_UserRange"] = [this]() { TestUserRange(); };
 }
 
 void FFWExceptionalTests::Test(const std::string& name, const std::vector<Cell>& cells, XYScale xy_scale) {
@@ -203,5 +211,81 @@ void FFWExceptionalTests::Test(const std::string& name, const std::vector<Cell>&
   host_.SetupControl0();
   host_.SetBlend();
   host_.SetVertexShaderProgram(nullptr);
+  host_.SetDefaultViewportAndFixedFunctionMatrices();
+}
+
+void FFWExceptionalTests::TestUserRange() {
+  static constexpr uint32_t kBackground = 0xFF251135;
+  host_.SetVertexShaderProgram(nullptr);
+  host_.SetWindowClip(host_.GetFramebufferWidth(), host_.GetFramebufferHeight());
+  host_.SetViewportOffset(kViewportOffsetX, kViewportOffsetY, 0, 0);
+  host_.SetViewportScale(0, 0, 0, 0);
+  {
+    matrix4_t matrix;
+    MatrixSetIdentity(matrix);
+    host_.SetFixedFunctionModelViewMatrix(matrix);
+    host_.SetFixedFunctionProjectionMatrix(matrix);
+  }
+  host_.PrepareDraw(kBackground);
+
+  host_.SetBlend(false);
+  host_.SetTextureStageEnabled(0, false);
+  host_.SetShaderStageProgram(TestHost::STAGE_NONE);
+  host_.SetFinalCombiner0Just(TestHost::SRC_DIFFUSE);
+  host_.SetFinalCombiner1Just(TestHost::SRC_ZERO, true, true);
+  Pushbuffer::Begin();
+  Pushbuffer::Push(NV097_SET_CULL_FACE_ENABLE, false);
+  Pushbuffer::Push(NV097_SET_DEPTH_TEST_ENABLE, false);
+  Pushbuffer::End();
+
+  const float kWidth = host_.GetFramebufferWidthF();
+  const float kHeight = host_.GetFramebufferHeightF();
+  const float kSplit = 160.f;
+
+  // Identity matrices and the viewport offset: a vertex at (x, y) lands at (x + 320, y + 240).
+  auto draw_rect = [this](float left, float top, float right, float bottom) {
+    const float xs[4] = {left, right, right, left};
+    const float ys[4] = {top, top, bottom, bottom};
+    host_.Begin(TestHost::PRIMITIVE_QUADS);
+    for (uint32_t i = 0; i < 4; ++i) {
+      host_.SetVertex(xs[i] - kViewportOffsetX, ys[i] - kViewportOffsetY, 0.f, 1.f);
+    }
+    host_.End();
+  };
+  host_.SetDiffuse(0.f, 1.f, 0.f, 1.f);
+  draw_rect(40.f, 80.f, kWidth - 40.f, kSplit - 20.f);
+
+  Pushbuffer::Begin();
+  Pushbuffer::Push(
+      NV097_SET_TRANSFORM_EXECUTION_MODE,
+      MASK(NV097_SET_TRANSFORM_EXECUTION_MODE_MODE, NV097_SET_TRANSFORM_EXECUTION_MODE_MODE_FIXED) |
+          MASK(NV097_SET_TRANSFORM_EXECUTION_MODE_RANGE_MODE, NV097_SET_TRANSFORM_EXECUTION_MODE_RANGE_MODE_USER));
+  Pushbuffer::End();
+  host_.SetDiffuse(1.f, 0.f, 0.f, 1.f);
+  draw_rect(0.f, kSplit, kWidth, kHeight);
+  host_.SetVertexShaderProgram(nullptr);
+
+  host_.PBKitBusyWait();
+  uint32_t changed = 0;
+  {
+    auto fb = static_cast<const uint32_t*>(pb_agp_access(pb_back_buffer()));
+    const uint32_t pitch_pixels = pb_back_buffer_pitch() / 4;
+    for (uint32_t y = static_cast<uint32_t>(kSplit); y < static_cast<uint32_t>(kHeight); ++y) {
+      for (uint32_t x = 0; x < static_cast<uint32_t>(kWidth); ++x) {
+        changed += (fb[y * pitch_pixels + x] & 0xFFFFFF) != (kBackground & 0xFFFFFF);
+      }
+    }
+  }
+
+  pb_printat(0, 0, "FF_UserRange");
+  pb_printat(1, 0, "Green: privileged range. Below: user range (red)");
+  pb_printat(14, 0, "Pixels drawn below the band: %u", static_cast<unsigned>(changed));
+  pb_draw_text_screen();
+  FinishDraw("FF_UserRange");
+
+  Pushbuffer::Begin();
+  Pushbuffer::Push(NV097_SET_CULL_FACE_ENABLE, true);
+  Pushbuffer::End();
+  host_.SetBlend();
   host_.SetDefaultViewportAndFixedFunctionMatrices();
 }
