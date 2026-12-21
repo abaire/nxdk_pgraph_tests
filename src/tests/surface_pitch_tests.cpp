@@ -185,9 +185,11 @@ void SurfacePitchTests::TestSwizzle() {
  * @tc SwizzledColorZetaOffset0
  *   As SwizzledColorZeta with NV097_SET_SURFACE_ZETA_OFFSET 0: the zeta surface is reached through its own DMA object
  *   whose base is the zeta buffer, so the buffer, its pattern and the colour surfaces are the same as in
- *   SwizzledColorZeta and only the offset differs. Asks whether a zeta offset of 0 is taken as an address like any
- *   other (the counts match SwizzledColorZeta) or turns the zeta surface off (16384 drawn and 0 changed). A title draws
- *   into a swizzled colour surface with the zeta surface at DMA base 0 and offset 0.
+ *   SwizzledColorZeta and only the offset differs. A bottom line reads "Zeta offset 0, zeta DMA base at the zeta
+ *   buffer". A zeta offset of 0 is an address like any other, with either colour layout: the page matches
+ *   SwizzledColorZeta. Left: black left half, green right half. Right: 16 vertical stripes, 8 texels wide, black first.
+ *   Both read "green 8192", "zeta changed 8192". A zeta surface turned off by offset 0 would read "green 16384",
+ *   "zeta changed 0" with an all-green panel.
  */
 void SurfacePitchTests::TestSwizzledColorZeta(const char *name, bool zeta_offset_zero) {
   host_.PrepareDraw(0xFC212111);
@@ -314,6 +316,9 @@ void SurfacePitchTests::TestSwizzledColorZeta(const char *name, bool zeta_offset
     const int col = i == 0 ? 7 : 34;
     pb_printat(13, col, (char *)"green %u", static_cast<unsigned>(green[i]));
     pb_printat(14, col, (char *)"zeta changed %u", static_cast<unsigned>(changed[i]));
+  }
+  if (zeta_offset_zero) {
+    pb_printat(15, 7, (char *)"Zeta offset 0, zeta DMA base at the zeta buffer");
   }
   pb_draw_text_screen();
   FinishDraw(name);
