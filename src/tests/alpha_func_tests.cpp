@@ -10,6 +10,7 @@ struct TestConfig {
 };
 
 static constexpr char kRampPlacementTest[] = "AlphaRampPlacement";
+static constexpr char kRampVertexOrderTest[] = "AlphaRampOrder";
 
 static const TestConfig testConfigs[]{
     {"AlphaFuncNever", NV097_SET_ALPHA_FUNC_V_NEVER},
@@ -101,6 +102,58 @@ static const TestConfig testConfigs[]{
  *  - F TR: x = 322 - 323 in rows 0 - 9 and 320 - 321 in rows 10 - 19, with no per-row jitter.
  *  So the 0x7F columns depend on the ramp direction (rising sits ~3 pixels left of the screen-linear x ~319 - 321,
  *  falling on it) and on the triangle / its vertex order, but not on vertical position or draw order.
+ *
+ * @tc AlphaRampOrder_XR
+ *  Asks which vertex of a triangle sets where the columns of an interpolated alpha ramp equal 0x7F, the question left
+ *  open by AlphaRampPlacement (the 0x7F columns move with the triangle and its vertex order). Every band is one white
+ *  triangle (PRIMITIVE_TRIANGLES, culling off) drawn with NV097_SET_ALPHA_FUNC_V_EQUAL and reference 0x7F, alpha 0 at
+ *  x = 64 rising to 1 at x = 576 (alpha depends on x only), 16 pixels tall, bands 18 pixels apart from y = 40.
+ *  Bands 0 - 5, 6 - 11, 12 - 17 and 18 - 23 are the right triangles S0 - S3 with corners (in units of the band, u
+ *  along x, v down) S0: A (0,0) B (1,0) C (1,1); S1: A (0,0) B (1,1) C (0,1); S2: A (1,0) B (1,1) C (0,1); and
+ *  S3: A (1,0) B (0,1) C (0,0), each in the vertex orders ABC, ACB, BAC, BCA, CAB and CBA. Rounded exact
+ *  interpolation puts 0x7F at x = 318 - 319. Passing pixels are blended over the background and appear grey.
+ *  The position is set by the second vertex given: the band is at the exact position when the second vertex has
+ *  alpha 0 and one alpha step high (~2 pixels toward the low-alpha end) when it has alpha 1. The first vertex, the
+ *  last vertex and the winding do not decide it. This also explains AlphaRampPlacement's TR bands ((TR, BL, TL) has
+ *  an alpha 0 second vertex in R, (TR, BR, BL) an alpha 1 one).
+ *  Expected output: S0 and S3 pass in band rows 0 - 7, S1 and S2 in rows 8 - 15 (the half of the band that reaches
+ *  x ~318), with no per-row jitter. x = 318 - 319 where the second vertex is at u = 0 (S0 BAC CAB; S1 ACB BAC BCA CAB;
+ *  S2 ACB BCA; S3 ABC ACB BCA CBA) and x = 316 - 317 in the other 12 bands.
+ *
+ * @tc AlphaRampOrder_XF
+ *  As AlphaRampOrder_XR with alpha 1 at x = 64 falling to 0 at x = 576. Rounded exact interpolation puts 0x7F at
+ *  x = 320 - 321. Every band is 4 pixels right of the same band in AlphaRampOrder_XR: x = 322 - 323 where the second
+ *  vertex is at u = 0 (now alpha 1) and 320 - 321 where it is at u = 1 (alpha 0), so again the band is exact when the
+ *  second vertex has alpha 0 and one alpha step high when it has alpha 1.
+ *
+ * @tc AlphaRampOrder_YR
+ *  As AlphaRampOrder_XR turned by 90 degrees: alpha 0 at y = 40 rising to 1 at y = 440 (alpha depends on y only), each
+ *  triangle 16 pixels wide, columns 24 pixels apart from x = 36, u along y and v along x. Rounded exact interpolation
+ *  puts 0x7F at y = 238 - 239. S0 and S3 pass in the left half of their column (x offsets 0 - 7), S1 and S2 in the
+ *  right half (8 - 15). The second vertex splits the bands as in AlphaRampOrder_XR, but the split is ~3 rows (about
+ *  2 alpha steps) and the shape also matters: S0 and S2 (the edge across the ramp at the bottom) sit ~2 rows lower
+ *  than S1 and S3 (that edge at the top), which the x pages do not show. Some columns jitter or skip 0x7F:
+ *  - Second vertex alpha 0: y = 240 - 241 in S0 and S2, 238 - 239 in S1 and S3.
+ *  - Second vertex alpha 1: y = 237 (one row) in S0 and S2, 235 - 236 in S1 and S3.
+ *  - S0 CAB and S2 ACB have no passing pixel in offsets 4 - 7 and 8 - 11. S1 ABC is at y = 237 in offsets 8 - 11,
+ *    S3 BAC at y = 237 in offsets 4 - 7.
+ *
+ * @tc AlphaRampOrder_YF
+ *  As AlphaRampOrder_YR with alpha 1 at y = 40 falling to 0 at y = 440. Rounded exact interpolation puts 0x7F at
+ *  y = 240 - 241. Same split and shape shift as AlphaRampOrder_YR:
+ *  - Second vertex alpha 0 (at u = 1): y = 240 - 241 in S0 and S2, 238 - 239 in S1 and S3.
+ *  - Second vertex alpha 1 (at u = 0): y = 243 - 244 in S0 and S2, y = 242 (one row) in S1 and S3.
+ *  - S0 CAB is at y = 242 in offsets 4 - 7, S2 ACB at y = 242 in offsets 8 - 11. S1 ABC and S3 BAC have no passing
+ *    pixel in offsets 8 - 11 and 4 - 7.
+ *
+ * @tc AlphaRampOrder_XR_Steep
+ *  As AlphaRampOrder_XR with the ramp spanning 64 pixels, x = 288 to 352 (about 4 alpha steps per pixel), and
+ *  NV097_SET_ALPHA_FUNC_V_GREATER instead of EQUAL, so the band is drawn from the first column whose alpha is above
+ *  0x7F to the right end. Exact interpolation starts it at x = 320 (alpha 0x7E at x = 319, 0x82 at x = 320); a
+ *  fixed 2 pixel offset as in AlphaRampOrder_XR would start it at x = 318 or 322.
+ *  Every row in which the triangle covers x = 320 starts at x = 320 (other rows start at the triangle's edge), and
+ *  the six orders of each shape are pixel identical: the order dependent offset is below about 2 alpha steps, not a
+ *  fixed 2 pixel shift.
  */
 AlphaFuncTests::AlphaFuncTests(TestHost& host, std::string output_dir, const Config& config)
     : TestSuite(host, std::move(output_dir), "Alpha func", config) {
@@ -119,6 +172,26 @@ AlphaFuncTests::AlphaFuncTests(TestHost& host, std::string output_dir, const Con
   }
 
   tests_[kRampPlacementTest] = [this]() { TestRampPlacement(kRampPlacementTest); };
+  struct OrderPage {
+    const char* suffix;
+    bool vertical;
+    bool rising;
+    float span;
+    uint32_t alpha_func = NV097_SET_ALPHA_FUNC_V_EQUAL;
+  };
+  static constexpr OrderPage kOrderPages[] = {
+      {"_XR", false, true, 512.f},
+      {"_XF", false, false, 512.f},
+      {"_YR", true, true, 400.f},
+      {"_YF", true, false, 400.f},
+      {"_XR_Steep", false, true, 64.f, NV097_SET_ALPHA_FUNC_V_GREATER},
+  };
+  for (auto& page : kOrderPages) {
+    std::string test_name = std::string(kRampVertexOrderTest) + page.suffix;
+    tests_[test_name] = [this, test_name, page]() {
+      TestRampVertexOrder(test_name, page.vertical, page.rising, page.span, page.alpha_func);
+    };
+  }
 }
 
 void AlphaFuncTests::Initialize() {
@@ -258,6 +331,65 @@ void AlphaFuncTests::TestRampPlacement(const std::string& name) {
   pb_printat(11, 0, "R: alpha 0->1, F: 1->0, N: 0.495->0.505 (x 64..576)");
   pb_printat(12, 0, "TL: TL,TR,BR,BL  TR: TR,BR,BL,TL");
   pb_printat(13, 0, "Rows 6-8 repeat rows 1-3 lower down");
+  pb_draw_text_screen();
+  FinishDraw(name);
+}
+
+void AlphaFuncTests::TestRampVertexOrder(const std::string& name, bool vertical, bool rising, float span,
+                                         uint32_t alpha_func) {
+  // Right triangles as (u, v) corners: u runs along the ramp, v across it.
+  static constexpr float kShapes[4][3][2] = {
+      {{0.f, 0.f}, {1.f, 0.f}, {1.f, 1.f}},
+      {{0.f, 0.f}, {1.f, 1.f}, {0.f, 1.f}},
+      {{1.f, 0.f}, {1.f, 1.f}, {0.f, 1.f}},
+      {{1.f, 0.f}, {0.f, 1.f}, {0.f, 0.f}},
+  };
+  static constexpr uint32_t kOrders[6][3] = {{0, 1, 2}, {0, 2, 1}, {1, 0, 2}, {1, 2, 0}, {2, 0, 1}, {2, 1, 0}};
+  static constexpr float kThickness = 16.f;
+
+  host_.PrepareDraw(0xFF222322);
+
+  host_.SetAlphaReference(0x7F);
+  host_.SetAlphaFunc(true, alpha_func);
+  Pushbuffer::Begin();
+  Pushbuffer::Push(NV097_SET_CULL_FACE_ENABLE, false);
+  Pushbuffer::End();
+
+  const float ramp_start = vertical ? 40.f : 320.f - span * 0.5f;
+  for (uint32_t band = 0; band < 24; ++band) {
+    const auto& shape = kShapes[band / 6];
+    const auto& order = kOrders[band % 6];
+    const float across = vertical ? 36.f + 24.f * static_cast<float>(band) : 40.f + 18.f * static_cast<float>(band);
+
+    host_.Begin(TestHost::PRIMITIVE_TRIANGLES);
+    for (auto corner : order) {
+      const float u = shape[corner][0];
+      const float v = shape[corner][1];
+      const float along = ramp_start + u * span;
+      const float side = across + v * kThickness;
+      host_.SetDiffuse(1.f, 1.f, 1.f, rising ? u : 1.f - u);
+      if (vertical) {
+        host_.SetVertex(side, along, 0.1f, 1.0f);
+      } else {
+        host_.SetVertex(along, side, 0.1f, 1.0f);
+      }
+    }
+    host_.End();
+  }
+
+  host_.SetAlphaFunc(false);
+  Pushbuffer::Begin();
+  Pushbuffer::Push(NV097_SET_CULL_FACE_ENABLE, true);
+  Pushbuffer::End();
+
+  pb_printat(0, 0, "%s", name.c_str());
+  pb_printat(1, 0, "%s", vertical ? "Columns left->right:" : "Bands top->bottom:");
+  pb_printat(2, 0, "4 shapes x 6 orders");
+  pb_printat(3, 0, "ABC ACB BAC BCA CAB CBA");
+  pb_printat(4, 0, "S0 A00 B10 C11");
+  pb_printat(5, 0, "S1 A00 B11 C01");
+  pb_printat(6, 0, "S2 A10 B11 C01");
+  pb_printat(7, 0, "S3 A10 B01 C00 (uv)");
   pb_draw_text_screen();
   FinishDraw(name);
 }
