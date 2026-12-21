@@ -172,9 +172,15 @@ void SurfacePitchTests::TestSwizzle() {
  *   half, stencil 0. A green quad over the whole 128 x 128 target at depth z = 0x800000 is then drawn with the depth
  *   test on (LESS) and depth writes on, twice: on the left into a linear A8R8G8B8 colour surface (the control: its
  *   left half is rejected, its right half drawn and its depth written), on the right into a swizzled one, with the same
- *   zeta offset, pitch and pattern. Each colour surface is shown as it is laid out (linear, swizzled); below each the
- *   page prints how many colour pixels are green and how many zeta words changed. A zeta buffer that is ignored with a
- *   swizzled colour surface reads 16384 drawn and 0 changed.
+ *   zeta offset, pitch and pattern. Each colour surface is shown sampled as a texture of its own layout; below each the
+ *   page prints how many colour pixels are green and how many zeta words changed. The colour surfaces are filled with
+ *   opaque black by the CPU.
+ *
+ *   Left (linear): black left half, green right half; "green 8192", "zeta changed 8192".
+ *
+ *   Right (swizzled): the zeta buffer is used, and it is addressed swizzled like the colour surface, so a pixel is
+ *   tested against the zeta word at its own swizzled offset. The CPU's left/right zeta split lands as 16 vertical
+ *   stripes, 8 texels wide, alternating black (first) and green; "green 8192", "zeta changed 8192".
  *
  * @tc SwizzledColorZetaOffset0
  *   As SwizzledColorZeta with NV097_SET_SURFACE_ZETA_OFFSET 0: the zeta surface is reached through its own DMA object
@@ -192,11 +198,14 @@ void SurfacePitchTests::TestSwizzledColorZeta(const char *name, bool zeta_offset
   const uint32_t kZeta = kColorTargets[1] + kTexturePitch * kTextureSize;
   static constexpr float kZ = 8388608.f;
 
-  auto fill_zeta = [this, kZeta]() {
+  // The colour surface is filled by the CPU: a colour CLEAR_SURFACE on a swizzled A8R8G8B8 surface traps on hardware.
+  auto fill = [this, kZeta](uint32_t color_addr) {
     host_.PBKitBusyWait();
+    auto color = reinterpret_cast<uint32_t *>(color_addr);
     auto zeta = reinterpret_cast<uint32_t *>(kZeta);
     for (uint32_t y = 0; y < kTextureSize; ++y) {
       for (uint32_t x = 0; x < kTextureSize; ++x) {
+        color[y * kTextureSize + x] = 0xFF000000;
         zeta[y * kTextureSize + x] = x < kTextureSize / 2 ? 0x00000000 : 0xFFFFFF00;
       }
     }
@@ -222,7 +231,7 @@ void SurfacePitchTests::TestSwizzledColorZeta(const char *name, bool zeta_offset
     pb_set_dma_address(&zeta_dma_ctx_, reinterpret_cast<void *>(kZeta), kTexturePitch * kTextureSize - 1);
   }
   for (uint32_t i = 0; i < 2; ++i) {
-    fill_zeta();
+    fill(kColorTargets[i]);
     host_.SetSurfaceFormatImmediate(TestHost::SCF_A8R8G8B8, TestHost::SZF_Z24S8, kTextureSize, kTextureSize, i == 1);
     host_.SetDepthClip(0.0f, host_.GetMaxDepthBufferValue());
     Pushbuffer::Begin();
@@ -232,8 +241,6 @@ void SurfacePitchTests::TestSwizzledColorZeta(const char *name, bool zeta_offset
     Pushbuffer::Push(NV097_SET_CONTEXT_DMA_ZETA, zeta_offset_zero ? zeta_dma_ctx_.ChannelID : kDefaultDMAChannelA);
     Pushbuffer::Push(NV097_SET_SURFACE_COLOR_OFFSET, VRAM_ADDR(kColorTargets[i]));
     Pushbuffer::Push(NV097_SET_SURFACE_ZETA_OFFSET, zeta_offset_zero ? 0 : VRAM_ADDR(kZeta));
-    Pushbuffer::Push(NV097_SET_CLEAR_RECT_HORIZONTAL, (kTextureSize - 1) << 16, (kTextureSize - 1) << 16);
-    Pushbuffer::Push(NV097_SET_ZSTENCIL_CLEAR_VALUE, 0, 0xFF000000, NV097_CLEAR_SURFACE_COLOR);
     Pushbuffer::Push(NV097_SET_DEPTH_TEST_ENABLE, true);
     Pushbuffer::Push(NV097_SET_DEPTH_FUNC, NV097_SET_DEPTH_FUNC_V_LESS);
     Pushbuffer::Push(NV097_SET_DEPTH_MASK, true);
