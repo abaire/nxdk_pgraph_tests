@@ -96,6 +96,13 @@ void PushVertexRaw(uint32_t x_bits, uint32_t y_bits, uint32_t z_bits, uint32_t w
  *   (144x144) and centered at twice the offset of its cell from the viewport center, at (440, 0), so only its lower
  *   half is visible at the top of the screen; its own cell reads 000. The 2^100 quad is entirely off screen. None of
  *   the negative w quads are drawn.
+ *
+ * @tc FF_UserRange
+ *   The fixed function in the user transform range (SET_TRANSFORM_EXECUTION_MODE mode FIXED, range USER) instead of the
+ *   privileged range (0x4) it is normally run in. With the default fixed function matrices, the top band is a control
+ *   drawn in the privileged range (green); the large quad covering everything below y = 160 (red) is drawn in the user
+ *   range. The number of pixels below y = 160 that are not the background colour is printed at the bottom. The green
+ *   band is drawn, but the user range draws nothing: no red appears anywhere and the count reads 0.
  */
 FFWExceptionalTests::FFWExceptionalTests(TestHost& host, std::string output_dir, const Config& config)
     : TestSuite(host, std::move(output_dir), "FF w exceptional", config) {
@@ -207,13 +214,6 @@ void FFWExceptionalTests::Test(const std::string& name, const std::vector<Cell>&
   host_.SetDefaultViewportAndFixedFunctionMatrices();
 }
 
-/**
- * @tc FF_UserRange
- *   The fixed function in the user transform range (SET_TRANSFORM_EXECUTION_MODE mode FIXED, range USER) instead of the
- *   privileged range (0x4) it is normally run in. With the default fixed function matrices, the top band is a control
- *   drawn in the privileged range (green); the large bottom quad (red) is drawn in the user range. A count of the
- *   pixels of the bottom area that are not the background colour is printed: 0 if the user range draws nothing.
- */
 void FFWExceptionalTests::TestUserRange() {
   static constexpr uint32_t kBackground = 0xFF251135;
   host_.SetVertexShaderProgram(nullptr);
@@ -282,5 +282,10 @@ void FFWExceptionalTests::TestUserRange() {
   pb_printat(14, 0, "Pixels drawn below the band: %u", static_cast<unsigned>(changed));
   pb_draw_text_screen();
   FinishDraw("FF_UserRange");
+
+  Pushbuffer::Begin();
+  Pushbuffer::Push(NV097_SET_CULL_FACE_ENABLE, true);
+  Pushbuffer::End();
+  host_.SetBlend();
   host_.SetDefaultViewportAndFixedFunctionMatrices();
 }

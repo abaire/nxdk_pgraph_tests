@@ -11,7 +11,8 @@ class TestHost;
 
 /**
  * Tests how the fixed function pipeline treats unusual vertex w values (denormal, NaN, near the clamp thresholds and
- * large but finite) in the perspective divide of a flat quad.
+ * large but finite) in the perspective divide of a flat quad. Also tests the fixed function pipeline run in the user
+ * transform range instead of the privileged one.
  */
 class FFWExceptionalTests : public TestSuite {
  public:
