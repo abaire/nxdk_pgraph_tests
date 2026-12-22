@@ -477,7 +477,7 @@ void OverlappingDrawModesTests::TestVertexCacheProbe(const char *name, uint32_t 
     diffuse[2] = rgb[2];
     diffuse[3] = 1.f;
   };
-  auto set_square = [&](float left, float top, const float(*colors)[3]) {
+  auto set_square = [&](float left, float top, const float (*colors)[3]) {
     auto base = reinterpret_cast<uint8_t *>(buffer->Lock());
     const float xs[4] = {left, left + kSide, left + kSide, left};
     const float ys[4] = {top, top, top + kSide, top + kSide};
