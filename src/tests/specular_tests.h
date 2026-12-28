@@ -31,6 +31,9 @@ class SpecularTests : public TestSuite {
   //! Tests the behavior of specular lighting when applied to non-unit normals.
   void TestNonUnitNormals(const std::string& name, float normal_length);
 
+  //! Tests which specular params let an infinite-viewer specular term through.
+  void TestInfiniteViewerParams();
+
   //! Loads test model meshes.
   void CreateGeometry();
 

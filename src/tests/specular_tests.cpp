@@ -8,6 +8,7 @@
 #include <models/light_control_test_mesh_torus_model.h>
 #include <pbkit/pbkit.h>
 #include <shaders/perspective_vertex_shader.h>
+#include <xbox_math_matrix.h>
 #include <xbox_math_vector.h>
 
 #include "debug_output.h"
@@ -20,6 +21,7 @@ static constexpr char kTestControlFlagsNoLightFixedFunction[] = "ControlFlagsNoL
 static constexpr char kTestControlNoLightFlagsShader[] = "ControlFlagsNoLight_VS";
 static constexpr char kTestControlFlagsFixedFunction[] = "ControlFlags_FF";
 static constexpr char kTestControlFlagsShader[] = "ControlFlags_VS";
+static constexpr char kTestInfiniteViewerParams[] = "InfiniteViewerParams";
 
 static constexpr uint32_t kCheckerboardA = 0xFF202020;
 static constexpr uint32_t kCheckerboardB = 0xFF000000;
@@ -249,6 +251,19 @@ static constexpr SpecularParamTestCase kSpecularParamSets[]{
  *   Renders a triangle fan with spherical normals that are scaled to be 1.009 in length.
  *   This demonstrates that specular color is reset to 0 when overflowing ~1.0.
  *
+ * @tc InfiniteViewerParams
+ *  Which SET_SPECULAR_PARAMS values let the specular term of an infinite light with an infinite viewer (no LOCALEYE)
+ *  through? The Emusyne hardware research (raddad772, tx_spec and tx_spec2) reports that with params (-0.75, -1.5,
+ *  1.75, -0.5, -1.5, 2.0) the specular of such a light reads as black for normals (0, 0, 0.9) and (0, 0, 1), while
+ *  params (0, 0, 1, 0, 0, 1) and (0.5, 0.5, 1, 0.5, 0.5, 1) give a value. Fixed function, identity model view and
+ *  projection matrices, viewport offset 0, normalization off. Light 0 is infinite with direction (0, 0, 1), half
+ *  vector (0, 0, 1), ambient and diffuse color 0 and specular color (1, 8, 64), so red, green and blue show the
+ *  specular value times 1, 8 and 64 (each clamped to 1). LIGHT_CONTROL is SEPARATE_SPECULAR. Each table row is one set
+ *  of params: the two reference sets above, then params 0 (k0) in {-0.75, -0.25, 0, 0.25} with params 1 (k1) -1.5 and
+ *  0 and params 2 to 5 as in the black case, then the k0 sweep with k1 -1.5 and params 3 to 5 set to (0, 0, 1). Each
+ *  column is a flat quad with normal (0, 0, n), so N.L = N.H = n, for n = 0.5, 0.9 and 1. The table prints the quad's
+ *  color (RRGGBB), read back from the framebuffer.
+ *
  */
 SpecularTests::SpecularTests(TestHost& host, std::string output_dir, const Config& config)
     : TestSuite(host, std::move(output_dir), "Specular", config) {
@@ -285,6 +300,8 @@ SpecularTests::SpecularTests(TestHost& host, std::string output_dir, const Confi
 
     tests_[name] = [this, name, normal_length]() { TestNonUnitNormals(name, normal_length); };
   }
+
+  tests_[kTestInfiniteViewerParams] = [this]() { TestInfiniteViewerParams(); };
 }
 
 void SpecularTests::CreateGeometry() {
@@ -780,4 +797,134 @@ void SpecularTests::TestNonUnitNormals(const std::string& name, float normal_len
   pb_draw_text_screen();
 
   FinishDraw(name);
+}
+
+void SpecularTests::TestInfiniteViewerParams() {
+  static constexpr uint32_t kBackground = 0xFF2A1060;
+  struct Row {
+    const char* label;
+    float params[6];
+  };
+  static constexpr Row kRows[] = {
+      {" 0     0    1    0    0    1  ", {0.f, 0.f, 1.f, 0.f, 0.f, 1.f}},
+      {" 0.5   0.5  1    0.5  0.5  1  ", {0.5f, 0.5f, 1.f, 0.5f, 0.5f, 1.f}},
+      {"-0.75 -1.5  1.75 -0.5 -1.5 2  ", {-0.75f, -1.5f, 1.75f, -0.5f, -1.5f, 2.f}},
+      {"-0.25 -1.5  1.75 -0.5 -1.5 2  ", {-0.25f, -1.5f, 1.75f, -0.5f, -1.5f, 2.f}},
+      {" 0    -1.5  1.75 -0.5 -1.5 2  ", {0.f, -1.5f, 1.75f, -0.5f, -1.5f, 2.f}},
+      {" 0.25 -1.5  1.75 -0.5 -1.5 2  ", {0.25f, -1.5f, 1.75f, -0.5f, -1.5f, 2.f}},
+      {"-0.75  0    1.75 -0.5 -1.5 2  ", {-0.75f, 0.f, 1.75f, -0.5f, -1.5f, 2.f}},
+      {"-0.25  0    1.75 -0.5 -1.5 2  ", {-0.25f, 0.f, 1.75f, -0.5f, -1.5f, 2.f}},
+      {" 0     0    1.75 -0.5 -1.5 2  ", {0.f, 0.f, 1.75f, -0.5f, -1.5f, 2.f}},
+      {" 0.25  0    1.75 -0.5 -1.5 2  ", {0.25f, 0.f, 1.75f, -0.5f, -1.5f, 2.f}},
+      {"-0.75 -1.5  1.75  0    0   1  ", {-0.75f, -1.5f, 1.75f, 0.f, 0.f, 1.f}},
+      {"-0.25 -1.5  1.75  0    0   1  ", {-0.25f, -1.5f, 1.75f, 0.f, 0.f, 1.f}},
+      {" 0    -1.5  1.75  0    0   1  ", {0.f, -1.5f, 1.75f, 0.f, 0.f, 1.f}},
+      {" 0.25 -1.5  1.75  0    0   1  ", {0.25f, -1.5f, 1.75f, 0.f, 0.f, 1.f}},
+  };
+  static constexpr uint32_t kNumRows = sizeof(kRows) / sizeof(kRows[0]);
+  static constexpr float kNormals[] = {0.5f, 0.9f, 1.f};
+  static constexpr uint32_t kNumNormals = sizeof(kNormals) / sizeof(kNormals[0]);
+  static constexpr uint32_t kCellLeft = 40;
+  static constexpr uint32_t kCellTop = 40;
+  static constexpr uint32_t kCellWidth = 24;
+  static constexpr uint32_t kCellHeight = 16;
+  static constexpr uint32_t kCellSpacing = 8;
+
+  host_.SetVertexShaderProgram(nullptr);
+  matrix4_t identity;
+  MatrixSetIdentity(identity);
+  host_.SetFixedFunctionModelViewMatrix(identity);
+  host_.SetFixedFunctionProjectionMatrix(identity);
+  host_.SetViewportOffset(0.f, 0.f, 0.f, 0.f);
+
+  host_.PrepareDraw(kBackground);
+
+  // Specular only: R0 = specular, final = R0 with alpha 1.
+  host_.SetInputColorCombiner(0, TestHost::SRC_SPECULAR, false, TestHost::MAP_UNSIGNED_IDENTITY, TestHost::SRC_ZERO,
+                              false, TestHost::MAP_UNSIGNED_INVERT);
+  host_.SetInputAlphaCombiner(0, TestHost::SRC_ZERO, true, TestHost::MAP_UNSIGNED_INVERT, TestHost::SRC_ZERO, false,
+                              TestHost::MAP_UNSIGNED_INVERT);
+
+  Pushbuffer::Begin();
+  Pushbuffer::Push(NV097_SET_CULL_FACE_ENABLE, false);
+  Pushbuffer::Push(NV097_SET_NORMALIZATION_ENABLE, false);
+  Pushbuffer::Push(NV097_SET_LIGHT_TWO_SIDE_ENABLE, false);
+  Pushbuffer::PushF(NV097_SET_EYE_POSITION, 0.f, 0.f, 0.f, 1.f);
+  Pushbuffer::Push(NV097_SET_COLOR_MATERIAL, NV097_SET_COLOR_MATERIAL_ALL_FROM_MATERIAL);
+  Pushbuffer::PushF(NV097_SET_SCENE_AMBIENT_COLOR, 0.f, 0.f, 0.f);
+  Pushbuffer::PushF(NV097_SET_MATERIAL_EMISSION, 0.f, 0.f, 0.f);
+  Pushbuffer::PushF(NV097_SET_MATERIAL_ALPHA, 1.f);
+  Pushbuffer::PushF(NV097_SET_LIGHT_AMBIENT_COLOR, 0.f, 0.f, 0.f);
+  Pushbuffer::PushF(NV097_SET_LIGHT_DIFFUSE_COLOR, 0.f, 0.f, 0.f);
+  Pushbuffer::PushF(NV097_SET_LIGHT_SPECULAR_COLOR, 1.f, 8.f, 64.f);
+  Pushbuffer::PushF(NV097_SET_LIGHT_INFINITE_HALF_VECTOR, 0.f, 0.f, 1.f);
+  Pushbuffer::PushF(NV097_SET_LIGHT_INFINITE_DIRECTION, 0.f, 0.f, 1.f);
+  Pushbuffer::Push(NV097_SET_LIGHT_ENABLE_MASK, NV097_SET_LIGHT_ENABLE_MASK_LIGHT0_INFINITE);
+  Pushbuffer::Push(NV097_SET_LIGHT_CONTROL, NV097_SET_LIGHT_CONTROL_V_SEPARATE_SPECULAR);
+  Pushbuffer::Push(NV097_SET_LIGHTING_ENABLE, true);
+  Pushbuffer::Push(NV097_SET_SPECULAR_ENABLE, true);
+  Pushbuffer::End();
+
+  auto cell_left = [](uint32_t column) { return kCellLeft + column * (kCellWidth + kCellSpacing); };
+  auto cell_top = [](uint32_t row) { return kCellTop + row * (kCellHeight + kCellSpacing); };
+
+  for (uint32_t r = 0; r < kNumRows; ++r) {
+    Pushbuffer::Begin();
+    for (uint32_t i = 0, offset = 0; i < 6; ++i, offset += 4) {
+      Pushbuffer::PushF(NV097_SET_SPECULAR_PARAMS + offset, kRows[r].params[i]);
+    }
+    Pushbuffer::End();
+
+    for (uint32_t c = 0; c < kNumNormals; ++c) {
+      const auto left = static_cast<float>(cell_left(c));
+      const auto top = static_cast<float>(cell_top(r));
+      const auto right = left + static_cast<float>(kCellWidth);
+      const auto bottom = top + static_cast<float>(kCellHeight);
+      host_.Begin(TestHost::PRIMITIVE_QUADS);
+      host_.SetNormal(0.f, 0.f, kNormals[c]);
+      host_.SetVertex(left, top, 0.f, 1.f);
+      host_.SetVertex(right, top, 0.f, 1.f);
+      host_.SetVertex(right, bottom, 0.f, 1.f);
+      host_.SetVertex(left, bottom, 0.f, 1.f);
+      host_.End();
+    }
+  }
+  host_.PBKitBusyWait();
+
+  uint32_t colors[kNumRows][kNumNormals];
+  {
+    auto fb = static_cast<const uint32_t*>(pb_agp_access(pb_back_buffer()));
+    const uint32_t pitch_pixels = pb_back_buffer_pitch() / 4;
+    for (uint32_t r = 0; r < kNumRows; ++r) {
+      for (uint32_t c = 0; c < kNumNormals; ++c) {
+        const uint32_t x = cell_left(c) + kCellWidth / 2;
+        const uint32_t y = cell_top(r) + kCellHeight / 2;
+        colors[r][c] = fb[y * pitch_pixels + x] & 0x00FFFFFF;
+      }
+    }
+  }
+
+  Pushbuffer::Begin();
+  Pushbuffer::Push(NV097_SET_LIGHTING_ENABLE, false);
+  Pushbuffer::Push(NV097_SET_SPECULAR_ENABLE, false);
+  Pushbuffer::Push(NV097_SET_LIGHT_ENABLE_MASK, NV097_SET_LIGHT_ENABLE_MASK_LIGHT0_OFF);
+  Pushbuffer::Push(NV097_SET_CULL_FACE_ENABLE, true);
+  Pushbuffer::End();
+  host_.SetXDKDefaultViewportAndFixedFunctionMatrices();
+
+  host_.PrepareDraw(kBackground);
+  pb_printat(0, 0, "%s: specular x1 x8 x64 (RRGGBB)", kTestInfiniteViewerParams);
+  pb_printat(1, 0, "SET_SPECULAR_PARAMS 0..5");
+  static constexpr const char* kNormalLabels[] = {"n=0.5", "n=0.9", "n=1"};
+  for (uint32_t c = 0; c < kNumNormals; ++c) {
+    pb_printat(1, 32 + 8 * static_cast<int>(c), "%s", kNormalLabels[c]);
+  }
+  for (uint32_t r = 0; r < kNumRows; ++r) {
+    pb_printat(2 + static_cast<int>(r), 0, "%s", kRows[r].label);
+    for (uint32_t c = 0; c < kNumNormals; ++c) {
+      pb_printat(2 + static_cast<int>(r), 32 + 8 * static_cast<int>(c), "%06X", colors[r][c]);
+    }
+  }
+  pb_draw_text_screen();
+  FinishDraw(kTestInfiniteViewerParams);
 }
