@@ -41,6 +41,7 @@ static constexpr char kPointName[] = "Point";
 static constexpr char kSpotName[] = "Spot";
 static constexpr char kMixed[] = "All";
 static constexpr char kColorPrecisionName[] = "ColorPrecision";
+static constexpr char kColorNearHalfName[] = "ColorPrecision-NearHalf";
 
 static std::string MakeTestName(const std::string& prefix, uint32_t num_lights) {
   char buf[32];
@@ -73,6 +74,20 @@ static std::string MakeTestName(const std::string& prefix, uint32_t num_lights) 
  *  On hardware the x1 row is 0x00, 0x00, 0x01, 0x01, 0x01, 0x02, 0x02, 0x02 and 0x03 across the columns: each exact
  *  half step gives the lower value and 1/16 of a step above it gives the upper one. The x4 and x16 rows are the same
  *  steps times 4 and 16 (up to 0x0C and 0x30), with no finer steps.
+ *
+ * @tc ColorPrecision-NearHalf
+ *  ColorPrecision-HalfStep reads c/255 for c = 0.5, 1.5 and 2.5 as the lower value, although the 32-bit floats sent
+ *  are slightly above the half step. The Emusyne hardware research (raddad772, tx_lights) reports a lit color of
+ *  exactly 0.5 (127.5/255: a light with diffuse color 1 and N.L 0.5) as 0x80, the upper value. This page tells a
+ *  constant offset below the half step apart from a rounding inside the lighting arithmetic. Each lit color is
+ *  v = (x + 0.5 + d) / 255, rounded to the nearest float, for x = 0, 2, 127 and 191 (rows) and d (in 8-bit steps)
+ *  -1/64, -1/1024, -1/16384, 0, 1/16384, 1/4096, 1/1024, 1/512, 1/256 and 1/64 (columns, labelled N for d = +-1/N).
+ *  d = 0 is the half step itself, exact only for x = 127 (v = 0.5). Three lighting terms make v: "amb", the scene
+ *  ambient color (as ColorPrecision-HalfStep) with light 0's colors 0; "N.L", light 0 (infinite, direction (0, 0, 1))
+ *  with diffuse color 1 and normal (0, 0, v); "dif", light 0 with diffuse color v and normal (0, 0, 1). Fixed
+ *  function, identity model view and projection matrices, viewport offset 0, normalization off, color material off.
+ *  Each cell is a flat quad; the blue byte of its lit diffuse color is read back from the framebuffer and printed in
+ *  hex.
  */
 LightingAccumulationTests::LightingAccumulationTests(TestHost& host, std::string output_dir, const Config& config)
     : TestSuite(host, std::move(output_dir), "Lighting accumulation", config) {
@@ -172,6 +187,7 @@ LightingAccumulationTests::LightingAccumulationTests(TestHost& host, std::string
   tests_[std::string(kColorPrecisionName) + "-HalfStep"] = [this]() {
     TestColorPrecision(std::string(kColorPrecisionName) + "-HalfStep", 0x00, kHalfStepColumns, kHalfStepDescription);
   };
+  tests_[kColorNearHalfName] = [this]() { TestColorNearHalf(); };
 }
 
 void LightingAccumulationTests::Deinitialize() { vertex_buffer_mesh_.reset(); }
@@ -376,4 +392,125 @@ void LightingAccumulationTests::TestColorPrecision(const std::string& name, uint
   pb_draw_text_screen();
 
   FinishDraw(name);
+}
+
+void LightingAccumulationTests::TestColorNearHalf() {
+  static constexpr uint32_t kBackgroundColor = 0xFF2A1060;
+  static constexpr uint32_t kSteps[] = {0, 2, 127, 191};
+  static constexpr uint32_t kNumSteps = sizeof(kSteps) / sizeof(kSteps[0]);
+  // Offsets from the half step, in 8-bit steps.
+  static constexpr float kOffsets[] = {-1.f / 64.f,  -1.f / 1024.f, -1.f / 16384.f, 0.f,         1.f / 16384.f,
+                                       1.f / 4096.f, 1.f / 1024.f,  1.f / 512.f,    1.f / 256.f, 1.f / 64.f};
+  static constexpr const char* kOffsetLabels[] = {"-64", "-1K", "-16K", "0",    "+16K",
+                                                  "+4K", "+1K", "+512", "+256", "+64"};
+  static constexpr uint32_t kNumOffsets = sizeof(kOffsets) / sizeof(kOffsets[0]);
+  enum Term { kAmbient, kNDotL, kDiffuse };
+  static constexpr const char* kTermLabels[] = {"amb", "N.L", "dif"};
+  static constexpr uint32_t kNumTerms = 3;
+  static constexpr uint32_t kCellLeft = 40;
+  static constexpr uint32_t kCellTop = 40;
+  static constexpr uint32_t kCellSize = 12;
+  static constexpr uint32_t kCellSpacing = 12;
+
+  host_.SetVertexShaderProgram(nullptr);
+  matrix4_t identity;
+  MatrixSetIdentity(identity);
+  host_.SetFixedFunctionModelViewMatrix(identity);
+  host_.SetFixedFunctionProjectionMatrix(identity);
+  host_.SetViewportOffset(0.f, 0.f, 0.f, 0.f);
+
+  host_.PrepareDraw(kBackgroundColor);
+
+  host_.SetCombinerControl(1);
+  host_.SetInputColorCombiner(0, TestHost::ColorInput(TestHost::SRC_DIFFUSE), TestHost::OneInput());
+  host_.SetOutputColorCombiner(0, TestHost::DST_R0);
+  host_.SetOutputAlphaCombiner(0, TestHost::DST_DISCARD);
+  host_.SetFinalCombiner0Just(TestHost::SRC_R0);
+  host_.SetFinalCombiner1Just(TestHost::SRC_ZERO, true, true);
+
+  Pushbuffer::Begin();
+  Pushbuffer::Push(NV097_SET_CULL_FACE_ENABLE, false);
+  Pushbuffer::Push(NV097_SET_NORMALIZATION_ENABLE, false);
+  Pushbuffer::Push(NV097_SET_LIGHT_TWO_SIDE_ENABLE, false);
+  Pushbuffer::PushF(NV097_SET_EYE_POSITION, 0.f, 0.f, 0.f, 1.f);
+  Pushbuffer::Push(NV097_SET_COLOR_MATERIAL, NV097_SET_COLOR_MATERIAL_ALL_FROM_MATERIAL);
+  Pushbuffer::PushF(NV097_SET_MATERIAL_EMISSION, 0.f, 0.f, 0.f);
+  Pushbuffer::PushF(NV097_SET_MATERIAL_ALPHA, 1.f);
+  Pushbuffer::PushF(NV097_SET_LIGHT_AMBIENT_COLOR, 0.f, 0.f, 0.f);
+  Pushbuffer::PushF(NV097_SET_LIGHT_SPECULAR_COLOR, 0.f, 0.f, 0.f);
+  Pushbuffer::PushF(NV097_SET_LIGHT_INFINITE_HALF_VECTOR, 0.f, 0.f, 1.f);
+  Pushbuffer::PushF(NV097_SET_LIGHT_INFINITE_DIRECTION, 0.f, 0.f, 1.f);
+  Pushbuffer::Push(NV097_SET_LIGHT_ENABLE_MASK, NV097_SET_LIGHT_ENABLE_MASK_LIGHT0_INFINITE);
+  Pushbuffer::Push(NV097_SET_LIGHT_CONTROL, NV097_SET_LIGHT_CONTROL_V_SEPARATE_SPECULAR);
+  Pushbuffer::Push(NV097_SET_LIGHTING_ENABLE, true);
+  Pushbuffer::Push(NV097_SET_SPECULAR_ENABLE, false);
+  Pushbuffer::End();
+
+  auto cell_left = [](uint32_t column) { return kCellLeft + column * (kCellSize + kCellSpacing); };
+  auto cell_top = [](uint32_t row) { return kCellTop + row * (kCellSize + kCellSpacing); };
+
+  for (uint32_t t = 0; t < kNumTerms; ++t) {
+    for (uint32_t s = 0; s < kNumSteps; ++s) {
+      const uint32_t row = t * kNumSteps + s;
+      for (uint32_t c = 0; c < kNumOffsets; ++c) {
+        const float v = (static_cast<float>(kSteps[s]) + 0.5f + kOffsets[c]) / 255.f;
+        const float ambient = t == kAmbient ? v : 0.f;
+        const float diffuse = t == kNDotL ? 1.f : (t == kDiffuse ? v : 0.f);
+        const float normal_z = t == kNDotL ? v : 1.f;
+        Pushbuffer::Begin();
+        Pushbuffer::PushF(NV097_SET_SCENE_AMBIENT_COLOR, ambient, ambient, ambient);
+        Pushbuffer::PushF(NV097_SET_LIGHT_DIFFUSE_COLOR, diffuse, diffuse, diffuse);
+        Pushbuffer::End();
+
+        const auto left = static_cast<float>(cell_left(c));
+        const auto top = static_cast<float>(cell_top(row));
+        const auto right = left + static_cast<float>(kCellSize);
+        const auto bottom = top + static_cast<float>(kCellSize);
+        host_.Begin(TestHost::PRIMITIVE_QUADS);
+        host_.SetNormal(0.f, 0.f, normal_z);
+        host_.SetVertex(left, top, 0.f, 1.f);
+        host_.SetVertex(right, top, 0.f, 1.f);
+        host_.SetVertex(right, bottom, 0.f, 1.f);
+        host_.SetVertex(left, bottom, 0.f, 1.f);
+        host_.End();
+      }
+    }
+  }
+  host_.PBKitBusyWait();
+
+  uint32_t values[kNumTerms * kNumSteps][kNumOffsets];
+  {
+    auto fb = static_cast<const uint32_t*>(pb_agp_access(pb_back_buffer()));
+    const uint32_t pitch_pixels = pb_back_buffer_pitch() / 4;
+    for (uint32_t row = 0; row < kNumTerms * kNumSteps; ++row) {
+      for (uint32_t c = 0; c < kNumOffsets; ++c) {
+        const uint32_t x = cell_left(c) + kCellSize / 2;
+        const uint32_t y = cell_top(row) + kCellSize / 2;
+        values[row][c] = fb[y * pitch_pixels + x] & 0xFF;
+      }
+    }
+  }
+
+  Pushbuffer::Begin();
+  Pushbuffer::Push(NV097_SET_LIGHTING_ENABLE, false);
+  Pushbuffer::Push(NV097_SET_LIGHT_ENABLE_MASK, NV097_SET_LIGHT_ENABLE_MASK_LIGHT0_OFF);
+  Pushbuffer::PushF(NV097_SET_SCENE_AMBIENT_COLOR, 0.f, 0.f, 0.f);
+  Pushbuffer::Push(NV097_SET_CULL_FACE_ENABLE, true);
+  Pushbuffer::End();
+  host_.SetXDKDefaultViewportAndFixedFunctionMatrices();
+
+  host_.PrepareDraw(kBackgroundColor);
+  pb_printat(0, 0, "%s: v = (x + 0.5 + d) / 255", kColorNearHalfName);
+  pb_printat(1, 0, "d=+-1/N:");
+  for (uint32_t c = 0; c < kNumOffsets; ++c) {
+    pb_printat(1, 10 + 5 * static_cast<int>(c), "%s", kOffsetLabels[c]);
+  }
+  for (uint32_t row = 0; row < kNumTerms * kNumSteps; ++row) {
+    pb_printat(2 + static_cast<int>(row), 0, "%s %3u", kTermLabels[row / kNumSteps], kSteps[row % kNumSteps]);
+    for (uint32_t c = 0; c < kNumOffsets; ++c) {
+      pb_printat(2 + static_cast<int>(row), 10 + 5 * static_cast<int>(c), "%02X", values[row][c]);
+    }
+  }
+  pb_draw_text_screen();
+  FinishDraw(kColorNearHalfName);
 }
