@@ -30,6 +30,7 @@ class PointSizeTests : public TestSuite {
   void TestPointSizeInsideBeginEnd();
   void TestVertexShaderPointSizeClamp();
   void TestPointParamsFixedFunction();
+  void TestPointEdges();
 };
 
 #endif  // POINTSIZETESTS_H

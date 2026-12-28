@@ -38,6 +38,7 @@ static const char kVertexShaderPointSizeTest[] = "VSPointSize";
 static const char kPointSizeInsideBeginEndTest[] = "InsideBeginEnd";
 static const char kPointParamsFixedFunctionTest[] = "PointParams_FF";
 static const char kVertexShaderPointSizeClampPage[] = "VSPointSize_Clamp";
+static const char kPointEdgesTest[] = "PointEdges";
 
 /**
  * Initializes the test suite and creates test cases.
@@ -170,6 +171,18 @@ static const char kVertexShaderPointSizeClampPage[] = "VSPointSize_Clamp";
  *   (9.9375 with 50 px). Range 0 draws the min size (8.0000), and nothing when the min size is also 0. A 1 with range
  *   64 reads 63.5625, below the 63.875 cap; with min size 4 it is capped (63.9375), as is a min size of 70 with range
  * 0.
+ *
+ * @tc PointEdges
+ *   With point smoothing off, does a point whose edge lies exactly on a pixel centre cover that pixel, and does the
+ *   answer differ between the left and right (top and bottom) edge, between whole, quarter and half pixel positions, or
+ *   between the size coming from oPts and from NV097_SET_POINT_SIZE?
+ *   Draws 16 white points: one row each for a vertex program (passthrough) writing oPts 3 and 4 with point params on
+ *   (A 1, size range 64, min size 1), and for the fixed function pipeline with point params off and SET_POINT_SIZE 24
+ *   and 32 (3 and 4 px). The fixed function rows use identity model view and projection matrices and a viewport offset
+ *   of 0, so both paths put the point centre exactly at the given position. Columns place the centre at (X + f, Y + f)
+ *   with f = 0, 0.25, 0.5 and 0.75. For f = 0 and 0.5 the edges of a 3 or 4 px point fall exactly on pixel centres.
+ *   The table gives, per point, the first and last covered column relative to X (along row Y) and the first and last
+ *   covered row relative to Y (along column X), read back from the framebuffer.
  */
 PointSizeTests::PointSizeTests(TestHost& host, std::string output_dir, const Config& config)
     : TestSuite(host, std::move(output_dir), "Point size", config) {
@@ -192,6 +205,7 @@ PointSizeTests::PointSizeTests(TestHost& host, std::string output_dir, const Con
   tests_[kVertexShaderPointSizeTest] = [this]() { TestVertexShaderPointSize(); };
   tests_[kPointSizeInsideBeginEndTest] = [this]() { TestPointSizeInsideBeginEnd(); };
   tests_[kPointParamsFixedFunctionTest] = [this]() { TestPointParamsFixedFunction(); };
+  tests_[kPointEdgesTest] = [this]() { TestPointEdges(); };
 }
 
 void PointSizeTests::Initialize() {
@@ -821,4 +835,143 @@ void PointSizeTests::TestPointParamsFixedFunction() {
   }
   pb_draw_text_screen();
   FinishDraw(kPointParamsFixedFunctionTest);
+}
+
+void PointSizeTests::TestPointEdges() {
+  static constexpr uint32_t kBackground = 0xFF444444;
+  static constexpr float kFractions[] = {0.f, 0.25f, 0.5f, 0.75f};
+  static constexpr uint32_t kNumFractions = sizeof(kFractions) / sizeof(kFractions[0]);
+  static constexpr uint32_t kFirstX = 100;
+  static constexpr uint32_t kSpacingX = 120;
+  // Half of the scan window around each point; less than half the spacing between points.
+  static constexpr int kScanRadius = 12;
+
+  struct Row {
+    const char* label;
+    bool use_shader;
+    float size;  // oPts for the vertex program rows, SET_POINT_SIZE / 8 for the fixed function rows.
+    uint32_t y;
+  };
+  static constexpr Row kRows[] = {
+      {"VS oPts 3", true, 3.f, 100},
+      {"VS oPts 4", true, 4.f, 160},
+      {"FF size 24", false, 3.f, 220},
+      {"FF size 32", false, 4.f, 280},
+  };
+
+  host_.PrepareDraw(kBackground);
+
+  Pushbuffer::Begin();
+  Pushbuffer::Push(NV097_SET_POINT_SMOOTH_ENABLE, false);
+  Pushbuffer::End();
+
+  // Vertex program rows: oPts sets the size when point params are enabled.
+  auto shader = std::make_shared<PassthroughVertexShader>();
+  host_.SetVertexShaderProgram(shader);
+  Pushbuffer::Begin();
+  Pushbuffer::Push(NV097_SET_POINT_PARAMS_ENABLE, true);
+  Pushbuffer::PushF(NV097_SET_POINT_PARAMS_SCALE_FACTOR_A, 1.f);
+  Pushbuffer::PushF(NV097_SET_POINT_PARAMS_SCALE_FACTOR_B, 0.f);
+  Pushbuffer::PushF(NV097_SET_POINT_PARAMS_SCALE_FACTOR_C, 0.f);
+  Pushbuffer::PushF(NV097_SET_POINT_PARAMS_SIZE_RANGE, 64.f);
+  Pushbuffer::PushF(NV097_SET_POINT_PARAMS_SIZE_RANGE_DUP_1, 64.f);
+  Pushbuffer::PushF(NV097_SET_POINT_PARAMS_SIZE_RANGE_DUP_2, 64.f);
+  Pushbuffer::PushF(NV097_SET_POINT_PARAMS_SCALE_BIAS, 0.f);
+  Pushbuffer::PushF(NV097_SET_POINT_PARAMS_MIN_SIZE, 1.f);
+  Pushbuffer::End();
+  for (auto& row : kRows) {
+    if (!row.use_shader) {
+      continue;
+    }
+    auto buffer = host_.AllocateVertexBuffer(kNumFractions);
+    {
+      auto vertex = buffer->Lock();
+      for (uint32_t i = 0; i < kNumFractions; ++i, ++vertex) {
+        vertex->SetPosition(static_cast<float>(kFirstX + kSpacingX * i) + kFractions[i],
+                            static_cast<float>(row.y) + kFractions[i], 1.f);
+        vertex->SetDiffuse(1.f, 1.f, 1.f, 1.f);
+        vertex->SetPointSize(row.size);
+      }
+      buffer->Unlock();
+    }
+    host_.SetVertexBuffer(buffer);
+    host_.DrawArrays(TestHost::POSITION | TestHost::DIFFUSE | TestHost::POINT_SIZE, TestHost::PRIMITIVE_POINTS);
+    host_.PBKitBusyWait();
+  }
+
+  // Fixed function rows: identity matrices and a zero viewport offset put the point exactly at the given position.
+  host_.SetVertexShaderProgram(nullptr);
+  matrix4_t identity;
+  MatrixSetIdentity(identity);
+  host_.SetFixedFunctionModelViewMatrix(identity);
+  host_.SetFixedFunctionProjectionMatrix(identity);
+  host_.SetViewportOffset(0.f, 0.f, 0.f, 0.f);
+  Pushbuffer::Begin();
+  Pushbuffer::Push(NV097_SET_POINT_PARAMS_ENABLE, false);
+  Pushbuffer::End();
+  for (auto& row : kRows) {
+    if (row.use_shader) {
+      continue;
+    }
+    Pushbuffer::Begin();
+    Pushbuffer::Push(NV097_SET_POINT_SIZE, static_cast<uint32_t>(row.size * 8.f));
+    Pushbuffer::End();
+    host_.SetDiffuse(0xFFFFFFFF);
+    host_.Begin(TestHost::PRIMITIVE_POINTS);
+    for (uint32_t i = 0; i < kNumFractions; ++i) {
+      host_.SetVertex(static_cast<float>(kFirstX + kSpacingX * i) + kFractions[i],
+                      static_cast<float>(row.y) + kFractions[i], 1.f, 1.f);
+    }
+    host_.End();
+  }
+  host_.PBKitBusyWait();
+
+  char results[sizeof(kRows) / sizeof(kRows[0])][kNumFractions][16];
+  {
+    auto fb = static_cast<const uint32_t*>(pb_agp_access(pb_back_buffer()));
+    const uint32_t pitch_pixels = pb_back_buffer_pitch() / 4;
+    auto drawn = [fb, pitch_pixels](uint32_t x, uint32_t y) { return fb[y * pitch_pixels + x] != kBackground; };
+    for (uint32_t r = 0; r < sizeof(kRows) / sizeof(kRows[0]); ++r) {
+      const uint32_t y = kRows[r].y;
+      for (uint32_t i = 0; i < kNumFractions; ++i) {
+        const uint32_t x = kFirstX + kSpacingX * i;
+        int left = kScanRadius, right = -kScanRadius, top = kScanRadius, bottom = -kScanRadius;
+        for (int d = -kScanRadius; d <= kScanRadius; ++d) {
+          if (drawn(x + d, y)) {
+            left = d < left ? d : left;
+            right = d > right ? d : right;
+          }
+          if (drawn(x, y + d)) {
+            top = d < top ? d : top;
+            bottom = d > bottom ? d : bottom;
+          }
+        }
+        if (right < left || bottom < top) {
+          snprintf(results[r][i], sizeof(results[r][i]), "none");
+        } else {
+          snprintf(results[r][i], sizeof(results[r][i]), "%+d%+d,%+d%+d", left, right, top, bottom);
+        }
+      }
+    }
+  }
+
+  host_.SetXDKDefaultViewportAndFixedFunctionMatrices();
+  Pushbuffer::Begin();
+  Pushbuffer::Push(NV097_SET_POINT_SIZE, 8);
+  Pushbuffer::End();
+
+  pb_printat(0, 0, "%s: smooth off, centre (X+f, Y+f)", kPointEdgesTest);
+  pb_printat(1, 0, "first..last column - X, first..last row - Y");
+  static constexpr const char* kFractionLabels[] = {"f = 0", "0.25", "0.5", "0.75"};
+  for (uint32_t i = 0; i < kNumFractions; ++i) {
+    pb_printat(11, 12 + 11 * static_cast<int>(i), "%s", kFractionLabels[i]);
+  }
+  for (uint32_t r = 0; r < sizeof(kRows) / sizeof(kRows[0]); ++r) {
+    pb_printat(12 + static_cast<int>(r), 0, "%s", kRows[r].label);
+    for (uint32_t i = 0; i < kNumFractions; ++i) {
+      pb_printat(12 + static_cast<int>(r), 12 + 11 * static_cast<int>(i), "%s", results[r][i]);
+    }
+  }
+  pb_draw_text_screen();
+  FinishDraw(kPointEdgesTest);
 }
