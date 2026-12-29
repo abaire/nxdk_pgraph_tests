@@ -180,9 +180,13 @@ static const char kPointEdgesTest[] = "PointEdges";
  *   (A 1, size range 64, min size 1), and for the fixed function pipeline with point params off and SET_POINT_SIZE 24
  *   and 32 (3 and 4 px). The fixed function rows use identity model view and projection matrices and a viewport offset
  *   of 0, so both paths put the point centre exactly at the given position. Columns place the centre at (X + f, Y + f)
- *   with f = 0, 0.25, 0.5 and 0.75. For f = 0 and 0.5 the edges of a 3 or 4 px point fall exactly on pixel centres.
+ *   with f = 0, 0.25, 0.5 and 0.75. Taking pixel centres at +0.5, the edges fall exactly on pixel centres for 3 px at
+ *   f = 0 and for 4 px at f = 0.5, and nowhere else.
  *   The table gives, per point, the first and last covered column relative to X (along row Y) and the first and last
  *   covered row relative to Y (along column X), read back from the framebuffer.
+ *   The oPts and SET_POINT_SIZE rows are identical, and columns and rows always match. 3 px reads -2+1 at f = 0 (4 px
+ *   wide: the pixels on both edges are covered) and -1+1 at 0.25, 0.5 and 0.75. 4 px reads -2+1 at f = 0, 0.25 and 0.5
+ *   and -1+2 at 0.75; at 0.5 the pixel on the left (top) edge is covered and the one on the right (bottom) edge is not.
  */
 PointSizeTests::PointSizeTests(TestHost& host, std::string output_dir, const Config& config)
     : TestSuite(host, std::move(output_dir), "Point size", config) {
