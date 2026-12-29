@@ -55,6 +55,8 @@ static std::string MakePointSizeTestName(uint32_t point_size, bool programmable 
   return buf;
 }
 
+static constexpr char kLineSubpixelTestName[] = "ZPassLineSubpixel";
+
 static std::string MakeLineWidthTestName(uint32_t point_size) {
   char buf[32];
   snprintf(buf, sizeof(buf), "ZPassLineWidth-0x%04X", point_size);
@@ -71,6 +73,17 @@ static std::string MakeLineWidthTestName(uint32_t point_size) {
  *   is then compared to the report value. Next, without clearing the report, one final quad is rendered partially on
  *   top of the fourth quad and the report is fetched again, confirming that it now contains the result of the entire
  *   draw.
+ *
+ * @tc ZPassLineSubpixel
+ *   ZPassLineWidth-0x0001 shows a line of width 1/8 px drawing a full row of pixels, but its line sits at y =
+ *   304.53125, within 1/16 px of a pixel centre, so it cannot tell a minimum width of one pixel from a box of the given
+ *   width that happens to contain the centre. This page draws, with ZPASS_PIXEL_COUNT enabled (depth test on, ALWAYS,
+ *   no depth writes), lines through a passthrough vertex program at positions given exactly. Each table row is one
+ *   width (1, 4, 8 and 12 eighths) and direction: H rows are horizontal lines 16 px long at y = Y + k/16, V rows
+ *   vertical lines 24 px long at x = X + k/16, k = 0..15 (columns), where Y and X are whole numbers, so k = 8 puts the
+ *   line on a pixel centre row or column. Each cell prints how many pixels thick the line is, read back across its
+ *   middle. The last two columns are the row's total of drawn pixels read back from the framebuffer and its
+ *   ZPASS_PIXEL_COUNT report (cleared before each row).
  *
  * @tc ZPassSurface_ARGB8
  *   Sets the framebuffer to NV097_SET_SURFACE_FORMAT_COLOR_LE_A8R8G8B8 and clears it to 0xFF808080. Depth test (LESS)
@@ -205,6 +218,7 @@ ZPassPixelCountTests::ZPassPixelCountTests(TestHost &host, std::string output_di
   for (auto line_width : kLineWidthTests) {
     tests_[MakeLineWidthTestName(line_width)] = [this, line_width]() { TestLineWidth(line_width); };
   }
+  tests_[kLineSubpixelTestName] = [this]() { TestLineSubpixel(); };
 }
 
 void ZPassPixelCountTests::Initialize() {
@@ -1007,4 +1021,126 @@ void ZPassPixelCountTests::TestClipCount(const char *name, ClipKind kind) {
   pb_draw_text_screen();
 
   FinishDraw(name);
+}
+
+void ZPassPixelCountTests::TestLineSubpixel() {
+  struct Row {
+    const char *label;
+    uint32_t width;  // NV097_SET_LINE_WIDTH, 1/8 px.
+    bool vertical;
+  };
+  static constexpr Row kRows[] = {
+      {"H 1", 1, false}, {"H 4", 4, false}, {"H 8", 8, false}, {"H12", 12, false},
+      {"V 1", 1, true},  {"V 4", 4, true},  {"V 8", 8, true},  {"V12", 12, true},
+  };
+  static constexpr uint32_t kNumRows = sizeof(kRows) / sizeof(kRows[0]);
+  static constexpr uint32_t kNumSteps = 16;
+  static constexpr uint32_t kLeft = 48;
+  static constexpr uint32_t kTop = 40;
+  static constexpr uint32_t kCellWidth = 32;
+  static constexpr uint32_t kCellHeight = 40;
+  static constexpr uint32_t kBackground = 0xFF000000;
+
+  auto shader = std::make_shared<PassthroughVertexShader>();
+  host_.SetVertexShaderProgram(shader);
+  host_.PrepareDraw(kBackground);
+  host_.SetFinalCombiner0Just(TestHost::SRC_DIFFUSE);
+  host_.SetFinalCombiner1Just(TestHost::SRC_ZERO, true, true);
+
+  Pushbuffer::Begin();
+  Pushbuffer::Push(NV097_SET_DEPTH_TEST_ENABLE, true);
+  Pushbuffer::Push(NV097_SET_DEPTH_MASK, false);
+  Pushbuffer::Push(NV097_SET_DEPTH_FUNC, NV097_SET_DEPTH_FUNC_V_ALWAYS);
+  Pushbuffer::Push(NV097_SET_STENCIL_TEST_ENABLE, false);
+  Pushbuffer::Push(NV097_SET_LINE_SMOOTH_ENABLE, false);
+  Pushbuffer::End();
+
+  uint32_t reports[kNumRows];
+  for (uint32_t r = 0; r < kNumRows; ++r) {
+    const Row &row = kRows[r];
+    Pushbuffer::Begin();
+    Pushbuffer::Push(NV097_SET_LINE_WIDTH, row.width);
+    Pushbuffer::Push(NV097_SET_CONTEXT_DMA_REPORT, report_dma_ctx_.ChannelID);
+    Pushbuffer::Push(NV097_CLEAR_REPORT_VALUE, NV097_CLEAR_REPORT_VALUE_TYPE_ZPASS_PIXEL_CNT);
+    Pushbuffer::Push(NV097_SET_ZPASS_PIXEL_COUNT_ENABLE, true);
+    Pushbuffer::End();
+
+    host_.Begin(TestHost::PRIMITIVE_LINES);
+    host_.SetDiffuse(0xFFFFFFFF);
+    for (uint32_t k = 0; k < kNumSteps; ++k) {
+      const float cx = static_cast<float>(kLeft + k * kCellWidth);
+      const float cy = static_cast<float>(kTop + r * kCellHeight);
+      const float f = static_cast<float>(k) / 16.f;
+      if (row.vertical) {
+        host_.SetVertex(cx + 16.f + f, cy + 8.f, 1.f, 1.f);
+        host_.SetVertex(cx + 16.f + f, cy + 32.f, 1.f, 1.f);
+      } else {
+        host_.SetVertex(cx + 8.f, cy + 20.f + f, 1.f, 1.f);
+        host_.SetVertex(cx + 24.f, cy + 20.f + f, 1.f, 1.f);
+      }
+    }
+    host_.End();
+
+    // Disable counting and fetch the report for this row.
+    static constexpr auto kReportOffset = 0;
+    Pushbuffer::Begin();
+    Pushbuffer::Push(NV097_SET_ZPASS_PIXEL_COUNT_ENABLE, false);
+    Pushbuffer::Push(NV097_GET_REPORT,
+                     SET_MASK(NV097_GET_REPORT_TYPE, NV097_GET_REPORT_TYPE_ZPASS_PIXEL_CNT) | kReportOffset);
+    Pushbuffer::Push(NV097_SET_CONTEXT_DMA_REPORT, kDefaultReportContextChannel);
+    Pushbuffer::End(true);
+    GPUFence::SignalAndWait(0x5100 + r, GPUFence::kDefaultTimeoutMilliseconds);
+    reports[r] = report_context_object_[0].report;
+  }
+
+  Pushbuffer::Begin();
+  Pushbuffer::Push(NV097_SET_DEPTH_TEST_ENABLE, false);
+  Pushbuffer::Push(NV097_SET_DEPTH_MASK, true);
+  Pushbuffer::Push(NV097_SET_DEPTH_FUNC, NV097_SET_DEPTH_FUNC_V_LESS);
+  Pushbuffer::Push(NV097_SET_LINE_WIDTH, 8);
+  Pushbuffer::End();
+  host_.SetVertexShaderProgram(nullptr);
+  host_.PBKitBusyWait();
+
+  uint32_t thickness[kNumRows][kNumSteps];
+  uint32_t totals[kNumRows] = {};
+  {
+    auto fb = static_cast<const uint32_t *>(pb_agp_access(pb_back_buffer()));
+    const uint32_t pitch_pixels = pb_back_buffer_pitch() / 4;
+    auto drawn = [fb, pitch_pixels](uint32_t x, uint32_t y) { return fb[y * pitch_pixels + x] != kBackground; };
+    for (uint32_t r = 0; r < kNumRows; ++r) {
+      const uint32_t cy = kTop + r * kCellHeight;
+      for (uint32_t k = 0; k < kNumSteps; ++k) {
+        const uint32_t cx = kLeft + k * kCellWidth;
+        thickness[r][k] = 0;
+        for (uint32_t y = cy; y < cy + kCellHeight; ++y) {
+          for (uint32_t x = cx; x < cx + kCellWidth; ++x) {
+            totals[r] += drawn(x, y);
+          }
+        }
+        if (kRows[r].vertical) {
+          for (uint32_t x = cx; x < cx + kCellWidth; ++x) {
+            thickness[r][k] += drawn(x, cy + 20);
+          }
+        } else {
+          for (uint32_t y = cy; y < cy + kCellHeight; ++y) {
+            thickness[r][k] += drawn(cx + 16, y);
+          }
+        }
+      }
+    }
+  }
+
+  host_.PrepareDraw(kBackground);
+  pb_printat(0, 0, "%s: thickness at +k/16 px", kLineSubpixelTestName);
+  pb_printat(1, 0, "k:  0 1 2 3 4 5 6 7 8 9 A B C D E F   read zpass");
+  for (uint32_t r = 0; r < kNumRows; ++r) {
+    pb_printat(2 + static_cast<int>(r), 0, "%s", kRows[r].label);
+    for (uint32_t k = 0; k < kNumSteps; ++k) {
+      pb_printat(2 + static_cast<int>(r), 4 + 2 * static_cast<int>(k), "%u", thickness[r][k]);
+    }
+    pb_printat(2 + static_cast<int>(r), 37, "%5u %5u", totals[r], reports[r]);
+  }
+  pb_draw_text_screen();
+  FinishDraw(kLineSubpixelTestName);
 }
