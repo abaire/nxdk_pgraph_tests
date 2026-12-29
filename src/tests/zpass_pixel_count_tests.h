@@ -49,6 +49,8 @@ class ZPassPixelCountTests : public TestSuite {
   void TestPointSizeProgrammable(uint32_t point_size);
 
   void TestLineWidth(uint32_t line_width);
+  //! Draws lines of various directions and sub-pixel positions and prints the ZPASS_PIXEL_COUNT of each one.
+  void DrawSubpixelLines(uint32_t line_width);
 
   void TestPointSprite(const char *name, bool alpha_test);
 
