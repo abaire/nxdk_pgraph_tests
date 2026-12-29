@@ -87,4 +87,5 @@ class SmoothingTests : public TestSuite {
   void Test(const std::string& name, bool multisample);
   void TestSmoothingControl(const std::string& name, TestHost::AntiAliasingSetting aa,
                             const std::vector<SmoothingCell>& cells);
+  void TestAliasedLineMultisample();
 };

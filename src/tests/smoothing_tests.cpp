@@ -219,6 +219,18 @@ static std::vector<SmoothingTests::SmoothingCell> MultisampleEdgeCells() {
  *  LS, PS, and LSPS quadrants are nearly identical to the unsmoothed quadrant; NV097_SET_LINE_SMOOTH_ENABLE and
  *  NV097_SET_POLY_SMOOTH_ENABLE have no visible effect. Unsmoothed lines cover slightly more pixels than in 0xFFFF0000.
  *
+ * @tc AliasedLineMultisample
+ *  Does the multisample enable bit of NV097_SET_SMOOTHING_CONTROL (bits [3:0]) change which pixels an aliased line
+ *  covers on a non-antialiased surface? The 0xFFFF0000 page notes that unsmoothed lines cover slightly more pixels with
+ *  the bit set; this page shows exactly which. Line and polygon smoothing off, line width 1 px (8), passthrough vertex
+ *  program so positions are used as given. 48 lines of length 16 (12 directions: (16, 0), (16, 3), (16, 8), (16, 16),
+ *  (8, 16), (3, 16), (0, 16), (-8, 16), (-16, 16), (-16, 5), (-16, 0), (-16, -7)) start at the centre of a 48x48 cell
+ *  plus an offset per row: (0.5, 0.5), (0.53125, 0.53125), (0, 0) and (0.25, 0.75). Every line is drawn twice with
+ *  additive blending (ONE, ONE) over black: red with SMOOTHING_CONTROL 0xFFFF0000, then green with 0xFFFF0001. Yellow
+ *  pixels are covered under both values, red ones only with the bit clear, green ones only with it set. The table
+ *  counts the red-only, green-only and yellow pixels of each row, read back from the framebuffer. The page restores
+ *  0xFFFF0001 afterwards. The line set follows px_lines of the Emusyne hardware research (raddad772).
+ *
  * @tc AlphaOpaqueCenter1
  *  Renders a 4x4 grid of 64x32 surfaces using NV097_SET_SURFACE_FORMAT_ANTI_ALIASING_CENTER_1. Each surface is filled
  *  with an opaque blue quad using the default smoothing control (0xFFFF0001), then a yellow quad inset by 4 pixels is
@@ -398,6 +410,7 @@ SmoothingTests::SmoothingTests(TestHost &host, std::string output_dir, const Con
   add_smoothing_test("AlphaToCoverageAndOpaqueSquareOffset4", TestHost::AA_SQUARE_OFFSET_4,
                      AlphaToCoverageCells(true, true));
   add_smoothing_test("AlphaOpaqueNoMSSquareOffset4", TestHost::AA_SQUARE_OFFSET_4, AlphaOpaqueCells(false));
+  tests_["AliasedLineMultisample"] = [this]() { TestAliasedLineMultisample(); };
 }
 
 void SmoothingTests::Initialize() {
@@ -790,4 +803,81 @@ void SmoothingTests::TestSmoothingControl(const std::string &name, TestHost::Ant
 
   pb_draw_text_screen();
   FinishDraw(name);
+}
+
+void SmoothingTests::TestAliasedLineMultisample() {
+  static constexpr float kDirections[][2] = {{16.f, 0.f},   {16.f, 3.f},  {16.f, 8.f},  {16.f, 16.f},
+                                             {8.f, 16.f},   {3.f, 16.f},  {0.f, 16.f},  {-8.f, 16.f},
+                                             {-16.f, 16.f}, {-16.f, 5.f}, {-16.f, 0.f}, {-16.f, -7.f}};
+  static constexpr uint32_t kNumDirections = sizeof(kDirections) / sizeof(kDirections[0]);
+  static constexpr float kOffsets[][2] = {{0.5f, 0.5f}, {0.53125f, 0.53125f}, {0.f, 0.f}, {0.25f, 0.75f}};
+  static constexpr const char *kOffsetLabels[] = {".5,.5", ".53,.53", "0,0", ".25,.75"};
+  static constexpr uint32_t kNumOffsets = sizeof(kOffsets) / sizeof(kOffsets[0]);
+  static constexpr uint32_t kCell = 48;
+  static constexpr uint32_t kLeft = 32;
+  static constexpr uint32_t kTop = 72;
+
+  auto shader = std::make_shared<PassthroughVertexShader>();
+  host_.SetVertexShaderProgram(shader);
+  host_.PrepareDraw(0xFF000000);
+  Pushbuffer::Begin();
+  Pushbuffer::Push(NV097_SET_DEPTH_TEST_ENABLE, false);
+  Pushbuffer::Push(NV097_SET_LINE_SMOOTH_ENABLE, false);
+  Pushbuffer::Push(NV097_SET_POLY_SMOOTH_ENABLE, false);
+  Pushbuffer::Push(NV097_SET_LINE_WIDTH, 8);
+  Pushbuffer::End();
+
+  auto draw_lines = [this](float red, float green) {
+    host_.Begin(TestHost::PRIMITIVE_LINES);
+    host_.SetDiffuse(red, green, 0.f, 1.f);
+    for (uint32_t o = 0; o < kNumOffsets; ++o) {
+      for (uint32_t d = 0; d < kNumDirections; ++d) {
+        const float x = static_cast<float>(kLeft + d * kCell + kCell / 2) + kOffsets[o][0];
+        const float y = static_cast<float>(kTop + o * kCell + kCell / 2) + kOffsets[o][1];
+        host_.SetVertex(x, y, 1.f, 1.f);
+        host_.SetVertex(x + kDirections[d][0], y + kDirections[d][1], 1.f, 1.f);
+      }
+    }
+    host_.End();
+  };
+
+  // Additive blending keeps both passes: red from the first, green from the second.
+  host_.SetBlend(true, NV097_SET_BLEND_EQUATION_V_FUNC_ADD, NV097_SET_BLEND_FUNC_SFACTOR_V_ONE,
+                 NV097_SET_BLEND_FUNC_DFACTOR_V_ONE);
+  host_.SetSmoothingControl(false);
+  draw_lines(1.f, 0.f);
+  host_.SetSmoothingControl(true);
+  draw_lines(0.f, 1.f);
+  host_.SetBlend(false);
+  host_.PBKitBusyWait();
+
+  uint32_t red_only[kNumOffsets] = {};
+  uint32_t green_only[kNumOffsets] = {};
+  uint32_t both[kNumOffsets] = {};
+  {
+    auto fb = static_cast<const uint32_t *>(pb_agp_access(pb_back_buffer()));
+    const uint32_t pitch_pixels = pb_back_buffer_pitch() / 4;
+    for (uint32_t o = 0; o < kNumOffsets; ++o) {
+      for (uint32_t y = kTop + o * kCell; y < kTop + (o + 1) * kCell; ++y) {
+        for (uint32_t x = kLeft; x < kLeft + kNumDirections * kCell; ++x) {
+          const uint32_t pixel = fb[y * pitch_pixels + x];
+          const bool red = (pixel & 0x00FF0000) != 0;
+          const bool green = (pixel & 0x0000FF00) != 0;
+          red_only[o] += red && !green;
+          green_only[o] += green && !red;
+          both[o] += red && green;
+        }
+      }
+    }
+  }
+
+  pb_printat(0, 0, "AliasedLineMultisample: red 0xFFFF0000, green");
+  pb_printat(1, 0, "0xFFFF0001, yellow both. start offset per row:");
+  pb_printat(11, 0, "offset    red only  green only  both");
+  for (uint32_t o = 0; o < kNumOffsets; ++o) {
+    pb_printat(12 + static_cast<int>(o), 0, "%-9s %8u  %10u  %4u", kOffsetLabels[o], red_only[o], green_only[o],
+               both[o]);
+  }
+  pb_draw_text_screen();
+  FinishDraw("AliasedLineMultisample");
 }
