@@ -71,23 +71,25 @@ static std::string MakeTestName(const std::string& prefix, uint32_t num_lights) 
  *  As ColorPrecision-Base00, but the scene ambient color is c/255 with c = 0.4375, 0.5, 0.5625, 1.4375, 1.5, 1.5625,
  *  2.4375, 2.5 and 2.5625 (one column each): exactly half an 8-bit step past 0, 1 and 2, each with 1/16 of a step
  *  below and above.
- *  On hardware the x1 row is 0x00, 0x00, 0x01, 0x01, 0x01, 0x02, 0x02, 0x02 and 0x03 across the columns: each exact
- *  half step gives the lower value and 1/16 of a step above it gives the upper one. The x4 and x16 rows are the same
- *  steps times 4 and 16 (up to 0x0C and 0x30), with no finer steps.
+ *  On hardware the x1 row is 0x00, 0x00, 0x01, 0x01, 0x01, 0x02, 0x02, 0x02 and 0x03 across the columns: each half
+ *  step (as a float, up to 1e-7 of a step above the exact half) gives the lower value and 1/16 of a step above it gives
+ *  the upper one; see ColorPrecision-NearHalf. The x4 and x16 rows are the same steps times 4 and 16 (up to 0x0C and
+ *  0x30), with no finer steps.
  *
  * @tc ColorPrecision-NearHalf
- *  ColorPrecision-HalfStep reads c/255 for c = 0.5, 1.5 and 2.5 as the lower value, although the 32-bit floats sent
- *  are slightly above the half step. The Emusyne hardware research (raddad772, tx_lights) reports a lit color of
- *  exactly 0.5 (127.5/255: a light with diffuse color 1 and N.L 0.5) as 0x80, the upper value. This page tells a
- *  constant offset below the half step apart from a rounding inside the lighting arithmetic. Each lit color is
- *  v = (x + 0.5 + d) / 255, rounded to the nearest float, for x = 0, 2, 127 and 191 (rows) and d (in 8-bit steps)
- *  -1/64, -1/1024, -1/16384, 0, 1/16384, 1/4096, 1/1024, 1/512, 1/256 and 1/64 (columns, labelled N for d = +-1/N).
- *  d = 0 is the half step itself, exact only for x = 127 (v = 0.5). Three lighting terms make v: "amb", the scene
- *  ambient color (as ColorPrecision-HalfStep) with light 0's colors 0; "N.L", light 0 (infinite, direction (0, 0, 1))
- *  with diffuse color 1 and normal (0, 0, v); "dif", light 0 with diffuse color v and normal (0, 0, 1). Fixed
- *  function, identity model view and projection matrices, viewport offset 0, normalization off, color material off.
- *  Each cell is a flat quad; the blue byte of its lit diffuse color is read back from the framebuffer and printed in
- *  hex.
+ *  Shows how far above a half 8-bit step a color must be to give the upper value. Each cell is a flat quad of color
+ *  v = (x + 0.5 + d) / 255, rounded to the nearest float, with the blue byte read back from it printed to its left in
+ *  hex. Rows are labelled with the source of v and x. Columns are d in 8-bit steps, labelled N for d = +-1/N. The d = 0
+ *  column is an exact half step only for x = 127 (v = 0.5); for the other x it is within 4e-6 of a step.
+ *  The sources are "amb", the scene ambient color; "N.L", an infinite light with diffuse color 1 and normal (0, 0, v);
+ *  "dif", an infinite light with diffuse color v and normal (0, 0, 1); and "off", lighting disabled with vertex diffuse
+ *  color v. The fixed function pipeline is used.
+ *  On hardware the three lit sources are identical. The first column with the upper value is:
+ *    lit:  x = 0: +16K (0x01), x = 2: +8K (0x03), x = 127: 0 (0x80), x = 191: +128 (0xC0).
+ *    off:  x = 2: +4K (0x03), x = 127: 0 (0x80).
+ *  Every column to its left has the lower value (0x00, 0x02, 0x7F, 0xBF). This matches v with the
+ *  stored fraction of its float mantissa (without the implicit leading 1) truncated to 14 bits (lit) or 13 bits
+ *  (unlit), then converted to the nearest 8-bit value with halves rounded up.
  */
 LightingAccumulationTests::LightingAccumulationTests(TestHost& host, std::string output_dir, const Config& config)
     : TestSuite(host, std::move(output_dir), "Lighting accumulation", config) {
@@ -396,21 +398,30 @@ void LightingAccumulationTests::TestColorPrecision(const std::string& name, uint
 
 void LightingAccumulationTests::TestColorNearHalf() {
   static constexpr uint32_t kBackgroundColor = 0xFF2A1060;
-  static constexpr uint32_t kSteps[] = {0, 2, 127, 191};
-  static constexpr uint32_t kNumSteps = sizeof(kSteps) / sizeof(kSteps[0]);
   // Offsets from the half step, in 8-bit steps.
-  static constexpr float kOffsets[] = {-1.f / 64.f,  -1.f / 1024.f, -1.f / 16384.f, 0.f,         1.f / 16384.f,
-                                       1.f / 4096.f, 1.f / 1024.f,  1.f / 512.f,    1.f / 256.f, 1.f / 64.f};
-  static constexpr const char* kOffsetLabels[] = {"-64", "-1K", "-16K", "0",    "+16K",
-                                                  "+4K", "+1K", "+512", "+256", "+64"};
+  static constexpr float kOffsets[] = {-1.f / 64.f,  -1.f / 16384.f, 0.f,         1.f / 16384.f, 1.f / 8192.f,
+                                       1.f / 4096.f, 1.f / 1024.f,   1.f / 256.f, 1.f / 128.f,   1.f / 64.f};
+  static constexpr const char* kOffsetLabels[] = {"-64", "-16K", "0",    "+16K", "+8K",
+                                                  "+4K", "+1K",  "+256", "+128", "+64"};
   static constexpr uint32_t kNumOffsets = sizeof(kOffsets) / sizeof(kOffsets[0]);
-  enum Term { kAmbient, kNDotL, kDiffuse };
-  static constexpr const char* kTermLabels[] = {"amb", "N.L", "dif"};
-  static constexpr uint32_t kNumTerms = 3;
-  static constexpr uint32_t kCellLeft = 40;
-  static constexpr uint32_t kCellTop = 40;
+  enum Term { kAmbient, kNDotL, kDiffuse, kUnlit };
+  static constexpr const char* kTermLabels[] = {"amb", "N.L", "dif", "off"};
+  struct Row {
+    Term term;
+    uint32_t step;
+  };
+  static constexpr Row kRows[] = {
+      {kAmbient, 0}, {kAmbient, 2}, {kAmbient, 127}, {kAmbient, 191}, {kNDotL, 0},     {kNDotL, 2}, {kNDotL, 127},
+      {kNDotL, 191}, {kDiffuse, 0}, {kDiffuse, 2},   {kDiffuse, 127}, {kDiffuse, 191}, {kUnlit, 2}, {kUnlit, 127},
+  };
+  static constexpr uint32_t kNumRows = sizeof(kRows) / sizeof(kRows[0]);
+  static constexpr int kFirstTextRow = 2;
+  // Each cell sits just right of its printed value: text column c is at x = 20 + 10c, text row r at y = 25 + 25r.
+  static constexpr uint32_t kCellLeft = 146;
+  static constexpr uint32_t kCellTop = 25 + 25 * kFirstTextRow + 2;
   static constexpr uint32_t kCellSize = 12;
-  static constexpr uint32_t kCellSpacing = 12;
+  static constexpr uint32_t kCellPitchX = 50;
+  static constexpr uint32_t kCellPitchY = 25;
 
   host_.SetVertexShaderProgram(nullptr);
   matrix4_t identity;
@@ -446,43 +457,43 @@ void LightingAccumulationTests::TestColorNearHalf() {
   Pushbuffer::Push(NV097_SET_SPECULAR_ENABLE, false);
   Pushbuffer::End();
 
-  auto cell_left = [](uint32_t column) { return kCellLeft + column * (kCellSize + kCellSpacing); };
-  auto cell_top = [](uint32_t row) { return kCellTop + row * (kCellSize + kCellSpacing); };
+  auto cell_left = [](uint32_t column) { return kCellLeft + column * kCellPitchX; };
+  auto cell_top = [](uint32_t row) { return kCellTop + row * kCellPitchY; };
 
-  for (uint32_t t = 0; t < kNumTerms; ++t) {
-    for (uint32_t s = 0; s < kNumSteps; ++s) {
-      const uint32_t row = t * kNumSteps + s;
-      for (uint32_t c = 0; c < kNumOffsets; ++c) {
-        const float v = (static_cast<float>(kSteps[s]) + 0.5f + kOffsets[c]) / 255.f;
-        const float ambient = t == kAmbient ? v : 0.f;
-        const float diffuse = t == kNDotL ? 1.f : (t == kDiffuse ? v : 0.f);
-        const float normal_z = t == kNDotL ? v : 1.f;
-        Pushbuffer::Begin();
-        Pushbuffer::PushF(NV097_SET_SCENE_AMBIENT_COLOR, ambient, ambient, ambient);
-        Pushbuffer::PushF(NV097_SET_LIGHT_DIFFUSE_COLOR, diffuse, diffuse, diffuse);
-        Pushbuffer::End();
+  for (uint32_t row = 0; row < kNumRows; ++row) {
+    const Term term = kRows[row].term;
+    for (uint32_t c = 0; c < kNumOffsets; ++c) {
+      const float v = (static_cast<float>(kRows[row].step) + 0.5f + kOffsets[c]) / 255.f;
+      const float ambient = term == kAmbient ? v : 0.f;
+      const float diffuse = term == kNDotL ? 1.f : (term == kDiffuse ? v : 0.f);
+      const float normal_z = term == kNDotL ? v : 1.f;
+      Pushbuffer::Begin();
+      Pushbuffer::Push(NV097_SET_LIGHTING_ENABLE, term != kUnlit);
+      Pushbuffer::PushF(NV097_SET_SCENE_AMBIENT_COLOR, ambient, ambient, ambient);
+      Pushbuffer::PushF(NV097_SET_LIGHT_DIFFUSE_COLOR, diffuse, diffuse, diffuse);
+      Pushbuffer::End();
 
-        const auto left = static_cast<float>(cell_left(c));
-        const auto top = static_cast<float>(cell_top(row));
-        const auto right = left + static_cast<float>(kCellSize);
-        const auto bottom = top + static_cast<float>(kCellSize);
-        host_.Begin(TestHost::PRIMITIVE_QUADS);
-        host_.SetNormal(0.f, 0.f, normal_z);
-        host_.SetVertex(left, top, 0.f, 1.f);
-        host_.SetVertex(right, top, 0.f, 1.f);
-        host_.SetVertex(right, bottom, 0.f, 1.f);
-        host_.SetVertex(left, bottom, 0.f, 1.f);
-        host_.End();
-      }
+      const auto left = static_cast<float>(cell_left(c));
+      const auto top = static_cast<float>(cell_top(row));
+      const auto right = left + static_cast<float>(kCellSize);
+      const auto bottom = top + static_cast<float>(kCellSize);
+      host_.Begin(TestHost::PRIMITIVE_QUADS);
+      host_.SetNormal(0.f, 0.f, normal_z);
+      host_.SetDiffuse(v, v, v, 1.f);
+      host_.SetVertex(left, top, 0.f, 1.f);
+      host_.SetVertex(right, top, 0.f, 1.f);
+      host_.SetVertex(right, bottom, 0.f, 1.f);
+      host_.SetVertex(left, bottom, 0.f, 1.f);
+      host_.End();
     }
   }
   host_.PBKitBusyWait();
 
-  uint32_t values[kNumTerms * kNumSteps][kNumOffsets];
+  uint32_t values[kNumRows][kNumOffsets];
   {
     auto fb = static_cast<const uint32_t*>(pb_agp_access(pb_back_buffer()));
     const uint32_t pitch_pixels = pb_back_buffer_pitch() / 4;
-    for (uint32_t row = 0; row < kNumTerms * kNumSteps; ++row) {
+    for (uint32_t row = 0; row < kNumRows; ++row) {
       for (uint32_t c = 0; c < kNumOffsets; ++c) {
         const uint32_t x = cell_left(c) + kCellSize / 2;
         const uint32_t y = cell_top(row) + kCellSize / 2;
@@ -499,16 +510,15 @@ void LightingAccumulationTests::TestColorNearHalf() {
   Pushbuffer::End();
   host_.SetXDKDefaultViewportAndFixedFunctionMatrices();
 
-  host_.PrepareDraw(kBackgroundColor);
   pb_printat(0, 0, "%s: v = (x + 0.5 + d) / 255", kColorNearHalfName);
   pb_printat(1, 0, "d=+-1/N:");
   for (uint32_t c = 0; c < kNumOffsets; ++c) {
     pb_printat(1, 10 + 5 * static_cast<int>(c), "%s", kOffsetLabels[c]);
   }
-  for (uint32_t row = 0; row < kNumTerms * kNumSteps; ++row) {
-    pb_printat(2 + static_cast<int>(row), 0, "%s %3u", kTermLabels[row / kNumSteps], kSteps[row % kNumSteps]);
+  for (uint32_t row = 0; row < kNumRows; ++row) {
+    pb_printat(kFirstTextRow + static_cast<int>(row), 0, "%s %3u", kTermLabels[kRows[row].term], kRows[row].step);
     for (uint32_t c = 0; c < kNumOffsets; ++c) {
-      pb_printat(2 + static_cast<int>(row), 10 + 5 * static_cast<int>(c), "%02X", values[row][c]);
+      pb_printat(kFirstTextRow + static_cast<int>(row), 10 + 5 * static_cast<int>(c), "%02X", values[row][c]);
     }
   }
   pb_draw_text_screen();
