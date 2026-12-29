@@ -75,15 +75,22 @@ static std::string MakeLineWidthTestName(uint32_t point_size) {
  *   draw.
  *
  * @tc ZPassLineSubpixel
- *   ZPassLineWidth-0x0001 shows a line of width 1/8 px drawing a full row of pixels, but its line sits at y =
- *   304.53125, within 1/16 px of a pixel centre, so it cannot tell a minimum width of one pixel from a box of the given
- *   width that happens to contain the centre. This page draws, with ZPASS_PIXEL_COUNT enabled (depth test on, ALWAYS,
- *   no depth writes), lines through a passthrough vertex program at positions given exactly. Each table row is one
- *   width (1, 4, 8 and 12 eighths) and direction: H rows are horizontal lines 16 px long at y = Y + k/16, V rows
- *   vertical lines 24 px long at x = X + k/16, k = 0..15 (columns), where Y and X are whole numbers, so k = 8 puts the
- *   line on a pixel centre row or column. Each cell prints how many pixels thick the line is, read back across its
- *   middle. The last two columns are the row's total of drawn pixels read back from the framebuffer and its
- *   ZPASS_PIXEL_COUNT report (cleared before each row).
+ *   Shows how thick aliased lines are at 1/16 px steps across a pixel, and that ZPASS_PIXEL_COUNT counts exactly the
+ *   pixels drawn. Lines are drawn through a passthrough vertex program at exact positions, with
+ *   NV097_SET_SMOOTHING_CONTROL 0xFFFF0001, line smoothing off, depth test ALWAYS and no depth writes. Each table row
+ *   is one direction and NV097_SET_LINE_WIDTH (1, 4, 8 or 12 eighths of a pixel): H rows are horizontal lines 16 px
+ *   long at y = Y + k/16, V rows are vertical lines 24 px long at x = X + k/16, k = 0..15 (columns). Y and X are
+ *   whole numbers, so k = 8 is a pixel center. Each cell prints the line's thickness in pixels, read back across its
+ *   middle. "read" is the row's total of drawn pixels and "zpass" is its report, cleared before each row. The lines
+ *   are visible below the table, in the same order and under their columns.
+ *
+ *   There is no one pixel minimum: a line covers the pixels whose centers are less than half its width away, plus those
+ *   exactly half its width above (H) or to the right (V), so thin lines away from a pixel center draw nothing.
+ *    - Width 1: 1 px thick at k = 8-9 (H) and 7-8 (V), otherwise not drawn.
+ *    - Width 4: 1 px thick at k = 5-C (H) and 4-B (V), otherwise not drawn.
+ *    - Width 8: 1 px thick at every k.
+ *    - Width 12: 1 px thick at k = 5-C (H) and 4-B (V), otherwise 2 px.
+ *   Both totals match in every row: 32, 128, 256 and 384 for H, 48, 192, 384 and 576 for V.
  *
  * @tc ZPassSurface_ARGB8
  *   Sets the framebuffer to NV097_SET_SURFACE_FORMAT_COLOR_LE_A8R8G8B8 and clears it to 0xFF808080. Depth test (LESS)
@@ -1035,11 +1042,18 @@ void ZPassPixelCountTests::TestLineSubpixel() {
   };
   static constexpr uint32_t kNumRows = sizeof(kRows) / sizeof(kRows[0]);
   static constexpr uint32_t kNumSteps = 16;
-  static constexpr uint32_t kLeft = 48;
-  static constexpr uint32_t kTop = 40;
-  static constexpr uint32_t kCellWidth = 32;
-  static constexpr uint32_t kCellHeight = 40;
+  // The lines are drawn below the table, each one centered under its column of results.
+  static constexpr uint32_t kLeft = 54;
+  static constexpr uint32_t kTop = 284;
+  static constexpr uint32_t kCellWidth = 20;
+  static constexpr uint32_t kHorizontalCellHeight = 12;
+  static constexpr uint32_t kVerticalCellHeight = 32;
   static constexpr uint32_t kBackground = 0xFF000000;
+
+  uint32_t row_top[kNumRows + 1] = {kTop};
+  for (uint32_t r = 0; r < kNumRows; ++r) {
+    row_top[r + 1] = row_top[r] + (kRows[r].vertical ? kVerticalCellHeight : kHorizontalCellHeight);
+  }
 
   auto shader = std::make_shared<PassthroughVertexShader>();
   host_.SetVertexShaderProgram(shader);
@@ -1069,14 +1083,14 @@ void ZPassPixelCountTests::TestLineSubpixel() {
     host_.SetDiffuse(0xFFFFFFFF);
     for (uint32_t k = 0; k < kNumSteps; ++k) {
       const float cx = static_cast<float>(kLeft + k * kCellWidth);
-      const float cy = static_cast<float>(kTop + r * kCellHeight);
+      const float cy = static_cast<float>(row_top[r]);
       const float f = static_cast<float>(k) / 16.f;
       if (row.vertical) {
-        host_.SetVertex(cx + 16.f + f, cy + 8.f, 1.f, 1.f);
-        host_.SetVertex(cx + 16.f + f, cy + 32.f, 1.f, 1.f);
+        host_.SetVertex(cx + 10.f + f, cy + 4.f, 1.f, 1.f);
+        host_.SetVertex(cx + 10.f + f, cy + 28.f, 1.f, 1.f);
       } else {
-        host_.SetVertex(cx + 8.f, cy + 20.f + f, 1.f, 1.f);
-        host_.SetVertex(cx + 24.f, cy + 20.f + f, 1.f, 1.f);
+        host_.SetVertex(cx + 2.f, cy + 6.f + f, 1.f, 1.f);
+        host_.SetVertex(cx + 18.f, cy + 6.f + f, 1.f, 1.f);
       }
     }
     host_.End();
@@ -1109,29 +1123,27 @@ void ZPassPixelCountTests::TestLineSubpixel() {
     const uint32_t pitch_pixels = pb_back_buffer_pitch() / 4;
     auto drawn = [fb, pitch_pixels](uint32_t x, uint32_t y) { return fb[y * pitch_pixels + x] != kBackground; };
     for (uint32_t r = 0; r < kNumRows; ++r) {
-      const uint32_t cy = kTop + r * kCellHeight;
       for (uint32_t k = 0; k < kNumSteps; ++k) {
         const uint32_t cx = kLeft + k * kCellWidth;
         thickness[r][k] = 0;
-        for (uint32_t y = cy; y < cy + kCellHeight; ++y) {
+        for (uint32_t y = row_top[r]; y < row_top[r + 1]; ++y) {
           for (uint32_t x = cx; x < cx + kCellWidth; ++x) {
             totals[r] += drawn(x, y);
           }
         }
         if (kRows[r].vertical) {
           for (uint32_t x = cx; x < cx + kCellWidth; ++x) {
-            thickness[r][k] += drawn(x, cy + 20);
+            thickness[r][k] += drawn(x, row_top[r] + kVerticalCellHeight / 2);
           }
         } else {
-          for (uint32_t y = cy; y < cy + kCellHeight; ++y) {
-            thickness[r][k] += drawn(cx + 16, y);
+          for (uint32_t y = row_top[r]; y < row_top[r + 1]; ++y) {
+            thickness[r][k] += drawn(cx + kCellWidth / 2, y);
           }
         }
       }
     }
   }
 
-  host_.PrepareDraw(kBackground);
   pb_printat(0, 0, "%s: thickness at +k/16 px", kLineSubpixelTestName);
   pb_printat(1, 0, "k:  0 1 2 3 4 5 6 7 8 9 A B C D E F   read zpass");
   for (uint32_t r = 0; r < kNumRows; ++r) {
