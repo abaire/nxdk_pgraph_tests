@@ -44,8 +44,8 @@ class LightingAccumulationTests : public TestSuite {
   void TestColorPrecision(const std::string& name, uint32_t base, const std::vector<ColorPrecisionColumn>& columns,
                           const char* offset_description);
 
-  //! Tests how lit colors just around a half 8-bit step are converted, through three lighting terms.
-  void TestColorNearHalf();
+  //! Finds the lowest input value that raises the resulting color byte, for various unlit and lit color sources.
+  void TestColorThreshold();
 
   void CreateGeometry();
 

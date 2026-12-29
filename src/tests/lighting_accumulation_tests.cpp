@@ -41,7 +41,7 @@ static constexpr char kPointName[] = "Point";
 static constexpr char kSpotName[] = "Spot";
 static constexpr char kMixed[] = "All";
 static constexpr char kColorPrecisionName[] = "ColorPrecision";
-static constexpr char kColorNearHalfName[] = "ColorPrecision-NearHalf";
+static constexpr char kColorThresholdName[] = "ColorPrecision-Threshold";
 
 static std::string MakeTestName(const std::string& prefix, uint32_t num_lights) {
   char buf[32];
@@ -73,24 +73,49 @@ static std::string MakeTestName(const std::string& prefix, uint32_t num_lights) 
  *  below and above.
  *  On hardware the x1 row is 0x00, 0x00, 0x01, 0x01, 0x01, 0x02, 0x02, 0x02 and 0x03 across the columns: each half
  *  step (as a float, up to 1e-7 of a step above the exact half) gives the lower value and 1/16 of a step above it gives
- *  the upper one; see ColorPrecision-NearHalf. The x4 and x16 rows are the same steps times 4 and 16 (up to 0x0C and
+ *  the upper one; see ColorPrecision-Threshold. The x4 and x16 rows are the same steps times 4 and 16 (up to 0x0C and
  *  0x30), with no finer steps.
  *
- * @tc ColorPrecision-NearHalf
- *  Shows how far above a half 8-bit step a color must be to give the upper value. Each cell is a flat quad of color
- *  v = (x + 0.5 + d) / 255, rounded to the nearest float, with the blue byte read back from it printed to its left in
- *  hex. Rows are labelled with the source of v and x. Columns are d in 8-bit steps, labelled N for d = +-1/N. The d = 0
- *  column is an exact half step only for x = 127 (v = 0.5); for the other x it is within 4e-6 of a step.
- *  The sources are "amb", the scene ambient color with lighting enabled; "N.L", an infinite light with diffuse color 1
- *  and normal (0, 0, v); "off", the vertex diffuse color with lighting disabled; and "VS", the vertex diffuse color
- *  passed through by a vertex program. All but "VS" use the fixed function pipeline.
- *  On hardware the two lit sources (amb, N.L) are identical, and so are the two unlit ones (off, VS) wherever both are
- *  drawn. The first column with the upper value is:
- *    lit:    x = 0: +16K (0x01), x = 2: +8K (0x03), x = 127: 0 (0x80), x = 191: +128 (0xC0).
- *    unlit:  x = 0: +16K (0x01), x = 2: +4K (0x03), x = 127: 0 (0x80), x = 191: +64 (0xC0).
- *  Every column to its left has the lower value (0x00, 0x02, 0x7F, 0xBF). This matches v with the stored fraction of
- *  its float mantissa (without the implicit leading 1) truncated to 14 bits (lit) or 13 bits (unlit), then converted to
- *  the nearest 8-bit value with halves rounded up.
+ * @tc ColorPrecision-Threshold
+ *  Shows the precision of color and lighting arithmetic. For each color source (rows) and x (columns), prints the bit
+ *  pattern of the lowest 32-bit float t for which the resulting color byte is x + 1 rather than x. It is found by
+ *  bisection, drawing a flat quad for each value tried and reading it back. "-" marks colors the row cannot reach.
+ *  The sources are:
+ *    off:         vertex diffuse color t, lighting disabled.
+ *    VS:          vertex diffuse color t passed through by a vertex program.
+ *    amb:         scene ambient color t. "+.25" and "+.2+.11" add one or two infinite lights of that diffuse color.
+ *    N.L:         an infinite light with diffuse color 1 and normal (0, 0, t). "*.75" and "*1.3" change the diffuse
+ *                 color. ".15+" and ".4+" add a scene ambient color.
+ *    mat:         vertex diffuse color t used as the material diffuse color, with a light of diffuse color 1.
+ *    2 lights:    scene ambient color 0.06 and two infinite lights of diffuse color 0.5 and 0.37, normal (0, 0, t).
+ *    N.H:         specular output of a light with N.H = t and specular color 1. "*.8" changes the specular color.
+ *  Expected output:
+ *    x            2         125       126       127       191
+ *    off        3C20A400  3EFBFC00  3EFE0000  3F000000  3F404400
+ *    VS         3C20A400  3EFBFC00  3EFE0000  3F000000  3F404400
+ *    amb        3C20A200  3EFBFA00  3EFDFE00  3F000000  3F404200
+ *    N.L        3C20A200  3EFBFA00  3EFDFE00  3F000000  3F404200
+ *    mat        3C20A200  3EFBFA00  3EFDFE00  3F000000  3F404200
+ *    N.L*.75    3C562E00  3F280000  3F295600  3F2AAA00  3F802E00
+ *    N.L*1.3    3BF72200  3EC1D200  3EC36200  3EC4EA00  3F13E600
+ *    amb+.25    -         3E77F600  3E7C0000  3E800000  3F004200
+ *    amb+.2+.11 -         3E3A8A00  3E3E9200  3E429200  3EE1D200
+ *    .15+N.L*.6 -         3F11FE00  3F13AE00  3F155600  3F803A00
+ *    .4+N.L*.35 -         3E86D200  3E8C9200  3E924A00  3F806200
+ *    2 lights   -         3EFE5600  3F005200  3F017A00  3F4B5600
+ *    N.H        3C20AA00  3EFC0200  3EFE0600  3F000600  3F404A00
+ *    N.H*.8     3C48D600  3F1D8600  3F1ECA00  3F200A00  3F705E00
+ *  These are the values that result from the following behavior:
+ *   - With lighting disabled or a vertex program, the color is truncated to 13 bits of mantissa (not counting the
+ *     implicit leading 1).
+ *   - With lighting enabled, each input is rounded to 13 bits of mantissa, halves up. The carry only passes through
+ *     the low 8 bits: a value whose low 8 of the 13 bits are all 1 is truncated instead (e.g., N.L*.75 at x = 125, and
+ *     amb at x = 127, where values just below 0.5 stay below it).
+ *   - Terms are added in order, starting with the scene ambient color. The result of each step is truncated to 13 bits
+ *     of mantissa, but a product (e.g., N.L times the light's diffuse color) is added without being truncated first.
+ *   - The specular rows behave as if N.H were additionally multiplied by 1 - 2^-13.
+ *   - The result is converted to the nearest 8-bit value, halves up. An unscaled color of exactly 0.5 gives 0x80,
+ *     except in the N.H row, where it gives 0x7F.
  */
 LightingAccumulationTests::LightingAccumulationTests(TestHost& host, std::string output_dir, const Config& config)
     : TestSuite(host, std::move(output_dir), "Lighting accumulation", config) {
@@ -190,7 +215,7 @@ LightingAccumulationTests::LightingAccumulationTests(TestHost& host, std::string
   tests_[std::string(kColorPrecisionName) + "-HalfStep"] = [this]() {
     TestColorPrecision(std::string(kColorPrecisionName) + "-HalfStep", 0x00, kHalfStepColumns, kHalfStepDescription);
   };
-  tests_[kColorNearHalfName] = [this]() { TestColorNearHalf(); };
+  tests_[kColorThresholdName] = [this]() { TestColorThreshold(); };
 }
 
 void LightingAccumulationTests::Deinitialize() { vertex_buffer_mesh_.reset(); }
@@ -224,6 +249,12 @@ static void SetDefaultCombiners(TestHost& host) {
                          /* specular_clamp */ true);
 }
 
+static void PushDefaultSpecularParams() {
+  // Power 2.0
+  Pushbuffer::PushF(NV097_SET_SPECULAR_PARAMS + 0x00, -0.170208f, -0.855843f, 1.68563f);
+  Pushbuffer::PushF(NV097_SET_SPECULAR_PARAMS + 0x0c, -0.0f, -0.494592f, 1.49459f);
+}
+
 void LightingAccumulationTests::Initialize() {
   TestSuite::Initialize();
   CreateGeometry();
@@ -239,9 +270,7 @@ void LightingAccumulationTests::Initialize() {
     Pushbuffer::Push(NV097_SET_MATERIAL_EMISSION, 0x0, 0x0, 0x0);
     Pushbuffer::PushF(NV097_SET_MATERIAL_ALPHA, 1.f);
 
-    // Power 2.0
-    Pushbuffer::PushF(NV097_SET_SPECULAR_PARAMS + 0x00, -0.170208f, -0.855843f, 1.68563f);
-    Pushbuffer::PushF(NV097_SET_SPECULAR_PARAMS + 0x0c, -0.0f, -0.494592f, 1.49459f);
+    PushDefaultSpecularParams();
 
     Pushbuffer::End();
   }
@@ -397,33 +426,66 @@ void LightingAccumulationTests::TestColorPrecision(const std::string& name, uint
   FinishDraw(name);
 }
 
-void LightingAccumulationTests::TestColorNearHalf() {
+void LightingAccumulationTests::TestColorThreshold() {
   static constexpr uint32_t kBackgroundColor = 0xFF2A1060;
-  // Offsets from the half step, in 8-bit steps.
-  static constexpr float kOffsets[] = {-1.f / 64.f,  -1.f / 16384.f, 0.f,         1.f / 16384.f, 1.f / 8192.f,
-                                       1.f / 4096.f, 1.f / 1024.f,   1.f / 256.f, 1.f / 128.f,   1.f / 64.f};
-  static constexpr const char* kOffsetLabels[] = {"-64", "-16K", "0",    "+16K", "+8K",
-                                                  "+4K", "+1K",  "+256", "+128", "+64"};
-  static constexpr uint32_t kNumOffsets = sizeof(kOffsets) / sizeof(kOffsets[0]);
-  enum Source { kAmbient, kNDotL, kUnlit, kVertexProgram };
-  static constexpr const char* kSourceLabels[] = {"amb", "N.L", "off", "VS"};
+
+  // Where the searched value t is sent.
+  enum Input {
+    kUnlit,
+    kVertexProgram,
+    kSceneAmbient,
+    kNDotL,
+    kMaterialDiffuse,
+    kNDotH,
+  };
   struct Row {
-    Source source;
-    uint32_t step;
+    const char* label;
+    Input input;
+    // Constant inputs.
+    float scene_ambient;
+    float light0_diffuse;
+    float light1_diffuse;
+    float light0_specular;
+    // The color is t * scale + offset.
+    float scale;
+    float offset;
   };
   static constexpr Row kRows[] = {
-      {kAmbient, 0},       {kAmbient, 2},       {kAmbient, 127},       {kAmbient, 191},       {kNDotL, 0},
-      {kNDotL, 2},         {kNDotL, 127},       {kNDotL, 191},         {kUnlit, 2},           {kUnlit, 127},
-      {kVertexProgram, 0}, {kVertexProgram, 2}, {kVertexProgram, 127}, {kVertexProgram, 191},
+      {"off", kUnlit, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f},
+      {"VS", kVertexProgram, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f},
+      {"amb", kSceneAmbient, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f},
+      {"N.L", kNDotL, 0.f, 1.f, 0.f, 0.f, 1.f, 0.f},
+      {"mat", kMaterialDiffuse, 0.f, 1.f, 0.f, 0.f, 1.f, 0.f},
+      {"N.L*.75", kNDotL, 0.f, 0.75f, 0.f, 0.f, 0.75f, 0.f},
+      {"N.L*1.3", kNDotL, 0.f, 1.3f, 0.f, 0.f, 1.3f, 0.f},
+      {"amb+.25", kSceneAmbient, 0.f, 0.25f, 0.f, 0.f, 1.f, 0.25f},
+      {"amb+.2+.11", kSceneAmbient, 0.f, 0.2f, 0.11f, 0.f, 1.f, 0.31f},
+      {".15+N.L*.6", kNDotL, 0.15f, 0.6f, 0.f, 0.f, 0.6f, 0.15f},
+      {".4+N.L*.35", kNDotL, 0.4f, 0.35f, 0.f, 0.f, 0.35f, 0.4f},
+      {"2 lights", kNDotL, 0.06f, 0.5f, 0.37f, 0.f, 0.87f, 0.06f},
+      {"N.H", kNDotH, 0.f, 0.f, 0.f, 1.f, 1.f, 0.f},
+      {"N.H*.8", kNDotH, 0.f, 0.f, 0.f, 0.8f, 0.8f, 0.f},
   };
   static constexpr uint32_t kNumRows = sizeof(kRows) / sizeof(kRows[0]);
-  static constexpr int kFirstTextRow = 2;
-  // Each cell sits just right of its printed value: text column c is at x = 20 + 10c, text row r at y = 25 + 25r.
-  static constexpr uint32_t kCellLeft = 146;
-  static constexpr uint32_t kCellTop = 25 + 25 * kFirstTextRow + 2;
-  static constexpr uint32_t kCellSize = 12;
-  static constexpr uint32_t kCellPitchX = 50;
-  static constexpr uint32_t kCellPitchY = 25;
+  static constexpr uint32_t kSteps[] = {2, 125, 126, 127, 191};
+  static constexpr uint32_t kNumSteps = sizeof(kSteps) / sizeof(kSteps[0]);
+
+  static constexpr uint32_t kCellLeft = 40;
+  static constexpr uint32_t kCellTop = 40;
+  static constexpr uint32_t kCellSize = 8;
+  static constexpr uint32_t kCellPitch = 16;
+
+  // Positive floats sort in the same order as their bit patterns.
+  auto to_float = [](uint32_t bits) {
+    float ret;
+    memcpy(&ret, &bits, sizeof(ret));
+    return ret;
+  };
+  auto to_bits = [](float value) {
+    uint32_t ret;
+    memcpy(&ret, &value, sizeof(ret));
+    return ret;
+  };
 
   host_.SetVertexShaderProgram(nullptr);
   matrix4_t identity;
@@ -435,101 +497,170 @@ void LightingAccumulationTests::TestColorNearHalf() {
   host_.PrepareDraw(kBackgroundColor);
 
   host_.SetCombinerControl(1);
-  host_.SetInputColorCombiner(0, TestHost::ColorInput(TestHost::SRC_DIFFUSE), TestHost::OneInput());
   host_.SetOutputColorCombiner(0, TestHost::DST_R0);
   host_.SetOutputAlphaCombiner(0, TestHost::DST_DISCARD);
   host_.SetFinalCombiner0Just(TestHost::SRC_R0);
   host_.SetFinalCombiner1Just(TestHost::SRC_ZERO, true, true);
+
+  // Distance between the registers of two lights.
+  static constexpr uint32_t kLightStride = 0x80;
 
   Pushbuffer::Begin();
   Pushbuffer::Push(NV097_SET_CULL_FACE_ENABLE, false);
   Pushbuffer::Push(NV097_SET_NORMALIZATION_ENABLE, false);
   Pushbuffer::Push(NV097_SET_LIGHT_TWO_SIDE_ENABLE, false);
   Pushbuffer::PushF(NV097_SET_EYE_POSITION, 0.f, 0.f, 0.f, 1.f);
-  Pushbuffer::Push(NV097_SET_COLOR_MATERIAL, NV097_SET_COLOR_MATERIAL_ALL_FROM_MATERIAL);
   Pushbuffer::PushF(NV097_SET_MATERIAL_EMISSION, 0.f, 0.f, 0.f);
   Pushbuffer::PushF(NV097_SET_MATERIAL_ALPHA, 1.f);
-  Pushbuffer::PushF(NV097_SET_LIGHT_AMBIENT_COLOR, 0.f, 0.f, 0.f);
-  Pushbuffer::PushF(NV097_SET_LIGHT_SPECULAR_COLOR, 0.f, 0.f, 0.f);
-  Pushbuffer::PushF(NV097_SET_LIGHT_INFINITE_HALF_VECTOR, 0.f, 0.f, 1.f);
-  Pushbuffer::PushF(NV097_SET_LIGHT_INFINITE_DIRECTION, 0.f, 0.f, 1.f);
-  Pushbuffer::Push(NV097_SET_LIGHT_ENABLE_MASK, NV097_SET_LIGHT_ENABLE_MASK_LIGHT0_INFINITE);
+  // The specular term is N.H.
+  Pushbuffer::PushF(NV097_SET_SPECULAR_PARAMS, 0.f, 0.f, 1.f);
+  Pushbuffer::PushF(NV097_SET_SPECULAR_PARAMS + 0x0C, 0.f, 0.f, 1.f);
+  for (uint32_t light = 0; light < 2; ++light) {
+    const uint32_t offset = light * kLightStride;
+    Pushbuffer::PushF(NV097_SET_LIGHT_AMBIENT_COLOR + offset, 0.f, 0.f, 0.f);
+    Pushbuffer::PushF(NV097_SET_LIGHT_SPECULAR_COLOR + offset, 0.f, 0.f, 0.f);
+    Pushbuffer::PushF(NV097_SET_LIGHT_INFINITE_HALF_VECTOR + offset, 0.f, 0.f, 1.f);
+    Pushbuffer::PushF(NV097_SET_LIGHT_INFINITE_DIRECTION + offset, 0.f, 0.f, 1.f);
+  }
+  Pushbuffer::Push(NV097_SET_LIGHT_ENABLE_MASK,
+                   NV097_SET_LIGHT_ENABLE_MASK_LIGHT0_INFINITE | (NV097_SET_LIGHT_ENABLE_MASK_LIGHT0_INFINITE << 2));
   Pushbuffer::Push(NV097_SET_LIGHT_CONTROL, NV097_SET_LIGHT_CONTROL_V_SEPARATE_SPECULAR);
-  Pushbuffer::Push(NV097_SET_LIGHTING_ENABLE, true);
-  Pushbuffer::Push(NV097_SET_SPECULAR_ENABLE, false);
+  Pushbuffer::Push(NV097_SET_SPECULAR_ENABLE, true);
   Pushbuffer::End();
 
-  auto cell_left = [](uint32_t column) { return kCellLeft + column * kCellPitchX; };
-  auto cell_top = [](uint32_t row) { return kCellTop + row * kCellPitchY; };
+  auto draw = [&](const Row& row, uint32_t row_index, uint32_t column, float t) {
+    const float ambient = row.input == kSceneAmbient ? t : row.scene_ambient;
+    const float normal_z = row.input == kNDotL || row.input == kNDotH ? t : 1.f;
+    Pushbuffer::Begin();
+    Pushbuffer::PushF(NV097_SET_SCENE_AMBIENT_COLOR, ambient, ambient, ambient);
+    Pushbuffer::End();
+
+    const auto left = static_cast<float>(kCellLeft + column * kCellPitch);
+    const auto top = static_cast<float>(kCellTop + row_index * kCellPitch);
+    const auto right = left + static_cast<float>(kCellSize);
+    const auto bottom = top + static_cast<float>(kCellSize);
+    host_.Begin(TestHost::PRIMITIVE_QUADS);
+    host_.SetNormal(0.f, 0.f, normal_z);
+    host_.SetDiffuse(t, t, t, 1.f);
+    host_.SetVertex(left, top, 0.f, 1.f);
+    host_.SetVertex(right, top, 0.f, 1.f);
+    host_.SetVertex(right, bottom, 0.f, 1.f);
+    host_.SetVertex(left, bottom, 0.f, 1.f);
+    host_.End();
+  };
 
   auto shader = std::make_shared<PassthroughVertexShader>();
-  for (uint32_t row = 0; row < kNumRows; ++row) {
-    const Source source = kRows[row].source;
-    if (source == kVertexProgram) {
+  uint32_t thresholds[kNumRows][kNumSteps];
+  bool found[kNumRows][kNumSteps];
+
+  for (uint32_t r = 0; r < kNumRows; ++r) {
+    const Row& row = kRows[r];
+    if (row.input == kVertexProgram) {
       host_.SetVertexShaderProgram(shader);
     } else {
       host_.SetVertexShaderProgram(nullptr);
     }
-    for (uint32_t c = 0; c < kNumOffsets; ++c) {
-      const float v = (static_cast<float>(kRows[row].step) + 0.5f + kOffsets[c]) / 255.f;
-      const float ambient = source == kAmbient ? v : 0.f;
-      const float diffuse = source == kNDotL ? 1.f : 0.f;
-      const float normal_z = source == kNDotL ? v : 1.f;
-      Pushbuffer::Begin();
-      Pushbuffer::Push(NV097_SET_LIGHTING_ENABLE, source == kAmbient || source == kNDotL);
-      Pushbuffer::PushF(NV097_SET_SCENE_AMBIENT_COLOR, ambient, ambient, ambient);
-      Pushbuffer::PushF(NV097_SET_LIGHT_DIFFUSE_COLOR, diffuse, diffuse, diffuse);
-      Pushbuffer::End();
+    host_.SetInputColorCombiner(
+        0, TestHost::ColorInput(row.input == kNDotH ? TestHost::SRC_SPECULAR : TestHost::SRC_DIFFUSE),
+        TestHost::OneInput());
+    Pushbuffer::Begin();
+    Pushbuffer::Push(NV097_SET_LIGHTING_ENABLE, row.input != kUnlit && row.input != kVertexProgram);
+    Pushbuffer::Push(NV097_SET_COLOR_MATERIAL, row.input == kMaterialDiffuse
+                                                   ? NV097_SET_COLOR_MATERIAL_DIFFUSE_FROM_VERTEX_DIFFUSE
+                                                   : NV097_SET_COLOR_MATERIAL_ALL_FROM_MATERIAL);
+    Pushbuffer::PushF(NV097_SET_LIGHT_DIFFUSE_COLOR, row.light0_diffuse, row.light0_diffuse, row.light0_diffuse);
+    Pushbuffer::PushF(NV097_SET_LIGHT_DIFFUSE_COLOR + kLightStride, row.light1_diffuse, row.light1_diffuse,
+                      row.light1_diffuse);
+    Pushbuffer::PushF(NV097_SET_LIGHT_SPECULAR_COLOR, row.light0_specular, row.light0_specular, row.light0_specular);
+    Pushbuffer::End();
 
-      const auto left = static_cast<float>(cell_left(c));
-      const auto top = static_cast<float>(cell_top(row));
-      const auto right = left + static_cast<float>(kCellSize);
-      const auto bottom = top + static_cast<float>(kCellSize);
-      host_.Begin(TestHost::PRIMITIVE_QUADS);
-      host_.SetNormal(0.f, 0.f, normal_z);
-      host_.SetDiffuse(v, v, v, 1.f);
-      host_.SetVertex(left, top, 0.f, 1.f);
-      host_.SetVertex(right, top, 0.f, 1.f);
-      host_.SetVertex(right, bottom, 0.f, 1.f);
-      host_.SetVertex(left, bottom, 0.f, 1.f);
-      host_.End();
+    // Draws one quad per step with the given values and tests whether each gives a byte above the step.
+    auto is_above = [&](const uint32_t* bits, bool* above) {
+      for (uint32_t c = 0; c < kNumSteps; ++c) {
+        draw(row, r, c, to_float(bits[c]));
+      }
+      host_.PBKitBusyWait();
+      auto fb = static_cast<const uint32_t*>(pb_agp_access(pb_back_buffer()));
+      const uint32_t pitch_pixels = pb_back_buffer_pitch() / 4;
+      for (uint32_t c = 0; c < kNumSteps; ++c) {
+        const uint32_t x = kCellLeft + c * kCellPitch + kCellSize / 2;
+        const uint32_t y = kCellTop + r * kCellPitch + kCellSize / 2;
+        above[c] = (fb[y * pitch_pixels + x] & 0xFF) > kSteps[c];
+      }
+    };
+
+    // The threshold is above `low` and at or below `high`.
+    uint32_t low[kNumSteps];
+    uint32_t high[kNumSteps];
+    for (uint32_t c = 0; c < kNumSteps; ++c) {
+      const auto step = static_cast<float>(kSteps[c]);
+      const float low_value = ((step + 0.25f) / 255.f - row.offset) / row.scale;
+      const float high_value = ((step + 0.75f) / 255.f - row.offset) / row.scale;
+      found[r][c] = low_value > 0.f;
+      low[c] = found[r][c] ? to_bits(low_value) : 0;
+      high[c] = found[r][c] ? to_bits(high_value) : 0;
     }
-  }
-  host_.PBKitBusyWait();
-  host_.SetVertexShaderProgram(nullptr);
 
-  uint32_t values[kNumRows][kNumOffsets];
-  {
-    auto fb = static_cast<const uint32_t*>(pb_agp_access(pb_back_buffer()));
-    const uint32_t pitch_pixels = pb_back_buffer_pitch() / 4;
-    for (uint32_t row = 0; row < kNumRows; ++row) {
-      for (uint32_t c = 0; c < kNumOffsets; ++c) {
-        const uint32_t x = cell_left(c) + kCellSize / 2;
-        const uint32_t y = cell_top(row) + kCellSize / 2;
-        values[row][c] = fb[y * pitch_pixels + x] & 0xFF;
+    bool above[kNumSteps];
+    is_above(low, above);
+    for (uint32_t c = 0; c < kNumSteps; ++c) {
+      found[r][c] = found[r][c] && !above[c];
+    }
+    is_above(high, above);
+    for (uint32_t c = 0; c < kNumSteps; ++c) {
+      found[r][c] = found[r][c] && above[c];
+    }
+
+    // The interval is below 2^23, so this always ends with adjacent floats.
+    for (uint32_t i = 0; i < 23; ++i) {
+      uint32_t middle[kNumSteps];
+      for (uint32_t c = 0; c < kNumSteps; ++c) {
+        middle[c] = low[c] + (high[c] - low[c]) / 2;
+      }
+      is_above(middle, above);
+      for (uint32_t c = 0; c < kNumSteps; ++c) {
+        if (above[c]) {
+          high[c] = middle[c];
+        } else {
+          low[c] = middle[c];
+        }
       }
     }
+    for (uint32_t c = 0; c < kNumSteps; ++c) {
+      thresholds[r][c] = high[c];
+    }
   }
 
+  host_.SetVertexShaderProgram(nullptr);
   Pushbuffer::Begin();
   Pushbuffer::Push(NV097_SET_LIGHTING_ENABLE, false);
+  Pushbuffer::Push(NV097_SET_SPECULAR_ENABLE, false);
   Pushbuffer::Push(NV097_SET_LIGHT_ENABLE_MASK, NV097_SET_LIGHT_ENABLE_MASK_LIGHT0_OFF);
+  Pushbuffer::Push(NV097_SET_COLOR_MATERIAL, NV097_SET_COLOR_MATERIAL_ALL_FROM_MATERIAL);
+  PushDefaultSpecularParams();
   Pushbuffer::PushF(NV097_SET_SCENE_AMBIENT_COLOR, 0.f, 0.f, 0.f);
   Pushbuffer::Push(NV097_SET_CULL_FACE_ENABLE, true);
   Pushbuffer::End();
   host_.SetXDKDefaultViewportAndFixedFunctionMatrices();
 
-  pb_printat(0, 0, "%s: v = (x + 0.5 + d) / 255", kColorNearHalfName);
-  pb_printat(1, 0, "d=+-1/N:");
-  for (uint32_t c = 0; c < kNumOffsets; ++c) {
-    pb_printat(1, 10 + 5 * static_cast<int>(c), "%s", kOffsetLabels[c]);
+  host_.PrepareDraw(kBackgroundColor);
+  pb_printat(0, 0, "%s: lowest t giving byte x+1", kColorThresholdName);
+  pb_printat(1, 0, "x");
+  for (uint32_t c = 0; c < kNumSteps; ++c) {
+    pb_printat(1, 13 + 9 * static_cast<int>(c), "%u", kSteps[c]);
   }
-  for (uint32_t row = 0; row < kNumRows; ++row) {
-    pb_printat(kFirstTextRow + static_cast<int>(row), 0, "%-3s %3u", kSourceLabels[kRows[row].source], kRows[row].step);
-    for (uint32_t c = 0; c < kNumOffsets; ++c) {
-      pb_printat(kFirstTextRow + static_cast<int>(row), 10 + 5 * static_cast<int>(c), "%02X", values[row][c]);
+  for (uint32_t r = 0; r < kNumRows; ++r) {
+    const int text_row = 2 + static_cast<int>(r);
+    pb_printat(text_row, 0, "%s", kRows[r].label);
+    for (uint32_t c = 0; c < kNumSteps; ++c) {
+      const int text_column = 13 + 9 * static_cast<int>(c);
+      if (found[r][c]) {
+        pb_printat(text_row, text_column, "%08X", thresholds[r][c]);
+      } else {
+        pb_printat(text_row, text_column, "-");
+      }
     }
   }
   pb_draw_text_screen();
-  FinishDraw(kColorNearHalfName);
+  FinishDraw(kColorThresholdName);
 }
