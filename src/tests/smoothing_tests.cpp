@@ -220,16 +220,22 @@ static std::vector<SmoothingTests::SmoothingCell> MultisampleEdgeCells() {
  *  NV097_SET_POLY_SMOOTH_ENABLE have no visible effect. Unsmoothed lines cover slightly more pixels than in 0xFFFF0000.
  *
  * @tc AliasedLineMultisample
- *  Does the multisample enable bit of NV097_SET_SMOOTHING_CONTROL (bits [3:0]) change which pixels an aliased line
- *  covers on a non-antialiased surface? The 0xFFFF0000 page notes that unsmoothed lines cover slightly more pixels with
- *  the bit set; this page shows exactly which. Line and polygon smoothing off, line width 1 px (8), passthrough vertex
- *  program so positions are used as given. 48 lines of length 16 (12 directions: (16, 0), (16, 3), (16, 8), (16, 16),
- *  (8, 16), (3, 16), (0, 16), (-8, 16), (-16, 16), (-16, 5), (-16, 0), (-16, -7)) start at the centre of a 48x48 cell
- *  plus an offset per row: (0.5, 0.5), (0.53125, 0.53125), (0, 0) and (0.25, 0.75). Every line is drawn twice with
- *  additive blending (ONE, ONE) over black: red with SMOOTHING_CONTROL 0xFFFF0000, then green with 0xFFFF0001. Yellow
- *  pixels are covered under both values, red ones only with the bit clear, green ones only with it set. The table
- *  counts the red-only, green-only and yellow pixels of each row, read back from the framebuffer. The page restores
- *  0xFFFF0001 afterwards. The line set follows px_lines of the Emusyne hardware research (raddad772).
+ *  Shows which pixels of an aliased line depend on the multisample enable bit of NV097_SET_SMOOTHING_CONTROL (bits
+ *  [3:0]) on a non-antialiased surface. Line and polygon smoothing are off, line width is 1 px (8), and a passthrough
+ *  vertex program uses positions as given. 48 lines spanning 16 pixels on their major axis (12 directions, left to
+ *  right: (16, 0), (16, 3), (16, 8), (16, 16), (8, 16), (3, 16), (0, 16), (-8, 16), (-16, 16), (-16, 5), (-16, 0),
+ *  (-16, -7)) start at the center of a 48x48 cell plus an offset per row: (0.5, 0.5), (0.53125, 0.53125), (0, 0) and
+ *  (0.25, 0.75). Every line is drawn twice with additive blending (ONE, ONE) over black: red with
+ *  NV097_SET_SMOOTHING_CONTROL 0xFFFF0000, then green with 0xFFFF0001. Yellow pixels are covered under both values, red
+ *  ones only with the bit clear, green ones only with it set. The table counts the pixels of each color per row, read
+ *  back from the framebuffer. The line set follows px_lines of the Emusyne hardware research (raddad772).
+ *
+ *  With the bit clear every line covers exactly 16 pixels, one per step along its major axis. With it set, many lines
+ *  drop the pixel at their start (red) and gain one at their end (green), and some sloped lines, depending on slope and
+ *  start offset, also gain pixels beside the 16 pixel path (green). E.g., in rows 1 and 2 the (16, 8) line gains a
+ *  pixel at every second column, and in row 4 the (16, 16) line is two pixels wide along almost its whole length.
+ *  Red only / green only / both: 6 / 38 / 186 for rows 1 and 2, whose lines are identical, 8 / 18 / 184 for row 3, and
+ *  9 / 44 / 183 for row 4.
  *
  * @tc AlphaOpaqueCenter1
  *  Renders a 4x4 grid of 64x32 surfaces using NV097_SET_SURFACE_FORMAT_ANTI_ALIASING_CENTER_1. Each surface is filled
@@ -848,7 +854,7 @@ void SmoothingTests::TestAliasedLineMultisample() {
   draw_lines(1.f, 0.f);
   host_.SetSmoothingControl(true);
   draw_lines(0.f, 1.f);
-  host_.SetBlend(false);
+  host_.SetBlend();
   host_.PBKitBusyWait();
 
   uint32_t red_only[kNumOffsets] = {};
