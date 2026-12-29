@@ -48,7 +48,13 @@ static const char kVertexShaderPointSizeClampPage[] = "VSPointSize_Clamp";
  *
  * @tc PointSmoothOff_01_FF
  *   Renders points using the fixed function pipeline with point smoothing disabled. Point size starts at 0 and
- * increases by 1 per point starting at the upper left point.
+ *   increases by 1 (1/8 px units) per point starting at the upper left point.
+ *   A point covers every pixel whose center is inside the square of the given size around its position. Pixels whose
+ *   center is exactly on the edge of the square are covered on all four sides, except that sizes that are a power of
+ *   two (1, 2, 4, 8, 16 and 32 px) cover them only on the left and top sides. A point of size 0 covers one pixel.
+ *   The points in this test are at +0.53125 px (the viewport offset) from whole pixel positions, which behaves as +0.5,
+ *   i.e., the center of a pixel. Even sizes therefore have their edges on pixel centers: 2 and 4 px points are 2 and 4
+ *   pixels wide, extending one pixel further to the left and top, but a 6 px point is 7 pixels wide.
  *
  * @tc PointSmoothOn_04_FF
  *   Renders points using the fixed function pipeline with point smoothing enabled. Point size starts at 0 and increases
@@ -56,7 +62,8 @@ static const char kVertexShaderPointSizeClampPage[] = "VSPointSize_Clamp";
  *
  * @tc PointSmoothOff_04_FF
  *   Renders points using the fixed function pipeline with point smoothing disabled. Point size starts at 0 and
- * increases by 4 per point starting at the upper left point.
+ *   increases by 4 (1/8 px units) per point starting at the upper left point.
+ *   See PointSmoothOff_01_FF for the pixels covered by each size.
  *
  * @tc PointSmoothOn_08_FF
  *   Renders points using the fixed function pipeline with point smoothing enabled. Point size starts at 0 and increases
@@ -64,7 +71,8 @@ static const char kVertexShaderPointSizeClampPage[] = "VSPointSize_Clamp";
  *
  * @tc PointSmoothOff_08_FF
  *   Renders points using the fixed function pipeline with point smoothing disabled. Point size starts at 0 and
- * increases by 8 per point starting at the upper left point.
+ *   increases by 8 (1/8 px units) per point starting at the upper left point.
+ *   See PointSmoothOff_01_FF for the pixels covered by each size.
  *
  * @tc PointSmoothOn_16_FF
  *   Renders points using the fixed function pipeline with point smoothing enabled. Point size starts at 0 and increases
@@ -72,39 +80,47 @@ static const char kVertexShaderPointSizeClampPage[] = "VSPointSize_Clamp";
  *
  * @tc PointSmoothOff_16_FF
  *   Renders points using the fixed function pipeline with point smoothing disabled. Point size starts at 0 and
- * increases by 16 per point starting at the upper left point.
+ *   increases by 16 (1/8 px units) per point starting at the upper left point.
+ *   See PointSmoothOff_01_FF for the pixels covered by each size.
  *
  * @tc PointSmoothOn_01_VS
  *   Renders points using a programmable shader with point smoothing enabled. Point size starts at 0 and increases
  *   by 1 per point starting at the upper left point.
  *
  * @tc PointSmoothOff_01_VS
- *   Renders points using a programmable shader with point smoothing disabled. Point size starts at 0 and increases
- *   by 1 per point starting at the upper left point.
+ *   Renders points using a programmable shader with point smoothing disabled. Point size starts at 0 and increases by 1
+ *   (1/8 px units) per point starting at the upper left point.
+ *   The pixels covered follow the rule described in PointSmoothOff_01_FF, but the points in this test are at whole
+ *   pixel positions, i.e., on the corner between four pixels. Odd sizes therefore have their edges on pixel centers: a
+ *   2.875 px point is 2 pixels wide, a 3 px point is 4 pixels wide and a 5 px point is 6 pixels wide. A 1 px point
+ *   covers only the pixel to the upper left of its position, and sizes between 0 and 1 px draw nothing.
  *
  * @tc PointSmoothOn_04_VS
  *   Renders points using a programmable shader with point smoothing enabled. Point size starts at 0 and increases
- *   by 1 per point starting at the upper left point.
+ *   by 4 per point starting at the upper left point.
  *
  * @tc PointSmoothOff_04_VS
- *   Renders points using a programmable shader with point smoothing disabled. Point size starts at 0 and increases
- *   by 1 per point starting at the upper left point.
+ *   Renders points using a programmable shader with point smoothing disabled. Point size starts at 0 and increases by 4
+ *   (1/8 px units) per point starting at the upper left point.
+ *   See PointSmoothOff_01_VS for the pixels covered by each size.
  *
  * @tc PointSmoothOn_08_VS
  *   Renders points using a programmable shader with point smoothing enabled. Point size starts at 0 and increases
  *   by 8 per point starting at the upper left point.
  *
  * @tc PointSmoothOff_08_VS
- *   Renders points using a programmable shader with point smoothing disabled. Point size starts at 0 and increases
- *   by 8 per point starting at the upper left point.
+ *   Renders points using a programmable shader with point smoothing disabled. Point size starts at 0 and increases by 8
+ *   (1/8 px units) per point starting at the upper left point.
+ *   See PointSmoothOff_01_VS for the pixels covered by each size.
  *
  * @tc PointSmoothOn_16_VS
  *   Renders points using a programmable shader with point smoothing enabled. Point size starts at 0 and increases
  *   by 16 per point starting at the upper left point.
  *
  * @tc PointSmoothOff_16_VS
- *   Renders points using a programmable shader with point smoothing disabled. Point size starts at 0 and increases
- *   by 16 per point starting at the upper left point.
+ *   Renders points using a programmable shader with point smoothing disabled. Point size starts at 0 and increases by
+ *   16 (1/8 px units) per point starting at the upper left point.
+ *   See PointSmoothOff_01_VS for the pixels covered by each size.
  *
  * @tc LargestPointSize_FF
  *   Using the fixed function pipeline:
