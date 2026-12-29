@@ -55,6 +55,9 @@ static std::string MakePointSizeTestName(uint32_t point_size, bool programmable 
   return buf;
 }
 
+// Widest line (in 1/8 pixels) for which the ZPassLineWidth tests also draw lines at various sub-pixel positions.
+static constexpr uint32_t kMaxSubpixelLineWidth = 16;
+
 static std::string MakeLineWidthTestName(uint32_t point_size) {
   char buf[32];
   snprintf(buf, sizeof(buf), "ZPassLineWidth-0x%04X", point_size);
@@ -122,6 +125,68 @@ static std::string MakeLineWidthTestName(uint32_t point_size) {
  * @tc ZPassSignedRevSubDepth
  *   Identical to ZPassSignedAddDepth, except that the blend equation is V_FUNC_REVERSE_SUBTRACT_SIGNED. The report is
  *   2048. The occluded half reads 0xFFA04020 and the unoccluded half reads 0xFD827E82.
+ *
+ * @tc ZPassLineWidth-0x0000
+ *   Draws a 128x128 quad and two horizontal 64 pixel long lines with NV097_SET_LINE_WIDTH set to the value in the
+ *   test name (in 1/8 pixels) while zpass pixel counting is enabled. The first line is behind the quad. The report
+ *   contains the 16384 pixels of the quad and the visible pixels of the second line. The vertical position of the
+ *   lines is 1/32 pixel from a pixel center.
+ *   The table shows the reports of further lines, each counted on its own with the depth test set to ALWAYS: H (16,
+ *   0), V (0, 16) and S (16, 8), with the multisample enable bit of NV097_SET_SMOOTHING_CONTROL off and on. The
+ *   columns give the sub-pixel position in y (x for V) of the start of the line; 1/2 is a pixel center. The lines are
+ *   visible at the bottom, multisample off in the upper row, in the order H, V, S and by position. A "!" after a
+ *   report marks one that differs from the number of pixels drawn; no report has one.
+ *   With a line width of 0 no line is drawn. The first report is 16384 and all reports in the table are 0.
+ *
+ * @tc ZPassLineWidth-0x0001
+ *   As ZPassLineWidth-0x0000 with a line width of 1/8 pixel. The first report is 16448 (a one pixel thick line).
+ *   Lines have no minimum thickness: pixels are only drawn and counted if their center is within the line, as
+ *   described in UnsmoothedLineCoverage of the "Smoothing control" suite. Most lines in the table draw nothing and
+ *   the S lines have gaps.
+ *      MS     0  1/4  1/2  3/4
+ *     off H  0    0   16    0
+ *     off V  0    0   16    0
+ *     off S  0    8    0    8
+ *     on H   0    0   16    0
+ *     on V   0    0   16    0
+ *     on S   0    8    0    8
+ *
+ * @tc ZPassLineWidth-0x0004
+ *   As ZPassLineWidth-0x0001 with a line width of 1/2 pixel. The first report is 16448.
+ *      MS     0  1/4  1/2  3/4
+ *     off H  0    0   16   16
+ *     off V  0   16   16    0
+ *     off S  8    8    8    8
+ *     on H   0    0   16   16
+ *     on V   0   16   16    0
+ *     on S  16    8   16    8
+ *
+ * @tc ZPassLineWidth-0x0008
+ *   As ZPassLineWidth-0x0001 with a line width of 1 pixel. The first report is 16448. Every report in the table is
+ *   16, except for 24 in "on S" at 1/4 and 3/4.
+ *
+ * @tc ZPassLineWidth-0x000F
+ *   As ZPassLineWidth-0x0001 with a line width of 1 7/8 pixels. The first report is 16448.
+ *      MS     0  1/4  1/2  3/4
+ *     off H 32   32   16   32
+ *     off V 32   32   16   32
+ *     off S 32   24   32   24
+ *     on H  32   32   16   32
+ *     on V  32   32   16   32
+ *     on S  32   40   32   40
+ *
+ * @tc ZPassLineWidth-0x0010
+ *   As ZPassLineWidth-0x0001 with a line width of 2 pixels. The first report is 16512. Every report in the table is
+ *   32, except for "on S", where all are 40.
+ *
+ * @tc ZPassLineWidth-0x0040
+ *   As ZPassLineWidth-0x0000 with a line width of 8 pixels and without the table. The report is 16896.
+ *
+ * @tc ZPassLineWidth-0x00FF
+ *   As ZPassLineWidth-0x0000 with a line width of 31 7/8 pixels and without the table. The report is 18368.
+ *
+ * @tc ZPassLineWidth-0x01F8
+ *   As ZPassLineWidth-0x0000 with a line width of 63 pixels and without the table. The report is 20416.
  *
  * @tc ZPassPointSprite
  *   Clears the framebuffer to 0xFF333333 and enables depth test (LESS) and depth writes. A 32x32 swizzled A8R8G8B8
@@ -713,7 +778,8 @@ void ZPassPixelCountTests::TestLineWidth(uint32_t line_width) {
   // The number of pixels that should be written by the test quad.
   static constexpr uint32_t kQuadPixels = kQuadSize * kQuadSize;
 
-  // Convert fixed point line width to whole pixels.
+  // Convert fixed point line width to whole pixels. Widths below 1 count as 1 only because the line is within 1/16
+  // pixel of a pixel center; see DrawSubpixelLines for lines that are not.
   auto pixel_line_width = static_cast<float>(line_width) / 8.f;
   if (pixel_line_width > 0.f && pixel_line_width < 1.f) {
     pixel_line_width = 1.f;
@@ -752,9 +818,109 @@ void ZPassPixelCountTests::TestLineWidth(uint32_t line_width) {
            (report.report == expected_pass_pixels) ? "PASS" : "FAIL");
   pb_print(".reserved: 0x%X\n", report.reserved);
 
+  if (line_width <= kMaxSubpixelLineWidth) {
+    DrawSubpixelLines(line_width);
+  }
+
   pb_draw_text_screen();
 
   FinishDraw(test_name, true);
+}
+
+void ZPassPixelCountTests::DrawSubpixelLines(uint32_t line_width) {
+  struct Direction {
+    const char *label;
+    float dx;
+    float dy;
+    // Whether the sub-pixel offset is applied to x instead of y.
+    bool offset_x;
+  };
+  static constexpr Direction kDirections[] = {
+      {"H", 16.f, 0.f, false},
+      {"V", 0.f, 16.f, true},
+      {"S", 16.f, 8.f, false},
+  };
+  static constexpr uint32_t kNumDirections = std::size(kDirections);
+  static constexpr float kOffsets[] = {0.f, 0.25f, 0.5f, 0.75f};
+  static constexpr uint32_t kNumOffsets = std::size(kOffsets);
+
+  // Each line is drawn in its own cell below the other content, one row of cells per multisample setting.
+  static constexpr uint32_t kLeft = 20;
+  static constexpr uint32_t kTop = 392;
+  static constexpr uint32_t kCellWidth = 50;
+  static constexpr uint32_t kCellHeight = 40;
+  static constexpr uint32_t kLineInset = 10;
+
+  static constexpr int kTextRow = 7;
+  static constexpr int kTextColumn = 35;
+
+  auto shader = std::make_shared<PassthroughVertexShader>();
+  host_.SetVertexShaderProgram(shader);
+
+  Pushbuffer::Begin();
+  Pushbuffer::Push(NV097_SET_DEPTH_TEST_ENABLE, true);
+  Pushbuffer::Push(NV097_SET_DEPTH_FUNC, NV097_SET_DEPTH_FUNC_V_ALWAYS);
+  Pushbuffer::Push(NV097_SET_DEPTH_MASK, false);
+  Pushbuffer::Push(NV097_SET_LINE_WIDTH, line_width);
+  Pushbuffer::End();
+
+  pb_printat(kTextRow, kTextColumn, "MS     0 1/4 1/2 3/4");
+  uint32_t fence_value = 0x5100;
+  for (uint32_t multisample = 0; multisample < 2; ++multisample) {
+    host_.SetSmoothingControl(multisample != 0);
+    for (uint32_t d = 0; d < kNumDirections; ++d) {
+      const auto &direction = kDirections[d];
+      const int text_row = kTextRow + 1 + static_cast<int>(multisample * kNumDirections + d);
+      pb_printat(text_row, kTextColumn, "%s %s", multisample ? "on" : "off", direction.label);
+
+      for (uint32_t o = 0; o < kNumOffsets; ++o) {
+        const uint32_t cell_left = kLeft + (d * kNumOffsets + o) * kCellWidth;
+        const uint32_t cell_top = kTop + multisample * kCellHeight;
+        const float x = static_cast<float>(cell_left + kLineInset) + (direction.offset_x ? kOffsets[o] : 0.f);
+        const float y = static_cast<float>(cell_top + kLineInset) + (direction.offset_x ? 0.f : kOffsets[o]);
+
+        Pushbuffer::Begin();
+        Pushbuffer::Push(NV097_SET_CONTEXT_DMA_REPORT, report_dma_ctx_.ChannelID);
+        Pushbuffer::Push(NV097_CLEAR_REPORT_VALUE, NV097_CLEAR_REPORT_VALUE_TYPE_ZPASS_PIXEL_CNT);
+        Pushbuffer::Push(NV097_SET_ZPASS_PIXEL_COUNT_ENABLE, true);
+        Pushbuffer::End();
+
+        host_.Begin(TestHost::PRIMITIVE_LINES);
+        host_.SetDiffuse(0xFFFFFFFF);
+        host_.SetVertex(x, y, 1.f, 1.f);
+        host_.SetVertex(x + direction.dx, y + direction.dy, 1.f, 1.f);
+        host_.End();
+
+        Pushbuffer::Begin();
+        Pushbuffer::Push(NV097_SET_ZPASS_PIXEL_COUNT_ENABLE, false);
+        Pushbuffer::Push(NV097_GET_REPORT, SET_MASK(NV097_GET_REPORT_TYPE, NV097_GET_REPORT_TYPE_ZPASS_PIXEL_CNT));
+        Pushbuffer::Push(NV097_SET_CONTEXT_DMA_REPORT, kDefaultReportContextChannel);
+        Pushbuffer::End(true);
+        GPUFence::SignalAndWait(++fence_value, GPUFence::kDefaultTimeoutMilliseconds);
+        host_.PBKitBusyWait();
+
+        uint32_t drawn = 0;
+        auto fb = static_cast<const uint32_t *>(pb_agp_access(pb_back_buffer()));
+        const uint32_t pitch_pixels = pb_back_buffer_pitch() / 4;
+        for (uint32_t py = cell_top; py < cell_top + kCellHeight; ++py) {
+          for (uint32_t px = cell_left; px < cell_left + kCellWidth; ++px) {
+            drawn += (fb[py * pitch_pixels + px] & 0x00FFFFFF) == 0x00FFFFFF;
+          }
+        }
+
+        const uint32_t report = report_context_object_[0].report;
+        pb_printat(text_row, kTextColumn + 6 + 4 * static_cast<int>(o), "%2u%s", report, report == drawn ? "" : "!");
+      }
+    }
+  }
+
+  host_.SetSmoothingControl(true);
+  host_.SetVertexShaderProgram(nullptr);
+  Pushbuffer::Begin();
+  Pushbuffer::Push(NV097_SET_DEPTH_TEST_ENABLE, false);
+  Pushbuffer::Push(NV097_SET_DEPTH_FUNC, NV097_SET_DEPTH_FUNC_V_LESS);
+  Pushbuffer::Push(NV097_SET_DEPTH_MASK, true);
+  Pushbuffer::End();
 }
 
 void ZPassPixelCountTests::TestPointSprite(const char *name, bool alpha_test) {
