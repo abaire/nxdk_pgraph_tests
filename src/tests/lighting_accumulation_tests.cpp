@@ -81,15 +81,16 @@ static std::string MakeTestName(const std::string& prefix, uint32_t num_lights) 
  *  v = (x + 0.5 + d) / 255, rounded to the nearest float, with the blue byte read back from it printed to its left in
  *  hex. Rows are labelled with the source of v and x. Columns are d in 8-bit steps, labelled N for d = +-1/N. The d = 0
  *  column is an exact half step only for x = 127 (v = 0.5); for the other x it is within 4e-6 of a step.
- *  The sources are "amb", the scene ambient color; "N.L", an infinite light with diffuse color 1 and normal (0, 0, v);
- *  "dif", an infinite light with diffuse color v and normal (0, 0, 1); and "off", lighting disabled with vertex diffuse
- *  color v. The fixed function pipeline is used.
- *  On hardware the three lit sources are identical. The first column with the upper value is:
- *    lit:  x = 0: +16K (0x01), x = 2: +8K (0x03), x = 127: 0 (0x80), x = 191: +128 (0xC0).
- *    off:  x = 2: +4K (0x03), x = 127: 0 (0x80).
- *  Every column to its left has the lower value (0x00, 0x02, 0x7F, 0xBF). This matches v with the
- *  stored fraction of its float mantissa (without the implicit leading 1) truncated to 14 bits (lit) or 13 bits
- *  (unlit), then converted to the nearest 8-bit value with halves rounded up.
+ *  The sources are "amb", the scene ambient color with lighting enabled; "N.L", an infinite light with diffuse color 1
+ *  and normal (0, 0, v); "off", the vertex diffuse color with lighting disabled; and "VS", the vertex diffuse color
+ *  passed through by a vertex program. All but "VS" use the fixed function pipeline.
+ *  On hardware the two lit sources (amb, N.L) are identical, and so are the two unlit ones (off, VS) wherever both are
+ *  drawn. The first column with the upper value is:
+ *    lit:    x = 0: +16K (0x01), x = 2: +8K (0x03), x = 127: 0 (0x80), x = 191: +128 (0xC0).
+ *    unlit:  x = 0: +16K (0x01), x = 2: +4K (0x03), x = 127: 0 (0x80), x = 191: +64 (0xC0).
+ *  Every column to its left has the lower value (0x00, 0x02, 0x7F, 0xBF). This matches v with the stored fraction of
+ *  its float mantissa (without the implicit leading 1) truncated to 14 bits (lit) or 13 bits (unlit), then converted to
+ *  the nearest 8-bit value with halves rounded up.
  */
 LightingAccumulationTests::LightingAccumulationTests(TestHost& host, std::string output_dir, const Config& config)
     : TestSuite(host, std::move(output_dir), "Lighting accumulation", config) {
@@ -404,15 +405,16 @@ void LightingAccumulationTests::TestColorNearHalf() {
   static constexpr const char* kOffsetLabels[] = {"-64", "-16K", "0",    "+16K", "+8K",
                                                   "+4K", "+1K",  "+256", "+128", "+64"};
   static constexpr uint32_t kNumOffsets = sizeof(kOffsets) / sizeof(kOffsets[0]);
-  enum Term { kAmbient, kNDotL, kDiffuse, kUnlit };
-  static constexpr const char* kTermLabels[] = {"amb", "N.L", "dif", "off"};
+  enum Source { kAmbient, kNDotL, kUnlit, kVertexProgram };
+  static constexpr const char* kSourceLabels[] = {"amb", "N.L", "off", "VS"};
   struct Row {
-    Term term;
+    Source source;
     uint32_t step;
   };
   static constexpr Row kRows[] = {
-      {kAmbient, 0}, {kAmbient, 2}, {kAmbient, 127}, {kAmbient, 191}, {kNDotL, 0},     {kNDotL, 2}, {kNDotL, 127},
-      {kNDotL, 191}, {kDiffuse, 0}, {kDiffuse, 2},   {kDiffuse, 127}, {kDiffuse, 191}, {kUnlit, 2}, {kUnlit, 127},
+      {kAmbient, 0},       {kAmbient, 2},       {kAmbient, 127},       {kAmbient, 191},       {kNDotL, 0},
+      {kNDotL, 2},         {kNDotL, 127},       {kNDotL, 191},         {kUnlit, 2},           {kUnlit, 127},
+      {kVertexProgram, 0}, {kVertexProgram, 2}, {kVertexProgram, 127}, {kVertexProgram, 191},
   };
   static constexpr uint32_t kNumRows = sizeof(kRows) / sizeof(kRows[0]);
   static constexpr int kFirstTextRow = 2;
@@ -460,15 +462,21 @@ void LightingAccumulationTests::TestColorNearHalf() {
   auto cell_left = [](uint32_t column) { return kCellLeft + column * kCellPitchX; };
   auto cell_top = [](uint32_t row) { return kCellTop + row * kCellPitchY; };
 
+  auto shader = std::make_shared<PassthroughVertexShader>();
   for (uint32_t row = 0; row < kNumRows; ++row) {
-    const Term term = kRows[row].term;
+    const Source source = kRows[row].source;
+    if (source == kVertexProgram) {
+      host_.SetVertexShaderProgram(shader);
+    } else {
+      host_.SetVertexShaderProgram(nullptr);
+    }
     for (uint32_t c = 0; c < kNumOffsets; ++c) {
       const float v = (static_cast<float>(kRows[row].step) + 0.5f + kOffsets[c]) / 255.f;
-      const float ambient = term == kAmbient ? v : 0.f;
-      const float diffuse = term == kNDotL ? 1.f : (term == kDiffuse ? v : 0.f);
-      const float normal_z = term == kNDotL ? v : 1.f;
+      const float ambient = source == kAmbient ? v : 0.f;
+      const float diffuse = source == kNDotL ? 1.f : 0.f;
+      const float normal_z = source == kNDotL ? v : 1.f;
       Pushbuffer::Begin();
-      Pushbuffer::Push(NV097_SET_LIGHTING_ENABLE, term != kUnlit);
+      Pushbuffer::Push(NV097_SET_LIGHTING_ENABLE, source == kAmbient || source == kNDotL);
       Pushbuffer::PushF(NV097_SET_SCENE_AMBIENT_COLOR, ambient, ambient, ambient);
       Pushbuffer::PushF(NV097_SET_LIGHT_DIFFUSE_COLOR, diffuse, diffuse, diffuse);
       Pushbuffer::End();
@@ -488,6 +496,7 @@ void LightingAccumulationTests::TestColorNearHalf() {
     }
   }
   host_.PBKitBusyWait();
+  host_.SetVertexShaderProgram(nullptr);
 
   uint32_t values[kNumRows][kNumOffsets];
   {
@@ -516,7 +525,7 @@ void LightingAccumulationTests::TestColorNearHalf() {
     pb_printat(1, 10 + 5 * static_cast<int>(c), "%s", kOffsetLabels[c]);
   }
   for (uint32_t row = 0; row < kNumRows; ++row) {
-    pb_printat(kFirstTextRow + static_cast<int>(row), 0, "%s %3u", kTermLabels[kRows[row].term], kRows[row].step);
+    pb_printat(kFirstTextRow + static_cast<int>(row), 0, "%-3s %3u", kSourceLabels[kRows[row].source], kRows[row].step);
     for (uint32_t c = 0; c < kNumOffsets; ++c) {
       pb_printat(kFirstTextRow + static_cast<int>(row), 10 + 5 * static_cast<int>(c), "%02X", values[row][c]);
     }
