@@ -31,6 +31,12 @@ class SpecularTests : public TestSuite {
   //! Tests the behavior of specular lighting when applied to non-unit normals.
   void TestNonUnitNormals(const std::string& name, float normal_length);
 
+  //! Tests which light registers share storage with NV097_SET_LIGHT_INFINITE_HALF_VECTOR.
+  void TestHalfVectorAttenuation();
+
+  //! Tests the specular value at the limits of its inputs, and the effect of NV097_SET_EYE_DIRECTION.
+  void TestLimits();
+
   //! Loads test model meshes.
   void CreateGeometry();
 
