@@ -87,4 +87,7 @@ class SmoothingTests : public TestSuite {
   void Test(const std::string& name, bool multisample);
   void TestSmoothingControl(const std::string& name, TestHost::AntiAliasingSetting aa,
                             const std::vector<SmoothingCell>& cells);
+
+  //! Displays the pixels covered by unsmoothed lines of various directions and widths with multisample off and on.
+  void TestUnsmoothedLineCoverage();
 };

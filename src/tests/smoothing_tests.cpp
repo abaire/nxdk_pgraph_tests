@@ -217,7 +217,8 @@ static std::vector<SmoothingTests::SmoothingCell> MultisampleEdgeCells() {
  * @tc 0xFFFF0001
  *  Smoothing control with the multisample enable bit set and a full sample mask (the pbkit initialization value). The
  *  LS, PS, and LSPS quadrants are nearly identical to the unsmoothed quadrant; NV097_SET_LINE_SMOOTH_ENABLE and
- *  NV097_SET_POLY_SMOOTH_ENABLE have no visible effect. Unsmoothed lines cover slightly more pixels than in 0xFFFF0000.
+ *  NV097_SET_POLY_SMOOTH_ENABLE have no visible effect. Unsmoothed lines cover slightly more pixels than in
+ *  0xFFFF0000, see UnsmoothedLineCoverage.
  *
  * @tc AlphaOpaqueCenter1
  *  Renders a 4x4 grid of 64x32 surfaces using NV097_SET_SURFACE_FORMAT_ANTI_ALIASING_CENTER_1. Each surface is filled
@@ -363,6 +364,29 @@ static std::vector<SmoothingTests::SmoothingCell> MultisampleEdgeCells() {
  * @tc SampleMaskOriginSquareOffset4
  *  As SampleMaskOriginCenter1, using NV097_SET_SURFACE_FORMAT_ANTI_ALIASING_SQUARE_OFFSET_4 (128x64 backing surfaces).
  *  The rows compare as in SampleMaskOriginCenter1.
+ *
+ * @tc UnsmoothedLineCoverage
+ *  Shows which pixels an unsmoothed line covers on a non-antialiased surface with the multisample enable bit of
+ *  NV097_SET_SMOOTHING_CONTROL cleared ("off") and set ("on"). Each row uses the given NV097_SET_LINE_WIDTH in pixels
+ *  and each column draws a line with the given extent. The lines are read back and displayed at 6x. White pixels have
+ *  their center on the line, green ones to the right of it, and red ones to the left (above and below for the
+ *  horizontal line). The sloped lines start at a pixel center. The horizontal and vertical lines lie on the boundary
+ *  between two pixels.
+ *
+ *  In both modes, vertices are first rounded down to a multiple of 1/16 pixel, and a pixel is covered if its center
+ *  is inside the area described below. A center exactly on the edge of the area is covered only if the area is to its
+ *  left, or directly below it. A horizontal width 1 line that passes exactly between two pixels therefore covers the
+ *  upper one, and a vertical one covers the right one. With multisample off, this also applies to sloped lines, which
+ *  cover the pixel to their right.
+ *
+ *  off: Each step along the major axis (the longer one, x if equal) covers the pixels whose centers are within half
+ *  the line width of the line, measured along the minor axis. The pixel containing the start of the line is covered
+ *  and the one containing the end is not. Lines with a width below 1 can have gaps; at 1/8 only the white pixels remain
+ *  and the horizontal and vertical lines are empty.
+ *
+ *  on: The area is a rectangle with ends perpendicular to the line at its start and end. Its thickness is width *
+ *  (major + minor / 2) / length, where major and minor are the larger and smaller of |dx| and |dy|. Sloped lines are
+ *  thus thicker than the line width, by up to 12% (at a slope of 1/2), and cover red pixels even at width 1.
  */
 SmoothingTests::SmoothingTests(TestHost &host, std::string output_dir, const Config &config)
     : TestSuite(host, std::move(output_dir), "Smoothing control", config) {
@@ -398,6 +422,7 @@ SmoothingTests::SmoothingTests(TestHost &host, std::string output_dir, const Con
   add_smoothing_test("AlphaToCoverageAndOpaqueSquareOffset4", TestHost::AA_SQUARE_OFFSET_4,
                      AlphaToCoverageCells(true, true));
   add_smoothing_test("AlphaOpaqueNoMSSquareOffset4", TestHost::AA_SQUARE_OFFSET_4, AlphaOpaqueCells(false));
+  tests_["UnsmoothedLineCoverage"] = [this]() { TestUnsmoothedLineCoverage(); };
 }
 
 void SmoothingTests::Initialize() {
@@ -790,4 +815,152 @@ void SmoothingTests::TestSmoothingControl(const std::string &name, TestHost::Ant
 
   pb_draw_text_screen();
   FinishDraw(name);
+}
+
+void SmoothingTests::TestUnsmoothedLineCoverage() {
+  static constexpr uint32_t kBackgroundColor = 0xFF202224;
+  static constexpr uint32_t kCellColor = 0xFF000000;
+  // Diffuse colors are ABGR.
+  static constexpr uint32_t kOnLineColor = 0xFFFFFFFF;
+  static constexpr uint32_t kRightColor = 0xFF33CC33;
+  static constexpr uint32_t kLeftColor = 0xFF6666FF;
+
+  struct Line {
+    const char *label;
+    float dx;
+    float dy;
+    // Fraction of a pixel added to the start position.
+    float offset;
+  };
+  // The offsets are chosen such that some pixel centers lie exactly halfway between two rows or columns.
+  static constexpr Line kLines[] = {
+      {"6,0", 6.f, 0.f, 0.f},    {"0,6", 0.f, 6.f, 0.f},      {"6,3", 6.f, 3.f, 0.5f}, {"-6,3", -6.f, 3.f, 0.5f},
+      {"6,-3", 6.f, -3.f, 0.5f}, {"-6,-3", -6.f, -3.f, 0.5f}, {"3,6", 3.f, 6.f, 0.5f}, {"-3,6", -3.f, 6.f, 0.5f},
+  };
+  static constexpr uint32_t kNumLines = std::size(kLines);
+
+  struct Row {
+    const char *label;
+    bool multisample;
+    // Line width in 1/8 pixels.
+    uint32_t width;
+  };
+  static constexpr Row kRows[] = {
+      {"off 1/8", false, 1}, {"off 1", false, 8}, {"off 1.5", false, 12},
+      {"off 2", false, 16},  {"on 1", true, 8},   {"on 2", true, 16},
+  };
+  static constexpr uint32_t kNumRows = std::size(kRows);
+
+  // Size in pixels of the area captured for each line.
+  static constexpr int kCellWidth = 9;
+  static constexpr int kCellHeight = 8;
+  static constexpr int kSourcePitch = 24;
+  static constexpr int kSourceOrigin = 40;
+
+  auto shader = std::make_shared<PassthroughVertexShader>();
+  host_.SetVertexShaderProgram(shader);
+  host_.PrepareDraw(0xFF000000);
+  Pushbuffer::Begin();
+  Pushbuffer::Push(NV097_SET_DEPTH_TEST_ENABLE, false);
+  Pushbuffer::Push(NV097_SET_LINE_SMOOTH_ENABLE, false);
+  Pushbuffer::Push(NV097_SET_POLY_SMOOTH_ENABLE, false);
+  Pushbuffer::End();
+  host_.SetBlend(false);
+
+  auto start_x = [](const Line &line) { return static_cast<float>(-static_cast<int>(line.dx / 2.f)) + line.offset; };
+  auto start_y = [](const Line &line) { return static_cast<float>(-static_cast<int>(line.dy / 2.f)) + line.offset; };
+
+  for (uint32_t r = 0; r < kNumRows; ++r) {
+    host_.SetSmoothingControl(kRows[r].multisample);
+    Pushbuffer::Begin();
+    Pushbuffer::Push(NV097_SET_LINE_WIDTH, kRows[r].width);
+    Pushbuffer::End();
+    host_.Begin(TestHost::PRIMITIVE_LINES);
+    host_.SetDiffuse(0xFFFFFFFF);
+    for (uint32_t c = 0; c < kNumLines; ++c) {
+      const auto &line = kLines[c];
+      const float x = static_cast<float>(kSourceOrigin + static_cast<int>(c) * kSourcePitch) + start_x(line);
+      const float y = static_cast<float>(kSourceOrigin + static_cast<int>(r) * kSourcePitch) + start_y(line);
+      host_.SetVertex(x, y, 1.f, 1.f);
+      host_.SetVertex(x + line.dx, y + line.dy, 1.f, 1.f);
+    }
+    host_.End();
+  }
+  host_.SetSmoothingControl(true);
+  Pushbuffer::Begin();
+  Pushbuffer::Push(NV097_SET_LINE_WIDTH, 8);
+  Pushbuffer::End();
+  host_.PBKitBusyWait();
+
+  bool covered[kNumRows][kNumLines][kCellHeight][kCellWidth];
+  {
+    auto fb = static_cast<const uint32_t *>(pb_agp_access(pb_back_buffer()));
+    const uint32_t pitch_pixels = pb_back_buffer_pitch() / 4;
+    for (uint32_t r = 0; r < kNumRows; ++r) {
+      for (uint32_t c = 0; c < kNumLines; ++c) {
+        const uint32_t left = kSourceOrigin + c * kSourcePitch - kCellWidth / 2;
+        const uint32_t top = kSourceOrigin + r * kSourcePitch - kCellHeight / 2;
+        for (uint32_t y = 0; y < kCellHeight; ++y) {
+          for (uint32_t x = 0; x < kCellWidth; ++x) {
+            covered[r][c][y][x] = (fb[(top + y) * pitch_pixels + left + x] & 0x00FFFFFF) != 0;
+          }
+        }
+      }
+    }
+  }
+
+  // Display the captured areas magnified.
+  static constexpr float kScale = 6.f;
+  static constexpr float kLeft = 120.f;
+  static constexpr float kTop = 74.f;
+  static constexpr float kColumnPitch = 60.f;
+  static constexpr float kRowPitch = 50.f;
+
+  host_.PrepareDraw(kBackgroundColor);
+  auto draw_rect = [this](float left, float top, float width, float height, uint32_t color) {
+    host_.SetDiffuse(color);
+    host_.SetVertex(left, top, 1.f, 1.f);
+    host_.SetVertex(left + width, top, 1.f, 1.f);
+    host_.SetVertex(left + width, top + height, 1.f, 1.f);
+    host_.SetVertex(left, top + height, 1.f, 1.f);
+  };
+
+  for (uint32_t r = 0; r < kNumRows; ++r) {
+    for (uint32_t c = 0; c < kNumLines; ++c) {
+      const auto &line = kLines[c];
+      const float left = kLeft + static_cast<float>(c) * kColumnPitch;
+      const float top = kTop + static_cast<float>(r) * kRowPitch;
+      host_.Begin(TestHost::PRIMITIVE_QUADS);
+      draw_rect(left, top, kCellWidth * kScale, kCellHeight * kScale, kCellColor);
+      for (int y = 0; y < kCellHeight; ++y) {
+        for (int x = 0; x < kCellWidth; ++x) {
+          if (!covered[r][c][y][x]) {
+            continue;
+          }
+          // Position of the pixel center relative to the start of the line.
+          const float px = static_cast<float>(x - kCellWidth / 2) + 0.5f - start_x(line);
+          const float py = static_cast<float>(y - kCellHeight / 2) + 0.5f - start_y(line);
+          // Positive to the right of the line, or above it if it is horizontal.
+          float side = px * line.dy - py * line.dx;
+          if (line.dy < 0.f) {
+            side = -side;
+          }
+          const uint32_t color = side > 0.f ? kRightColor : (side < 0.f ? kLeftColor : kOnLineColor);
+          draw_rect(left + static_cast<float>(x) * kScale, top + static_cast<float>(y) * kScale, kScale - 1.f,
+                    kScale - 1.f, color);
+        }
+      }
+      host_.End();
+    }
+  }
+
+  pb_printat(0, 0, "UnsmoothedLineCoverage: multisample, width / dx,dy");
+  for (uint32_t c = 0; c < kNumLines; ++c) {
+    pb_printat(1, 10 + 6 * static_cast<int>(c), "%s", kLines[c].label);
+  }
+  for (uint32_t r = 0; r < kNumRows; ++r) {
+    pb_printat(2 + 2 * static_cast<int>(r), 0, "%s", kRows[r].label);
+  }
+  pb_draw_text_screen();
+  FinishDraw("UnsmoothedLineCoverage");
 }
