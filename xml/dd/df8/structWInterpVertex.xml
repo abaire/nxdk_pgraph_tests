@@ -1,0 +1,61 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.15.0" xml:lang="en-US">
+  <compounddef id="dd/df8/structWInterpVertex" kind="struct" language="C++" prot="public">
+    <compoundname>WInterpVertex</compoundname>
+    <sectiondef kind="public-attrib">
+      <memberdef kind="variable" id="dd/df8/structWInterpVertex_1a302d26cae6004535820e23beec7cd2a2" prot="public" static="no" mutable="no">
+        <type>int</type>
+        <definition>int WInterpVertex::x</definition>
+        <argsstring></argsstring>
+        <name>x</name>
+        <qualifiedname>WInterpVertex::x</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/wbuf_tests.cpp" line="2118" column="7" bodyfile="src/tests/wbuf_tests.cpp" bodystart="2118" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="dd/df8/structWInterpVertex_1a2eb611c5da6af7bd6e128d6c5e655dda" prot="public" static="no" mutable="no">
+        <type>int</type>
+        <definition>int WInterpVertex::y</definition>
+        <argsstring></argsstring>
+        <name>y</name>
+        <qualifiedname>WInterpVertex::y</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/wbuf_tests.cpp" line="2119" column="7" bodyfile="src/tests/wbuf_tests.cpp" bodystart="2119" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="dd/df8/structWInterpVertex_1a0dfdd1a8f1acd575048a3ab902a86498" prot="public" static="no" mutable="no">
+        <type>int</type>
+        <definition>int WInterpVertex::w</definition>
+        <argsstring></argsstring>
+        <name>w</name>
+        <qualifiedname>WInterpVertex::w</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/wbuf_tests.cpp" line="2120" column="7" bodyfile="src/tests/wbuf_tests.cpp" bodystart="2120" bodyend="-1"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+<para>WInterp_LargeW vertex: the pixel at whose centre it lies, relative to its cell, and w (= z) in units of 2^21. </para>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <location file="src/tests/wbuf_tests.cpp" line="2117" column="1" bodyfile="src/tests/wbuf_tests.cpp" bodystart="2117" bodyend="2121"/>
+    <listofallmembers>
+      <member refid="dd/df8/structWInterpVertex_1a0dfdd1a8f1acd575048a3ab902a86498" prot="public" virt="non-virtual"><scope>WInterpVertex</scope><name>w</name></member>
+      <member refid="dd/df8/structWInterpVertex_1a302d26cae6004535820e23beec7cd2a2" prot="public" virt="non-virtual"><scope>WInterpVertex</scope><name>x</name></member>
+      <member refid="dd/df8/structWInterpVertex_1a2eb611c5da6af7bd6e128d6c5e655dda" prot="public" virt="non-virtual"><scope>WInterpVertex</scope><name>y</name></member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>

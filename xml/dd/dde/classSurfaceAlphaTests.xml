@@ -1,0 +1,622 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.15.0" xml:lang="en-US">
+  <compounddef id="dd/dde/classSurfaceAlphaTests" kind="class" language="C++" prot="public">
+    <compoundname>SurfaceAlphaTests</compoundname>
+    <basecompoundref refid="d2/d3e/classTestSuite" prot="public" virt="non-virtual">TestSuite</basecompoundref>
+    <includes refid="d2/dbe/surface__alpha__tests_8h" local="no">surface_alpha_tests.h</includes>
+    <sectiondef kind="public-func">
+      <memberdef kind="function" id="dd/dde/classSurfaceAlphaTests_1a5b3bdf22b8f68bbdb7b03dce270e2ed6" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type></type>
+        <definition>SurfaceAlphaTests::SurfaceAlphaTests</definition>
+        <argsstring>(TestHost &amp;host, std::string output_dir, const Config &amp;config)</argsstring>
+        <name>SurfaceAlphaTests</name>
+        <qualifiedname>SurfaceAlphaTests::SurfaceAlphaTests</qualifiedname>
+        <param>
+          <type><ref refid="d6/d80/classTestHost" kindref="compound">TestHost</ref> &amp;</type>
+          <declname>host</declname>
+        </param>
+        <param>
+          <type>std::string</type>
+          <declname>output_dir</declname>
+        </param>
+        <param>
+          <type>const <ref refid="da/d85/structTestSuite_1_1Config" kindref="compound">Config</ref> &amp;</type>
+          <declname>config</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Initializes the test suite and creates test cases.</para>
+<para><simplesect kind="remark"><para>1-DstAlphaAsDst_ARGB8 Renders four 128x128 cells into a NV097_SET_SURFACE_FORMAT_COLOR_LE_A8R8G8B8 surface. Each cell is first filled with blending disabled with RGB 0xFFFF00 and the background alpha (Ad) printed above it. An opaque white quad is then blended over each cell with blend equation ADD, sfactor ZERO and dfactor ONE_MINUS_DST_ALPHA, so each cell&apos;s color is the background RGB multiplied by one minus the destination alpha that the blend unit reads. The surface is drawn to the backbuffer with alpha forced to 1.0, so only the color channels are shown. Cells are separated by opaque dark grey. On hardware, the cells are 0xFFFF00, 0xBFBF00, 0x7F7F00 and 0x000000.</para>
+</simplesect>
+<simplesect kind="remark"><para>1-DstAlphaAsDst_R5G6B5 Renders four 128x128 cells into a NV097_SET_SURFACE_FORMAT_COLOR_LE_R5G6B5 surface. Each cell is first filled with blending disabled with RGB 0xFFFF00 and the background alpha (Ad) printed above it. An opaque white quad is then blended over each cell with blend equation ADD, sfactor ZERO and dfactor ONE_MINUS_DST_ALPHA, so each cell&apos;s color is the background RGB multiplied by one minus the destination alpha that the blend unit reads. The surface is drawn to the backbuffer with alpha forced to 1.0, so only the color channels are shown. Cells are separated by opaque dark grey. On hardware, every cell is black regardless of Ad.</para>
+</simplesect>
+<simplesect kind="remark"><para>1-DstAlphaAsDst_XA_O1A7RGB8 Renders four 128x128 cells into a NV097_SET_SURFACE_FORMAT_COLOR_LE_X1A7R8G8B8_O1A7R8G8B8 surface. Each cell is first filled with blending disabled with RGB 0xFFFF00 and the background alpha (Ad) printed above it. An opaque white quad is then blended over each cell with blend equation ADD, sfactor ZERO and dfactor ONE_MINUS_DST_ALPHA, so each cell&apos;s color is the background RGB multiplied by one minus the destination alpha that the blend unit reads. The surface is drawn to the backbuffer with alpha forced to 1.0, so only the color channels are shown. Cells are separated by opaque dark grey. On hardware, the cells are 0xFFFF00, 0xBFBF00, 0x7E7E00 and 0x000000.</para>
+</simplesect>
+<simplesect kind="remark"><para>1-DstAlphaAsDst_XA_Z1A7RGB8 Renders four 128x128 cells into a NV097_SET_SURFACE_FORMAT_COLOR_LE_X1A7R8G8B8_Z1A7R8G8B8 surface. Each cell is first filled with blending disabled with RGB 0xFFFF00 and the background alpha (Ad) printed above it. An opaque white quad is then blended over each cell with blend equation ADD, sfactor ZERO and dfactor ONE_MINUS_DST_ALPHA, so each cell&apos;s color is the background RGB multiplied by one minus the destination alpha that the blend unit reads. The surface is drawn to the backbuffer with alpha forced to 1.0, so only the color channels are shown. Cells are separated by opaque dark grey. On hardware, the cells are 0xFFFF00, 0xBFBF00, 0x7E7E00 and 0x000000.</para>
+</simplesect>
+<simplesect kind="remark"><para>1-DstAlphaAsDst_X_O1RGB5 Renders four 128x128 cells into a NV097_SET_SURFACE_FORMAT_COLOR_LE_X1R5G5B5_O1R5G5B5 surface. Each cell is first filled with blending disabled with RGB 0xFFFF00 and the background alpha (Ad) printed above it. An opaque white quad is then blended over each cell with blend equation ADD, sfactor ZERO and dfactor ONE_MINUS_DST_ALPHA, so each cell&apos;s color is the background RGB multiplied by one minus the destination alpha that the blend unit reads. The surface is drawn to the backbuffer with alpha forced to 1.0, so only the color channels are shown. Cells are separated by opaque dark grey. On hardware, every cell is black regardless of Ad.</para>
+</simplesect>
+<simplesect kind="remark"><para>1-DstAlphaAsDst_X_ORGB8 Renders four 128x128 cells into a NV097_SET_SURFACE_FORMAT_COLOR_LE_X8R8G8B8_O8R8G8B8 surface. Each cell is first filled with blending disabled with RGB 0xFFFF00 and the background alpha (Ad) printed above it. An opaque white quad is then blended over each cell with blend equation ADD, sfactor ZERO and dfactor ONE_MINUS_DST_ALPHA, so each cell&apos;s color is the background RGB multiplied by one minus the destination alpha that the blend unit reads. The surface is drawn to the backbuffer with alpha forced to 1.0, so only the color channels are shown. Cells are separated by opaque dark grey. On hardware, every cell is black regardless of Ad.</para>
+</simplesect>
+<simplesect kind="remark"><para>1-DstAlphaAsDst_X_Z1RGB5 Renders four 128x128 cells into a NV097_SET_SURFACE_FORMAT_COLOR_LE_X1R5G5B5_Z1R5G5B5 surface. Each cell is first filled with blending disabled with RGB 0xFFFF00 and the background alpha (Ad) printed above it. An opaque white quad is then blended over each cell with blend equation ADD, sfactor ZERO and dfactor ONE_MINUS_DST_ALPHA, so each cell&apos;s color is the background RGB multiplied by one minus the destination alpha that the blend unit reads. The surface is drawn to the backbuffer with alpha forced to 1.0, so only the color channels are shown. Cells are separated by opaque dark grey. On hardware, every cell is black regardless of Ad.</para>
+</simplesect>
+<simplesect kind="remark"><para>1-DstAlphaAsDst_X_ZRGB8 Renders four 128x128 cells into a NV097_SET_SURFACE_FORMAT_COLOR_LE_X8R8G8B8_Z8R8G8B8 surface. Each cell is first filled with blending disabled with RGB 0xFFFF00 and the background alpha (Ad) printed above it. An opaque white quad is then blended over each cell with blend equation ADD, sfactor ZERO and dfactor ONE_MINUS_DST_ALPHA, so each cell&apos;s color is the background RGB multiplied by one minus the destination alpha that the blend unit reads. The surface is drawn to the backbuffer with alpha forced to 1.0, so only the color channels are shown. Cells are separated by opaque dark grey. On hardware, every cell is black regardless of Ad.</para>
+</simplesect>
+<simplesect kind="remark"><para>AlphaRamp_ARGB8 Renders 16 cells into a NV097_SET_SURFACE_FORMAT_COLOR_LE_A8R8G8B8 surface. Each cell is filled with blending disabled with RGB 0x000000 and the background alpha printed as A next to it. After the GPU is idle, the CPU reads the stored alpha byte (the top byte of the pixel word) of each cell and prints it as S. An opaque white quad is then blended over each cell with blend equation ADD, sfactor DST_ALPHA and dfactor ZERO, and the stored alpha byte is read again and printed as B. The surface is drawn to the backbuffer with alpha forced to 1.0, so each cell&apos;s grey level is the destination alpha used by the blend. On hardware, S and B equal A in every cell, and each cell&apos;s grey level is A.</para>
+</simplesect>
+<simplesect kind="remark"><para>AlphaRamp_XA_O1A7RGB8 Renders 16 cells into a NV097_SET_SURFACE_FORMAT_COLOR_LE_X1A7R8G8B8_O1A7R8G8B8 surface. Each cell is filled with blending disabled with RGB 0x000000 and the background alpha printed as A next to it. After the GPU is idle, the CPU reads the stored alpha byte (the top byte of the pixel word) of each cell and prints it as S. An opaque white quad is then blended over each cell with blend equation ADD, sfactor DST_ALPHA and dfactor ZERO, and the stored alpha byte is read again and printed as B. The surface is drawn to the backbuffer with alpha forced to 1.0, so each cell&apos;s grey level is the destination alpha used by the blend. On hardware, S is 0x80 ORed with A shifted right by one bit (0x00 is 0x80, 0x80 is 0xC0) and B equals S. The cell grey levels are identical to AlphaRamp_XA_Z1A7RGB8, so the set top bit does not change the destination alpha used by the blend.</para>
+</simplesect>
+<simplesect kind="remark"><para>AlphaRamp_XA_Z1A7RGB8 Renders 16 cells into a NV097_SET_SURFACE_FORMAT_COLOR_LE_X1A7R8G8B8_Z1A7R8G8B8 surface. Each cell is filled with blending disabled with RGB 0x000000 and the background alpha printed as A next to it. After the GPU is idle, the CPU reads the stored alpha byte (the top byte of the pixel word) of each cell and prints it as S. An opaque white quad is then blended over each cell with blend equation ADD, sfactor DST_ALPHA and dfactor ZERO, and the stored alpha byte is read again and printed as B. The surface is drawn to the backbuffer with alpha forced to 1.0, so each cell&apos;s grey level is the destination alpha used by the blend. On hardware, S is A shifted right by one bit (0x80 is 0x40, 0xFF is 0x7F) and B equals S. The cell grey levels, in A order, are 0x00, 0x00, 0x02, 0x02, 0x3E, 0x40, 0x40, 0x7E, 0x7E, 0x81, 0x81, 0xBF, 0xC1, 0xFD, 0xFF and 0xFF: the stored 7-bit value shifted left by one with its top bit copied into bit 0.</para>
+</simplesect>
+<simplesect kind="remark"><para>Backbuffer_X_ORGB8 Sets the framebuffer&apos;s own surface format to NV097_SET_SURFACE_FORMAT_COLOR_LE_X8R8G8B8_O8R8G8B8 and clears its color with CLEAR_SURFACE to 0x80404040. A band across the lower part of the screen is drawn with blending disabled, alpha 0x80 and RGB 0x2040C0. Vertical bars with RGB 0xFFFF00 are then blended over the cleared area and the band with blend equation ADD, SRC_ALPHA, DST_ALPHA: one pass each with the source alpha printed above the bar, and a fifth bar drawn four times with source alpha 0x00. The framebuffer format is set back to A8R8G8B8 before the text is drawn. The saved image holds the alpha byte stored in the framebuffer. On hardware, outside the bars the cleared area is 0x404040 and the band is 0x2040C0. The A 0x00 bar and the bar drawn four times with A 0x00 leave both unchanged. The other bars add the bar color scaled by As to the unchanged destination: over the cleared area they are 0x808040, 0xC0C040 and 0xFFFF40, and over the band 0x6080C0, 0xA0C0C0 and 0xFFFFC0. Every pixel of the saved image has alpha 0xFF.</para>
+</simplesect>
+<simplesect kind="remark"><para>Backbuffer_X_ZRGB8 Sets the framebuffer&apos;s own surface format to NV097_SET_SURFACE_FORMAT_COLOR_LE_X8R8G8B8_Z8R8G8B8 and clears its color with CLEAR_SURFACE to 0x80404040. A band across the lower part of the screen is drawn with blending disabled, alpha 0x80 and RGB 0x2040C0. Vertical bars with RGB 0xFFFF00 are then blended over the cleared area and the band with blend equation ADD, SRC_ALPHA, DST_ALPHA: one pass each with the source alpha printed above the bar, and a fifth bar drawn four times with source alpha 0x00. The framebuffer format is set back to A8R8G8B8 before the text is drawn. The saved image holds the alpha byte stored in the framebuffer. On hardware, apart from the title text the color channels match Backbuffer_X_ORGB8. Outside the bars the cleared area is 0x404040 and the band is 0x2040C0. The A 0x00 bar and the bar drawn four times with A 0x00 leave both unchanged. The other bars add the bar color scaled by As to the unchanged destination: over the cleared area they are 0x808040, 0xC0C040 and 0xFFFF40, and over the band 0x6080C0, 0xA0C0C0 and 0xFFFFC0. Every pixel of the saved image has alpha 0x00.</para>
+</simplesect>
+<simplesect kind="remark"><para>DepthStencil_ARGB8 The CPU fills a 256x64 NV097_SET_SURFACE_FORMAT_COLOR_LE_A8R8G8B8 surface with the pixel word 0x5A203040 and its own Z24S8 zeta surface with 0xFFFFFF00 (depth maximum, stencil 0). Stencil test ALWAYS with ZPASS INCR and write mask 0xFF is enabled. A red quad with alpha 0x80 is drawn at depth 0 over each 64x64 quarter. From left to right: depth test LESS with depth writes and logic ops disabled; depth test LESS with depth writes and logic op XOR; depth test disabled and logic ops disabled; depth test disabled and logic op XOR. After the GPU is idle, the CPU reads the color and zeta words at the center of each quarter and prints them in hex. The left image shows the surface&apos;s color channels with alpha forced to 1.0, the right image is a greyscale map of the stored alpha byte. On hardware, the color words are 0x80FF0000, 0xDADF3040, 0x80FF0000 and 0xDADF3040, and the zeta words are 0xDC87FC01 where the depth test is enabled and 0xFFFFFF01 where it is not. The stencil is incremented exactly once in every quarter.</para>
+</simplesect>
+<simplesect kind="remark"><para>DepthStencil_X_ORGB8 The CPU fills a 256x64 NV097_SET_SURFACE_FORMAT_COLOR_LE_X8R8G8B8_O8R8G8B8 surface with the pixel word 0x5A203040 and its own Z24S8 zeta surface with 0xFFFFFF00 (depth maximum, stencil 0). Stencil test ALWAYS with ZPASS INCR and write mask 0xFF is enabled. A red quad with alpha 0x80 is drawn at depth 0 over each 64x64 quarter. From left to right: depth test LESS with depth writes and logic ops disabled; depth test LESS with depth writes and logic op XOR; depth test disabled and logic ops disabled; depth test disabled and logic op XOR. After the GPU is idle, the CPU reads the color and zeta words at the center of each quarter and prints them in hex. The left image shows the surface&apos;s color channels with alpha forced to 1.0, the right image is a greyscale map of the stored alpha byte. On hardware, the color words are 0xFFFF0000, 0xFFDF3040, 0xFFFF0000 and 0xFFDF3040: the RGB bytes follow the logic op and the top byte is 0xFF in every quarter. The zeta words are 0xDC87FC01 where the depth test is enabled and 0xFFFFFF01 where it is not. The stencil is incremented exactly once in every quarter.</para>
+</simplesect>
+<simplesect kind="remark"><para>DepthStencil_X_ZRGB8 The CPU fills a 256x64 NV097_SET_SURFACE_FORMAT_COLOR_LE_X8R8G8B8_Z8R8G8B8 surface with the pixel word 0x5A203040 and its own Z24S8 zeta surface with 0xFFFFFF00 (depth maximum, stencil 0). Stencil test ALWAYS with ZPASS INCR and write mask 0xFF is enabled. A red quad with alpha 0x80 is drawn at depth 0 over each 64x64 quarter. From left to right: depth test LESS with depth writes and logic ops disabled; depth test LESS with depth writes and logic op XOR; depth test disabled and logic ops disabled; depth test disabled and logic op XOR. After the GPU is idle, the CPU reads the color and zeta words at the center of each quarter and prints them in hex. The left image shows the surface&apos;s color channels with alpha forced to 1.0, the right image is a greyscale map of the stored alpha byte. On hardware, the color words are 0x00FF0000, 0x00DF3040, 0x00FF0000 and 0x00DF3040: the RGB bytes follow the logic op and the top byte is 0x00 in every quarter. The zeta words are 0xDC87FC01 where the depth test is enabled and 0xFFFFFF01 where it is not. The stencil is incremented exactly once in every quarter.</para>
+</simplesect>
+<simplesect kind="remark"><para>DstAlphaAsDst_ARGB8 Renders four 128x128 cells into a NV097_SET_SURFACE_FORMAT_COLOR_LE_A8R8G8B8 surface. Each cell is first filled with blending disabled with RGB 0xFFFF00 and the background alpha (Ad) printed above it. An opaque white quad is then blended over each cell with blend equation ADD, sfactor ZERO and dfactor DST_ALPHA, so each cell&apos;s color is the background RGB multiplied by the destination alpha that the blend unit reads. The surface is drawn to the backbuffer with alpha forced to 1.0, so only the color channels are shown. Cells are separated by opaque dark grey. On hardware, the cells are 0x000000, 0x404000, 0x808000 and 0xFFFF00.</para>
+</simplesect>
+<simplesect kind="remark"><para>DstAlphaAsDst_R5G6B5 Renders four 128x128 cells into a NV097_SET_SURFACE_FORMAT_COLOR_LE_R5G6B5 surface. Each cell is first filled with blending disabled with RGB 0xFFFF00 and the background alpha (Ad) printed above it. An opaque white quad is then blended over each cell with blend equation ADD, sfactor ZERO and dfactor DST_ALPHA, so each cell&apos;s color is the background RGB multiplied by the destination alpha that the blend unit reads. The surface is drawn to the backbuffer with alpha forced to 1.0, so only the color channels are shown. Cells are separated by opaque dark grey. On hardware, every cell is the full background color 0xFFFF00 regardless of Ad: the blend unit reads a destination alpha of 1.0.</para>
+</simplesect>
+<simplesect kind="remark"><para>DstAlphaAsDst_XA_O1A7RGB8 Renders four 128x128 cells into a NV097_SET_SURFACE_FORMAT_COLOR_LE_X1A7R8G8B8_O1A7R8G8B8 surface. Each cell is first filled with blending disabled with RGB 0xFFFF00 and the background alpha (Ad) printed above it. An opaque white quad is then blended over each cell with blend equation ADD, sfactor ZERO and dfactor DST_ALPHA, so each cell&apos;s color is the background RGB multiplied by the destination alpha that the blend unit reads. The surface is drawn to the backbuffer with alpha forced to 1.0, so only the color channels are shown. Cells are separated by opaque dark grey. On hardware, the cells are 0x000000, 0x404000, 0x818100 and 0xFFFF00. For Ad 0x80 the factor is 0x81, one more than with A8R8G8B8.</para>
+</simplesect>
+<simplesect kind="remark"><para>DstAlphaAsDst_XA_Z1A7RGB8 Renders four 128x128 cells into a NV097_SET_SURFACE_FORMAT_COLOR_LE_X1A7R8G8B8_Z1A7R8G8B8 surface. Each cell is first filled with blending disabled with RGB 0xFFFF00 and the background alpha (Ad) printed above it. An opaque white quad is then blended over each cell with blend equation ADD, sfactor ZERO and dfactor DST_ALPHA, so each cell&apos;s color is the background RGB multiplied by the destination alpha that the blend unit reads. The surface is drawn to the backbuffer with alpha forced to 1.0, so only the color channels are shown. Cells are separated by opaque dark grey. On hardware, the cells are 0x000000, 0x404000, 0x818100 and 0xFFFF00. For Ad 0x80 the factor is 0x81, one more than with A8R8G8B8.</para>
+</simplesect>
+<simplesect kind="remark"><para>DstAlphaAsDst_X_O1RGB5 Renders four 128x128 cells into a NV097_SET_SURFACE_FORMAT_COLOR_LE_X1R5G5B5_O1R5G5B5 surface. Each cell is first filled with blending disabled with RGB 0xFFFF00 and the background alpha (Ad) printed above it. An opaque white quad is then blended over each cell with blend equation ADD, sfactor ZERO and dfactor DST_ALPHA, so each cell&apos;s color is the background RGB multiplied by the destination alpha that the blend unit reads. The surface is drawn to the backbuffer with alpha forced to 1.0, so only the color channels are shown. Cells are separated by opaque dark grey. On hardware, every cell is the full background color 0xFFFF00 regardless of Ad: the blend unit reads a destination alpha of 1.0.</para>
+</simplesect>
+<simplesect kind="remark"><para>DstAlphaAsDst_X_ORGB8 Renders four 128x128 cells into a NV097_SET_SURFACE_FORMAT_COLOR_LE_X8R8G8B8_O8R8G8B8 surface. Each cell is first filled with blending disabled with RGB 0xFFFF00 and the background alpha (Ad) printed above it. An opaque white quad is then blended over each cell with blend equation ADD, sfactor ZERO and dfactor DST_ALPHA, so each cell&apos;s color is the background RGB multiplied by the destination alpha that the blend unit reads. The surface is drawn to the backbuffer with alpha forced to 1.0, so only the color channels are shown. Cells are separated by opaque dark grey. On hardware, every cell is the full background color 0xFFFF00 regardless of Ad: the blend unit reads a destination alpha of 1.0.</para>
+</simplesect>
+<simplesect kind="remark"><para>DstAlphaAsDst_X_Z1RGB5 Renders four 128x128 cells into a NV097_SET_SURFACE_FORMAT_COLOR_LE_X1R5G5B5_Z1R5G5B5 surface. Each cell is first filled with blending disabled with RGB 0xFFFF00 and the background alpha (Ad) printed above it. An opaque white quad is then blended over each cell with blend equation ADD, sfactor ZERO and dfactor DST_ALPHA, so each cell&apos;s color is the background RGB multiplied by the destination alpha that the blend unit reads. The surface is drawn to the backbuffer with alpha forced to 1.0, so only the color channels are shown. Cells are separated by opaque dark grey. On hardware, every cell is the full background color 0xFFFF00 regardless of Ad: the blend unit reads a destination alpha of 1.0.</para>
+</simplesect>
+<simplesect kind="remark"><para>DstAlphaAsDst_X_ZRGB8 Renders four 128x128 cells into a NV097_SET_SURFACE_FORMAT_COLOR_LE_X8R8G8B8_Z8R8G8B8 surface. Each cell is first filled with blending disabled with RGB 0xFFFF00 and the background alpha (Ad) printed above it. An opaque white quad is then blended over each cell with blend equation ADD, sfactor ZERO and dfactor DST_ALPHA, so each cell&apos;s color is the background RGB multiplied by the destination alpha that the blend unit reads. The surface is drawn to the backbuffer with alpha forced to 1.0, so only the color channels are shown. Cells are separated by opaque dark grey. On hardware, every cell is the full background color 0xFFFF00 regardless of Ad: the blend unit reads a destination alpha of 1.0.</para>
+</simplesect>
+<simplesect kind="remark"><para>FormatSwitch Renders the same draw into three 128x128 surfaces: A8R8G8B8, then X8R8G8B8_Z8R8G8B8, then A8R8G8B8 again, with no compositing between them. Each surface is filled with blending disabled with alpha 0x80 and RGB 0x2040C0, then an inset quad with alpha 0x80 and RGB 0xFFFF00 is blended with blend equation ADD, SRC_ALPHA, DST_ALPHA. The three surfaces are drawn left to right in that order with alpha forced to 1.0. On hardware, the inset of both A8R8G8B8 surfaces is 0x90A060 and the inset of the X8R8G8B8_Z8R8G8B8 surface is 0xA0C0C0, the inset color at half weight plus the full background color.</para>
+</simplesect>
+<simplesect kind="remark"><para>LogicOp_ARGB8 The CPU fills a 256x128 NV097_SET_SURFACE_FORMAT_COLOR_LE_A8R8G8B8 surface with the pixel word 0x5A203040. Blending is disabled. Each 64x64 cell is drawn red with alpha 0x80 and the logic op enabled, with the ops COPY, XOR, NOOP and SET from left to right. The top row is drawn with all four channels in the color write mask, the bottom row with only R, G and B. After the GPU is idle, the CPU reads the stored word at the center of each cell and prints it in hex at the bottom of the screen, alpha writes enabled on the left and disabled on the right. The left image shows the surface&apos;s color channels with alpha forced to 1.0. The right image samples the surface as a linear A8R8G8B8 texture and writes the texture&apos;s alpha to the color channels, so it is a greyscale map of the stored alpha bits. On hardware, the words are COPY 0x80FF0000, XOR 0xDADF3040, NOOP 0x5A203040 and SET 0xFFFFFFFF with alpha writes enabled, and COPY 0x5AFF0000, XOR 0x5ADF3040, NOOP 0x5A203040 and SET 0x5AFFFFFF with alpha writes disabled. The logic op applies to the alpha byte like the color bytes, and the alpha write mask keeps the CPU-written 0x5A. The alpha map&apos;s grey levels are the printed top bytes.</para>
+</simplesect>
+<simplesect kind="remark"><para>LogicOp_XA_O1A7RGB8 The CPU fills a 256x128 NV097_SET_SURFACE_FORMAT_COLOR_LE_X1A7R8G8B8_O1A7R8G8B8 surface with the pixel word 0x5A203040 (X bit clear, A7 0x5A). Blending is disabled. Each 64x64 cell is drawn red with alpha 0x80 and the logic op enabled, with the ops COPY, XOR, NOOP and SET from left to right. The top row is drawn with all four channels in the color write mask, the bottom row with only R, G and B. After the GPU is idle, the CPU reads the stored word at the center of each cell and prints it in hex at the bottom of the screen, alpha writes enabled on the left and disabled on the right. The left image shows the surface&apos;s color channels with alpha forced to 1.0. The right image samples the surface as a linear A8R8G8B8 texture and writes the texture&apos;s alpha to the color channels, so it is a greyscale map of the stored alpha bits. On hardware, the words are COPY 0xC0FF0000, XOR 0x9ADF3040, NOOP 0xDA203040 and SET 0xFFFFFFFF with alpha writes enabled, and COPY 0xDAFF0000, XOR 0xDADF3040, NOOP 0xDA203040 and SET 0xDAFFFFFF with alpha writes disabled. The top bit is 1 in every cell, including NOOP and the cells drawn with alpha writes disabled. Where alpha is written, the low 7 bits are the logic op applied to the source alpha shifted right by one (0x40) and the stored 7 bits (0x5A). The alpha map&apos;s grey levels are the printed top bytes.</para>
+</simplesect>
+<simplesect kind="remark"><para>LogicOp_XA_Z1A7RGB8 The CPU fills a 256x128 NV097_SET_SURFACE_FORMAT_COLOR_LE_X1A7R8G8B8_Z1A7R8G8B8 surface with the pixel word 0xDA203040 (X bit set, A7 0x5A). Blending is disabled. Each 64x64 cell is drawn red with alpha 0x80 and the logic op enabled, with the ops COPY, XOR, NOOP and SET from left to right. The top row is drawn with all four channels in the color write mask, the bottom row with only R, G and B. After the GPU is idle, the CPU reads the stored word at the center of each cell and prints it in hex at the bottom of the screen, alpha writes enabled on the left and disabled on the right. The left image shows the surface&apos;s color channels with alpha forced to 1.0. The right image samples the surface as a linear A8R8G8B8 texture and writes the texture&apos;s alpha to the color channels, so it is a greyscale map of the stored alpha bits. On hardware, the words are COPY 0x40FF0000, XOR 0x1ADF3040, NOOP 0x5A203040 and SET 0x7FFFFFFF with alpha writes enabled, and COPY 0x5AFF0000, XOR 0x5ADF3040, NOOP 0x5A203040 and SET 0x5AFFFFFF with alpha writes disabled. The top bit is 0 in every cell, including NOOP and the cells drawn with alpha writes disabled. Where alpha is written, the low 7 bits are the logic op applied to the source alpha shifted right by one (0x40) and the stored 7 bits (0x5A). The alpha map&apos;s grey levels are the printed top bytes.</para>
+</simplesect>
+<simplesect kind="remark"><para>LogicOp_X_O1RGB5 The CPU fills a 256x128 NV097_SET_SURFACE_FORMAT_COLOR_LE_X1R5G5B5_O1R5G5B5 surface with the pixel word 0x10C8 (X bit clear). Blending is disabled. Each 64x64 cell is drawn red with alpha 0x80 and the logic op enabled, with the ops COPY, XOR, NOOP and SET from left to right. The top row is drawn with all four channels in the color write mask, the bottom row with only R, G and B. After the GPU is idle, the CPU reads the stored word at the center of each cell and prints it in hex at the bottom of the screen, alpha writes enabled on the left and disabled on the right. The left image shows the surface&apos;s color channels with alpha forced to 1.0. The right image samples the surface as a linear A1R5G5B5 texture and writes the texture&apos;s alpha to the color channels, so it is a greyscale map of the stored alpha bits. On hardware, both rows store COPY 0xFC00, XOR 0xECC8, NOOP 0x90C8 and SET 0xFFFF. The X bit is 1 in every cell, including NOOP and the cells drawn with alpha writes disabled, while the RGB bits follow the logic op. The alpha map is white.</para>
+</simplesect>
+<simplesect kind="remark"><para>LogicOp_X_ORGB8 The CPU fills a 256x128 NV097_SET_SURFACE_FORMAT_COLOR_LE_X8R8G8B8_O8R8G8B8 surface with the pixel word 0x5A203040. Blending is disabled. Each 64x64 cell is drawn red with alpha 0x80 and the logic op enabled, with the ops COPY, XOR, NOOP and SET from left to right. The top row is drawn with all four channels in the color write mask, the bottom row with only R, G and B. After the GPU is idle, the CPU reads the stored word at the center of each cell and prints it in hex at the bottom of the screen, alpha writes enabled on the left and disabled on the right. The left image shows the surface&apos;s color channels with alpha forced to 1.0. The right image samples the surface as a linear A8R8G8B8 texture and writes the texture&apos;s alpha to the color channels, so it is a greyscale map of the stored alpha bits. On hardware, both rows store COPY 0xFFFF0000, XOR 0xFFDF3040, NOOP 0xFF203040 and SET 0xFFFFFFFF. The top byte is 0xFF in every cell, including NOOP and the cells drawn with alpha writes disabled, while the RGB bytes follow the logic op. The alpha map is white.</para>
+</simplesect>
+<simplesect kind="remark"><para>LogicOp_X_Z1RGB5 The CPU fills a 256x128 NV097_SET_SURFACE_FORMAT_COLOR_LE_X1R5G5B5_Z1R5G5B5 surface with the pixel word 0x90C8 (X bit set). Blending is disabled. Each 64x64 cell is drawn red with alpha 0x80 and the logic op enabled, with the ops COPY, XOR, NOOP and SET from left to right. The top row is drawn with all four channels in the color write mask, the bottom row with only R, G and B. After the GPU is idle, the CPU reads the stored word at the center of each cell and prints it in hex at the bottom of the screen, alpha writes enabled on the left and disabled on the right. The left image shows the surface&apos;s color channels with alpha forced to 1.0. The right image samples the surface as a linear A1R5G5B5 texture and writes the texture&apos;s alpha to the color channels, so it is a greyscale map of the stored alpha bits. On hardware, both rows store COPY 0x7C00, XOR 0x6CC8, NOOP 0x10C8 and SET 0x7FFF. The X bit is 0 in every cell, including NOOP and the cells drawn with alpha writes disabled, while the RGB bits follow the logic op. The alpha map is black.</para>
+</simplesect>
+<simplesect kind="remark"><para>LogicOp_X_ZRGB8 The CPU fills a 256x128 NV097_SET_SURFACE_FORMAT_COLOR_LE_X8R8G8B8_Z8R8G8B8 surface with the pixel word 0x5A203040. Blending is disabled. Each 64x64 cell is drawn red with alpha 0x80 and the logic op enabled, with the ops COPY, XOR, NOOP and SET from left to right. The top row is drawn with all four channels in the color write mask, the bottom row with only R, G and B. After the GPU is idle, the CPU reads the stored word at the center of each cell and prints it in hex at the bottom of the screen, alpha writes enabled on the left and disabled on the right. The left image shows the surface&apos;s color channels with alpha forced to 1.0. The right image samples the surface as a linear A8R8G8B8 texture and writes the texture&apos;s alpha to the color channels, so it is a greyscale map of the stored alpha bits. On hardware, both rows store COPY 0x00FF0000, XOR 0x00DF3040, NOOP 0x00203040 and SET 0x00FFFFFF. The top byte is 0x00 in every cell, including NOOP and the cells drawn with alpha writes disabled, while the RGB bytes follow the logic op. The alpha map is black.</para>
+</simplesect>
+<simplesect kind="remark"><para>PartialClear_ARGB8 The CPU fills a 256x64 NV097_SET_SURFACE_FORMAT_COLOR_LE_A8R8G8B8 surface with the pixel word 0x5A203040. The color clear value is set to 0x80FF8040 and each 64x64 quarter is cleared with NV097_CLEAR_SURFACE using, from left to right, the channel masks R|G|B, R, A and R|G|B|A. After the GPU is idle, the CPU reads the stored word at the center of each quarter and prints it in hex. The left image shows the surface&apos;s color channels with alpha forced to 1.0, the right image is a greyscale map of the stored alpha byte. On hardware, the words are RGB 0x5AFF8040, R 0x5AFF3040, A 0x80203040 and RGBA 0x80FF8040. Each mask changes exactly the channels it names.</para>
+</simplesect>
+<simplesect kind="remark"><para>PartialClear_XA_O1A7RGB8 The CPU fills a 256x64 NV097_SET_SURFACE_FORMAT_COLOR_LE_X1A7R8G8B8_O1A7R8G8B8 surface with the pixel word 0x5A203040. The color clear value is set to 0x40FF8040 and each 64x64 quarter is cleared with NV097_CLEAR_SURFACE using, from left to right, the channel masks R|G|B, R, A and R|G|B|A. After the GPU is idle, the CPU reads the stored word at the center of each quarter and prints it in hex. The left image shows the surface&apos;s color channels with alpha forced to 1.0, the right image is a greyscale map of the stored alpha byte. On hardware, the words are RGB 0x5AFF8040, R 0x5AFF3040, A 0xC0203040 and RGBA 0xC0FF8040. The X bit is set only by the masks that include A, which also store the A7 bits of the clear value. Without A the top byte keeps the CPU-written 0x5A.</para>
+</simplesect>
+<simplesect kind="remark"><para>PartialClear_XA_Z1A7RGB8 The CPU fills a 256x64 NV097_SET_SURFACE_FORMAT_COLOR_LE_X1A7R8G8B8_Z1A7R8G8B8 surface with the pixel word 0xDA203040. The color clear value is set to 0xC0FF8040 and each 64x64 quarter is cleared with NV097_CLEAR_SURFACE using, from left to right, the channel masks R|G|B, R, A and R|G|B|A. After the GPU is idle, the CPU reads the stored word at the center of each quarter and prints it in hex. The left image shows the surface&apos;s color channels with alpha forced to 1.0, the right image is a greyscale map of the stored alpha byte. On hardware, the words are RGB 0xDAFF8040, R 0xDAFF3040, A 0x40203040 and RGBA 0x40FF8040. The X bit is cleared only by the masks that include A, which also store the A7 bits of the clear value. Without A the top byte keeps the CPU-written 0xDA.</para>
+</simplesect>
+<simplesect kind="remark"><para>PartialClear_X_ORGB8 The CPU fills a 256x64 NV097_SET_SURFACE_FORMAT_COLOR_LE_X8R8G8B8_O8R8G8B8 surface with the pixel word 0x5A203040. The color clear value is set to 0x40FF8040 and each 64x64 quarter is cleared with NV097_CLEAR_SURFACE using, from left to right, the channel masks R|G|B, R, A and R|G|B|A. After the GPU is idle, the CPU reads the stored word at the center of each quarter and prints it in hex. The left image shows the surface&apos;s color channels with alpha forced to 1.0, the right image is a greyscale map of the stored alpha byte. On hardware, the words are RGB 0x5AFF8040, R 0x5AFF3040, A 0xFF203040 and RGBA 0xFFFF8040. The masks that include A set the top byte to 0xFF regardless of the clear value. Without A the top byte keeps the CPU-written 0x5A.</para>
+</simplesect>
+<simplesect kind="remark"><para>PartialClear_X_ZRGB8 The CPU fills a 256x64 NV097_SET_SURFACE_FORMAT_COLOR_LE_X8R8G8B8_Z8R8G8B8 surface with the pixel word 0x5A203040. The color clear value is set to 0x80FF8040 and each 64x64 quarter is cleared with NV097_CLEAR_SURFACE using, from left to right, the channel masks R|G|B, R, A and R|G|B|A. After the GPU is idle, the CPU reads the stored word at the center of each quarter and prints it in hex. The left image shows the surface&apos;s color channels with alpha forced to 1.0, the right image is a greyscale map of the stored alpha byte. On hardware, the words are RGB 0x5AFF8040, R 0x5AFF3040, A 0x00203040 and RGBA 0x00FF8040. The masks that include A set the top byte to 0x00 regardless of the clear value. Without A the top byte keeps the CPU-written 0x5A.</para>
+</simplesect>
+<simplesect kind="remark"><para>Reinterpret For each of X8R8G8B8_Z8R8G8B8 (left) and X8R8G8B8_O8R8G8B8 (right), a 128x128 surface with that format is filled with blending disabled with alpha 0x80 and RGB 0x2040C0. The same memory, untouched by the CPU, is then bound as an A8R8G8B8 surface and an inset opaque white quad is blended with blend equation ADD, DST_ALPHA, ZERO. Each surface is drawn with alpha forced to 1.0. On hardware, the X8R8G8B8_Z8R8G8B8 inset is black and the X8R8G8B8_O8R8G8B8 inset is white. The border keeps the background color 0x2040C0.</para>
+</simplesect>
+<simplesect kind="remark"><para>SatAsDst_ARGB8 Renders a grid of cells into a NV097_SET_SURFACE_FORMAT_COLOR_LE_A8R8G8B8 surface. Each row is filled with blending disabled with RGB 0xFFFF00 and the background alpha (Ad) printed to its left. A white quad with the source alpha (As) printed above each column is then blended over each cell with blend equation ADD, sfactor ZERO and dfactor SRC_ALPHA_SATURATE, so each cell&apos;s color is the background color (RGB 0xFFFF00) multiplied by the SRC_ALPHA_SATURATE factor computed from As and the destination alpha that the blend unit reads. The surface is drawn to the backbuffer with alpha forced to 1.0, so only the color channels are shown. Cells are separated by opaque dark grey. On hardware, the Ad 0x00 row is 0x000000, 0x404000, 0x808000 and 0xFFFF00; the Ad 0x80 row is 0x000000, 0x404000, 0x7F7F00 and 0x7F7F00; the Ad 0xFF row is black.</para>
+</simplesect>
+<simplesect kind="remark"><para>SatAsDst_R5G6B5 Renders a grid of cells into a NV097_SET_SURFACE_FORMAT_COLOR_LE_R5G6B5 surface. Each row is filled with blending disabled with RGB 0xFFFF00 and the background alpha (Ad) printed to its left. A white quad with the source alpha (As) printed above each column is then blended over each cell with blend equation ADD, sfactor ZERO and dfactor SRC_ALPHA_SATURATE, so each cell&apos;s color is the background color (RGB 0xFFFF00) multiplied by the SRC_ALPHA_SATURATE factor computed from As and the destination alpha that the blend unit reads. The surface is drawn to the backbuffer with alpha forced to 1.0, so only the color channels are shown. Cells are separated by opaque dark grey. On hardware, every cell is black for every As and Ad.</para>
+</simplesect>
+<simplesect kind="remark"><para>SatAsDst_XA_O1A7RGB8 Renders a grid of cells into a NV097_SET_SURFACE_FORMAT_COLOR_LE_X1A7R8G8B8_O1A7R8G8B8 surface. Each row is filled with blending disabled with RGB 0xFFFF00 and the background alpha (Ad) printed to its left. A white quad with the source alpha (As) printed above each column is then blended over each cell with blend equation ADD, sfactor ZERO and dfactor SRC_ALPHA_SATURATE, so each cell&apos;s color is the background color (RGB 0xFFFF00) multiplied by the SRC_ALPHA_SATURATE factor computed from As and the destination alpha that the blend unit reads. The surface is drawn to the backbuffer with alpha forced to 1.0, so only the color channels are shown. Cells are separated by opaque dark grey. On hardware, the Ad 0x00 row is 0x000000, 0x404000, 0x808000 and 0xFFFF00; the Ad 0x80 row is 0x000000, 0x404000, 0x7E7E00 and 0x7E7E00; the Ad 0xFF row is black.</para>
+</simplesect>
+<simplesect kind="remark"><para>SatAsDst_XA_Z1A7RGB8 Renders a grid of cells into a NV097_SET_SURFACE_FORMAT_COLOR_LE_X1A7R8G8B8_Z1A7R8G8B8 surface. Each row is filled with blending disabled with RGB 0xFFFF00 and the background alpha (Ad) printed to its left. A white quad with the source alpha (As) printed above each column is then blended over each cell with blend equation ADD, sfactor ZERO and dfactor SRC_ALPHA_SATURATE, so each cell&apos;s color is the background color (RGB 0xFFFF00) multiplied by the SRC_ALPHA_SATURATE factor computed from As and the destination alpha that the blend unit reads. The surface is drawn to the backbuffer with alpha forced to 1.0, so only the color channels are shown. Cells are separated by opaque dark grey. On hardware, the Ad 0x00 row is 0x000000, 0x404000, 0x808000 and 0xFFFF00; the Ad 0x80 row is 0x000000, 0x404000, 0x7E7E00 and 0x7E7E00; the Ad 0xFF row is black.</para>
+</simplesect>
+<simplesect kind="remark"><para>SatAsDst_X_O1RGB5 Renders a grid of cells into a NV097_SET_SURFACE_FORMAT_COLOR_LE_X1R5G5B5_O1R5G5B5 surface. Each row is filled with blending disabled with RGB 0xFFFF00 and the background alpha (Ad) printed to its left. A white quad with the source alpha (As) printed above each column is then blended over each cell with blend equation ADD, sfactor ZERO and dfactor SRC_ALPHA_SATURATE, so each cell&apos;s color is the background color (RGB 0xFFFF00) multiplied by the SRC_ALPHA_SATURATE factor computed from As and the destination alpha that the blend unit reads. The surface is drawn to the backbuffer with alpha forced to 1.0, so only the color channels are shown. Cells are separated by opaque dark grey. On hardware, every cell is black for every As and Ad.</para>
+</simplesect>
+<simplesect kind="remark"><para>SatAsDst_X_ORGB8 Renders a grid of cells into a NV097_SET_SURFACE_FORMAT_COLOR_LE_X8R8G8B8_O8R8G8B8 surface. Each row is filled with blending disabled with RGB 0xFFFF00 and the background alpha (Ad) printed to its left. A white quad with the source alpha (As) printed above each column is then blended over each cell with blend equation ADD, sfactor ZERO and dfactor SRC_ALPHA_SATURATE, so each cell&apos;s color is the background color (RGB 0xFFFF00) multiplied by the SRC_ALPHA_SATURATE factor computed from As and the destination alpha that the blend unit reads. The surface is drawn to the backbuffer with alpha forced to 1.0, so only the color channels are shown. Cells are separated by opaque dark grey. On hardware, every cell is black for every As and Ad.</para>
+</simplesect>
+<simplesect kind="remark"><para>SatAsDst_X_Z1RGB5 Renders a grid of cells into a NV097_SET_SURFACE_FORMAT_COLOR_LE_X1R5G5B5_Z1R5G5B5 surface. Each row is filled with blending disabled with RGB 0xFFFF00 and the background alpha (Ad) printed to its left. A white quad with the source alpha (As) printed above each column is then blended over each cell with blend equation ADD, sfactor ZERO and dfactor SRC_ALPHA_SATURATE, so each cell&apos;s color is the background color (RGB 0xFFFF00) multiplied by the SRC_ALPHA_SATURATE factor computed from As and the destination alpha that the blend unit reads. The surface is drawn to the backbuffer with alpha forced to 1.0, so only the color channels are shown. Cells are separated by opaque dark grey. On hardware, every cell is black for every As and Ad.</para>
+</simplesect>
+<simplesect kind="remark"><para>SatAsDst_X_ZRGB8 Renders a grid of cells into a NV097_SET_SURFACE_FORMAT_COLOR_LE_X8R8G8B8_Z8R8G8B8 surface. Each row is filled with blending disabled with RGB 0xFFFF00 and the background alpha (Ad) printed to its left. A white quad with the source alpha (As) printed above each column is then blended over each cell with blend equation ADD, sfactor ZERO and dfactor SRC_ALPHA_SATURATE, so each cell&apos;s color is the background color (RGB 0xFFFF00) multiplied by the SRC_ALPHA_SATURATE factor computed from As and the destination alpha that the blend unit reads. The surface is drawn to the backbuffer with alpha forced to 1.0, so only the color channels are shown. Cells are separated by opaque dark grey. On hardware, every cell is black for every As and Ad.</para>
+</simplesect>
+<simplesect kind="remark"><para>SatAsSrc_ARGB8 Renders a grid of cells into a NV097_SET_SURFACE_FORMAT_COLOR_LE_A8R8G8B8 surface. Each row is filled with blending disabled with RGB 0xFFFF00 and the background alpha (Ad) printed to its left. A white quad with the source alpha (As) printed above each column is then blended over each cell with blend equation ADD, sfactor SRC_ALPHA_SATURATE and dfactor ZERO, so each cell&apos;s color is the source color (white) multiplied by the SRC_ALPHA_SATURATE factor computed from As and the destination alpha that the blend unit reads. The surface is drawn to the backbuffer with alpha forced to 1.0, so only the color channels are shown. Cells are separated by opaque dark grey. On hardware, the Ad 0x00 row is 0x000000, 0x404040, 0x808080 and 0xFFFFFF; the Ad 0x80 row is 0x000000, 0x404040, 0x7F7F7F and 0x7F7F7F; the Ad 0xFF row is black.</para>
+</simplesect>
+<simplesect kind="remark"><para>SatAsSrc_R5G6B5 Renders a grid of cells into a NV097_SET_SURFACE_FORMAT_COLOR_LE_R5G6B5 surface. Each row is filled with blending disabled with RGB 0xFFFF00 and the background alpha (Ad) printed to its left. A white quad with the source alpha (As) printed above each column is then blended over each cell with blend equation ADD, sfactor SRC_ALPHA_SATURATE and dfactor ZERO, so each cell&apos;s color is the source color (white) multiplied by the SRC_ALPHA_SATURATE factor computed from As and the destination alpha that the blend unit reads. The surface is drawn to the backbuffer with alpha forced to 1.0, so only the color channels are shown. Cells are separated by opaque dark grey. On hardware, every cell is black for every As and Ad.</para>
+</simplesect>
+<simplesect kind="remark"><para>SatAsSrc_XA_O1A7RGB8 Renders a grid of cells into a NV097_SET_SURFACE_FORMAT_COLOR_LE_X1A7R8G8B8_O1A7R8G8B8 surface. Each row is filled with blending disabled with RGB 0xFFFF00 and the background alpha (Ad) printed to its left. A white quad with the source alpha (As) printed above each column is then blended over each cell with blend equation ADD, sfactor SRC_ALPHA_SATURATE and dfactor ZERO, so each cell&apos;s color is the source color (white) multiplied by the SRC_ALPHA_SATURATE factor computed from As and the destination alpha that the blend unit reads. The surface is drawn to the backbuffer with alpha forced to 1.0, so only the color channels are shown. Cells are separated by opaque dark grey. On hardware, the Ad 0x00 row is 0x000000, 0x404040, 0x808080 and 0xFFFFFF; the Ad 0x80 row is 0x000000, 0x404040, 0x7E7E7E and 0x7E7E7E; the Ad 0xFF row is black.</para>
+</simplesect>
+<simplesect kind="remark"><para>SatAsSrc_XA_Z1A7RGB8 Renders a grid of cells into a NV097_SET_SURFACE_FORMAT_COLOR_LE_X1A7R8G8B8_Z1A7R8G8B8 surface. Each row is filled with blending disabled with RGB 0xFFFF00 and the background alpha (Ad) printed to its left. A white quad with the source alpha (As) printed above each column is then blended over each cell with blend equation ADD, sfactor SRC_ALPHA_SATURATE and dfactor ZERO, so each cell&apos;s color is the source color (white) multiplied by the SRC_ALPHA_SATURATE factor computed from As and the destination alpha that the blend unit reads. The surface is drawn to the backbuffer with alpha forced to 1.0, so only the color channels are shown. Cells are separated by opaque dark grey. On hardware, the Ad 0x00 row is 0x000000, 0x404040, 0x808080 and 0xFFFFFF; the Ad 0x80 row is 0x000000, 0x404040, 0x7E7E7E and 0x7E7E7E; the Ad 0xFF row is black.</para>
+</simplesect>
+<simplesect kind="remark"><para>SatAsSrc_X_O1RGB5 Renders a grid of cells into a NV097_SET_SURFACE_FORMAT_COLOR_LE_X1R5G5B5_O1R5G5B5 surface. Each row is filled with blending disabled with RGB 0xFFFF00 and the background alpha (Ad) printed to its left. A white quad with the source alpha (As) printed above each column is then blended over each cell with blend equation ADD, sfactor SRC_ALPHA_SATURATE and dfactor ZERO, so each cell&apos;s color is the source color (white) multiplied by the SRC_ALPHA_SATURATE factor computed from As and the destination alpha that the blend unit reads. The surface is drawn to the backbuffer with alpha forced to 1.0, so only the color channels are shown. Cells are separated by opaque dark grey. On hardware, every cell is black for every As and Ad.</para>
+</simplesect>
+<simplesect kind="remark"><para>SatAsSrc_X_ORGB8 Renders a grid of cells into a NV097_SET_SURFACE_FORMAT_COLOR_LE_X8R8G8B8_O8R8G8B8 surface. Each row is filled with blending disabled with RGB 0xFFFF00 and the background alpha (Ad) printed to its left. A white quad with the source alpha (As) printed above each column is then blended over each cell with blend equation ADD, sfactor SRC_ALPHA_SATURATE and dfactor ZERO, so each cell&apos;s color is the source color (white) multiplied by the SRC_ALPHA_SATURATE factor computed from As and the destination alpha that the blend unit reads. The surface is drawn to the backbuffer with alpha forced to 1.0, so only the color channels are shown. Cells are separated by opaque dark grey. On hardware, every cell is black for every As and Ad.</para>
+</simplesect>
+<simplesect kind="remark"><para>SatAsSrc_X_Z1RGB5 Renders a grid of cells into a NV097_SET_SURFACE_FORMAT_COLOR_LE_X1R5G5B5_Z1R5G5B5 surface. Each row is filled with blending disabled with RGB 0xFFFF00 and the background alpha (Ad) printed to its left. A white quad with the source alpha (As) printed above each column is then blended over each cell with blend equation ADD, sfactor SRC_ALPHA_SATURATE and dfactor ZERO, so each cell&apos;s color is the source color (white) multiplied by the SRC_ALPHA_SATURATE factor computed from As and the destination alpha that the blend unit reads. The surface is drawn to the backbuffer with alpha forced to 1.0, so only the color channels are shown. Cells are separated by opaque dark grey. On hardware, every cell is black for every As and Ad.</para>
+</simplesect>
+<simplesect kind="remark"><para>SatAsSrc_X_ZRGB8 Renders a grid of cells into a NV097_SET_SURFACE_FORMAT_COLOR_LE_X8R8G8B8_Z8R8G8B8 surface. Each row is filled with blending disabled with RGB 0xFFFF00 and the background alpha (Ad) printed to its left. A white quad with the source alpha (As) printed above each column is then blended over each cell with blend equation ADD, sfactor SRC_ALPHA_SATURATE and dfactor ZERO, so each cell&apos;s color is the source color (white) multiplied by the SRC_ALPHA_SATURATE factor computed from As and the destination alpha that the blend unit reads. The surface is drawn to the backbuffer with alpha forced to 1.0, so only the color channels are shown. Cells are separated by opaque dark grey. On hardware, every cell is black for every As and Ad.</para>
+</simplesect>
+<simplesect kind="remark"><para>Stored_ARGB8 The CPU fills a 160x160 NV097_SET_SURFACE_FORMAT_COLOR_LE_A8R8G8B8 surface with the pixel word 0x5A203040. Four 80x80 regions are then processed: top left is drawn red with alpha 0x80 and blending disabled; top right is drawn green with alpha 0x80 and blend equation ADD, SRC_ALPHA, ONE_MINUS_SRC_ALPHA; bottom left is drawn blue with alpha 0x80, blending disabled and the alpha write mask disabled; bottom right is not drawn. After the GPU is idle, the CPU reads the stored word at the center of each region and prints it in hex at the bottom of the screen. The left image shows the surface&apos;s color channels with alpha forced to 1.0. The right image samples the surface as a linear A8R8G8B8 texture and writes the texture&apos;s alpha to the color channels, so it is a greyscale map of the stored alpha bits. On hardware, the words are TL 0x80FF0000, TR 0x6D109820, BL 0x5A0000FF and BR 0x5A203040. With alpha writes disabled the alpha byte keeps the CPU-written 0x5A. The alpha map&apos;s grey levels are the printed top bytes.</para>
+</simplesect>
+<simplesect kind="remark"><para>Stored_XA_O1A7RGB8 The CPU fills a 160x160 NV097_SET_SURFACE_FORMAT_COLOR_LE_X1A7R8G8B8_O1A7R8G8B8 surface with the pixel word 0x5A203040 (X bit clear, A7 0x5A). Four 80x80 regions are then processed: top left is drawn red with alpha 0x80 and blending disabled; top right is drawn green with alpha 0x80 and blend equation ADD, SRC_ALPHA, ONE_MINUS_SRC_ALPHA; bottom left is drawn blue with alpha 0x80, blending disabled and the alpha write mask disabled; bottom right is not drawn. After the GPU is idle, the CPU reads the stored word at the center of each region and prints it in hex at the bottom of the screen. The left image shows the surface&apos;s color channels with alpha forced to 1.0. The right image samples the surface as a linear A8R8G8B8 texture and writes the texture&apos;s alpha to the color channels, so it is a greyscale map of the stored alpha bits. On hardware, the words are TL 0xC0FF0000, TR 0xCD109820, BL 0xDA0000FF and BR 0x5A203040. In every drawn region the top bit is 1. Where alpha is written, the low 7 bits hold the 8-bit alpha shifted right by one (0x80 is stored as 0x40). With alpha writes disabled the low 7 bits keep the CPU-written 0x5A while the top bit is still set. The undrawn region keeps the CPU-written word. The alpha map&apos;s grey levels are the printed top bytes.</para>
+</simplesect>
+<simplesect kind="remark"><para>Stored_XA_Z1A7RGB8 The CPU fills a 160x160 NV097_SET_SURFACE_FORMAT_COLOR_LE_X1A7R8G8B8_Z1A7R8G8B8 surface with the pixel word 0xDA203040 (X bit set, A7 0x5A). Four 80x80 regions are then processed: top left is drawn red with alpha 0x80 and blending disabled; top right is drawn green with alpha 0x80 and blend equation ADD, SRC_ALPHA, ONE_MINUS_SRC_ALPHA; bottom left is drawn blue with alpha 0x80, blending disabled and the alpha write mask disabled; bottom right is not drawn. After the GPU is idle, the CPU reads the stored word at the center of each region and prints it in hex at the bottom of the screen. The left image shows the surface&apos;s color channels with alpha forced to 1.0. The right image samples the surface as a linear A8R8G8B8 texture and writes the texture&apos;s alpha to the color channels, so it is a greyscale map of the stored alpha bits. On hardware, the words are TL 0x40FF0000, TR 0x4D109820, BL 0x5A0000FF and BR 0xDA203040. In every drawn region the top bit is 0. Where alpha is written, the low 7 bits hold the 8-bit alpha shifted right by one (0x80 is stored as 0x40). With alpha writes disabled the low 7 bits keep the CPU-written 0x5A while the top bit is still cleared. The undrawn region keeps the CPU-written word. The alpha map&apos;s grey levels are the printed top bytes.</para>
+</simplesect>
+<simplesect kind="remark"><para>Stored_X_O1RGB5 The CPU fills a 160x160 NV097_SET_SURFACE_FORMAT_COLOR_LE_X1R5G5B5_O1R5G5B5 surface with the pixel word 0x10C8 (X bit clear). Four 80x80 regions are then processed: top left is drawn red with alpha 0x80 and blending disabled; top right is drawn green with alpha 0x80 and blend equation ADD, SRC_ALPHA, ONE_MINUS_SRC_ALPHA; bottom left is drawn blue with alpha 0x80, blending disabled and the alpha write mask disabled; bottom right is not drawn. After the GPU is idle, the CPU reads the stored word at the center of each region and prints it in hex at the bottom of the screen. The left image shows the surface&apos;s color channels with alpha forced to 1.0. The right image samples the surface as a linear A1R5G5B5 texture and writes the texture&apos;s alpha to the color channels, so it is a greyscale map of the stored alpha bits. On hardware, the words are TL 0xFC00, TR 0x8A44, BL 0x801F and BR 0x10C8. The X bit is 1 in every drawn region, including the one drawn with alpha writes disabled, and the undrawn region keeps the CPU-written word. The alpha map is white except for the undrawn region, which is black.</para>
+</simplesect>
+<simplesect kind="remark"><para>Stored_X_ORGB8 The CPU fills a 160x160 NV097_SET_SURFACE_FORMAT_COLOR_LE_X8R8G8B8_O8R8G8B8 surface with the pixel word 0x5A203040. Four 80x80 regions are then processed: top left is drawn red with alpha 0x80 and blending disabled; top right is drawn green with alpha 0x80 and blend equation ADD, SRC_ALPHA, ONE_MINUS_SRC_ALPHA; bottom left is drawn blue with alpha 0x80, blending disabled and the alpha write mask disabled; bottom right is not drawn. After the GPU is idle, the CPU reads the stored word at the center of each region and prints it in hex at the bottom of the screen. The left image shows the surface&apos;s color channels with alpha forced to 1.0. The right image samples the surface as a linear A8R8G8B8 texture and writes the texture&apos;s alpha to the color channels, so it is a greyscale map of the stored alpha bits. On hardware, the words are TL 0xFFFF0000, TR 0xFF109820, BL 0xFF0000FF and BR 0x5A203040. The top byte is 0xFF in every drawn region, including the one drawn with alpha writes disabled, and the undrawn region keeps the CPU-written word. The alpha map is white except for the undrawn region, which is grey 0x5A.</para>
+</simplesect>
+<simplesect kind="remark"><para>Stored_X_Z1RGB5 The CPU fills a 160x160 NV097_SET_SURFACE_FORMAT_COLOR_LE_X1R5G5B5_Z1R5G5B5 surface with the pixel word 0x90C8 (X bit set). Four 80x80 regions are then processed: top left is drawn red with alpha 0x80 and blending disabled; top right is drawn green with alpha 0x80 and blend equation ADD, SRC_ALPHA, ONE_MINUS_SRC_ALPHA; bottom left is drawn blue with alpha 0x80, blending disabled and the alpha write mask disabled; bottom right is not drawn. After the GPU is idle, the CPU reads the stored word at the center of each region and prints it in hex at the bottom of the screen. The left image shows the surface&apos;s color channels with alpha forced to 1.0. The right image samples the surface as a linear A1R5G5B5 texture and writes the texture&apos;s alpha to the color channels, so it is a greyscale map of the stored alpha bits. On hardware, the words are TL 0x7C00, TR 0x0A44, BL 0x001F and BR 0x90C8. The X bit is 0 in every drawn region, including the one drawn with alpha writes disabled, and the undrawn region keeps the CPU-written word. The alpha map is black except for the undrawn region, which is white.</para>
+</simplesect>
+<simplesect kind="remark"><para>Stored_X_ZRGB8 The CPU fills a 160x160 NV097_SET_SURFACE_FORMAT_COLOR_LE_X8R8G8B8_Z8R8G8B8 surface with the pixel word 0x5A203040. Four 80x80 regions are then processed: top left is drawn red with alpha 0x80 and blending disabled; top right is drawn green with alpha 0x80 and blend equation ADD, SRC_ALPHA, ONE_MINUS_SRC_ALPHA; bottom left is drawn blue with alpha 0x80, blending disabled and the alpha write mask disabled; bottom right is not drawn. After the GPU is idle, the CPU reads the stored word at the center of each region and prints it in hex at the bottom of the screen. The left image shows the surface&apos;s color channels with alpha forced to 1.0. The right image samples the surface as a linear A8R8G8B8 texture and writes the texture&apos;s alpha to the color channels, so it is a greyscale map of the stored alpha bits. On hardware, the words are TL 0x00FF0000, TR 0x00109820, BL 0x000000FF and BR 0x5A203040. The top byte is 0x00 in every drawn region, including the one drawn with alpha writes disabled, and the undrawn region keeps the CPU-written word. The alpha map is black except for the undrawn region, which is grey 0x5A. </para>
+</simplesect>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/surface_alpha_tests.h" line="13" column="3" bodyfile="src/tests/surface_alpha_tests.cpp" bodystart="788" bodyend="846"/>
+      </memberdef>
+      <memberdef kind="function" id="dd/dde/classSurfaceAlphaTests_1a5de7aafa582a26d58c47f05e45ec3602" prot="public" static="no" const="no" explicit="no" inline="no" virt="virtual">
+        <type>void</type>
+        <definition>void SurfaceAlphaTests::Initialize</definition>
+        <argsstring>() override</argsstring>
+        <name>Initialize</name>
+        <qualifiedname>SurfaceAlphaTests::Initialize</qualifiedname>
+        <reimplements refid="d2/d3e/classTestSuite_1a1c4756eb905d6d4d35e1630107396c38">Initialize</reimplements>
+        <briefdescription>
+<para>Called to initialize the test suite. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/surface_alpha_tests.h" line="15" column="8" bodyfile="src/tests/surface_alpha_tests.cpp" bodystart="848" bodyend="857"/>
+      </memberdef>
+    </sectiondef>
+    <sectiondef kind="private-func">
+      <memberdef kind="function" id="dd/dde/classSurfaceAlphaTests_1a11262a7c8efa6231d9c43840415b4be6" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void SurfaceAlphaTests::TestDstAlphaAsDestination</definition>
+        <argsstring>(const std::string &amp;name, TestHost::SurfaceColorFormat surface_format, uint32_t dfactor)</argsstring>
+        <name>TestDstAlphaAsDestination</name>
+        <qualifiedname>SurfaceAlphaTests::TestDstAlphaAsDestination</qualifiedname>
+        <param>
+          <type>const std::string &amp;</type>
+          <declname>name</declname>
+        </param>
+        <param>
+          <type>TestHost::SurfaceColorFormat</type>
+          <declname>surface_format</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>dfactor</declname>
+        </param>
+        <briefdescription>
+<para>Blends with sfactor ZERO and the given destination alpha dfactor over backgrounds of varying alpha. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/surface_alpha_tests.h" line="19" column="8" bodyfile="src/tests/surface_alpha_tests.cpp" bodystart="909" bodyend="953"/>
+      </memberdef>
+      <memberdef kind="function" id="dd/dde/classSurfaceAlphaTests_1a5c2f693e0681440ffee7c08c38b733ca" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void SurfaceAlphaTests::TestSaturate</definition>
+        <argsstring>(const std::string &amp;name, TestHost::SurfaceColorFormat surface_format, uint32_t sfactor, uint32_t dfactor)</argsstring>
+        <name>TestSaturate</name>
+        <qualifiedname>SurfaceAlphaTests::TestSaturate</qualifiedname>
+        <param>
+          <type>const std::string &amp;</type>
+          <declname>name</declname>
+        </param>
+        <param>
+          <type>TestHost::SurfaceColorFormat</type>
+          <declname>surface_format</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>sfactor</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>dfactor</declname>
+        </param>
+        <briefdescription>
+<para>Blends a grid of source alphas over a grid of background alphas with the given factors. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/surface_alpha_tests.h" line="23" column="8" bodyfile="src/tests/surface_alpha_tests.cpp" bodystart="955" bodyend="1010"/>
+      </memberdef>
+      <memberdef kind="function" id="dd/dde/classSurfaceAlphaTests_1a739216414dda4640b63f45fddf84534e" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void SurfaceAlphaTests::TestStored</definition>
+        <argsstring>(const std::string &amp;name, TestHost::SurfaceColorFormat surface_format, uint32_t fill_word)</argsstring>
+        <name>TestStored</name>
+        <qualifiedname>SurfaceAlphaTests::TestStored</qualifiedname>
+        <param>
+          <type>const std::string &amp;</type>
+          <declname>name</declname>
+        </param>
+        <param>
+          <type>TestHost::SurfaceColorFormat</type>
+          <declname>surface_format</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>fill_word</declname>
+        </param>
+        <briefdescription>
+<para>Draws over part of a CPU-filled surface and reads the stored pixel words back with the CPU. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/surface_alpha_tests.h" line="27" column="8" bodyfile="src/tests/surface_alpha_tests.cpp" bodystart="1012" bodyend="1095"/>
+      </memberdef>
+      <memberdef kind="function" id="dd/dde/classSurfaceAlphaTests_1ac4e4b29af139d895a185c0f38ef6c8c1" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void SurfaceAlphaTests::TestLogicOp</definition>
+        <argsstring>(const std::string &amp;name, TestHost::SurfaceColorFormat surface_format, uint32_t fill_word)</argsstring>
+        <name>TestLogicOp</name>
+        <qualifiedname>SurfaceAlphaTests::TestLogicOp</qualifiedname>
+        <param>
+          <type>const std::string &amp;</type>
+          <declname>name</declname>
+        </param>
+        <param>
+          <type>TestHost::SurfaceColorFormat</type>
+          <declname>surface_format</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>fill_word</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Draws into a CPU-filled surface with several logic ops, with and without alpha writes, and reads the stored pixel words back with the CPU. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/surface_alpha_tests.h" line="31" column="8" bodyfile="src/tests/surface_alpha_tests.cpp" bodystart="1097" bodyend="1195"/>
+      </memberdef>
+      <memberdef kind="function" id="dd/dde/classSurfaceAlphaTests_1ad2f42c83955912a1224096e6979b429f" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void SurfaceAlphaTests::TestPartialClear</definition>
+        <argsstring>(const std::string &amp;name, TestHost::SurfaceColorFormat surface_format, uint32_t fill_word, uint32_t clear_value)</argsstring>
+        <name>TestPartialClear</name>
+        <qualifiedname>SurfaceAlphaTests::TestPartialClear</qualifiedname>
+        <param>
+          <type>const std::string &amp;</type>
+          <declname>name</declname>
+        </param>
+        <param>
+          <type>TestHost::SurfaceColorFormat</type>
+          <declname>surface_format</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>fill_word</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>clear_value</declname>
+        </param>
+        <briefdescription>
+<para>Clears a CPU-filled surface with several subsets of the color channels and reads the stored pixel words back. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/surface_alpha_tests.h" line="34" column="8" bodyfile="src/tests/surface_alpha_tests.cpp" bodystart="1214" bodyend="1277"/>
+      </memberdef>
+      <memberdef kind="function" id="dd/dde/classSurfaceAlphaTests_1a1687e4304a975ff9b8a8189cb072498a" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void SurfaceAlphaTests::TestDepthStencil</definition>
+        <argsstring>(const std::string &amp;name, TestHost::SurfaceColorFormat surface_format, uint32_t fill_word)</argsstring>
+        <name>TestDepthStencil</name>
+        <qualifiedname>SurfaceAlphaTests::TestDepthStencil</qualifiedname>
+        <param>
+          <type>const std::string &amp;</type>
+          <declname>name</declname>
+        </param>
+        <param>
+          <type>TestHost::SurfaceColorFormat</type>
+          <declname>surface_format</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>fill_word</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Draws with depth writes and a stencil INCR into a CPU-filled surface, with and without a logic op, and reads the stored color and zeta words back. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/surface_alpha_tests.h" line="39" column="8" bodyfile="src/tests/surface_alpha_tests.cpp" bodystart="1279" bodyend="1391"/>
+      </memberdef>
+      <memberdef kind="function" id="dd/dde/classSurfaceAlphaTests_1a973beb2a64a448d6763adff833b4a995" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void SurfaceAlphaTests::TestAlphaRamp</definition>
+        <argsstring>(const std::string &amp;name, TestHost::SurfaceColorFormat surface_format)</argsstring>
+        <name>TestAlphaRamp</name>
+        <qualifiedname>SurfaceAlphaTests::TestAlphaRamp</qualifiedname>
+        <param>
+          <type>const std::string &amp;</type>
+          <declname>name</declname>
+        </param>
+        <param>
+          <type>TestHost::SurfaceColorFormat</type>
+          <declname>surface_format</declname>
+        </param>
+        <briefdescription>
+<para>Blends white with (DST_ALPHA, ZERO) over a dense set of background alphas and reads the stored alpha bytes. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/surface_alpha_tests.h" line="42" column="8" bodyfile="src/tests/surface_alpha_tests.cpp" bodystart="1393" bodyend="1471"/>
+      </memberdef>
+      <memberdef kind="function" id="dd/dde/classSurfaceAlphaTests_1a33ade28b1586d28757440244e44ebe0c" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void SurfaceAlphaTests::TestBackbuffer</definition>
+        <argsstring>(const std::string &amp;name, TestHost::SurfaceColorFormat surface_format)</argsstring>
+        <name>TestBackbuffer</name>
+        <qualifiedname>SurfaceAlphaTests::TestBackbuffer</qualifiedname>
+        <param>
+          <type>const std::string &amp;</type>
+          <declname>name</declname>
+        </param>
+        <param>
+          <type>TestHost::SurfaceColorFormat</type>
+          <declname>surface_format</declname>
+        </param>
+        <briefdescription>
+<para>Uses the given format as the framebuffer surface format while clearing and blending with (SRC_ALPHA, DST_ALPHA). </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/surface_alpha_tests.h" line="45" column="8" bodyfile="src/tests/surface_alpha_tests.cpp" bodystart="1473" bodyend="1523"/>
+      </memberdef>
+      <memberdef kind="function" id="dd/dde/classSurfaceAlphaTests_1a68607e165b5636cb8fc4b3724bfb8955" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void SurfaceAlphaTests::TestFormatSwitch</definition>
+        <argsstring>(const std::string &amp;name)</argsstring>
+        <name>TestFormatSwitch</name>
+        <qualifiedname>SurfaceAlphaTests::TestFormatSwitch</qualifiedname>
+        <param>
+          <type>const std::string &amp;</type>
+          <declname>name</declname>
+        </param>
+        <briefdescription>
+<para>Repeats an identical blended draw into A8R8G8B8, X8R8G8B8_Z8R8G8B8 and A8R8G8B8 surfaces. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/surface_alpha_tests.h" line="48" column="8" bodyfile="src/tests/surface_alpha_tests.cpp" bodystart="1525" bodyend="1567"/>
+      </memberdef>
+      <memberdef kind="function" id="dd/dde/classSurfaceAlphaTests_1a30fb280ea7c0cdbe0b235d11b901faa5" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void SurfaceAlphaTests::TestReinterpret</definition>
+        <argsstring>(const std::string &amp;name)</argsstring>
+        <name>TestReinterpret</name>
+        <qualifiedname>SurfaceAlphaTests::TestReinterpret</qualifiedname>
+        <param>
+          <type>const std::string &amp;</type>
+          <declname>name</declname>
+        </param>
+        <briefdescription>
+<para>Renders into memory with an X8R8G8B8 format, then blends into the same memory bound as A8R8G8B8. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/surface_alpha_tests.h" line="51" column="8" bodyfile="src/tests/surface_alpha_tests.cpp" bodystart="1569" bodyend="1614"/>
+      </memberdef>
+      <memberdef kind="function" id="dd/dde/classSurfaceAlphaTests_1a887f06851e14cef30b5d9a4d9ab0b12a" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void SurfaceAlphaTests::ResetState</definition>
+        <argsstring>()</argsstring>
+        <name>ResetState</name>
+        <qualifiedname>SurfaceAlphaTests::ResetState</qualifiedname>
+        <briefdescription>
+<para>Sets the blend, color mask, combiner, and texture stage state shared by all tests. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/surface_alpha_tests.h" line="54" column="8" bodyfile="src/tests/surface_alpha_tests.cpp" bodystart="859" bodyend="873"/>
+      </memberdef>
+      <memberdef kind="function" id="dd/dde/classSurfaceAlphaTests_1ac9daad6487d7146e2e14060f5932aef0" prot="private" static="no" const="yes" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void SurfaceAlphaTests::FillRect</definition>
+        <argsstring>(uint32_t abgr, float left, float top, float right, float bottom) const</argsstring>
+        <name>FillRect</name>
+        <qualifiedname>SurfaceAlphaTests::FillRect</qualifiedname>
+        <param>
+          <type>uint32_t</type>
+          <declname>abgr</declname>
+        </param>
+        <param>
+          <type>float</type>
+          <declname>left</declname>
+        </param>
+        <param>
+          <type>float</type>
+          <declname>top</declname>
+        </param>
+        <param>
+          <type>float</type>
+          <declname>right</declname>
+        </param>
+        <param>
+          <type>float</type>
+          <declname>bottom</declname>
+        </param>
+        <briefdescription>
+<para>Draws a rect with the given ABGR diffuse color into the active surface. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/surface_alpha_tests.h" line="57" column="8" bodyfile="src/tests/surface_alpha_tests.cpp" bodystart="875" bodyend="878"/>
+      </memberdef>
+      <memberdef kind="function" id="dd/dde/classSurfaceAlphaTests_1a320c766e911043036e15d5b44df6764d" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void SurfaceAlphaTests::DrawSurface</definition>
+        <argsstring>(uint32_t stage, uint32_t texture_format, uint32_t width, uint32_t height, float left, float top, bool alpha_as_rgb=false)</argsstring>
+        <name>DrawSurface</name>
+        <qualifiedname>SurfaceAlphaTests::DrawSurface</qualifiedname>
+        <param>
+          <type>uint32_t</type>
+          <declname>stage</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>texture_format</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>width</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>height</declname>
+        </param>
+        <param>
+          <type>float</type>
+          <declname>left</declname>
+        </param>
+        <param>
+          <type>float</type>
+          <declname>top</declname>
+        </param>
+        <param>
+          <type>bool</type>
+          <declname>alpha_as_rgb</declname>
+          <defval>false</defval>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Draws the memory of the given texture stage to the framebuffer as a linear texture with blending disabled and alpha forced to opaque. If alpha_as_rgb is true, the texture&apos;s alpha is written to the color channels. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/surface_alpha_tests.h" line="61" column="8" bodyfile="src/tests/surface_alpha_tests.cpp" bodystart="880" bodyend="907"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+<para>Tests how surface color formats without a full alpha channel (X1R5G5B5, R5G6B5, X8R8G8B8, X1A7R8G8B8) interact with destination alpha blend factors, and which alpha bits they store in memory. A8R8G8B8 is included as a control. </para>
+    </detaileddescription>
+    <inheritancegraph>
+      <node id="1">
+        <label>SurfaceAlphaTests</label>
+        <link refid="dd/dde/classSurfaceAlphaTests"/>
+        <childnode refid="2" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="2">
+        <label>TestSuite</label>
+        <link refid="d2/d3e/classTestSuite"/>
+      </node>
+    </inheritancegraph>
+    <collaborationgraph>
+      <node id="4">
+        <label>NV2AState</label>
+      </node>
+      <node id="5">
+        <label>PGRAPHDiffToken</label>
+        <link refid="dd/df8/structPGRAPHDiffToken"/>
+      </node>
+      <node id="1">
+        <label>SurfaceAlphaTests</label>
+        <link refid="dd/dde/classSurfaceAlphaTests"/>
+        <childnode refid="2" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="3">
+        <label>TestHost</label>
+        <link refid="d6/d80/classTestHost"/>
+        <childnode refid="4" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="2">
+        <label>TestSuite</label>
+        <link refid="d2/d3e/classTestSuite"/>
+        <childnode refid="3" relation="usage">
+          <edgelabel>host_</edgelabel>
+        </childnode>
+        <childnode refid="5" relation="usage">
+          <edgelabel>pgraph_diff_</edgelabel>
+        </childnode>
+      </node>
+    </collaborationgraph>
+    <location file="src/tests/surface_alpha_tests.h" line="11" column="1" bodyfile="src/tests/surface_alpha_tests.h" bodystart="11" bodyend="63"/>
+    <listofallmembers>
+      <member refid="d2/d3e/classTestSuite_1a1bb705ad4344ceb8237e0cb60f1c352d" prot="protected" virt="non-virtual"><scope>SurfaceAlphaTests</scope><name>allow_saving_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a28742e0a5438926d43d0814c9694836f" prot="public" virt="virtual"><scope>SurfaceAlphaTests</scope><name>Deinitialize</name></member>
+      <member refid="d2/d3e/classTestSuite_1a7ce09368bd59391f6a9685224cdb8a43" prot="protected" virt="non-virtual"><scope>SurfaceAlphaTests</scope><name>delay_milliseconds_between_tests_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a165d9da1dec525ffdd299e2dcfaec2ef" prot="public" virt="non-virtual"><scope>SurfaceAlphaTests</scope><name>DisableTests</name></member>
+      <member refid="dd/dde/classSurfaceAlphaTests_1a320c766e911043036e15d5b44df6764d" prot="private" virt="non-virtual"><scope>SurfaceAlphaTests</scope><name>DrawSurface</name></member>
+      <member refid="d2/d3e/classTestSuite_1ac65ad3a2e3cfa4fe555fc1fa95e0a60b" prot="protected" virt="non-virtual"><scope>SurfaceAlphaTests</scope><name>enable_pgraph_region_diff_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a391930dfd9c57a4e7cbe8734120dfc73" prot="protected" virt="non-virtual"><scope>SurfaceAlphaTests</scope><name>enable_progress_log_</name></member>
+      <member refid="dd/dde/classSurfaceAlphaTests_1ac9daad6487d7146e2e14060f5932aef0" prot="private" virt="non-virtual"><scope>SurfaceAlphaTests</scope><name>FillRect</name></member>
+      <member refid="d2/d3e/classTestSuite_1ac2af46c389b567bb3c2aed2829e7450e" prot="protected" virt="non-virtual"><scope>SurfaceAlphaTests</scope><name>FinishDraw</name></member>
+      <member refid="d2/d3e/classTestSuite_1a9208c80e870bdb3e0f7fa6d53053c15a" prot="protected" virt="non-virtual"><scope>SurfaceAlphaTests</scope><name>FinishDrawNoSave</name></member>
+      <member refid="d2/d3e/classTestSuite_1a518ce9987a1a5037f9083651c056c746" prot="protected" virt="non-virtual"><scope>SurfaceAlphaTests</scope><name>ftp_logger_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a7059e61572d914cff83ae22da3ea1957" prot="public" virt="non-virtual"><scope>SurfaceAlphaTests</scope><name>HasEnabledTests</name></member>
+      <member refid="d2/d3e/classTestSuite_1a454f5c2050b66b598a2f2fcffd45ae48" prot="protected" virt="non-virtual"><scope>SurfaceAlphaTests</scope><name>host_</name></member>
+      <member refid="dd/dde/classSurfaceAlphaTests_1a5de7aafa582a26d58c47f05e45ec3602" prot="public" virt="virtual"><scope>SurfaceAlphaTests</scope><name>Initialize</name></member>
+      <member refid="d2/d3e/classTestSuite_1ad87fbc52b4011398c9adb39ab62bb018" prot="protected" virt="non-virtual"><scope>SurfaceAlphaTests</scope><name>interactive_only_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a3158c3988345729a898ef5f9290ad00f" prot="protected" virt="non-virtual"><scope>SurfaceAlphaTests</scope><name>interactive_only_tests_</name></member>
+      <member refid="d2/d3e/classTestSuite_1ac26e1edd73faf7d732c0e41e816d654e" prot="public" virt="non-virtual"><scope>SurfaceAlphaTests</scope><name>IsInteractiveOnly</name></member>
+      <member refid="d2/d3e/classTestSuite_1a15144024801f2f885727f7926c826c87" prot="public" virt="non-virtual"><scope>SurfaceAlphaTests</scope><name>Name</name></member>
+      <member refid="d2/d3e/classTestSuite_1a2e81678d3ac733d517616bd67a837465" prot="protected" virt="non-virtual"><scope>SurfaceAlphaTests</scope><name>output_dir_</name></member>
+      <member refid="d2/d3e/classTestSuite_1adc29cb178f12adee9cbabd1451a0d3b1" prot="protected" virt="non-virtual"><scope>SurfaceAlphaTests</scope><name>pgraph_diff_</name></member>
+      <member refid="dd/dde/classSurfaceAlphaTests_1a887f06851e14cef30b5d9a4d9ab0b12a" prot="private" virt="non-virtual"><scope>SurfaceAlphaTests</scope><name>ResetState</name></member>
+      <member refid="d2/d3e/classTestSuite_1a2ac26a0f362b04bdf3b29c2e68e24cb9" prot="public" virt="non-virtual"><scope>SurfaceAlphaTests</scope><name>Run</name></member>
+      <member refid="d2/d3e/classTestSuite_1a35c74b1c3e18a066517b885c23323dd9" prot="public" virt="non-virtual"><scope>SurfaceAlphaTests</scope><name>RunAll</name></member>
+      <member refid="d2/d3e/classTestSuite_1a0d580dbb0e1630ecdc989d5c852e8f91" prot="protected" virt="non-virtual"><scope>SurfaceAlphaTests</scope><name>SetDefaultTextureFormat</name></member>
+      <member refid="d2/d3e/classTestSuite_1a94c9bf323dd57396c2768e21690bf0d7" prot="public" virt="non-virtual"><scope>SurfaceAlphaTests</scope><name>SetSavingAllowed</name></member>
+      <member refid="d2/d3e/classTestSuite_1af001b219ae1d7798d9df21b5bb8b9976" prot="public" virt="virtual"><scope>SurfaceAlphaTests</scope><name>SetupTest</name></member>
+      <member refid="d2/d3e/classTestSuite_1ac59f02a9549a146ed62e6185c0acec8b" prot="protected" virt="non-virtual"><scope>SurfaceAlphaTests</scope><name>suite_name_</name></member>
+      <member refid="dd/dde/classSurfaceAlphaTests_1a5b3bdf22b8f68bbdb7b03dce270e2ed6" prot="public" virt="non-virtual"><scope>SurfaceAlphaTests</scope><name>SurfaceAlphaTests</name></member>
+      <member refid="d2/d3e/classTestSuite_1a92d01e0978cf79ad0883532c73434515" prot="public" virt="non-virtual"><scope>SurfaceAlphaTests</scope><name>TagNV2ATrace</name></member>
+      <member refid="d2/d3e/classTestSuite_1a4a67d49ad17fafd018be9871cc0910c3" prot="public" virt="virtual"><scope>SurfaceAlphaTests</scope><name>TearDownTest</name></member>
+      <member refid="dd/dde/classSurfaceAlphaTests_1a973beb2a64a448d6763adff833b4a995" prot="private" virt="non-virtual"><scope>SurfaceAlphaTests</scope><name>TestAlphaRamp</name></member>
+      <member refid="dd/dde/classSurfaceAlphaTests_1a33ade28b1586d28757440244e44ebe0c" prot="private" virt="non-virtual"><scope>SurfaceAlphaTests</scope><name>TestBackbuffer</name></member>
+      <member refid="dd/dde/classSurfaceAlphaTests_1a1687e4304a975ff9b8a8189cb072498a" prot="private" virt="non-virtual"><scope>SurfaceAlphaTests</scope><name>TestDepthStencil</name></member>
+      <member refid="dd/dde/classSurfaceAlphaTests_1a11262a7c8efa6231d9c43840415b4be6" prot="private" virt="non-virtual"><scope>SurfaceAlphaTests</scope><name>TestDstAlphaAsDestination</name></member>
+      <member refid="dd/dde/classSurfaceAlphaTests_1a68607e165b5636cb8fc4b3724bfb8955" prot="private" virt="non-virtual"><scope>SurfaceAlphaTests</scope><name>TestFormatSwitch</name></member>
+      <member refid="dd/dde/classSurfaceAlphaTests_1ac4e4b29af139d895a185c0f38ef6c8c1" prot="private" virt="non-virtual"><scope>SurfaceAlphaTests</scope><name>TestLogicOp</name></member>
+      <member refid="d2/d3e/classTestSuite_1a80f0bc74d8d511547708827e5a549a63" prot="public" virt="non-virtual"><scope>SurfaceAlphaTests</scope><name>TestNames</name></member>
+      <member refid="dd/dde/classSurfaceAlphaTests_1ad2f42c83955912a1224096e6979b429f" prot="private" virt="non-virtual"><scope>SurfaceAlphaTests</scope><name>TestPartialClear</name></member>
+      <member refid="dd/dde/classSurfaceAlphaTests_1a30fb280ea7c0cdbe0b235d11b901faa5" prot="private" virt="non-virtual"><scope>SurfaceAlphaTests</scope><name>TestReinterpret</name></member>
+      <member refid="d2/d3e/classTestSuite_1a1eaaf3893135b062cd0a09d2a1a2ac0f" prot="protected" virt="non-virtual"><scope>SurfaceAlphaTests</scope><name>tests_</name></member>
+      <member refid="dd/dde/classSurfaceAlphaTests_1a5c2f693e0681440ffee7c08c38b733ca" prot="private" virt="non-virtual"><scope>SurfaceAlphaTests</scope><name>TestSaturate</name></member>
+      <member refid="dd/dde/classSurfaceAlphaTests_1a739216414dda4640b63f45fddf84534e" prot="private" virt="non-virtual"><scope>SurfaceAlphaTests</scope><name>TestStored</name></member>
+      <member refid="d2/d3e/classTestSuite_1a57b1ed01dd40328456bf0854043ca68b" prot="public" virt="non-virtual"><scope>SurfaceAlphaTests</scope><name>TestSuite</name></member>
+      <member refid="d2/d3e/classTestSuite_1a5957b74827526f04ff525b750decafd7" prot="public" virt="non-virtual"><scope>SurfaceAlphaTests</scope><name>TestSuite</name></member>
+      <member refid="d2/d3e/classTestSuite_1a1743f0a04119de901cb819111d51192d" prot="public" virt="virtual"><scope>SurfaceAlphaTests</scope><name>~TestSuite</name></member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>

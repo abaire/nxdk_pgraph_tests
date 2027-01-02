@@ -1,0 +1,270 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.15.0" xml:lang="en-US">
+  <compounddef id="d5/d96/classTwoDBlendFormatTests" kind="class" language="C++" prot="public">
+    <compoundname>TwoDBlendFormatTests</compoundname>
+    <basecompoundref refid="d2/d3e/classTestSuite" prot="public" virt="non-virtual">TestSuite</basecompoundref>
+    <includes refid="d6/d16/two__d__blend__format__tests_8h" local="no">two_d_blend_format_tests.h</includes>
+    <innerclass refid="df/de1/structTwoDBlendFormatTests_1_1src__ctx__" prot="private">TwoDBlendFormatTests::src_ctx_</innerclass>
+    <innerclass refid="d1/d47/structTwoDBlendFormatTests_1_1dst__ctx__" prot="private">TwoDBlendFormatTests::dst_ctx_</innerclass>
+    <innerclass refid="d7/d87/structTwoDBlendFormatTests_1_1null__ctx__" prot="private">TwoDBlendFormatTests::null_ctx_</innerclass>
+    <innerclass refid="d4/d59/structTwoDBlendFormatTests_1_1beta__ctx__" prot="private">TwoDBlendFormatTests::beta_ctx_</innerclass>
+    <innerclass refid="d9/d39/structTwoDBlendFormatTests_1_1surface__ctx__" prot="private">TwoDBlendFormatTests::surface_ctx_</innerclass>
+    <innerclass refid="d6/da0/structTwoDBlendFormatTests_1_1line__ctx__" prot="private">TwoDBlendFormatTests::line_ctx_</innerclass>
+    <sectiondef kind="private-static-attrib">
+      <memberdef kind="variable" id="d5/d96/classTwoDBlendFormatTests_1a557f028e59fb18049b8a5291cf0b717f" prot="private" static="yes" constexpr="yes" mutable="no">
+        <type>const char *</type>
+        <definition>const char* TwoDBlendFormatTests::kSuiteName</definition>
+        <argsstring></argsstring>
+        <name>kSuiteName</name>
+        <qualifiedname>TwoDBlendFormatTests::kSuiteName</qualifiedname>
+        <initializer>= &quot;2D Blend Formats&quot;</initializer>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/two_d_blend_format_tests.h" line="38" column="31" bodyfile="src/tests/two_d_blend_format_tests.h" bodystart="38" bodyend="-1"/>
+      </memberdef>
+    </sectiondef>
+    <sectiondef kind="public-func">
+      <memberdef kind="function" id="d5/d96/classTwoDBlendFormatTests_1a03b09ae7bf0a8e7b9cd9ef832248571e" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type></type>
+        <definition>TwoDBlendFormatTests::TwoDBlendFormatTests</definition>
+        <argsstring>(TestHost &amp;host, std::string output_dir, const Config &amp;config)</argsstring>
+        <name>TwoDBlendFormatTests</name>
+        <qualifiedname>TwoDBlendFormatTests::TwoDBlendFormatTests</qualifiedname>
+        <param>
+          <type><ref refid="d6/d80/classTestHost" kindref="compound">TestHost</ref> &amp;</type>
+          <declname>host</declname>
+        </param>
+        <param>
+          <type>std::string</type>
+          <declname>output_dir</declname>
+        </param>
+        <param>
+          <type>const <ref refid="da/d85/structTestSuite_1_1Config" kindref="compound">Config</ref> &amp;</type>
+          <declname>config</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Initializes the test suite and creates test cases.</para>
+<para>Every page allocates its own uncached buffers, binds the objects it uses to subchannels 5..7, sets every state it depends on and prints exact read-back words in hex. The framebuffer is only used for the text overlay.</para>
+<para>BLEND_AND is not supported with the NV062 surface format A8R8G8B8: hardware raises a PGRAPH format exception when the blit is launched (reported at NV09F_SIZE), regardless of whether the destination is the framebuffer or system memory. X8R8G8B8 is accepted and writes 0xFF into the X byte.</para>
+<para><simplesect kind="remark"><para>Blend_16bit_Line_Pack Two parts on 16 bit surfaces, R5G6B5 (surface format 0x04) and X1R5G5B5 (0x03). Blend: BLEND_AND blits of a white and a green source pixel onto black destination pixels with beta factors b = 0x3C and b = 0x80, written as b &lt;&lt; 23. The results are R5G6B5 b=3C: 39E7 01E0, b=80: 7BEF 0400; X1R5G5B5 b=3C: 9D07 80E0, b=80: BDEF 8200. The X bit of X1R5G5B5 is written as 1. The green channel of the second pixel differs by 1 LSB from the first even though both sources have full green. Line: a 2D solid line (NV05C, colour format X8R8G8B8) with colour 0x00879F87 from (1,1) to (5,1) on each surface. The word at (3,1) is 84F0 for R5G6B5 and C270 for X1R5G5B5: the 8 bit channels are truncated, and the X bit of X1R5G5B5 is written as 1.</para>
+</simplesect>
+<simplesect kind="remark"><para>Blend_16bit_Dither_R5G6B5 For each of the 9 factors b = 0x80 .. 0x88 (written as b &lt;&lt; 23) a 4 x 4 pixel BLEND_AND blit copies a white (FFFF) source onto a black (0000) R5G6B5 destination at (0, 0) of a 64 byte pitch system memory surface (source and destination both at (0, 0) of their own buffers; the destination is cleared before every blit). The page prints the 16 stored words of each tile, one tile row per text row. One factor step is 1/8 of a 5 bit unit (red, blue) and 1/4 of a 6 bit unit (green), so the nine tiles cover one full 5 bit step. Every field of a tile stores one of two adjacent values, so the blend result is dithered over the tile. Red and blue always store the same pattern. Red and blue are one above 15 in 8, 10, 12 and 14 of the 16 pixels for b = 80 .. 83, 16 everywhere for b = 84 and one above 16 in 2, 4, 6 and 8 pixels for b = 85 .. 88. Green is one above 31 in 8 and 12 pixels for b = 80 and 81, 32 everywhere for b = 82, one above 32 in 4, 8 and 12 pixels for b = 83 .. 85, 33 everywhere for b = 86 and one above 33 in 4 and 8 pixels for b = 87 and 88. Half coverage is a one pixel checkerboard in every field, incremented where x + y is even. The patterns are not nested: for b = 85 red and blue are incremented at (2, 0) and (0, 2), for b = 86 at (1, 1), (3, 1), (1, 3) and (3, 3). Pixels (0, 1) and (1, 1) of the b = 80 tile store 7BEF and 8410, as in Blend_16bit_Line_Pack.</para>
+</simplesect>
+<simplesect kind="remark"><para>Blend_16bit_Dither_X1R5G5B5 As Blend_16bit_Dither_R5G6B5 with the X1R5G5B5 surface format and a 7FFF source; green is a 5 bit field here. The X bit of every word is 1. Red and blue store the same patterns as in Blend_16bit_Dither_R5G6B5. Green is incremented in as many pixels as red and blue for every factor, 16 everywhere for b = 84, but in a different pattern except at half coverage (b = 80 and 88), where all three fields share the checkerboard. </para>
+</simplesect>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/two_d_blend_format_tests.h" line="17" column="3" bodyfile="src/tests/two_d_blend_format_tests.cpp" bodystart="84" bodyend="93"/>
+      </memberdef>
+      <memberdef kind="function" id="d5/d96/classTwoDBlendFormatTests_1a0b3593c8d48142b7e6ca32b471f21dc4" prot="public" static="no" const="no" explicit="no" inline="no" virt="virtual">
+        <type>void</type>
+        <definition>void TwoDBlendFormatTests::Initialize</definition>
+        <argsstring>() override</argsstring>
+        <name>Initialize</name>
+        <qualifiedname>TwoDBlendFormatTests::Initialize</qualifiedname>
+        <reimplements refid="d2/d3e/classTestSuite_1a1c4756eb905d6d4d35e1630107396c38">Initialize</reimplements>
+        <briefdescription>
+<para>Called to initialize the test suite. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/two_d_blend_format_tests.h" line="19" column="8" bodyfile="src/tests/two_d_blend_format_tests.cpp" bodystart="95" bodyend="113"/>
+      </memberdef>
+    </sectiondef>
+    <sectiondef kind="private-func">
+      <memberdef kind="function" id="d5/d96/classTwoDBlendFormatTests_1af626b8cbd35ee06260a6cb8d2cb71c11" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void TwoDBlendFormatTests::TestBlend16BitAndLine</definition>
+        <argsstring>(const std::string &amp;name)</argsstring>
+        <name>TestBlend16BitAndLine</name>
+        <qualifiedname>TwoDBlendFormatTests::TestBlend16BitAndLine</qualifiedname>
+        <param>
+          <type>const std::string &amp;</type>
+          <declname>name</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/two_d_blend_format_tests.h" line="22" column="8" bodyfile="src/tests/two_d_blend_format_tests.cpp" bodystart="139" bodyend="222"/>
+      </memberdef>
+      <memberdef kind="function" id="d5/d96/classTwoDBlendFormatTests_1a7cefdedfb9f862b54e0545f8e63b807d" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void TwoDBlendFormatTests::TestBlend16BitDitherTile</definition>
+        <argsstring>(const std::string &amp;name, uint32_t surface_format, uint16_t white)</argsstring>
+        <name>TestBlend16BitDitherTile</name>
+        <qualifiedname>TwoDBlendFormatTests::TestBlend16BitDitherTile</qualifiedname>
+        <param>
+          <type>const std::string &amp;</type>
+          <declname>name</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>surface_format</declname>
+        </param>
+        <param>
+          <type>uint16_t</type>
+          <declname>white</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/two_d_blend_format_tests.h" line="23" column="8" bodyfile="src/tests/two_d_blend_format_tests.cpp" bodystart="224" bodyend="274"/>
+      </memberdef>
+      <memberdef kind="function" id="d5/d96/classTwoDBlendFormatTests_1ab0c8db87563114e1b671cef7cd82c1dc" prot="private" static="no" const="yes" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void TwoDBlendFormatTests::BlendAndBlit</definition>
+        <argsstring>(uint32_t surface_format, uint32_t beta, uint32_t source_x, uint32_t source_y, uint32_t destination_x, uint32_t destination_y, uint32_t width, uint32_t height, uint32_t pitch) const</argsstring>
+        <name>BlendAndBlit</name>
+        <qualifiedname>TwoDBlendFormatTests::BlendAndBlit</qualifiedname>
+        <param>
+          <type>uint32_t</type>
+          <declname>surface_format</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>beta</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>source_x</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>source_y</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>destination_x</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>destination_y</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>width</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>height</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>pitch</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Queues one BLEND_AND image blit from the source surface to the destination surface, using the DMA contexts src_ctx_ and dst_ctx_ with the given pitch for both. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/two_d_blend_format_tests.h" line="27" column="8" bodyfile="src/tests/two_d_blend_format_tests.cpp" bodystart="115" bodyend="137"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+<para>Tests BLEND_AND image blits on 16 bit destinations and 2D solid line colour packing on 16 bit surfaces.</para>
+<para>NV09F, NV012, NV042, NV05C </para>
+    </detaileddescription>
+    <inheritancegraph>
+      <node id="2">
+        <label>TestSuite</label>
+        <link refid="d2/d3e/classTestSuite"/>
+      </node>
+      <node id="1">
+        <label>TwoDBlendFormatTests</label>
+        <link refid="d5/d96/classTwoDBlendFormatTests"/>
+        <childnode refid="2" relation="public-inheritance">
+        </childnode>
+      </node>
+    </inheritancegraph>
+    <collaborationgraph>
+      <node id="4">
+        <label>NV2AState</label>
+      </node>
+      <node id="5">
+        <label>PGRAPHDiffToken</label>
+        <link refid="dd/df8/structPGRAPHDiffToken"/>
+      </node>
+      <node id="3">
+        <label>TestHost</label>
+        <link refid="d6/d80/classTestHost"/>
+        <childnode refid="4" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="2">
+        <label>TestSuite</label>
+        <link refid="d2/d3e/classTestSuite"/>
+        <childnode refid="3" relation="usage">
+          <edgelabel>host_</edgelabel>
+        </childnode>
+        <childnode refid="5" relation="usage">
+          <edgelabel>pgraph_diff_</edgelabel>
+        </childnode>
+      </node>
+      <node id="1">
+        <label>TwoDBlendFormatTests</label>
+        <link refid="d5/d96/classTwoDBlendFormatTests"/>
+        <childnode refid="2" relation="public-inheritance">
+        </childnode>
+      </node>
+    </collaborationgraph>
+    <location file="src/tests/two_d_blend_format_tests.h" line="15" column="1" bodyfile="src/tests/two_d_blend_format_tests.h" bodystart="15" bodyend="39"/>
+    <listofallmembers>
+      <member refid="d2/d3e/classTestSuite_1a1bb705ad4344ceb8237e0cb60f1c352d" prot="protected" virt="non-virtual"><scope>TwoDBlendFormatTests</scope><name>allow_saving_</name></member>
+      <member refid="d5/d96/classTwoDBlendFormatTests_1ab0c8db87563114e1b671cef7cd82c1dc" prot="private" virt="non-virtual"><scope>TwoDBlendFormatTests</scope><name>BlendAndBlit</name></member>
+      <member refid="d2/d3e/classTestSuite_1a28742e0a5438926d43d0814c9694836f" prot="public" virt="virtual"><scope>TwoDBlendFormatTests</scope><name>Deinitialize</name></member>
+      <member refid="d2/d3e/classTestSuite_1a7ce09368bd59391f6a9685224cdb8a43" prot="protected" virt="non-virtual"><scope>TwoDBlendFormatTests</scope><name>delay_milliseconds_between_tests_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a165d9da1dec525ffdd299e2dcfaec2ef" prot="public" virt="non-virtual"><scope>TwoDBlendFormatTests</scope><name>DisableTests</name></member>
+      <member refid="d2/d3e/classTestSuite_1ac65ad3a2e3cfa4fe555fc1fa95e0a60b" prot="protected" virt="non-virtual"><scope>TwoDBlendFormatTests</scope><name>enable_pgraph_region_diff_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a391930dfd9c57a4e7cbe8734120dfc73" prot="protected" virt="non-virtual"><scope>TwoDBlendFormatTests</scope><name>enable_progress_log_</name></member>
+      <member refid="d2/d3e/classTestSuite_1ac2af46c389b567bb3c2aed2829e7450e" prot="protected" virt="non-virtual"><scope>TwoDBlendFormatTests</scope><name>FinishDraw</name></member>
+      <member refid="d2/d3e/classTestSuite_1a9208c80e870bdb3e0f7fa6d53053c15a" prot="protected" virt="non-virtual"><scope>TwoDBlendFormatTests</scope><name>FinishDrawNoSave</name></member>
+      <member refid="d2/d3e/classTestSuite_1a518ce9987a1a5037f9083651c056c746" prot="protected" virt="non-virtual"><scope>TwoDBlendFormatTests</scope><name>ftp_logger_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a7059e61572d914cff83ae22da3ea1957" prot="public" virt="non-virtual"><scope>TwoDBlendFormatTests</scope><name>HasEnabledTests</name></member>
+      <member refid="d2/d3e/classTestSuite_1a454f5c2050b66b598a2f2fcffd45ae48" prot="protected" virt="non-virtual"><scope>TwoDBlendFormatTests</scope><name>host_</name></member>
+      <member refid="d5/d96/classTwoDBlendFormatTests_1a0b3593c8d48142b7e6ca32b471f21dc4" prot="public" virt="virtual"><scope>TwoDBlendFormatTests</scope><name>Initialize</name></member>
+      <member refid="d2/d3e/classTestSuite_1ad87fbc52b4011398c9adb39ab62bb018" prot="protected" virt="non-virtual"><scope>TwoDBlendFormatTests</scope><name>interactive_only_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a3158c3988345729a898ef5f9290ad00f" prot="protected" virt="non-virtual"><scope>TwoDBlendFormatTests</scope><name>interactive_only_tests_</name></member>
+      <member refid="d2/d3e/classTestSuite_1ac26e1edd73faf7d732c0e41e816d654e" prot="public" virt="non-virtual"><scope>TwoDBlendFormatTests</scope><name>IsInteractiveOnly</name></member>
+      <member refid="d5/d96/classTwoDBlendFormatTests_1a557f028e59fb18049b8a5291cf0b717f" prot="private" virt="non-virtual"><scope>TwoDBlendFormatTests</scope><name>kSuiteName</name></member>
+      <member refid="d2/d3e/classTestSuite_1a15144024801f2f885727f7926c826c87" prot="public" virt="non-virtual"><scope>TwoDBlendFormatTests</scope><name>Name</name></member>
+      <member refid="d2/d3e/classTestSuite_1a2e81678d3ac733d517616bd67a837465" prot="protected" virt="non-virtual"><scope>TwoDBlendFormatTests</scope><name>output_dir_</name></member>
+      <member refid="d2/d3e/classTestSuite_1adc29cb178f12adee9cbabd1451a0d3b1" prot="protected" virt="non-virtual"><scope>TwoDBlendFormatTests</scope><name>pgraph_diff_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a2ac26a0f362b04bdf3b29c2e68e24cb9" prot="public" virt="non-virtual"><scope>TwoDBlendFormatTests</scope><name>Run</name></member>
+      <member refid="d2/d3e/classTestSuite_1a35c74b1c3e18a066517b885c23323dd9" prot="public" virt="non-virtual"><scope>TwoDBlendFormatTests</scope><name>RunAll</name></member>
+      <member refid="d2/d3e/classTestSuite_1a0d580dbb0e1630ecdc989d5c852e8f91" prot="protected" virt="non-virtual"><scope>TwoDBlendFormatTests</scope><name>SetDefaultTextureFormat</name></member>
+      <member refid="d2/d3e/classTestSuite_1a94c9bf323dd57396c2768e21690bf0d7" prot="public" virt="non-virtual"><scope>TwoDBlendFormatTests</scope><name>SetSavingAllowed</name></member>
+      <member refid="d2/d3e/classTestSuite_1af001b219ae1d7798d9df21b5bb8b9976" prot="public" virt="virtual"><scope>TwoDBlendFormatTests</scope><name>SetupTest</name></member>
+      <member refid="d2/d3e/classTestSuite_1ac59f02a9549a146ed62e6185c0acec8b" prot="protected" virt="non-virtual"><scope>TwoDBlendFormatTests</scope><name>suite_name_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a92d01e0978cf79ad0883532c73434515" prot="public" virt="non-virtual"><scope>TwoDBlendFormatTests</scope><name>TagNV2ATrace</name></member>
+      <member refid="d2/d3e/classTestSuite_1a4a67d49ad17fafd018be9871cc0910c3" prot="public" virt="virtual"><scope>TwoDBlendFormatTests</scope><name>TearDownTest</name></member>
+      <member refid="d5/d96/classTwoDBlendFormatTests_1af626b8cbd35ee06260a6cb8d2cb71c11" prot="private" virt="non-virtual"><scope>TwoDBlendFormatTests</scope><name>TestBlend16BitAndLine</name></member>
+      <member refid="d5/d96/classTwoDBlendFormatTests_1a7cefdedfb9f862b54e0545f8e63b807d" prot="private" virt="non-virtual"><scope>TwoDBlendFormatTests</scope><name>TestBlend16BitDitherTile</name></member>
+      <member refid="d2/d3e/classTestSuite_1a80f0bc74d8d511547708827e5a549a63" prot="public" virt="non-virtual"><scope>TwoDBlendFormatTests</scope><name>TestNames</name></member>
+      <member refid="d2/d3e/classTestSuite_1a1eaaf3893135b062cd0a09d2a1a2ac0f" prot="protected" virt="non-virtual"><scope>TwoDBlendFormatTests</scope><name>tests_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a57b1ed01dd40328456bf0854043ca68b" prot="public" virt="non-virtual"><scope>TwoDBlendFormatTests</scope><name>TestSuite</name></member>
+      <member refid="d2/d3e/classTestSuite_1a5957b74827526f04ff525b750decafd7" prot="public" virt="non-virtual"><scope>TwoDBlendFormatTests</scope><name>TestSuite</name></member>
+      <member refid="d5/d96/classTwoDBlendFormatTests_1a03b09ae7bf0a8e7b9cd9ef832248571e" prot="public" virt="non-virtual"><scope>TwoDBlendFormatTests</scope><name>TwoDBlendFormatTests</name></member>
+      <member refid="d2/d3e/classTestSuite_1a1743f0a04119de901cb819111d51192d" prot="public" virt="virtual"><scope>TwoDBlendFormatTests</scope><name>~TestSuite</name></member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>

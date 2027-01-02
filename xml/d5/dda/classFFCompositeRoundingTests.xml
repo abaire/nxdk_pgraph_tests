@@ -1,0 +1,265 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.15.0" xml:lang="en-US">
+  <compounddef id="d5/dda/classFFCompositeRoundingTests" kind="class" language="C++" prot="public">
+    <compoundname>FFCompositeRoundingTests</compoundname>
+    <basecompoundref refid="d2/d3e/classTestSuite" prot="public" virt="non-virtual">TestSuite</basecompoundref>
+    <includes refid="d3/dbf/ff__composite__rounding__tests_8h" local="no">ff_composite_rounding_tests.h</includes>
+    <innerclass refid="d1/dbf/structFFCompositeRoundingTests_1_1Case" prot="public">FFCompositeRoundingTests::Case</innerclass>
+    <sectiondef kind="private-type">
+      <memberdef kind="enum" id="d5/dda/classFFCompositeRoundingTests_1a3b1d33bfbc2e2f9d1570ea7ad3869fbe" prot="private" static="no" strong="yes">
+        <type></type>
+        <name>Mode</name>
+        <qualifiedname>FFCompositeRoundingTests::Mode</qualifiedname>
+        <enumvalue id="d5/dda/classFFCompositeRoundingTests_1a3b1d33bfbc2e2f9d1570ea7ad3869fbea2544e5b1e7659a7ba6f06444cc03d066" prot="private">
+          <name>PRODUCT</name>
+          <briefdescription>
+          </briefdescription>
+          <detaileddescription>
+          </detaileddescription>
+        </enumvalue>
+        <enumvalue id="d5/dda/classFFCompositeRoundingTests_1a3b1d33bfbc2e2f9d1570ea7ad3869fbea6970bdc2201030b9c03fbdcf3973858a" prot="private">
+          <name>SUM</name>
+          <briefdescription>
+          </briefdescription>
+          <detaileddescription>
+          </detaileddescription>
+        </enumvalue>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/ff_composite_rounding_tests.h" line="28" column="3" bodyfile="src/tests/ff_composite_rounding_tests.h" bodystart="28" bodyend="28"/>
+      </memberdef>
+    </sectiondef>
+    <sectiondef kind="public-func">
+      <memberdef kind="function" id="d5/dda/classFFCompositeRoundingTests_1a5f6fee8b0c9a38fcb999a3a7252097d5" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type></type>
+        <definition>FFCompositeRoundingTests::FFCompositeRoundingTests</definition>
+        <argsstring>(TestHost &amp;host, std::string output_dir, const Config &amp;config)</argsstring>
+        <name>FFCompositeRoundingTests</name>
+        <qualifiedname>FFCompositeRoundingTests::FFCompositeRoundingTests</qualifiedname>
+        <param>
+          <type><ref refid="d6/d80/classTestHost" kindref="compound">TestHost</ref> &amp;</type>
+          <declname>host</declname>
+        </param>
+        <param>
+          <type>std::string</type>
+          <declname>output_dir</declname>
+        </param>
+        <param>
+          <type>const <ref refid="da/d85/structTestSuite_1_1Config" kindref="compound">Config</ref> &amp;</type>
+          <declname>config</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Initializes the test suite and creates test cases.</para>
+<para><simplesect kind="remark"><para>FF_Composite_Product Fixed function pipeline with an identity model view and a user projection (composite) matrix, viewport offset (320, 240), 24-bit fixed point zeta, depth test ALWAYS. One 24 pixel point is drawn per case. The vertex is (a, c, 1, 1), where c is the IEEE round-to-nearest-even value of a * b, and the screen z column of the composite matrix is (b * 2^28, -2^28, 0x800000, 0), so z = a * (b * 2^28) - c * 2^28 + 0x800000. x, y and w come from the constant bottom row of the matrix, placing the point and leaving w = 1. The cases are the OpRounding_DP4 operands, whose exact products are +0.25, -0.25, -0.25 and +0.25 ulp away from c (&quot;+0.25&quot;, &quot;+0.75&quot;, &quot;-0.25&quot;, &quot;-0.75&quot;), plus the Rugby 2005 projection operands. The printed value for each case is the zeta word at the center of the point minus 0x800000, in depth units (one ulp of c is 32 units, 1024 for Rugby). Hardware prints 0, -32, 0, 32 and -1024 (0, -1, 0, 1 and -1 ulp): each product is truncated toward zero before it is summed, matching the vertex program OpRounding_DP4 results.</para>
+</simplesect>
+<simplesect kind="remark"><para>FF_Composite_Sum As FF_Composite_Product with the vertex (a, b, c, 1) and the z column (2^29, 2^29, -2^29, 0x800000), so z = (a + b - c) * 2^29 + 0x800000 computed as one four term dot product. The cases are the OpRounding_DP4SumAB operands (+0.25, +0.75, -0.25, -0.75 and a tie, whose sums are 0.25, -0.25, -0.25, 0.25 and -0.5 ulp from c), followed by the OpRounding_ADDWindow operands: 1 - 2^-28 (&quot;Kept&quot;), 1 - 2^-29 (&quot;Lost&quot;) and 1 - (2^-24 + 2^-29) (&quot;Strad&quot;). One ulp of c is 64 units. Hardware prints 16, -16, -16, 16, -32, -2, 0 and 0: the exact distance for every case whose terms fit in the 2^-28 alignment window relative to the largest term, while the 2^-29 terms of &quot;Lost&quot; and &quot;Strad&quot; are dropped. The first five match the vertex program OpRounding_DP4SumAB results, and the kept and dropped terms match the alignment window of OpRounding_ADDWindow.</para>
+</simplesect>
+<simplesect kind="remark"><para>FF_Composite_MatrixLayout Checks the matrix convention assumed by the two pages above. One point is drawn with the vertex (2, 3, 5, 8) and a composite matrix whose only z entries are m[0][2] = 1, m[1][2] = 16, m[2][2] = 256 and m[3][2] = 4096 (the position comes from m[3][0], m[3][1] and m[3][3] = 1/8 so that w stays 1). The zeta word at the point is printed. Hardware prints 34098 (0x008532), the row vector convention z = sum of vertex[i] * m[i][2] = 2 + 48 + 1280 + 32768.</para>
+</simplesect>
+<simplesect kind="remark"><para>FF_Composite_PrimitiveDepth Checks that a point, a quad and a triangle drawn with the same vertex z get the same depth word on the fixed function path (identity matrices, viewport offset (320, 240), flat z). Three rows for z = 1000, 2^23 + 5 and 2^24 - 2; each row draws a 24 pixel point, a quad and a triangle. Point size is the register value 192 (24 pixels, see <ref refid="d0/dd4/classPointSizeTests" kindref="compound">PointSizeTests</ref> for the register units). The page prints the zeta word at the center of each shape. Hardware prints 0003E8, 800005 and FFFFFE for all three shapes in the respective rows.</para>
+</simplesect>
+Each page starts from a cleared color and depth buffer and sets the matrices, depth state and point size itself. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/ff_composite_rounding_tests.h" line="25" column="3" bodyfile="src/tests/ff_composite_rounding_tests.cpp" bodystart="121" bodyend="131"/>
+      </memberdef>
+    </sectiondef>
+    <sectiondef kind="private-func">
+      <memberdef kind="function" id="d5/dda/classFFCompositeRoundingTests_1adb6041334dcf6442eb4da5ef716d5ef4" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void FFCompositeRoundingTests::Test</definition>
+        <argsstring>(const std::string &amp;name, Mode mode, const Case *cases, uint32_t num_cases)</argsstring>
+        <name>Test</name>
+        <qualifiedname>FFCompositeRoundingTests::Test</qualifiedname>
+        <param>
+          <type>const std::string &amp;</type>
+          <declname>name</declname>
+        </param>
+        <param>
+          <type>Mode</type>
+          <declname>mode</declname>
+        </param>
+        <param>
+          <type>const <ref refid="d1/dbf/structFFCompositeRoundingTests_1_1Case" kindref="compound">Case</ref> *</type>
+          <declname>cases</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>num_cases</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/ff_composite_rounding_tests.h" line="30" column="8" bodyfile="src/tests/ff_composite_rounding_tests.cpp" bodystart="133" bodyend="206"/>
+      </memberdef>
+      <memberdef kind="function" id="d5/dda/classFFCompositeRoundingTests_1a5a48b4266cf0acc484478c55d302aa99" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void FFCompositeRoundingTests::TestMatrixLayout</definition>
+        <argsstring>(const std::string &amp;name)</argsstring>
+        <name>TestMatrixLayout</name>
+        <qualifiedname>FFCompositeRoundingTests::TestMatrixLayout</qualifiedname>
+        <param>
+          <type>const std::string &amp;</type>
+          <declname>name</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/ff_composite_rounding_tests.h" line="31" column="8" bodyfile="src/tests/ff_composite_rounding_tests.cpp" bodystart="267" bodyend="306"/>
+      </memberdef>
+      <memberdef kind="function" id="d5/dda/classFFCompositeRoundingTests_1a3f3bcb04ffbf6d8c876795428897d527" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void FFCompositeRoundingTests::TestPrimitiveDepth</definition>
+        <argsstring>(const std::string &amp;name)</argsstring>
+        <name>TestPrimitiveDepth</name>
+        <qualifiedname>FFCompositeRoundingTests::TestPrimitiveDepth</qualifiedname>
+        <param>
+          <type>const std::string &amp;</type>
+          <declname>name</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/ff_composite_rounding_tests.h" line="32" column="8" bodyfile="src/tests/ff_composite_rounding_tests.cpp" bodystart="308" bodyend="363"/>
+      </memberdef>
+      <memberdef kind="function" id="d5/dda/classFFCompositeRoundingTests_1a5723135167360fece7284448b0673781" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void FFCompositeRoundingTests::BeginPage</definition>
+        <argsstring>()</argsstring>
+        <name>BeginPage</name>
+        <qualifiedname>FFCompositeRoundingTests::BeginPage</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Sets up a Z24 surface, depth writes, the fixed function pipeline with viewport offset (320, 240) and state used by the pages that draw points, quads and triangles. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/ff_composite_rounding_tests.h" line="36" column="8" bodyfile="src/tests/ff_composite_rounding_tests.cpp" bodystart="208" bodyend="241"/>
+      </memberdef>
+      <memberdef kind="function" id="d5/dda/classFFCompositeRoundingTests_1af554237c47bfac7c68fd3abae5988f15" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void FFCompositeRoundingTests::EndPage</definition>
+        <argsstring>(const std::string &amp;name)</argsstring>
+        <name>EndPage</name>
+        <qualifiedname>FFCompositeRoundingTests::EndPage</qualifiedname>
+        <param>
+          <type>const std::string &amp;</type>
+          <declname>name</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/ff_composite_rounding_tests.h" line="37" column="8" bodyfile="src/tests/ff_composite_rounding_tests.cpp" bodystart="243" bodyend="265"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+<para>Tests the rounding of the fixed function composite matrix transform. The same operands as the <ref refid="d9/df9/classVertexShaderRoundingTests" kindref="compound">VertexShaderRoundingTests</ref> OpRounding_DP4 / OpRounding_DP4SumAB / OpRounding_ADDWindow pages are fed through the fixed function path instead of a vertex program, and the resulting screen z is read back. </para>
+    </detaileddescription>
+    <inheritancegraph>
+      <node id="1">
+        <label>FFCompositeRoundingTests</label>
+        <link refid="d5/dda/classFFCompositeRoundingTests"/>
+        <childnode refid="2" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="2">
+        <label>TestSuite</label>
+        <link refid="d2/d3e/classTestSuite"/>
+      </node>
+    </inheritancegraph>
+    <collaborationgraph>
+      <node id="1">
+        <label>FFCompositeRoundingTests</label>
+        <link refid="d5/dda/classFFCompositeRoundingTests"/>
+        <childnode refid="2" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="4">
+        <label>NV2AState</label>
+      </node>
+      <node id="5">
+        <label>PGRAPHDiffToken</label>
+        <link refid="dd/df8/structPGRAPHDiffToken"/>
+      </node>
+      <node id="3">
+        <label>TestHost</label>
+        <link refid="d6/d80/classTestHost"/>
+        <childnode refid="4" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="2">
+        <label>TestSuite</label>
+        <link refid="d2/d3e/classTestSuite"/>
+        <childnode refid="3" relation="usage">
+          <edgelabel>host_</edgelabel>
+        </childnode>
+        <childnode refid="5" relation="usage">
+          <edgelabel>pgraph_diff_</edgelabel>
+        </childnode>
+      </node>
+    </collaborationgraph>
+    <location file="src/tests/ff_composite_rounding_tests.h" line="16" column="1" bodyfile="src/tests/ff_composite_rounding_tests.h" bodystart="16" bodyend="38"/>
+    <listofallmembers>
+      <member refid="d2/d3e/classTestSuite_1a1bb705ad4344ceb8237e0cb60f1c352d" prot="protected" virt="non-virtual"><scope>FFCompositeRoundingTests</scope><name>allow_saving_</name></member>
+      <member refid="d5/dda/classFFCompositeRoundingTests_1a5723135167360fece7284448b0673781" prot="private" virt="non-virtual"><scope>FFCompositeRoundingTests</scope><name>BeginPage</name></member>
+      <member refid="d2/d3e/classTestSuite_1a28742e0a5438926d43d0814c9694836f" prot="public" virt="virtual"><scope>FFCompositeRoundingTests</scope><name>Deinitialize</name></member>
+      <member refid="d2/d3e/classTestSuite_1a7ce09368bd59391f6a9685224cdb8a43" prot="protected" virt="non-virtual"><scope>FFCompositeRoundingTests</scope><name>delay_milliseconds_between_tests_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a165d9da1dec525ffdd299e2dcfaec2ef" prot="public" virt="non-virtual"><scope>FFCompositeRoundingTests</scope><name>DisableTests</name></member>
+      <member refid="d2/d3e/classTestSuite_1ac65ad3a2e3cfa4fe555fc1fa95e0a60b" prot="protected" virt="non-virtual"><scope>FFCompositeRoundingTests</scope><name>enable_pgraph_region_diff_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a391930dfd9c57a4e7cbe8734120dfc73" prot="protected" virt="non-virtual"><scope>FFCompositeRoundingTests</scope><name>enable_progress_log_</name></member>
+      <member refid="d5/dda/classFFCompositeRoundingTests_1af554237c47bfac7c68fd3abae5988f15" prot="private" virt="non-virtual"><scope>FFCompositeRoundingTests</scope><name>EndPage</name></member>
+      <member refid="d5/dda/classFFCompositeRoundingTests_1a5f6fee8b0c9a38fcb999a3a7252097d5" prot="public" virt="non-virtual"><scope>FFCompositeRoundingTests</scope><name>FFCompositeRoundingTests</name></member>
+      <member refid="d2/d3e/classTestSuite_1ac2af46c389b567bb3c2aed2829e7450e" prot="protected" virt="non-virtual"><scope>FFCompositeRoundingTests</scope><name>FinishDraw</name></member>
+      <member refid="d2/d3e/classTestSuite_1a9208c80e870bdb3e0f7fa6d53053c15a" prot="protected" virt="non-virtual"><scope>FFCompositeRoundingTests</scope><name>FinishDrawNoSave</name></member>
+      <member refid="d2/d3e/classTestSuite_1a518ce9987a1a5037f9083651c056c746" prot="protected" virt="non-virtual"><scope>FFCompositeRoundingTests</scope><name>ftp_logger_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a7059e61572d914cff83ae22da3ea1957" prot="public" virt="non-virtual"><scope>FFCompositeRoundingTests</scope><name>HasEnabledTests</name></member>
+      <member refid="d2/d3e/classTestSuite_1a454f5c2050b66b598a2f2fcffd45ae48" prot="protected" virt="non-virtual"><scope>FFCompositeRoundingTests</scope><name>host_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a1c4756eb905d6d4d35e1630107396c38" prot="public" virt="virtual"><scope>FFCompositeRoundingTests</scope><name>Initialize</name></member>
+      <member refid="d2/d3e/classTestSuite_1ad87fbc52b4011398c9adb39ab62bb018" prot="protected" virt="non-virtual"><scope>FFCompositeRoundingTests</scope><name>interactive_only_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a3158c3988345729a898ef5f9290ad00f" prot="protected" virt="non-virtual"><scope>FFCompositeRoundingTests</scope><name>interactive_only_tests_</name></member>
+      <member refid="d2/d3e/classTestSuite_1ac26e1edd73faf7d732c0e41e816d654e" prot="public" virt="non-virtual"><scope>FFCompositeRoundingTests</scope><name>IsInteractiveOnly</name></member>
+      <member refid="d5/dda/classFFCompositeRoundingTests_1a3b1d33bfbc2e2f9d1570ea7ad3869fbe" prot="private" virt="non-virtual"><scope>FFCompositeRoundingTests</scope><name>Mode</name></member>
+      <member refid="d2/d3e/classTestSuite_1a15144024801f2f885727f7926c826c87" prot="public" virt="non-virtual"><scope>FFCompositeRoundingTests</scope><name>Name</name></member>
+      <member refid="d2/d3e/classTestSuite_1a2e81678d3ac733d517616bd67a837465" prot="protected" virt="non-virtual"><scope>FFCompositeRoundingTests</scope><name>output_dir_</name></member>
+      <member refid="d2/d3e/classTestSuite_1adc29cb178f12adee9cbabd1451a0d3b1" prot="protected" virt="non-virtual"><scope>FFCompositeRoundingTests</scope><name>pgraph_diff_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a2ac26a0f362b04bdf3b29c2e68e24cb9" prot="public" virt="non-virtual"><scope>FFCompositeRoundingTests</scope><name>Run</name></member>
+      <member refid="d2/d3e/classTestSuite_1a35c74b1c3e18a066517b885c23323dd9" prot="public" virt="non-virtual"><scope>FFCompositeRoundingTests</scope><name>RunAll</name></member>
+      <member refid="d2/d3e/classTestSuite_1a0d580dbb0e1630ecdc989d5c852e8f91" prot="protected" virt="non-virtual"><scope>FFCompositeRoundingTests</scope><name>SetDefaultTextureFormat</name></member>
+      <member refid="d2/d3e/classTestSuite_1a94c9bf323dd57396c2768e21690bf0d7" prot="public" virt="non-virtual"><scope>FFCompositeRoundingTests</scope><name>SetSavingAllowed</name></member>
+      <member refid="d2/d3e/classTestSuite_1af001b219ae1d7798d9df21b5bb8b9976" prot="public" virt="virtual"><scope>FFCompositeRoundingTests</scope><name>SetupTest</name></member>
+      <member refid="d2/d3e/classTestSuite_1ac59f02a9549a146ed62e6185c0acec8b" prot="protected" virt="non-virtual"><scope>FFCompositeRoundingTests</scope><name>suite_name_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a92d01e0978cf79ad0883532c73434515" prot="public" virt="non-virtual"><scope>FFCompositeRoundingTests</scope><name>TagNV2ATrace</name></member>
+      <member refid="d2/d3e/classTestSuite_1a4a67d49ad17fafd018be9871cc0910c3" prot="public" virt="virtual"><scope>FFCompositeRoundingTests</scope><name>TearDownTest</name></member>
+      <member refid="d5/dda/classFFCompositeRoundingTests_1adb6041334dcf6442eb4da5ef716d5ef4" prot="private" virt="non-virtual"><scope>FFCompositeRoundingTests</scope><name>Test</name></member>
+      <member refid="d5/dda/classFFCompositeRoundingTests_1a5a48b4266cf0acc484478c55d302aa99" prot="private" virt="non-virtual"><scope>FFCompositeRoundingTests</scope><name>TestMatrixLayout</name></member>
+      <member refid="d2/d3e/classTestSuite_1a80f0bc74d8d511547708827e5a549a63" prot="public" virt="non-virtual"><scope>FFCompositeRoundingTests</scope><name>TestNames</name></member>
+      <member refid="d5/dda/classFFCompositeRoundingTests_1a3f3bcb04ffbf6d8c876795428897d527" prot="private" virt="non-virtual"><scope>FFCompositeRoundingTests</scope><name>TestPrimitiveDepth</name></member>
+      <member refid="d2/d3e/classTestSuite_1a1eaaf3893135b062cd0a09d2a1a2ac0f" prot="protected" virt="non-virtual"><scope>FFCompositeRoundingTests</scope><name>tests_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a57b1ed01dd40328456bf0854043ca68b" prot="public" virt="non-virtual"><scope>FFCompositeRoundingTests</scope><name>TestSuite</name></member>
+      <member refid="d2/d3e/classTestSuite_1a5957b74827526f04ff525b750decafd7" prot="public" virt="non-virtual"><scope>FFCompositeRoundingTests</scope><name>TestSuite</name></member>
+      <member refid="d2/d3e/classTestSuite_1a1743f0a04119de901cb819111d51192d" prot="public" virt="virtual"><scope>FFCompositeRoundingTests</scope><name>~TestSuite</name></member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>

@@ -1,0 +1,231 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.15.0" xml:lang="en-US">
+  <compounddef id="dc/d56/structSmoothingTests_1_1SmoothingCell" kind="struct" language="C++" prot="public">
+    <compoundname>SmoothingTests::SmoothingCell</compoundname>
+    <sectiondef kind="public-attrib">
+      <memberdef kind="variable" id="dc/d56/structSmoothingTests_1_1SmoothingCell_1a88ce5313d17af7ce90c9e52a1b47d1dc" prot="public" static="no" mutable="no">
+        <type>std::string</type>
+        <definition>std::string SmoothingTests::SmoothingCell::label</definition>
+        <argsstring></argsstring>
+        <name>label</name>
+        <qualifiedname>SmoothingTests::SmoothingCell::label</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/smoothing_tests.h" line="64" column="17" bodyfile="src/tests/smoothing_tests.h" bodystart="64" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="dc/d56/structSmoothingTests_1_1SmoothingCell_1a0a0326ad8acdb5b02a7192ced6ab2915" prot="public" static="no" mutable="no">
+        <type>bool</type>
+        <definition>bool SmoothingTests::SmoothingCell::multisample</definition>
+        <argsstring></argsstring>
+        <name>multisample</name>
+        <qualifiedname>SmoothingTests::SmoothingCell::multisample</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/smoothing_tests.h" line="65" column="10" bodyfile="src/tests/smoothing_tests.h" bodystart="65" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="dc/d56/structSmoothingTests_1_1SmoothingCell_1acb2598a12fe4d4a07a22a7e10e85cebc" prot="public" static="no" mutable="no">
+        <type>bool</type>
+        <definition>bool SmoothingTests::SmoothingCell::alpha_to_coverage</definition>
+        <argsstring></argsstring>
+        <name>alpha_to_coverage</name>
+        <qualifiedname>SmoothingTests::SmoothingCell::alpha_to_coverage</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/smoothing_tests.h" line="66" column="10" bodyfile="src/tests/smoothing_tests.h" bodystart="66" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="dc/d56/structSmoothingTests_1_1SmoothingCell_1a1c9edb1335981c985080cd7352f64090" prot="public" static="no" mutable="no">
+        <type>bool</type>
+        <definition>bool SmoothingTests::SmoothingCell::alpha_opaque</definition>
+        <argsstring></argsstring>
+        <name>alpha_opaque</name>
+        <qualifiedname>SmoothingTests::SmoothingCell::alpha_opaque</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/smoothing_tests.h" line="67" column="10" bodyfile="src/tests/smoothing_tests.h" bodystart="67" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="dc/d56/structSmoothingTests_1_1SmoothingCell_1a9332febb8df994992fe5bda6e337645e" prot="public" static="no" mutable="no">
+        <type><ref refid="dc/d70/structSmoothingTests_1_1PixelSampleMasks" kindref="compound">PixelSampleMasks</ref></type>
+        <definition>PixelSampleMasks SmoothingTests::SmoothingCell::pixel_masks</definition>
+        <argsstring></argsstring>
+        <name>pixel_masks</name>
+        <qualifiedname>SmoothingTests::SmoothingCell::pixel_masks</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/smoothing_tests.h" line="68" column="22" bodyfile="src/tests/smoothing_tests.h" bodystart="68" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="dc/d56/structSmoothingTests_1_1SmoothingCell_1a9357ff7c7e876262fcfc67ed7ad62511" prot="public" static="no" mutable="no">
+        <type>uint32_t</type>
+        <definition>uint32_t SmoothingTests::SmoothingCell::alpha</definition>
+        <argsstring></argsstring>
+        <name>alpha</name>
+        <qualifiedname>SmoothingTests::SmoothingCell::alpha</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/smoothing_tests.h" line="69" column="14" bodyfile="src/tests/smoothing_tests.h" bodystart="69" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="dc/d56/structSmoothingTests_1_1SmoothingCell_1a9ffbea50e3308e93a7c255f8351bb40a" prot="public" static="no" mutable="no">
+        <type>bool</type>
+        <definition>bool SmoothingTests::SmoothingCell::blend</definition>
+        <argsstring></argsstring>
+        <name>blend</name>
+        <qualifiedname>SmoothingTests::SmoothingCell::blend</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/smoothing_tests.h" line="70" column="10" bodyfile="src/tests/smoothing_tests.h" bodystart="70" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="dc/d56/structSmoothingTests_1_1SmoothingCell_1aaefeda3432cbaea3150d5ee65dd29803" prot="public" static="no" mutable="no">
+        <type>bool</type>
+        <definition>bool SmoothingTests::SmoothingCell::show_alpha</definition>
+        <argsstring></argsstring>
+        <name>show_alpha</name>
+        <qualifiedname>SmoothingTests::SmoothingCell::show_alpha</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/smoothing_tests.h" line="71" column="10" bodyfile="src/tests/smoothing_tests.h" bodystart="71" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="dc/d56/structSmoothingTests_1_1SmoothingCell_1aa59c2bfae349d4c5ad2d9e483a5d7ea8" prot="public" static="no" mutable="no">
+        <type><ref refid="d9/d95/classSmoothingTests_1adc90b33b52fd2ebbe9311a0f1ad88630" kindref="member">CellShape</ref></type>
+        <definition>CellShape SmoothingTests::SmoothingCell::shape</definition>
+        <argsstring></argsstring>
+        <name>shape</name>
+        <qualifiedname>SmoothingTests::SmoothingCell::shape</qualifiedname>
+        <initializer>{SHAPE_INSET_QUAD}</initializer>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/smoothing_tests.h" line="72" column="15" bodyfile="src/tests/smoothing_tests.h" bodystart="72" bodyend="72"/>
+      </memberdef>
+      <memberdef kind="variable" id="dc/d56/structSmoothingTests_1_1SmoothingCell_1a0fa107208b2310eca6433ac09b155ac7" prot="public" static="no" mutable="no">
+        <type>bool</type>
+        <definition>bool SmoothingTests::SmoothingCell::poly_smooth</definition>
+        <argsstring></argsstring>
+        <name>poly_smooth</name>
+        <qualifiedname>SmoothingTests::SmoothingCell::poly_smooth</qualifiedname>
+        <initializer>{false}</initializer>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/smoothing_tests.h" line="73" column="10" bodyfile="src/tests/smoothing_tests.h" bodystart="73" bodyend="73"/>
+      </memberdef>
+      <memberdef kind="variable" id="dc/d56/structSmoothingTests_1_1SmoothingCell_1a475031aaea56091c3472a8ba19c12e53" prot="public" static="no" mutable="no">
+        <type>uint32_t</type>
+        <definition>uint32_t SmoothingTests::SmoothingCell::foreground_offset</definition>
+        <argsstring></argsstring>
+        <name>foreground_offset</name>
+        <qualifiedname>SmoothingTests::SmoothingCell::foreground_offset</qualifiedname>
+        <initializer>{0}</initializer>
+        <briefdescription>
+<para>Offset, in pixels, applied to both coordinates of the foreground geometry. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/smoothing_tests.h" line="75" column="14" bodyfile="src/tests/smoothing_tests.h" bodystart="75" bodyend="75"/>
+      </memberdef>
+      <memberdef kind="variable" id="dc/d56/structSmoothingTests_1_1SmoothingCell_1a5e760fb45e5727b3ddd073d0214a0d50" prot="public" static="no" mutable="no">
+        <type>uint32_t</type>
+        <definition>uint32_t SmoothingTests::SmoothingCell::clip_origin</definition>
+        <argsstring></argsstring>
+        <name>clip_origin</name>
+        <qualifiedname>SmoothingTests::SmoothingCell::clip_origin</qualifiedname>
+        <initializer>{0}</initializer>
+        <briefdescription>
+<para>Origin, in pixels, of the surface clip rect used when drawing the foreground geometry. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/smoothing_tests.h" line="77" column="14" bodyfile="src/tests/smoothing_tests.h" bodystart="77" bodyend="77"/>
+      </memberdef>
+      <memberdef kind="variable" id="dc/d56/structSmoothingTests_1_1SmoothingCell_1a3ec6e3609930944677b0ed84c9294a8e" prot="public" static="no" mutable="no">
+        <type>uint32_t</type>
+        <definition>uint32_t SmoothingTests::SmoothingCell::surface_row_offset</definition>
+        <argsstring></argsstring>
+        <name>surface_row_offset</name>
+        <qualifiedname>SmoothingTests::SmoothingCell::surface_row_offset</qualifiedname>
+        <initializer>{0}</initializer>
+        <briefdescription>
+<para>Number of pixel rows by which the surface base address is advanced. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/smoothing_tests.h" line="79" column="14" bodyfile="src/tests/smoothing_tests.h" bodystart="79" bodyend="79"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <collaborationgraph>
+      <node id="2">
+        <label>SmoothingTests::PixelSampleMasks</label>
+        <link refid="dc/d70/structSmoothingTests_1_1PixelSampleMasks"/>
+      </node>
+      <node id="1">
+        <label>SmoothingTests::SmoothingCell</label>
+        <link refid="dc/d56/structSmoothingTests_1_1SmoothingCell"/>
+        <childnode refid="2" relation="usage">
+          <edgelabel>pixel_masks</edgelabel>
+        </childnode>
+      </node>
+    </collaborationgraph>
+    <location file="src/tests/smoothing_tests.h" line="63" column="3" bodyfile="src/tests/smoothing_tests.h" bodystart="63" bodyend="80"/>
+    <listofallmembers>
+      <member refid="dc/d56/structSmoothingTests_1_1SmoothingCell_1a9357ff7c7e876262fcfc67ed7ad62511" prot="public" virt="non-virtual"><scope>SmoothingTests::SmoothingCell</scope><name>alpha</name></member>
+      <member refid="dc/d56/structSmoothingTests_1_1SmoothingCell_1a1c9edb1335981c985080cd7352f64090" prot="public" virt="non-virtual"><scope>SmoothingTests::SmoothingCell</scope><name>alpha_opaque</name></member>
+      <member refid="dc/d56/structSmoothingTests_1_1SmoothingCell_1acb2598a12fe4d4a07a22a7e10e85cebc" prot="public" virt="non-virtual"><scope>SmoothingTests::SmoothingCell</scope><name>alpha_to_coverage</name></member>
+      <member refid="dc/d56/structSmoothingTests_1_1SmoothingCell_1a9ffbea50e3308e93a7c255f8351bb40a" prot="public" virt="non-virtual"><scope>SmoothingTests::SmoothingCell</scope><name>blend</name></member>
+      <member refid="dc/d56/structSmoothingTests_1_1SmoothingCell_1a5e760fb45e5727b3ddd073d0214a0d50" prot="public" virt="non-virtual"><scope>SmoothingTests::SmoothingCell</scope><name>clip_origin</name></member>
+      <member refid="dc/d56/structSmoothingTests_1_1SmoothingCell_1a475031aaea56091c3472a8ba19c12e53" prot="public" virt="non-virtual"><scope>SmoothingTests::SmoothingCell</scope><name>foreground_offset</name></member>
+      <member refid="dc/d56/structSmoothingTests_1_1SmoothingCell_1a88ce5313d17af7ce90c9e52a1b47d1dc" prot="public" virt="non-virtual"><scope>SmoothingTests::SmoothingCell</scope><name>label</name></member>
+      <member refid="dc/d56/structSmoothingTests_1_1SmoothingCell_1a0a0326ad8acdb5b02a7192ced6ab2915" prot="public" virt="non-virtual"><scope>SmoothingTests::SmoothingCell</scope><name>multisample</name></member>
+      <member refid="dc/d56/structSmoothingTests_1_1SmoothingCell_1a9332febb8df994992fe5bda6e337645e" prot="public" virt="non-virtual"><scope>SmoothingTests::SmoothingCell</scope><name>pixel_masks</name></member>
+      <member refid="dc/d56/structSmoothingTests_1_1SmoothingCell_1a0fa107208b2310eca6433ac09b155ac7" prot="public" virt="non-virtual"><scope>SmoothingTests::SmoothingCell</scope><name>poly_smooth</name></member>
+      <member refid="dc/d56/structSmoothingTests_1_1SmoothingCell_1aa59c2bfae349d4c5ad2d9e483a5d7ea8" prot="public" virt="non-virtual"><scope>SmoothingTests::SmoothingCell</scope><name>shape</name></member>
+      <member refid="dc/d56/structSmoothingTests_1_1SmoothingCell_1aaefeda3432cbaea3150d5ee65dd29803" prot="public" virt="non-virtual"><scope>SmoothingTests::SmoothingCell</scope><name>show_alpha</name></member>
+      <member refid="dc/d56/structSmoothingTests_1_1SmoothingCell_1a3ec6e3609930944677b0ed84c9294a8e" prot="public" virt="non-virtual"><scope>SmoothingTests::SmoothingCell</scope><name>surface_row_offset</name></member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>

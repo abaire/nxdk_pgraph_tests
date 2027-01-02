@@ -1,0 +1,75 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.15.0" xml:lang="en-US">
+  <compounddef id="db/d21/structOffsetSetupRow" kind="struct" language="C++" prot="public">
+    <compoundname>OffsetSetupRow</compoundname>
+    <sectiondef kind="public-attrib">
+      <memberdef kind="variable" id="db/d21/structOffsetSetupRow_1ae7f371b23fc5c09774c29fa9281bbc3b" prot="public" static="no" mutable="no">
+        <type>const char *</type>
+        <definition>const char* OffsetSetupRow::label</definition>
+        <argsstring></argsstring>
+        <name>label</name>
+        <qualifiedname>OffsetSetupRow::label</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/wbuf_tests.cpp" line="1973" column="14" bodyfile="src/tests/wbuf_tests.cpp" bodystart="1973" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="db/d21/structOffsetSetupRow_1a2f92201d5569badc47b4d9ac484f9912" prot="public" static="no" mutable="no">
+        <type>OffsetSetupShape</type>
+        <definition>OffsetSetupShape OffsetSetupRow::shape</definition>
+        <argsstring></argsstring>
+        <name>shape</name>
+        <qualifiedname>OffsetSetupRow::shape</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/wbuf_tests.cpp" line="1974" column="20" bodyfile="src/tests/wbuf_tests.cpp" bodystart="1974" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="db/d21/structOffsetSetupRow_1a26cf4919594ffc11d3f04b0e59a70913" prot="public" static="no" mutable="no">
+        <type>int</type>
+        <definition>int OffsetSetupRow::order[3]</definition>
+        <argsstring>[3]</argsstring>
+        <name>order</name>
+        <qualifiedname>OffsetSetupRow::order</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/wbuf_tests.cpp" line="1975" column="7" bodyfile="src/tests/wbuf_tests.cpp" bodystart="1975" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="db/d21/structOffsetSetupRow_1aacc4e33ae9cc975dafe6ab7ef8d1622b" prot="public" static="no" mutable="no">
+        <type>float</type>
+        <definition>float OffsetSetupRow::shift</definition>
+        <argsstring></argsstring>
+        <name>shift</name>
+        <qualifiedname>OffsetSetupRow::shift</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/wbuf_tests.cpp" line="1976" column="9" bodyfile="src/tests/wbuf_tests.cpp" bodystart="1976" bodyend="-1"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <location file="src/tests/wbuf_tests.cpp" line="1972" column="1" bodyfile="src/tests/wbuf_tests.cpp" bodystart="1972" bodyend="1977"/>
+    <listofallmembers>
+      <member refid="db/d21/structOffsetSetupRow_1ae7f371b23fc5c09774c29fa9281bbc3b" prot="public" virt="non-virtual"><scope>OffsetSetupRow</scope><name>label</name></member>
+      <member refid="db/d21/structOffsetSetupRow_1a26cf4919594ffc11d3f04b0e59a70913" prot="public" virt="non-virtual"><scope>OffsetSetupRow</scope><name>order</name></member>
+      <member refid="db/d21/structOffsetSetupRow_1a2f92201d5569badc47b4d9ac484f9912" prot="public" virt="non-virtual"><scope>OffsetSetupRow</scope><name>shape</name></member>
+      <member refid="db/d21/structOffsetSetupRow_1aacc4e33ae9cc975dafe6ab7ef8d1622b" prot="public" virt="non-virtual"><scope>OffsetSetupRow</scope><name>shift</name></member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>

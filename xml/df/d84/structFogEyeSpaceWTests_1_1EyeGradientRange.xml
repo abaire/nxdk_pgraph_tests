@@ -1,0 +1,62 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.15.0" xml:lang="en-US">
+  <compounddef id="df/d84/structFogEyeSpaceWTests_1_1EyeGradientRange" kind="struct" language="C++" prot="public">
+    <compoundname>FogEyeSpaceWTests::EyeGradientRange</compoundname>
+    <includes refid="df/dfb/fog__eye__space__w__tests_8h" local="no">fog_eye_space_w_tests.h</includes>
+    <sectiondef kind="public-attrib">
+      <memberdef kind="variable" id="df/d84/structFogEyeSpaceWTests_1_1EyeGradientRange_1a6f588e90989a9dff71b98f9adef41815" prot="public" static="no" mutable="no">
+        <type>float</type>
+        <definition>float FogEyeSpaceWTests::EyeGradientRange::left_z</definition>
+        <argsstring></argsstring>
+        <name>left_z</name>
+        <qualifiedname>FogEyeSpaceWTests::EyeGradientRange::left_z</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/fog_eye_space_w_tests.h" line="84" column="11" bodyfile="src/tests/fog_eye_space_w_tests.h" bodystart="84" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="df/d84/structFogEyeSpaceWTests_1_1EyeGradientRange_1a8a198903d128419394add2d384846d17" prot="public" static="no" mutable="no">
+        <type>float</type>
+        <definition>float FogEyeSpaceWTests::EyeGradientRange::right_z</definition>
+        <argsstring></argsstring>
+        <name>right_z</name>
+        <qualifiedname>FogEyeSpaceWTests::EyeGradientRange::right_z</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/fog_eye_space_w_tests.h" line="85" column="11" bodyfile="src/tests/fog_eye_space_w_tests.h" bodystart="85" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="df/d84/structFogEyeSpaceWTests_1_1EyeGradientRange_1a256b947c73fb2261cf692ea937d9c8d7" prot="public" static="no" mutable="no">
+        <type>const char *</type>
+        <definition>const char* FogEyeSpaceWTests::EyeGradientRange::label</definition>
+        <argsstring></argsstring>
+        <name>label</name>
+        <qualifiedname>FogEyeSpaceWTests::EyeGradientRange::label</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/fog_eye_space_w_tests.h" line="86" column="16" bodyfile="src/tests/fog_eye_space_w_tests.h" bodystart="86" bodyend="-1"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+<para>Eye z at the left and right edges of a gradient quad. </para>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <location file="src/tests/fog_eye_space_w_tests.h" line="83" column="3" bodyfile="src/tests/fog_eye_space_w_tests.h" bodystart="83" bodyend="87"/>
+    <listofallmembers>
+      <member refid="df/d84/structFogEyeSpaceWTests_1_1EyeGradientRange_1a256b947c73fb2261cf692ea937d9c8d7" prot="public" virt="non-virtual"><scope>FogEyeSpaceWTests::EyeGradientRange</scope><name>label</name></member>
+      <member refid="df/d84/structFogEyeSpaceWTests_1_1EyeGradientRange_1a6f588e90989a9dff71b98f9adef41815" prot="public" virt="non-virtual"><scope>FogEyeSpaceWTests::EyeGradientRange</scope><name>left_z</name></member>
+      <member refid="df/d84/structFogEyeSpaceWTests_1_1EyeGradientRange_1a8a198903d128419394add2d384846d17" prot="public" virt="non-virtual"><scope>FogEyeSpaceWTests::EyeGradientRange</scope><name>right_z</name></member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>

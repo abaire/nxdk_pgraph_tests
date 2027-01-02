@@ -1,0 +1,62 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.15.0" xml:lang="en-US">
+  <compounddef id="d7/d93/structFogEyeSpaceWTests_1_1EyeGradientMode" kind="struct" language="C++" prot="public">
+    <compoundname>FogEyeSpaceWTests::EyeGradientMode</compoundname>
+    <includes refid="df/dfb/fog__eye__space__w__tests_8h" local="no">fog_eye_space_w_tests.h</includes>
+    <sectiondef kind="public-attrib">
+      <memberdef kind="variable" id="d7/d93/structFogEyeSpaceWTests_1_1EyeGradientMode_1ac7948a58aab37294c058f66fe18b7045" prot="public" static="no" mutable="no">
+        <type>uint32_t</type>
+        <definition>uint32_t FogEyeSpaceWTests::EyeGradientMode::fog_gen_mode</definition>
+        <argsstring></argsstring>
+        <name>fog_gen_mode</name>
+        <qualifiedname>FogEyeSpaceWTests::EyeGradientMode::fog_gen_mode</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/fog_eye_space_w_tests.h" line="91" column="14" bodyfile="src/tests/fog_eye_space_w_tests.h" bodystart="91" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="d7/d93/structFogEyeSpaceWTests_1_1EyeGradientMode_1a0c8484968ac0396df5ecc94af1e08e2c" prot="public" static="no" mutable="no">
+        <type>uint32_t</type>
+        <definition>uint32_t FogEyeSpaceWTests::EyeGradientMode::fog_mode</definition>
+        <argsstring></argsstring>
+        <name>fog_mode</name>
+        <qualifiedname>FogEyeSpaceWTests::EyeGradientMode::fog_mode</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/fog_eye_space_w_tests.h" line="92" column="14" bodyfile="src/tests/fog_eye_space_w_tests.h" bodystart="92" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="d7/d93/structFogEyeSpaceWTests_1_1EyeGradientMode_1a0b428ad69be05edca6bd597de9237c88" prot="public" static="no" mutable="no">
+        <type>const char *</type>
+        <definition>const char* FogEyeSpaceWTests::EyeGradientMode::label</definition>
+        <argsstring></argsstring>
+        <name>label</name>
+        <qualifiedname>FogEyeSpaceWTests::EyeGradientMode::label</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/fog_eye_space_w_tests.h" line="93" column="16" bodyfile="src/tests/fog_eye_space_w_tests.h" bodystart="93" bodyend="-1"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+<para>A gradient quad drawn with one fog gen mode and fog mode. </para>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <location file="src/tests/fog_eye_space_w_tests.h" line="90" column="3" bodyfile="src/tests/fog_eye_space_w_tests.h" bodystart="90" bodyend="94"/>
+    <listofallmembers>
+      <member refid="d7/d93/structFogEyeSpaceWTests_1_1EyeGradientMode_1ac7948a58aab37294c058f66fe18b7045" prot="public" virt="non-virtual"><scope>FogEyeSpaceWTests::EyeGradientMode</scope><name>fog_gen_mode</name></member>
+      <member refid="d7/d93/structFogEyeSpaceWTests_1_1EyeGradientMode_1a0c8484968ac0396df5ecc94af1e08e2c" prot="public" virt="non-virtual"><scope>FogEyeSpaceWTests::EyeGradientMode</scope><name>fog_mode</name></member>
+      <member refid="d7/d93/structFogEyeSpaceWTests_1_1EyeGradientMode_1a0b428ad69be05edca6bd597de9237c88" prot="public" virt="non-virtual"><scope>FogEyeSpaceWTests::EyeGradientMode</scope><name>label</name></member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>

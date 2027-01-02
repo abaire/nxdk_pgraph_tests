@@ -1,0 +1,61 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.15.0" xml:lang="en-US">
+  <compounddef id="d1/dce/structConvolutionKernelTest" kind="struct" language="C++" prot="public">
+    <compoundname>ConvolutionKernelTest</compoundname>
+    <sectiondef kind="public-attrib">
+      <memberdef kind="variable" id="d1/dce/structConvolutionKernelTest_1a057973922e2f9f7c5c78e26e59410f24" prot="public" static="no" mutable="no">
+        <type>const char *</type>
+        <definition>const char* ConvolutionKernelTest::name</definition>
+        <argsstring></argsstring>
+        <name>name</name>
+        <qualifiedname>ConvolutionKernelTest::name</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_filter_tests.cpp" line="40" column="14" bodyfile="src/tests/texture_filter_tests.cpp" bodystart="40" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="d1/dce/structConvolutionKernelTest_1a5b59a422376d61cc0c9f29d7183cc2cd" prot="public" static="no" mutable="no">
+        <type>uint32_t</type>
+        <definition>uint32_t ConvolutionKernelTest::texel_x</definition>
+        <argsstring></argsstring>
+        <name>texel_x</name>
+        <qualifiedname>ConvolutionKernelTest::texel_x</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_filter_tests.cpp" line="41" column="12" bodyfile="src/tests/texture_filter_tests.cpp" bodystart="41" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="d1/dce/structConvolutionKernelTest_1acace6394b6293db041955a6303e45a4a" prot="public" static="no" mutable="no">
+        <type>uint32_t</type>
+        <definition>uint32_t ConvolutionKernelTest::texel_y</definition>
+        <argsstring></argsstring>
+        <name>texel_y</name>
+        <qualifiedname>ConvolutionKernelTest::texel_y</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_filter_tests.cpp" line="42" column="12" bodyfile="src/tests/texture_filter_tests.cpp" bodystart="42" bodyend="-1"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+<para>Name and white texel position of each Convolution2DKernel test. </para>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <location file="src/tests/texture_filter_tests.cpp" line="39" column="1" bodyfile="src/tests/texture_filter_tests.cpp" bodystart="39" bodyend="43"/>
+    <listofallmembers>
+      <member refid="d1/dce/structConvolutionKernelTest_1a057973922e2f9f7c5c78e26e59410f24" prot="public" virt="non-virtual"><scope>ConvolutionKernelTest</scope><name>name</name></member>
+      <member refid="d1/dce/structConvolutionKernelTest_1a5b59a422376d61cc0c9f29d7183cc2cd" prot="public" virt="non-virtual"><scope>ConvolutionKernelTest</scope><name>texel_x</name></member>
+      <member refid="d1/dce/structConvolutionKernelTest_1acace6394b6293db041955a6303e45a4a" prot="public" virt="non-virtual"><scope>ConvolutionKernelTest</scope><name>texel_y</name></member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>

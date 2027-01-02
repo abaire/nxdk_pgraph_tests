@@ -1,0 +1,62 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.15.0" xml:lang="en-US">
+  <compounddef id="d4/de4/structPixelShaderTests_1_1DotZWCase" kind="struct" language="C++" prot="public">
+    <compoundname>PixelShaderTests::DotZWCase</compoundname>
+    <includes refid="d3/d6a/pixel__shader__tests_8h" local="no">pixel_shader_tests.h</includes>
+    <sectiondef kind="public-attrib">
+      <memberdef kind="variable" id="d4/de4/structPixelShaderTests_1_1DotZWCase_1a504c36f100a4b60f07e0acf83b983da2" prot="public" static="no" mutable="no">
+        <type>const char *</type>
+        <definition>const char* PixelShaderTests::DotZWCase::label</definition>
+        <argsstring></argsstring>
+        <name>label</name>
+        <qualifiedname>PixelShaderTests::DotZWCase::label</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/pixel_shader_tests.h" line="21" column="16" bodyfile="src/tests/pixel_shader_tests.h" bodystart="21" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="d4/de4/structPixelShaderTests_1_1DotZWCase_1a3f45b0fb71abd3c1f6496497f70d98e5" prot="public" static="no" mutable="no">
+        <type>float</type>
+        <definition>float PixelShaderTests::DotZWCase::tex1[3]</definition>
+        <argsstring>[3]</argsstring>
+        <name>tex1</name>
+        <qualifiedname>PixelShaderTests::DotZWCase::tex1</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/pixel_shader_tests.h" line="22" column="11" bodyfile="src/tests/pixel_shader_tests.h" bodystart="22" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="d4/de4/structPixelShaderTests_1_1DotZWCase_1a51bbbd5277b1dece7ea70ba1cc294c6a" prot="public" static="no" mutable="no">
+        <type>float</type>
+        <definition>float PixelShaderTests::DotZWCase::tex2[3]</definition>
+        <argsstring>[3]</argsstring>
+        <name>tex2</name>
+        <qualifiedname>PixelShaderTests::DotZWCase::tex2</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/pixel_shader_tests.h" line="23" column="11" bodyfile="src/tests/pixel_shader_tests.h" bodystart="23" bodyend="-1"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+<para>One PS_TEXTUREMODES_DOT_ZW draw whose depth is read back and printed. </para>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <location file="src/tests/pixel_shader_tests.h" line="20" column="3" bodyfile="src/tests/pixel_shader_tests.h" bodystart="20" bodyend="24"/>
+    <listofallmembers>
+      <member refid="d4/de4/structPixelShaderTests_1_1DotZWCase_1a504c36f100a4b60f07e0acf83b983da2" prot="public" virt="non-virtual"><scope>PixelShaderTests::DotZWCase</scope><name>label</name></member>
+      <member refid="d4/de4/structPixelShaderTests_1_1DotZWCase_1a3f45b0fb71abd3c1f6496497f70d98e5" prot="public" virt="non-virtual"><scope>PixelShaderTests::DotZWCase</scope><name>tex1</name></member>
+      <member refid="d4/de4/structPixelShaderTests_1_1DotZWCase_1a51bbbd5277b1dece7ea70ba1cc294c6a" prot="public" virt="non-virtual"><scope>PixelShaderTests::DotZWCase</scope><name>tex2</name></member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>

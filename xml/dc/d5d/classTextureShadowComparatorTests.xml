@@ -1,0 +1,1055 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.15.0" xml:lang="en-US">
+  <compounddef id="dc/d5d/classTextureShadowComparatorTests" kind="class" language="C++" prot="public">
+    <compoundname>TextureShadowComparatorTests</compoundname>
+    <basecompoundref refid="d2/d3e/classTestSuite" prot="public" virt="non-virtual">TestSuite</basecompoundref>
+    <includes refid="d5/dc7/texture__shadow__comparator__tests_8h" local="no">texture_shadow_comparator_tests.h</includes>
+    <innerclass refid="dc/dcc/structTextureShadowComparatorTests_1_1GridScenario" prot="private">TextureShadowComparatorTests::GridScenario</innerclass>
+    <innerclass refid="db/ded/structTextureShadowComparatorTests_1_1texture__target__ctx__" prot="private">TextureShadowComparatorTests::texture_target_ctx_</innerclass>
+    <sectiondef kind="private-type">
+      <memberdef kind="enum" id="dc/d5d/classTextureShadowComparatorTests_1a2bcd9f0b7d017ba0b53e87ce19eca12a" prot="private" static="no" strong="yes">
+        <type></type>
+        <name>TexcoordSource</name>
+        <qualifiedname>TextureShadowComparatorTests::TexcoordSource</qualifiedname>
+        <enumvalue id="dc/d5d/classTextureShadowComparatorTests_1a2bcd9f0b7d017ba0b53e87ce19eca12aac1c132c7a3825e10c1cfe055709ccafb" prot="private">
+          <name>kExplicit</name>
+          <briefdescription>
+          </briefdescription>
+          <detaileddescription>
+          </detaileddescription>
+        </enumvalue>
+        <enumvalue id="dc/d5d/classTextureShadowComparatorTests_1a2bcd9f0b7d017ba0b53e87ce19eca12aa2ce310327f474afc9f6774faa2f57903" prot="private">
+          <name>kCPU</name>
+          <briefdescription>
+          </briefdescription>
+          <detaileddescription>
+          </detaileddescription>
+        </enumvalue>
+        <enumvalue id="dc/d5d/classTextureShadowComparatorTests_1a2bcd9f0b7d017ba0b53e87ce19eca12aa6748ae353823e83f822c0b9bd94a1006" prot="private">
+          <name>kMatrix</name>
+          <briefdescription>
+          </briefdescription>
+          <detaileddescription>
+          </detaileddescription>
+        </enumvalue>
+        <enumvalue id="dc/d5d/classTextureShadowComparatorTests_1a2bcd9f0b7d017ba0b53e87ce19eca12aa45349941f085b8619c79ea78de311617" prot="private">
+          <name>kObjectLinear</name>
+          <briefdescription>
+          </briefdescription>
+          <detaileddescription>
+          </detaileddescription>
+        </enumvalue>
+        <enumvalue id="dc/d5d/classTextureShadowComparatorTests_1a2bcd9f0b7d017ba0b53e87ce19eca12aa90b2c208e97403d56da5e3fcceb003d0" prot="private">
+          <name>kEyeLinear</name>
+          <briefdescription>
+          </briefdescription>
+          <detaileddescription>
+          </detaileddescription>
+        </enumvalue>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_shadow_comparator_tests.h" line="30" column="3" bodyfile="src/tests/texture_shadow_comparator_tests.h" bodystart="30" bodyend="36"/>
+      </memberdef>
+    </sectiondef>
+    <sectiondef kind="private-attrib">
+      <memberdef kind="variable" id="dc/d5d/classTextureShadowComparatorTests_1ae5c75811d89e3cebe6cf65c435a5e91e" prot="private" static="no" mutable="no">
+        <type>std::shared_ptr&lt; PassthroughVertexShader &gt;</type>
+        <definition>std::shared_ptr&lt;PassthroughVertexShader&gt; TextureShadowComparatorTests::raw_value_shader_</definition>
+        <argsstring></argsstring>
+        <name>raw_value_shader_</name>
+        <qualifiedname>TextureShadowComparatorTests::raw_value_shader_</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_shadow_comparator_tests.h" line="72" column="19" bodyfile="src/tests/texture_shadow_comparator_tests.h" bodystart="72" bodyend="-1"/>
+      </memberdef>
+    </sectiondef>
+    <sectiondef kind="public-func">
+      <memberdef kind="function" id="dc/d5d/classTextureShadowComparatorTests_1a01f2640e4bd5dad84ee06861b10a916e" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type></type>
+        <definition>TextureShadowComparatorTests::TextureShadowComparatorTests</definition>
+        <argsstring>(TestHost &amp;host, std::string output_dir, const Config &amp;config)</argsstring>
+        <name>TextureShadowComparatorTests</name>
+        <qualifiedname>TextureShadowComparatorTests::TextureShadowComparatorTests</qualifiedname>
+        <param>
+          <type><ref refid="d6/d80/classTestHost" kindref="compound">TestHost</ref> &amp;</type>
+          <declname>host</declname>
+        </param>
+        <param>
+          <type>std::string</type>
+          <declname>output_dir</declname>
+        </param>
+        <param>
+          <type>const <ref refid="da/d85/structTestSuite_1_1Config" kindref="compound">Config</ref> &amp;</type>
+          <declname>config</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Initializes the <ref refid="dc/d5d/classTextureShadowComparatorTests" kindref="compound">TextureShadowComparatorTests</ref> suite.</para>
+<para><simplesect kind="remark"><para>2F16_-6.00-193.00_5.9400_A Projected LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) shadow map via fixed-function (depth slope ..6.00-193.00, boxes around 5.9400) under STAGE_2D_PROJECTIVE with shadow compare ALWAYS. Compares 0 &lt;op&gt; texel in 2D mode: all texels pass (all white); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2F16_-6.00-193.00_5.9400_EQ Projected LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) shadow map via fixed-function (depth slope ..6.00-193.00, boxes around 5.9400) under STAGE_2D_PROJECTIVE with shadow compare EQUAL. Compares 0 &lt;op&gt; texel in 2D mode: zero depth texels pass (white), nonzero fail (black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2F16_-6.00-193.00_5.9400_GE Projected LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) shadow map via fixed-function (depth slope ..6.00-193.00, boxes around 5.9400) under STAGE_2D_PROJECTIVE with shadow compare GEQUAL. Compares 0 &lt;op&gt; texel in 2D mode: zero depth texels pass (white), nonzero fail (black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2F16_-6.00-193.00_5.9400_GT Projected LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) shadow map via fixed-function (depth slope ..6.00-193.00, boxes around 5.9400) under STAGE_2D_PROJECTIVE with shadow compare GREATER. Compares 0 &lt;op&gt; texel in 2D mode: no unsigned depth texels satisfy 0 &gt; texel (all black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2F16_-6.00-193.00_5.9400_LE Projected LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) shadow map via fixed-function (depth slope ..6.00-193.00, boxes around 5.9400) under STAGE_2D_PROJECTIVE with shadow compare LEQUAL. Compares 0 &lt;op&gt; texel in 2D mode: all unsigned depth texels satisfy 0 &lt;= texel (all white); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2F16_-6.00-193.00_5.9400_LT Projected LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) shadow map via fixed-function (depth slope ..6.00-193.00, boxes around 5.9400) under STAGE_2D_PROJECTIVE with shadow compare LESS. Compares 0 &lt;op&gt; texel in 2D mode: nonzero depth texels pass (white), zero fails (black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2F16_-6.00-193.00_5.9400_N Projected LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) shadow map via fixed-function (depth slope ..6.00-193.00, boxes around 5.9400) under STAGE_2D_PROJECTIVE with shadow compare NEVER. Compares 0 &lt;op&gt; texel in 2D mode: no texels pass (all black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2F16_-6.00-193.00_5.9400_NE Projected LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) shadow map via fixed-function (depth slope ..6.00-193.00, boxes around 5.9400) under STAGE_2D_PROJECTIVE with shadow compare NOTEQUAL. Compares 0 &lt;op&gt; texel in 2D mode: nonzero depth texels pass (white), zero fails (black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2F16_10.00-20.00_15.0000_A Projected LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) shadow map via fixed-function (depth slope 10.00..20.00, boxes around 15.0000) under STAGE_2D_PROJECTIVE with shadow compare ALWAYS. Compares 0 &lt;op&gt; texel in 2D mode: all texels pass (all white); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2F16_10.00-20.00_15.0000_EQ Projected LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) shadow map via fixed-function (depth slope 10.00..20.00, boxes around 15.0000) under STAGE_2D_PROJECTIVE with shadow compare EQUAL. Compares 0 &lt;op&gt; texel in 2D mode: zero depth texels pass (white), nonzero fail (black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2F16_10.00-20.00_15.0000_GE Projected LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) shadow map via fixed-function (depth slope 10.00..20.00, boxes around 15.0000) under STAGE_2D_PROJECTIVE with shadow compare GEQUAL. Compares 0 &lt;op&gt; texel in 2D mode: zero depth texels pass (white), nonzero fail (black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2F16_10.00-20.00_15.0000_GT Projected LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) shadow map via fixed-function (depth slope 10.00..20.00, boxes around 15.0000) under STAGE_2D_PROJECTIVE with shadow compare GREATER. Compares 0 &lt;op&gt; texel in 2D mode: no unsigned depth texels satisfy 0 &gt; texel (all black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2F16_10.00-20.00_15.0000_LE Projected LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) shadow map via fixed-function (depth slope 10.00..20.00, boxes around 15.0000) under STAGE_2D_PROJECTIVE with shadow compare LEQUAL. Compares 0 &lt;op&gt; texel in 2D mode: all unsigned depth texels satisfy 0 &lt;= texel (all white); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2F16_10.00-20.00_15.0000_LT Projected LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) shadow map via fixed-function (depth slope 10.00..20.00, boxes around 15.0000) under STAGE_2D_PROJECTIVE with shadow compare LESS. Compares 0 &lt;op&gt; texel in 2D mode: nonzero depth texels pass (white), zero fails (black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2F16_10.00-20.00_15.0000_N Projected LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) shadow map via fixed-function (depth slope 10.00..20.00, boxes around 15.0000) under STAGE_2D_PROJECTIVE with shadow compare NEVER. Compares 0 &lt;op&gt; texel in 2D mode: no texels pass (all black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2F16_10.00-20.00_15.0000_NE Projected LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) shadow map via fixed-function (depth slope 10.00..20.00, boxes around 15.0000) under STAGE_2D_PROJECTIVE with shadow compare NOTEQUAL. Compares 0 &lt;op&gt; texel in 2D mode: nonzero depth texels pass (white), zero fails (black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2F16f_-6.00-193.00_4.5669_A Projected LU_IMAGE_DEPTH_Y16_FLOAT (Z16 float) shadow map via fixed-function (depth slope ..6.00-193.00, boxes around 4.5669) under STAGE_2D_PROJECTIVE with shadow compare ALWAYS. Compares 0 &lt;op&gt; texel in 2D mode: all texels pass (all white); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2F16f_-6.00-193.00_4.5669_EQ Projected LU_IMAGE_DEPTH_Y16_FLOAT (Z16 float) shadow map via fixed-function (depth slope ..6.00-193.00, boxes around 4.5669) under STAGE_2D_PROJECTIVE with shadow compare EQUAL. Compares 0 &lt;op&gt; texel in 2D mode: zero depth texels pass (white), nonzero fail (black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2F16f_-6.00-193.00_4.5669_GE Projected LU_IMAGE_DEPTH_Y16_FLOAT (Z16 float) shadow map via fixed-function (depth slope ..6.00-193.00, boxes around 4.5669) under STAGE_2D_PROJECTIVE with shadow compare GEQUAL. Compares 0 &lt;op&gt; texel in 2D mode: zero depth texels pass (white), nonzero fail (black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2F16f_-6.00-193.00_4.5669_GT Projected LU_IMAGE_DEPTH_Y16_FLOAT (Z16 float) shadow map via fixed-function (depth slope ..6.00-193.00, boxes around 4.5669) under STAGE_2D_PROJECTIVE with shadow compare GREATER. Compares 0 &lt;op&gt; texel in 2D mode: no unsigned depth texels satisfy 0 &gt; texel (all black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2F16f_-6.00-193.00_4.5669_LE Projected LU_IMAGE_DEPTH_Y16_FLOAT (Z16 float) shadow map via fixed-function (depth slope ..6.00-193.00, boxes around 4.5669) under STAGE_2D_PROJECTIVE with shadow compare LEQUAL. Compares 0 &lt;op&gt; texel in 2D mode: all unsigned depth texels satisfy 0 &lt;= texel (all white); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2F16f_-6.00-193.00_4.5669_LT Projected LU_IMAGE_DEPTH_Y16_FLOAT (Z16 float) shadow map via fixed-function (depth slope ..6.00-193.00, boxes around 4.5669) under STAGE_2D_PROJECTIVE with shadow compare LESS. Compares 0 &lt;op&gt; texel in 2D mode: nonzero depth texels pass (white), zero fails (black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2F16f_-6.00-193.00_4.5669_N Projected LU_IMAGE_DEPTH_Y16_FLOAT (Z16 float) shadow map via fixed-function (depth slope ..6.00-193.00, boxes around 4.5669) under STAGE_2D_PROJECTIVE with shadow compare NEVER. Compares 0 &lt;op&gt; texel in 2D mode: no texels pass (all black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2F16f_-6.00-193.00_4.5669_NE Projected LU_IMAGE_DEPTH_Y16_FLOAT (Z16 float) shadow map via fixed-function (depth slope ..6.00-193.00, boxes around 4.5669) under STAGE_2D_PROJECTIVE with shadow compare NOTEQUAL. Compares 0 &lt;op&gt; texel in 2D mode: nonzero depth texels pass (white), zero fails (black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2F16f_10.00-20.00_14.0400_A Projected LU_IMAGE_DEPTH_Y16_FLOAT (Z16 float) shadow map via fixed-function (depth slope 10.00..20.00, boxes around 14.0400) under STAGE_2D_PROJECTIVE with shadow compare ALWAYS. Compares 0 &lt;op&gt; texel in 2D mode: all texels pass (all white); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2F16f_10.00-20.00_14.0400_EQ Projected LU_IMAGE_DEPTH_Y16_FLOAT (Z16 float) shadow map via fixed-function (depth slope 10.00..20.00, boxes around 14.0400) under STAGE_2D_PROJECTIVE with shadow compare EQUAL. Compares 0 &lt;op&gt; texel in 2D mode: zero depth texels pass (white), nonzero fail (black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2F16f_10.00-20.00_14.0400_GE Projected LU_IMAGE_DEPTH_Y16_FLOAT (Z16 float) shadow map via fixed-function (depth slope 10.00..20.00, boxes around 14.0400) under STAGE_2D_PROJECTIVE with shadow compare GEQUAL. Compares 0 &lt;op&gt; texel in 2D mode: zero depth texels pass (white), nonzero fail (black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2F16f_10.00-20.00_14.0400_GT Projected LU_IMAGE_DEPTH_Y16_FLOAT (Z16 float) shadow map via fixed-function (depth slope 10.00..20.00, boxes around 14.0400) under STAGE_2D_PROJECTIVE with shadow compare GREATER. Compares 0 &lt;op&gt; texel in 2D mode: no unsigned depth texels satisfy 0 &gt; texel (all black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2F16f_10.00-20.00_14.0400_LE Projected LU_IMAGE_DEPTH_Y16_FLOAT (Z16 float) shadow map via fixed-function (depth slope 10.00..20.00, boxes around 14.0400) under STAGE_2D_PROJECTIVE with shadow compare LEQUAL. Compares 0 &lt;op&gt; texel in 2D mode: all unsigned depth texels satisfy 0 &lt;= texel (all white); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2F16f_10.00-20.00_14.0400_LT Projected LU_IMAGE_DEPTH_Y16_FLOAT (Z16 float) shadow map via fixed-function (depth slope 10.00..20.00, boxes around 14.0400) under STAGE_2D_PROJECTIVE with shadow compare LESS. Compares 0 &lt;op&gt; texel in 2D mode: nonzero depth texels pass (white), zero fails (black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2F16f_10.00-20.00_14.0400_N Projected LU_IMAGE_DEPTH_Y16_FLOAT (Z16 float) shadow map via fixed-function (depth slope 10.00..20.00, boxes around 14.0400) under STAGE_2D_PROJECTIVE with shadow compare NEVER. Compares 0 &lt;op&gt; texel in 2D mode: no texels pass (all black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2F16f_10.00-20.00_14.0400_NE Projected LU_IMAGE_DEPTH_Y16_FLOAT (Z16 float) shadow map via fixed-function (depth slope 10.00..20.00, boxes around 14.0400) under STAGE_2D_PROJECTIVE with shadow compare NOTEQUAL. Compares 0 &lt;op&gt; texel in 2D mode: nonzero depth texels pass (white), zero fails (black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2F24_-6.00-193.00_10.6500_A Projected LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) shadow map via fixed-function (depth slope ..6.00-193.00, boxes around 10.6500) under STAGE_2D_PROJECTIVE with shadow compare ALWAYS. Compares 0 &lt;op&gt; texel in 2D mode: all texels pass (all white); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2F24_-6.00-193.00_10.6500_EQ Projected LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) shadow map via fixed-function (depth slope ..6.00-193.00, boxes around 10.6500) under STAGE_2D_PROJECTIVE with shadow compare EQUAL. Compares 0 &lt;op&gt; texel in 2D mode: zero depth texels pass (white), nonzero fail (black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2F24_-6.00-193.00_10.6500_GE Projected LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) shadow map via fixed-function (depth slope ..6.00-193.00, boxes around 10.6500) under STAGE_2D_PROJECTIVE with shadow compare GEQUAL. Compares 0 &lt;op&gt; texel in 2D mode: zero depth texels pass (white), nonzero fail (black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2F24_-6.00-193.00_10.6500_GT Projected LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) shadow map via fixed-function (depth slope ..6.00-193.00, boxes around 10.6500) under STAGE_2D_PROJECTIVE with shadow compare GREATER. Compares 0 &lt;op&gt; texel in 2D mode: no unsigned depth texels satisfy 0 &gt; texel (all black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2F24_-6.00-193.00_10.6500_LE Projected LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) shadow map via fixed-function (depth slope ..6.00-193.00, boxes around 10.6500) under STAGE_2D_PROJECTIVE with shadow compare LEQUAL. Compares 0 &lt;op&gt; texel in 2D mode: all unsigned depth texels satisfy 0 &lt;= texel (all white); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2F24_-6.00-193.00_10.6500_LT Projected LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) shadow map via fixed-function (depth slope ..6.00-193.00, boxes around 10.6500) under STAGE_2D_PROJECTIVE with shadow compare LESS. Compares 0 &lt;op&gt; texel in 2D mode: nonzero depth texels pass (white), zero fails (black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2F24_-6.00-193.00_10.6500_N Projected LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) shadow map via fixed-function (depth slope ..6.00-193.00, boxes around 10.6500) under STAGE_2D_PROJECTIVE with shadow compare NEVER. Compares 0 &lt;op&gt; texel in 2D mode: no texels pass (all black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2F24_-6.00-193.00_10.6500_NE Projected LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) shadow map via fixed-function (depth slope ..6.00-193.00, boxes around 10.6500) under STAGE_2D_PROJECTIVE with shadow compare NOTEQUAL. Compares 0 &lt;op&gt; texel in 2D mode: nonzero depth texels pass (white), zero fails (black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2F24_10.00-20.00_11.4700_A Projected LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) shadow map via fixed-function (depth slope 10.00..20.00, boxes around 11.4700) under STAGE_2D_PROJECTIVE with shadow compare ALWAYS. Compares 0 &lt;op&gt; texel in 2D mode: all texels pass (all white); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2F24_10.00-20.00_11.4700_EQ Projected LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) shadow map via fixed-function (depth slope 10.00..20.00, boxes around 11.4700) under STAGE_2D_PROJECTIVE with shadow compare EQUAL. Compares 0 &lt;op&gt; texel in 2D mode: zero depth texels pass (white), nonzero fail (black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2F24_10.00-20.00_11.4700_GE Projected LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) shadow map via fixed-function (depth slope 10.00..20.00, boxes around 11.4700) under STAGE_2D_PROJECTIVE with shadow compare GEQUAL. Compares 0 &lt;op&gt; texel in 2D mode: zero depth texels pass (white), nonzero fail (black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2F24_10.00-20.00_11.4700_GT Projected LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) shadow map via fixed-function (depth slope 10.00..20.00, boxes around 11.4700) under STAGE_2D_PROJECTIVE with shadow compare GREATER. Compares 0 &lt;op&gt; texel in 2D mode: no unsigned depth texels satisfy 0 &gt; texel (all black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2F24_10.00-20.00_11.4700_LE Projected LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) shadow map via fixed-function (depth slope 10.00..20.00, boxes around 11.4700) under STAGE_2D_PROJECTIVE with shadow compare LEQUAL. Compares 0 &lt;op&gt; texel in 2D mode: all unsigned depth texels satisfy 0 &lt;= texel (all white); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2F24_10.00-20.00_11.4700_LT Projected LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) shadow map via fixed-function (depth slope 10.00..20.00, boxes around 11.4700) under STAGE_2D_PROJECTIVE with shadow compare LESS. Compares 0 &lt;op&gt; texel in 2D mode: nonzero depth texels pass (white), zero fails (black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2F24_10.00-20.00_11.4700_N Projected LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) shadow map via fixed-function (depth slope 10.00..20.00, boxes around 11.4700) under STAGE_2D_PROJECTIVE with shadow compare NEVER. Compares 0 &lt;op&gt; texel in 2D mode: no texels pass (all black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2F24_10.00-20.00_11.4700_NE Projected LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) shadow map via fixed-function (depth slope 10.00..20.00, boxes around 11.4700) under STAGE_2D_PROJECTIVE with shadow compare NOTEQUAL. Compares 0 &lt;op&gt; texel in 2D mode: nonzero depth texels pass (white), zero fails (black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2P16_-6.00-193.00_5.9400_A Projected LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) shadow map via programmable vertex shader (depth slope ..6.00-193.00, boxes around 5.9400) under STAGE_2D_PROJECTIVE with shadow compare ALWAYS. Compares 0 &lt;op&gt; texel in 2D mode: all texels pass (all white); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2P16_-6.00-193.00_5.9400_EQ Projected LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) shadow map via programmable vertex shader (depth slope ..6.00-193.00, boxes around 5.9400) under STAGE_2D_PROJECTIVE with shadow compare EQUAL. Compares 0 &lt;op&gt; texel in 2D mode: zero depth texels pass (white), nonzero fail (black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2P16_-6.00-193.00_5.9400_GE Projected LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) shadow map via programmable vertex shader (depth slope ..6.00-193.00, boxes around 5.9400) under STAGE_2D_PROJECTIVE with shadow compare GEQUAL. Compares 0 &lt;op&gt; texel in 2D mode: zero depth texels pass (white), nonzero fail (black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2P16_-6.00-193.00_5.9400_GT Projected LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) shadow map via programmable vertex shader (depth slope ..6.00-193.00, boxes around 5.9400) under STAGE_2D_PROJECTIVE with shadow compare GREATER. Compares 0 &lt;op&gt; texel in 2D mode: no unsigned depth texels satisfy 0 &gt; texel (all black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2P16_-6.00-193.00_5.9400_LE Projected LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) shadow map via programmable vertex shader (depth slope ..6.00-193.00, boxes around 5.9400) under STAGE_2D_PROJECTIVE with shadow compare LEQUAL. Compares 0 &lt;op&gt; texel in 2D mode: all unsigned depth texels satisfy 0 &lt;= texel (all white); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2P16_-6.00-193.00_5.9400_LT Projected LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) shadow map via programmable vertex shader (depth slope ..6.00-193.00, boxes around 5.9400) under STAGE_2D_PROJECTIVE with shadow compare LESS. Compares 0 &lt;op&gt; texel in 2D mode: nonzero depth texels pass (white), zero fails (black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2P16_-6.00-193.00_5.9400_N Projected LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) shadow map via programmable vertex shader (depth slope ..6.00-193.00, boxes around 5.9400) under STAGE_2D_PROJECTIVE with shadow compare NEVER. Compares 0 &lt;op&gt; texel in 2D mode: no texels pass (all black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2P16_-6.00-193.00_5.9400_NE Projected LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) shadow map via programmable vertex shader (depth slope ..6.00-193.00, boxes around 5.9400) under STAGE_2D_PROJECTIVE with shadow compare NOTEQUAL. Compares 0 &lt;op&gt; texel in 2D mode: nonzero depth texels pass (white), zero fails (black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2P16_10.00-20.00_15.0000_A Projected LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) shadow map via programmable vertex shader (depth slope 10.00..20.00, boxes around 15.0000) under STAGE_2D_PROJECTIVE with shadow compare ALWAYS. Compares 0 &lt;op&gt; texel in 2D mode: all texels pass (all white); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2P16_10.00-20.00_15.0000_EQ Projected LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) shadow map via programmable vertex shader (depth slope 10.00..20.00, boxes around 15.0000) under STAGE_2D_PROJECTIVE with shadow compare EQUAL. Compares 0 &lt;op&gt; texel in 2D mode: zero depth texels pass (white), nonzero fail (black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2P16_10.00-20.00_15.0000_GE Projected LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) shadow map via programmable vertex shader (depth slope 10.00..20.00, boxes around 15.0000) under STAGE_2D_PROJECTIVE with shadow compare GEQUAL. Compares 0 &lt;op&gt; texel in 2D mode: zero depth texels pass (white), nonzero fail (black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2P16_10.00-20.00_15.0000_GT Projected LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) shadow map via programmable vertex shader (depth slope 10.00..20.00, boxes around 15.0000) under STAGE_2D_PROJECTIVE with shadow compare GREATER. Compares 0 &lt;op&gt; texel in 2D mode: no unsigned depth texels satisfy 0 &gt; texel (all black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2P16_10.00-20.00_15.0000_LE Projected LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) shadow map via programmable vertex shader (depth slope 10.00..20.00, boxes around 15.0000) under STAGE_2D_PROJECTIVE with shadow compare LEQUAL. Compares 0 &lt;op&gt; texel in 2D mode: all unsigned depth texels satisfy 0 &lt;= texel (all white); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2P16_10.00-20.00_15.0000_LT Projected LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) shadow map via programmable vertex shader (depth slope 10.00..20.00, boxes around 15.0000) under STAGE_2D_PROJECTIVE with shadow compare LESS. Compares 0 &lt;op&gt; texel in 2D mode: nonzero depth texels pass (white), zero fails (black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2P16_10.00-20.00_15.0000_N Projected LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) shadow map via programmable vertex shader (depth slope 10.00..20.00, boxes around 15.0000) under STAGE_2D_PROJECTIVE with shadow compare NEVER. Compares 0 &lt;op&gt; texel in 2D mode: no texels pass (all black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2P16_10.00-20.00_15.0000_NE Projected LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) shadow map via programmable vertex shader (depth slope 10.00..20.00, boxes around 15.0000) under STAGE_2D_PROJECTIVE with shadow compare NOTEQUAL. Compares 0 &lt;op&gt; texel in 2D mode: nonzero depth texels pass (white), zero fails (black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2P16f_-6.00-193.00_4.5669_A Projected LU_IMAGE_DEPTH_Y16_FLOAT (Z16 float) shadow map via programmable vertex shader (depth slope ..6.00-193.00, boxes around 4.5669) under STAGE_2D_PROJECTIVE with shadow compare ALWAYS. Compares 0 &lt;op&gt; texel in 2D mode: all texels pass (all white); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2P16f_-6.00-193.00_4.5669_EQ Projected LU_IMAGE_DEPTH_Y16_FLOAT (Z16 float) shadow map via programmable vertex shader (depth slope ..6.00-193.00, boxes around 4.5669) under STAGE_2D_PROJECTIVE with shadow compare EQUAL. Compares 0 &lt;op&gt; texel in 2D mode: zero depth texels pass (white), nonzero fail (black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2P16f_-6.00-193.00_4.5669_GE Projected LU_IMAGE_DEPTH_Y16_FLOAT (Z16 float) shadow map via programmable vertex shader (depth slope ..6.00-193.00, boxes around 4.5669) under STAGE_2D_PROJECTIVE with shadow compare GEQUAL. Compares 0 &lt;op&gt; texel in 2D mode: zero depth texels pass (white), nonzero fail (black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2P16f_-6.00-193.00_4.5669_GT Projected LU_IMAGE_DEPTH_Y16_FLOAT (Z16 float) shadow map via programmable vertex shader (depth slope ..6.00-193.00, boxes around 4.5669) under STAGE_2D_PROJECTIVE with shadow compare GREATER. Compares 0 &lt;op&gt; texel in 2D mode: no unsigned depth texels satisfy 0 &gt; texel (all black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2P16f_-6.00-193.00_4.5669_LE Projected LU_IMAGE_DEPTH_Y16_FLOAT (Z16 float) shadow map via programmable vertex shader (depth slope ..6.00-193.00, boxes around 4.5669) under STAGE_2D_PROJECTIVE with shadow compare LEQUAL. Compares 0 &lt;op&gt; texel in 2D mode: all unsigned depth texels satisfy 0 &lt;= texel (all white); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2P16f_-6.00-193.00_4.5669_LT Projected LU_IMAGE_DEPTH_Y16_FLOAT (Z16 float) shadow map via programmable vertex shader (depth slope ..6.00-193.00, boxes around 4.5669) under STAGE_2D_PROJECTIVE with shadow compare LESS. Compares 0 &lt;op&gt; texel in 2D mode: nonzero depth texels pass (white), zero fails (black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2P16f_-6.00-193.00_4.5669_N Projected LU_IMAGE_DEPTH_Y16_FLOAT (Z16 float) shadow map via programmable vertex shader (depth slope ..6.00-193.00, boxes around 4.5669) under STAGE_2D_PROJECTIVE with shadow compare NEVER. Compares 0 &lt;op&gt; texel in 2D mode: no texels pass (all black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2P16f_-6.00-193.00_4.5669_NE Projected LU_IMAGE_DEPTH_Y16_FLOAT (Z16 float) shadow map via programmable vertex shader (depth slope ..6.00-193.00, boxes around 4.5669) under STAGE_2D_PROJECTIVE with shadow compare NOTEQUAL. Compares 0 &lt;op&gt; texel in 2D mode: nonzero depth texels pass (white), zero fails (black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2P16f_10.00-20.00_14.0400_A Projected LU_IMAGE_DEPTH_Y16_FLOAT (Z16 float) shadow map via programmable vertex shader (depth slope 10.00..20.00, boxes around 14.0400) under STAGE_2D_PROJECTIVE with shadow compare ALWAYS. Compares 0 &lt;op&gt; texel in 2D mode: all texels pass (all white); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2P16f_10.00-20.00_14.0400_EQ Projected LU_IMAGE_DEPTH_Y16_FLOAT (Z16 float) shadow map via programmable vertex shader (depth slope 10.00..20.00, boxes around 14.0400) under STAGE_2D_PROJECTIVE with shadow compare EQUAL. Compares 0 &lt;op&gt; texel in 2D mode: zero depth texels pass (white), nonzero fail (black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2P16f_10.00-20.00_14.0400_GE Projected LU_IMAGE_DEPTH_Y16_FLOAT (Z16 float) shadow map via programmable vertex shader (depth slope 10.00..20.00, boxes around 14.0400) under STAGE_2D_PROJECTIVE with shadow compare GEQUAL. Compares 0 &lt;op&gt; texel in 2D mode: zero depth texels pass (white), nonzero fail (black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2P16f_10.00-20.00_14.0400_GT Projected LU_IMAGE_DEPTH_Y16_FLOAT (Z16 float) shadow map via programmable vertex shader (depth slope 10.00..20.00, boxes around 14.0400) under STAGE_2D_PROJECTIVE with shadow compare GREATER. Compares 0 &lt;op&gt; texel in 2D mode: no unsigned depth texels satisfy 0 &gt; texel (all black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2P16f_10.00-20.00_14.0400_LE Projected LU_IMAGE_DEPTH_Y16_FLOAT (Z16 float) shadow map via programmable vertex shader (depth slope 10.00..20.00, boxes around 14.0400) under STAGE_2D_PROJECTIVE with shadow compare LEQUAL. Compares 0 &lt;op&gt; texel in 2D mode: all unsigned depth texels satisfy 0 &lt;= texel (all white); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2P16f_10.00-20.00_14.0400_LT Projected LU_IMAGE_DEPTH_Y16_FLOAT (Z16 float) shadow map via programmable vertex shader (depth slope 10.00..20.00, boxes around 14.0400) under STAGE_2D_PROJECTIVE with shadow compare LESS. Compares 0 &lt;op&gt; texel in 2D mode: nonzero depth texels pass (white), zero fails (black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2P16f_10.00-20.00_14.0400_N Projected LU_IMAGE_DEPTH_Y16_FLOAT (Z16 float) shadow map via programmable vertex shader (depth slope 10.00..20.00, boxes around 14.0400) under STAGE_2D_PROJECTIVE with shadow compare NEVER. Compares 0 &lt;op&gt; texel in 2D mode: no texels pass (all black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2P16f_10.00-20.00_14.0400_NE Projected LU_IMAGE_DEPTH_Y16_FLOAT (Z16 float) shadow map via programmable vertex shader (depth slope 10.00..20.00, boxes around 14.0400) under STAGE_2D_PROJECTIVE with shadow compare NOTEQUAL. Compares 0 &lt;op&gt; texel in 2D mode: nonzero depth texels pass (white), zero fails (black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2P24_-6.00-193.00_10.6500_A Projected LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) shadow map via programmable vertex shader (depth slope ..6.00-193.00, boxes around 10.6500) under STAGE_2D_PROJECTIVE with shadow compare ALWAYS. Compares 0 &lt;op&gt; texel in 2D mode: all texels pass (all white); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2P24_-6.00-193.00_10.6500_EQ Projected LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) shadow map via programmable vertex shader (depth slope ..6.00-193.00, boxes around 10.6500) under STAGE_2D_PROJECTIVE with shadow compare EQUAL. Compares 0 &lt;op&gt; texel in 2D mode: zero depth texels pass (white), nonzero fail (black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2P24_-6.00-193.00_10.6500_GE Projected LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) shadow map via programmable vertex shader (depth slope ..6.00-193.00, boxes around 10.6500) under STAGE_2D_PROJECTIVE with shadow compare GEQUAL. Compares 0 &lt;op&gt; texel in 2D mode: zero depth texels pass (white), nonzero fail (black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2P24_-6.00-193.00_10.6500_GT Projected LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) shadow map via programmable vertex shader (depth slope ..6.00-193.00, boxes around 10.6500) under STAGE_2D_PROJECTIVE with shadow compare GREATER. Compares 0 &lt;op&gt; texel in 2D mode: no unsigned depth texels satisfy 0 &gt; texel (all black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2P24_-6.00-193.00_10.6500_LE Projected LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) shadow map via programmable vertex shader (depth slope ..6.00-193.00, boxes around 10.6500) under STAGE_2D_PROJECTIVE with shadow compare LEQUAL. Compares 0 &lt;op&gt; texel in 2D mode: all unsigned depth texels satisfy 0 &lt;= texel (all white); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2P24_-6.00-193.00_10.6500_LT Projected LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) shadow map via programmable vertex shader (depth slope ..6.00-193.00, boxes around 10.6500) under STAGE_2D_PROJECTIVE with shadow compare LESS. Compares 0 &lt;op&gt; texel in 2D mode: nonzero depth texels pass (white), zero fails (black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2P24_-6.00-193.00_10.6500_N Projected LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) shadow map via programmable vertex shader (depth slope ..6.00-193.00, boxes around 10.6500) under STAGE_2D_PROJECTIVE with shadow compare NEVER. Compares 0 &lt;op&gt; texel in 2D mode: no texels pass (all black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2P24_-6.00-193.00_10.6500_NE Projected LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) shadow map via programmable vertex shader (depth slope ..6.00-193.00, boxes around 10.6500) under STAGE_2D_PROJECTIVE with shadow compare NOTEQUAL. Compares 0 &lt;op&gt; texel in 2D mode: nonzero depth texels pass (white), zero fails (black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2P24_10.00-20.00_11.4500_A Projected LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) shadow map via programmable vertex shader (depth slope 10.00..20.00, boxes around 11.4500) under STAGE_2D_PROJECTIVE with shadow compare ALWAYS. Compares 0 &lt;op&gt; texel in 2D mode: all texels pass (all white); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2P24_10.00-20.00_11.4500_EQ Projected LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) shadow map via programmable vertex shader (depth slope 10.00..20.00, boxes around 11.4500) under STAGE_2D_PROJECTIVE with shadow compare EQUAL. Compares 0 &lt;op&gt; texel in 2D mode: zero depth texels pass (white), nonzero fail (black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2P24_10.00-20.00_11.4500_GE Projected LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) shadow map via programmable vertex shader (depth slope 10.00..20.00, boxes around 11.4500) under STAGE_2D_PROJECTIVE with shadow compare GEQUAL. Compares 0 &lt;op&gt; texel in 2D mode: zero depth texels pass (white), nonzero fail (black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2P24_10.00-20.00_11.4500_GT Projected LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) shadow map via programmable vertex shader (depth slope 10.00..20.00, boxes around 11.4500) under STAGE_2D_PROJECTIVE with shadow compare GREATER. Compares 0 &lt;op&gt; texel in 2D mode: no unsigned depth texels satisfy 0 &gt; texel (all black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2P24_10.00-20.00_11.4500_LE Projected LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) shadow map via programmable vertex shader (depth slope 10.00..20.00, boxes around 11.4500) under STAGE_2D_PROJECTIVE with shadow compare LEQUAL. Compares 0 &lt;op&gt; texel in 2D mode: all unsigned depth texels satisfy 0 &lt;= texel (all white); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2P24_10.00-20.00_11.4500_LT Projected LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) shadow map via programmable vertex shader (depth slope 10.00..20.00, boxes around 11.4500) under STAGE_2D_PROJECTIVE with shadow compare LESS. Compares 0 &lt;op&gt; texel in 2D mode: nonzero depth texels pass (white), zero fails (black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2P24_10.00-20.00_11.4500_N Projected LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) shadow map via programmable vertex shader (depth slope 10.00..20.00, boxes around 11.4500) under STAGE_2D_PROJECTIVE with shadow compare NEVER. Compares 0 &lt;op&gt; texel in 2D mode: no texels pass (all black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2P24_10.00-20.00_11.4500_NE Projected LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) shadow map via programmable vertex shader (depth slope 10.00..20.00, boxes around 11.4500) under STAGE_2D_PROJECTIVE with shadow compare NOTEQUAL. Compares 0 &lt;op&gt; texel in 2D mode: nonzero depth texels pass (white), zero fails (black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2R16_0-100_80_A Raw LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) texture (0x0..0x100 grid, explicit boxes around 0x80) under STAGE_2D_PROJECTIVE with shadow compare ALWAYS. Compares 0 &lt;op&gt; texel in 2D mode: all texels pass (all white); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2R16_0-100_80_EQ Raw LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) texture (0x0..0x100 grid, explicit boxes around 0x80) under STAGE_2D_PROJECTIVE with shadow compare EQUAL. Compares 0 &lt;op&gt; texel in 2D mode: zero depth texels pass (white), nonzero fail (black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2R16_0-100_80_GE Raw LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) texture (0x0..0x100 grid, explicit boxes around 0x80) under STAGE_2D_PROJECTIVE with shadow compare GEQUAL. Compares 0 &lt;op&gt; texel in 2D mode: zero depth texels pass (white), nonzero fail (black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2R16_0-100_80_GT Raw LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) texture (0x0..0x100 grid, explicit boxes around 0x80) under STAGE_2D_PROJECTIVE with shadow compare GREATER. Compares 0 &lt;op&gt; texel in 2D mode: no unsigned depth texels satisfy 0 &gt; texel (all black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2R16_0-100_80_LE Raw LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) texture (0x0..0x100 grid, explicit boxes around 0x80) under STAGE_2D_PROJECTIVE with shadow compare LEQUAL. Compares 0 &lt;op&gt; texel in 2D mode: all unsigned depth texels satisfy 0 &lt;= texel (all white); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2R16_0-100_80_LT Raw LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) texture (0x0..0x100 grid, explicit boxes around 0x80) under STAGE_2D_PROJECTIVE with shadow compare LESS. Compares 0 &lt;op&gt; texel in 2D mode: nonzero depth texels pass (white), zero fails (black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2R16_0-100_80_N Raw LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) texture (0x0..0x100 grid, explicit boxes around 0x80) under STAGE_2D_PROJECTIVE with shadow compare NEVER. Compares 0 &lt;op&gt; texel in 2D mode: no texels pass (all black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2R16_0-100_80_NE Raw LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) texture (0x0..0x100 grid, explicit boxes around 0x80) under STAGE_2D_PROJECTIVE with shadow compare NOTEQUAL. Compares 0 &lt;op&gt; texel in 2D mode: nonzero depth texels pass (white), zero fails (black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2R16_0-FFFF_7FFF_A Raw LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) texture (0x0..0xFFFF grid, explicit boxes around 0x7FFF) under STAGE_2D_PROJECTIVE with shadow compare ALWAYS. Compares 0 &lt;op&gt; texel in 2D mode: all texels pass (all white); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2R16_0-FFFF_7FFF_EQ Raw LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) texture (0x0..0xFFFF grid, explicit boxes around 0x7FFF) under STAGE_2D_PROJECTIVE with shadow compare EQUAL. Compares 0 &lt;op&gt; texel in 2D mode: zero depth texels pass (white), nonzero fail (black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2R16_0-FFFF_7FFF_GE Raw LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) texture (0x0..0xFFFF grid, explicit boxes around 0x7FFF) under STAGE_2D_PROJECTIVE with shadow compare GEQUAL. Compares 0 &lt;op&gt; texel in 2D mode: zero depth texels pass (white), nonzero fail (black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2R16_0-FFFF_7FFF_GT Raw LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) texture (0x0..0xFFFF grid, explicit boxes around 0x7FFF) under STAGE_2D_PROJECTIVE with shadow compare GREATER. Compares 0 &lt;op&gt; texel in 2D mode: no unsigned depth texels satisfy 0 &gt; texel (all black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2R16_0-FFFF_7FFF_LE Raw LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) texture (0x0..0xFFFF grid, explicit boxes around 0x7FFF) under STAGE_2D_PROJECTIVE with shadow compare LEQUAL. Compares 0 &lt;op&gt; texel in 2D mode: all unsigned depth texels satisfy 0 &lt;= texel (all white); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2R16_0-FFFF_7FFF_LT Raw LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) texture (0x0..0xFFFF grid, explicit boxes around 0x7FFF) under STAGE_2D_PROJECTIVE with shadow compare LESS. Compares 0 &lt;op&gt; texel in 2D mode: nonzero depth texels pass (white), zero fails (black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2R16_0-FFFF_7FFF_N Raw LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) texture (0x0..0xFFFF grid, explicit boxes around 0x7FFF) under STAGE_2D_PROJECTIVE with shadow compare NEVER. Compares 0 &lt;op&gt; texel in 2D mode: no texels pass (all black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2R16_0-FFFF_7FFF_NE Raw LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) texture (0x0..0xFFFF grid, explicit boxes around 0x7FFF) under STAGE_2D_PROJECTIVE with shadow compare NOTEQUAL. Compares 0 &lt;op&gt; texel in 2D mode: nonzero depth texels pass (white), zero fails (black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2R16_100-200_180_A Raw LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) texture (0x100..0x200 grid, explicit boxes around 0x180) under STAGE_2D_PROJECTIVE with shadow compare ALWAYS. Compares 0 &lt;op&gt; texel in 2D mode: all texels pass (all white); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2R16_100-200_180_EQ Raw LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) texture (0x100..0x200 grid, explicit boxes around 0x180) under STAGE_2D_PROJECTIVE with shadow compare EQUAL. Compares 0 &lt;op&gt; texel in 2D mode: zero depth texels pass (white), nonzero fail (black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2R16_100-200_180_GE Raw LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) texture (0x100..0x200 grid, explicit boxes around 0x180) under STAGE_2D_PROJECTIVE with shadow compare GEQUAL. Compares 0 &lt;op&gt; texel in 2D mode: zero depth texels pass (white), nonzero fail (black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2R16_100-200_180_GT Raw LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) texture (0x100..0x200 grid, explicit boxes around 0x180) under STAGE_2D_PROJECTIVE with shadow compare GREATER. Compares 0 &lt;op&gt; texel in 2D mode: no unsigned depth texels satisfy 0 &gt; texel (all black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2R16_100-200_180_LE Raw LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) texture (0x100..0x200 grid, explicit boxes around 0x180) under STAGE_2D_PROJECTIVE with shadow compare LEQUAL. Compares 0 &lt;op&gt; texel in 2D mode: all unsigned depth texels satisfy 0 &lt;= texel (all white); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2R16_100-200_180_LT Raw LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) texture (0x100..0x200 grid, explicit boxes around 0x180) under STAGE_2D_PROJECTIVE with shadow compare LESS. Compares 0 &lt;op&gt; texel in 2D mode: nonzero depth texels pass (white), zero fails (black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2R16_100-200_180_N Raw LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) texture (0x100..0x200 grid, explicit boxes around 0x180) under STAGE_2D_PROJECTIVE with shadow compare NEVER. Compares 0 &lt;op&gt; texel in 2D mode: no texels pass (all black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2R16_100-200_180_NE Raw LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) texture (0x100..0x200 grid, explicit boxes around 0x180) under STAGE_2D_PROJECTIVE with shadow compare NOTEQUAL. Compares 0 &lt;op&gt; texel in 2D mode: nonzero depth texels pass (white), zero fails (black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2R24_0-100_80_A Raw LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) texture (0x0..0x100 grid, explicit boxes around 0x80) under STAGE_2D_PROJECTIVE with shadow compare ALWAYS. Compares 0 &lt;op&gt; texel in 2D mode: all texels pass (all white); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2R24_0-100_80_EQ Raw LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) texture (0x0..0x100 grid, explicit boxes around 0x80) under STAGE_2D_PROJECTIVE with shadow compare EQUAL. Compares 0 &lt;op&gt; texel in 2D mode: zero depth texels pass (white), nonzero fail (black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2R24_0-100_80_GE Raw LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) texture (0x0..0x100 grid, explicit boxes around 0x80) under STAGE_2D_PROJECTIVE with shadow compare GEQUAL. Compares 0 &lt;op&gt; texel in 2D mode: zero depth texels pass (white), nonzero fail (black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2R24_0-100_80_GT Raw LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) texture (0x0..0x100 grid, explicit boxes around 0x80) under STAGE_2D_PROJECTIVE with shadow compare GREATER. Compares 0 &lt;op&gt; texel in 2D mode: no unsigned depth texels satisfy 0 &gt; texel (all black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2R24_0-100_80_LE Raw LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) texture (0x0..0x100 grid, explicit boxes around 0x80) under STAGE_2D_PROJECTIVE with shadow compare LEQUAL. Compares 0 &lt;op&gt; texel in 2D mode: all unsigned depth texels satisfy 0 &lt;= texel (all white); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2R24_0-100_80_LT Raw LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) texture (0x0..0x100 grid, explicit boxes around 0x80) under STAGE_2D_PROJECTIVE with shadow compare LESS. Compares 0 &lt;op&gt; texel in 2D mode: nonzero depth texels pass (white), zero fails (black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2R24_0-100_80_N Raw LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) texture (0x0..0x100 grid, explicit boxes around 0x80) under STAGE_2D_PROJECTIVE with shadow compare NEVER. Compares 0 &lt;op&gt; texel in 2D mode: no texels pass (all black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2R24_0-100_80_NE Raw LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) texture (0x0..0x100 grid, explicit boxes around 0x80) under STAGE_2D_PROJECTIVE with shadow compare NOTEQUAL. Compares 0 &lt;op&gt; texel in 2D mode: nonzero depth texels pass (white), zero fails (black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2R24_0-FFFFFF_7FFFFF_A Raw LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) texture (0x0..0xFFFFFF grid, explicit boxes around 0x7FFFFF) under STAGE_2D_PROJECTIVE with shadow compare ALWAYS. Compares 0 &lt;op&gt; texel in 2D mode: all texels pass (all white); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2R24_0-FFFFFF_7FFFFF_EQ Raw LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) texture (0x0..0xFFFFFF grid, explicit boxes around 0x7FFFFF) under STAGE_2D_PROJECTIVE with shadow compare EQUAL. Compares 0 &lt;op&gt; texel in 2D mode: zero depth texels pass (white), nonzero fail (black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2R24_0-FFFFFF_7FFFFF_GE Raw LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) texture (0x0..0xFFFFFF grid, explicit boxes around 0x7FFFFF) under STAGE_2D_PROJECTIVE with shadow compare GEQUAL. Compares 0 &lt;op&gt; texel in 2D mode: zero depth texels pass (white), nonzero fail (black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2R24_0-FFFFFF_7FFFFF_GT Raw LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) texture (0x0..0xFFFFFF grid, explicit boxes around 0x7FFFFF) under STAGE_2D_PROJECTIVE with shadow compare GREATER. Compares 0 &lt;op&gt; texel in 2D mode: no unsigned depth texels satisfy 0 &gt; texel (all black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2R24_0-FFFFFF_7FFFFF_LE Raw LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) texture (0x0..0xFFFFFF grid, explicit boxes around 0x7FFFFF) under STAGE_2D_PROJECTIVE with shadow compare LEQUAL. Compares 0 &lt;op&gt; texel in 2D mode: all unsigned depth texels satisfy 0 &lt;= texel (all white); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2R24_0-FFFFFF_7FFFFF_LT Raw LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) texture (0x0..0xFFFFFF grid, explicit boxes around 0x7FFFFF) under STAGE_2D_PROJECTIVE with shadow compare LESS. Compares 0 &lt;op&gt; texel in 2D mode: nonzero depth texels pass (white), zero fails (black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2R24_0-FFFFFF_7FFFFF_N Raw LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) texture (0x0..0xFFFFFF grid, explicit boxes around 0x7FFFFF) under STAGE_2D_PROJECTIVE with shadow compare NEVER. Compares 0 &lt;op&gt; texel in 2D mode: no texels pass (all black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2R24_0-FFFFFF_7FFFFF_NE Raw LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) texture (0x0..0xFFFFFF grid, explicit boxes around 0x7FFFFF) under STAGE_2D_PROJECTIVE with shadow compare NOTEQUAL. Compares 0 &lt;op&gt; texel in 2D mode: nonzero depth texels pass (white), zero fails (black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2R24_100-200_180_A Raw LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) texture (0x100..0x200 grid, explicit boxes around 0x180) under STAGE_2D_PROJECTIVE with shadow compare ALWAYS. Compares 0 &lt;op&gt; texel in 2D mode: all texels pass (all white); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2R24_100-200_180_EQ Raw LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) texture (0x100..0x200 grid, explicit boxes around 0x180) under STAGE_2D_PROJECTIVE with shadow compare EQUAL. Compares 0 &lt;op&gt; texel in 2D mode: zero depth texels pass (white), nonzero fail (black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2R24_100-200_180_GE Raw LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) texture (0x100..0x200 grid, explicit boxes around 0x180) under STAGE_2D_PROJECTIVE with shadow compare GEQUAL. Compares 0 &lt;op&gt; texel in 2D mode: zero depth texels pass (white), nonzero fail (black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2R24_100-200_180_GT Raw LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) texture (0x100..0x200 grid, explicit boxes around 0x180) under STAGE_2D_PROJECTIVE with shadow compare GREATER. Compares 0 &lt;op&gt; texel in 2D mode: no unsigned depth texels satisfy 0 &gt; texel (all black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2R24_100-200_180_LE Raw LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) texture (0x100..0x200 grid, explicit boxes around 0x180) under STAGE_2D_PROJECTIVE with shadow compare LEQUAL. Compares 0 &lt;op&gt; texel in 2D mode: all unsigned depth texels satisfy 0 &lt;= texel (all white); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2R24_100-200_180_LT Raw LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) texture (0x100..0x200 grid, explicit boxes around 0x180) under STAGE_2D_PROJECTIVE with shadow compare LESS. Compares 0 &lt;op&gt; texel in 2D mode: nonzero depth texels pass (white), zero fails (black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2R24_100-200_180_N Raw LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) texture (0x100..0x200 grid, explicit boxes around 0x180) under STAGE_2D_PROJECTIVE with shadow compare NEVER. Compares 0 &lt;op&gt; texel in 2D mode: no texels pass (all black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>2R24_100-200_180_NE Raw LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) texture (0x100..0x200 grid, explicit boxes around 0x180) under STAGE_2D_PROJECTIVE with shadow compare NOTEQUAL. Compares 0 &lt;op&gt; texel in 2D mode: nonzero depth texels pass (white), zero fails (black); 7 center marker triangles. </para>
+</simplesect>
+<simplesect kind="remark"><para>3F16_-6.00-193.00_5.9400_A Projected LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) shadow map via fixed-function (depth slope ..6.00-193.00, boxes around 5.9400) under STAGE_3D_PROJECTIVE with shadow compare ALWAYS. Evaluates projected 5.9400 ALWAYS texel (all texels pass (all white)); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3F16_-6.00-193.00_5.9400_EQ Projected LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) shadow map via fixed-function (depth slope ..6.00-193.00, boxes around 5.9400) under STAGE_3D_PROJECTIVE with shadow compare EQUAL. Evaluates projected 5.9400 EQUAL texel (texels where reference == texel pass); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3F16_-6.00-193.00_5.9400_GE Projected LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) shadow map via fixed-function (depth slope ..6.00-193.00, boxes around 5.9400) under STAGE_3D_PROJECTIVE with shadow compare GEQUAL. Evaluates projected 5.9400 GEQUAL texel (texels where reference &gt;= texel pass); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3F16_-6.00-193.00_5.9400_GT Projected LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) shadow map via fixed-function (depth slope ..6.00-193.00, boxes around 5.9400) under STAGE_3D_PROJECTIVE with shadow compare GREATER. Evaluates projected 5.9400 GREATER texel (texels where reference &gt; texel pass); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3F16_-6.00-193.00_5.9400_LE Projected LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) shadow map via fixed-function (depth slope ..6.00-193.00, boxes around 5.9400) under STAGE_3D_PROJECTIVE with shadow compare LEQUAL. Evaluates projected 5.9400 LEQUAL texel (texels where reference &lt;= texel pass); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3F16_-6.00-193.00_5.9400_LT Projected LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) shadow map via fixed-function (depth slope ..6.00-193.00, boxes around 5.9400) under STAGE_3D_PROJECTIVE with shadow compare LESS. Evaluates projected 5.9400 LESS texel (texels where reference &lt; texel pass); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3F16_-6.00-193.00_5.9400_N Projected LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) shadow map via fixed-function (depth slope ..6.00-193.00, boxes around 5.9400) under STAGE_3D_PROJECTIVE with shadow compare NEVER. Evaluates projected 5.9400 NEVER texel (no texels pass (all black)); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3F16_-6.00-193.00_5.9400_NE Projected LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) shadow map via fixed-function (depth slope ..6.00-193.00, boxes around 5.9400) under STAGE_3D_PROJECTIVE with shadow compare NOTEQUAL. Evaluates projected 5.9400 NOTEQUAL texel (texels where reference != texel pass); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3F16_10.00-20.00_15.0000_A Projected LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) shadow map via fixed-function (depth slope 10.00..20.00, boxes around 15.0000) under STAGE_3D_PROJECTIVE with shadow compare ALWAYS. Evaluates projected 15.0000 ALWAYS texel (all texels pass (all white)); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3F16_10.00-20.00_15.0000_EQ Projected LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) shadow map via fixed-function (depth slope 10.00..20.00, boxes around 15.0000) under STAGE_3D_PROJECTIVE with shadow compare EQUAL. Evaluates projected 15.0000 EQUAL texel (texels where reference == texel pass); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3F16_10.00-20.00_15.0000_GE Projected LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) shadow map via fixed-function (depth slope 10.00..20.00, boxes around 15.0000) under STAGE_3D_PROJECTIVE with shadow compare GEQUAL. Evaluates projected 15.0000 GEQUAL texel (texels where reference &gt;= texel pass); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3F16_10.00-20.00_15.0000_GT Projected LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) shadow map via fixed-function (depth slope 10.00..20.00, boxes around 15.0000) under STAGE_3D_PROJECTIVE with shadow compare GREATER. Evaluates projected 15.0000 GREATER texel (texels where reference &gt; texel pass); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3F16_10.00-20.00_15.0000_LE Projected LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) shadow map via fixed-function (depth slope 10.00..20.00, boxes around 15.0000) under STAGE_3D_PROJECTIVE with shadow compare LEQUAL. Evaluates projected 15.0000 LEQUAL texel (texels where reference &lt;= texel pass); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3F16_10.00-20.00_15.0000_LT Projected LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) shadow map via fixed-function (depth slope 10.00..20.00, boxes around 15.0000) under STAGE_3D_PROJECTIVE with shadow compare LESS. Evaluates projected 15.0000 LESS texel (texels where reference &lt; texel pass); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3F16_10.00-20.00_15.0000_N Projected LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) shadow map via fixed-function (depth slope 10.00..20.00, boxes around 15.0000) under STAGE_3D_PROJECTIVE with shadow compare NEVER. Evaluates projected 15.0000 NEVER texel (no texels pass (all black)); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3F16_10.00-20.00_15.0000_NE Projected LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) shadow map via fixed-function (depth slope 10.00..20.00, boxes around 15.0000) under STAGE_3D_PROJECTIVE with shadow compare NOTEQUAL. Evaluates projected 15.0000 NOTEQUAL texel (texels where reference != texel pass); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3F16f_-6.00-193.00_4.5669_A Projected LU_IMAGE_DEPTH_Y16_FLOAT (Z16 float) shadow map via fixed-function (depth slope ..6.00-193.00, boxes around 4.5669) under STAGE_3D_PROJECTIVE with shadow compare ALWAYS. Evaluates projected 4.5669 ALWAYS texel (all texels pass (all white)); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3F16f_-6.00-193.00_4.5669_EQ Projected LU_IMAGE_DEPTH_Y16_FLOAT (Z16 float) shadow map via fixed-function (depth slope ..6.00-193.00, boxes around 4.5669) under STAGE_3D_PROJECTIVE with shadow compare EQUAL. Evaluates projected 4.5669 EQUAL texel (texels where reference == texel pass); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3F16f_-6.00-193.00_4.5669_GE Projected LU_IMAGE_DEPTH_Y16_FLOAT (Z16 float) shadow map via fixed-function (depth slope ..6.00-193.00, boxes around 4.5669) under STAGE_3D_PROJECTIVE with shadow compare GEQUAL. Evaluates projected 4.5669 GEQUAL texel (texels where reference &gt;= texel pass); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3F16f_-6.00-193.00_4.5669_GT Projected LU_IMAGE_DEPTH_Y16_FLOAT (Z16 float) shadow map via fixed-function (depth slope ..6.00-193.00, boxes around 4.5669) under STAGE_3D_PROJECTIVE with shadow compare GREATER. Evaluates projected 4.5669 GREATER texel (texels where reference &gt; texel pass); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3F16f_-6.00-193.00_4.5669_LE Projected LU_IMAGE_DEPTH_Y16_FLOAT (Z16 float) shadow map via fixed-function (depth slope ..6.00-193.00, boxes around 4.5669) under STAGE_3D_PROJECTIVE with shadow compare LEQUAL. Evaluates projected 4.5669 LEQUAL texel (texels where reference &lt;= texel pass); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3F16f_-6.00-193.00_4.5669_LT Projected LU_IMAGE_DEPTH_Y16_FLOAT (Z16 float) shadow map via fixed-function (depth slope ..6.00-193.00, boxes around 4.5669) under STAGE_3D_PROJECTIVE with shadow compare LESS. Evaluates projected 4.5669 LESS texel (texels where reference &lt; texel pass); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3F16f_-6.00-193.00_4.5669_N Projected LU_IMAGE_DEPTH_Y16_FLOAT (Z16 float) shadow map via fixed-function (depth slope ..6.00-193.00, boxes around 4.5669) under STAGE_3D_PROJECTIVE with shadow compare NEVER. Evaluates projected 4.5669 NEVER texel (no texels pass (all black)); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3F16f_-6.00-193.00_4.5669_NE Projected LU_IMAGE_DEPTH_Y16_FLOAT (Z16 float) shadow map via fixed-function (depth slope ..6.00-193.00, boxes around 4.5669) under STAGE_3D_PROJECTIVE with shadow compare NOTEQUAL. Evaluates projected 4.5669 NOTEQUAL texel (texels where reference != texel pass); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3F16f_10.00-20.00_14.0400_A Projected LU_IMAGE_DEPTH_Y16_FLOAT (Z16 float) shadow map via fixed-function (depth slope 10.00..20.00, boxes around 14.0400) under STAGE_3D_PROJECTIVE with shadow compare ALWAYS. Evaluates projected 14.0400 ALWAYS texel (all texels pass (all white)); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3F16f_10.00-20.00_14.0400_EQ Projected LU_IMAGE_DEPTH_Y16_FLOAT (Z16 float) shadow map via fixed-function (depth slope 10.00..20.00, boxes around 14.0400) under STAGE_3D_PROJECTIVE with shadow compare EQUAL. Evaluates projected 14.0400 EQUAL texel (texels where reference == texel pass); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3F16f_10.00-20.00_14.0400_GE Projected LU_IMAGE_DEPTH_Y16_FLOAT (Z16 float) shadow map via fixed-function (depth slope 10.00..20.00, boxes around 14.0400) under STAGE_3D_PROJECTIVE with shadow compare GEQUAL. Evaluates projected 14.0400 GEQUAL texel (texels where reference &gt;= texel pass); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3F16f_10.00-20.00_14.0400_GT Projected LU_IMAGE_DEPTH_Y16_FLOAT (Z16 float) shadow map via fixed-function (depth slope 10.00..20.00, boxes around 14.0400) under STAGE_3D_PROJECTIVE with shadow compare GREATER. Evaluates projected 14.0400 GREATER texel (texels where reference &gt; texel pass); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3F16f_10.00-20.00_14.0400_LE Projected LU_IMAGE_DEPTH_Y16_FLOAT (Z16 float) shadow map via fixed-function (depth slope 10.00..20.00, boxes around 14.0400) under STAGE_3D_PROJECTIVE with shadow compare LEQUAL. Evaluates projected 14.0400 LEQUAL texel (texels where reference &lt;= texel pass); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3F16f_10.00-20.00_14.0400_LT Projected LU_IMAGE_DEPTH_Y16_FLOAT (Z16 float) shadow map via fixed-function (depth slope 10.00..20.00, boxes around 14.0400) under STAGE_3D_PROJECTIVE with shadow compare LESS. Evaluates projected 14.0400 LESS texel (texels where reference &lt; texel pass); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3F16f_10.00-20.00_14.0400_N Projected LU_IMAGE_DEPTH_Y16_FLOAT (Z16 float) shadow map via fixed-function (depth slope 10.00..20.00, boxes around 14.0400) under STAGE_3D_PROJECTIVE with shadow compare NEVER. Evaluates projected 14.0400 NEVER texel (no texels pass (all black)); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3F16f_10.00-20.00_14.0400_NE Projected LU_IMAGE_DEPTH_Y16_FLOAT (Z16 float) shadow map via fixed-function (depth slope 10.00..20.00, boxes around 14.0400) under STAGE_3D_PROJECTIVE with shadow compare NOTEQUAL. Evaluates projected 14.0400 NOTEQUAL texel (texels where reference != texel pass); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3F24_-6.00-193.00_10.6500_A Projected LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) shadow map via fixed-function (depth slope ..6.00-193.00, boxes around 10.6500) under STAGE_3D_PROJECTIVE with shadow compare ALWAYS. Evaluates projected 10.6500 ALWAYS texel (all texels pass (all white)); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3F24_-6.00-193.00_10.6500_EQ Projected LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) shadow map via fixed-function (depth slope ..6.00-193.00, boxes around 10.6500) under STAGE_3D_PROJECTIVE with shadow compare EQUAL. Evaluates projected 10.6500 EQUAL texel (texels where reference == texel pass); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3F24_-6.00-193.00_10.6500_GE Projected LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) shadow map via fixed-function (depth slope ..6.00-193.00, boxes around 10.6500) under STAGE_3D_PROJECTIVE with shadow compare GEQUAL. Evaluates projected 10.6500 GEQUAL texel (texels where reference &gt;= texel pass); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3F24_-6.00-193.00_10.6500_GT Projected LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) shadow map via fixed-function (depth slope ..6.00-193.00, boxes around 10.6500) under STAGE_3D_PROJECTIVE with shadow compare GREATER. Evaluates projected 10.6500 GREATER texel (texels where reference &gt; texel pass); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3F24_-6.00-193.00_10.6500_LE Projected LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) shadow map via fixed-function (depth slope ..6.00-193.00, boxes around 10.6500) under STAGE_3D_PROJECTIVE with shadow compare LEQUAL. Evaluates projected 10.6500 LEQUAL texel (texels where reference &lt;= texel pass); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3F24_-6.00-193.00_10.6500_LT Projected LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) shadow map via fixed-function (depth slope ..6.00-193.00, boxes around 10.6500) under STAGE_3D_PROJECTIVE with shadow compare LESS. Evaluates projected 10.6500 LESS texel (texels where reference &lt; texel pass); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3F24_-6.00-193.00_10.6500_N Projected LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) shadow map via fixed-function (depth slope ..6.00-193.00, boxes around 10.6500) under STAGE_3D_PROJECTIVE with shadow compare NEVER. Evaluates projected 10.6500 NEVER texel (no texels pass (all black)); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3F24_-6.00-193.00_10.6500_NE Projected LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) shadow map via fixed-function (depth slope ..6.00-193.00, boxes around 10.6500) under STAGE_3D_PROJECTIVE with shadow compare NOTEQUAL. Evaluates projected 10.6500 NOTEQUAL texel (texels where reference != texel pass); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3F24_10.00-20.00_11.4700_A Projected LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) shadow map via fixed-function (depth slope 10.00..20.00, boxes around 11.4700) under STAGE_3D_PROJECTIVE with shadow compare ALWAYS. Evaluates projected 11.4700 ALWAYS texel (all texels pass (all white)); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3F24_10.00-20.00_11.4700_EQ Projected LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) shadow map via fixed-function (depth slope 10.00..20.00, boxes around 11.4700) under STAGE_3D_PROJECTIVE with shadow compare EQUAL. Evaluates projected 11.4700 EQUAL texel (texels where reference == texel pass); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3F24_10.00-20.00_11.4700_GE Projected LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) shadow map via fixed-function (depth slope 10.00..20.00, boxes around 11.4700) under STAGE_3D_PROJECTIVE with shadow compare GEQUAL. Evaluates projected 11.4700 GEQUAL texel (texels where reference &gt;= texel pass); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3F24_10.00-20.00_11.4700_GT Projected LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) shadow map via fixed-function (depth slope 10.00..20.00, boxes around 11.4700) under STAGE_3D_PROJECTIVE with shadow compare GREATER. Evaluates projected 11.4700 GREATER texel (texels where reference &gt; texel pass); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3F24_10.00-20.00_11.4700_LE Projected LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) shadow map via fixed-function (depth slope 10.00..20.00, boxes around 11.4700) under STAGE_3D_PROJECTIVE with shadow compare LEQUAL. Evaluates projected 11.4700 LEQUAL texel (texels where reference &lt;= texel pass); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3F24_10.00-20.00_11.4700_LT Projected LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) shadow map via fixed-function (depth slope 10.00..20.00, boxes around 11.4700) under STAGE_3D_PROJECTIVE with shadow compare LESS. Evaluates projected 11.4700 LESS texel (texels where reference &lt; texel pass); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3F24_10.00-20.00_11.4700_N Projected LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) shadow map via fixed-function (depth slope 10.00..20.00, boxes around 11.4700) under STAGE_3D_PROJECTIVE with shadow compare NEVER. Evaluates projected 11.4700 NEVER texel (no texels pass (all black)); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3F24_10.00-20.00_11.4700_NE Projected LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) shadow map via fixed-function (depth slope 10.00..20.00, boxes around 11.4700) under STAGE_3D_PROJECTIVE with shadow compare NOTEQUAL. Evaluates projected 11.4700 NOTEQUAL texel (texels where reference != texel pass); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3P16_-6.00-193.00_5.9400_A Projected LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) shadow map via programmable vertex shader (depth slope ..6.00-193.00, boxes around 5.9400) under STAGE_3D_PROJECTIVE with shadow compare ALWAYS. Evaluates projected 5.9400 ALWAYS texel (all texels pass (all white)); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3P16_-6.00-193.00_5.9400_EQ Projected LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) shadow map via programmable vertex shader (depth slope ..6.00-193.00, boxes around 5.9400) under STAGE_3D_PROJECTIVE with shadow compare EQUAL. Evaluates projected 5.9400 EQUAL texel (texels where reference == texel pass); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3P16_-6.00-193.00_5.9400_GE Projected LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) shadow map via programmable vertex shader (depth slope ..6.00-193.00, boxes around 5.9400) under STAGE_3D_PROJECTIVE with shadow compare GEQUAL. Evaluates projected 5.9400 GEQUAL texel (texels where reference &gt;= texel pass); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3P16_-6.00-193.00_5.9400_GT Projected LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) shadow map via programmable vertex shader (depth slope ..6.00-193.00, boxes around 5.9400) under STAGE_3D_PROJECTIVE with shadow compare GREATER. Evaluates projected 5.9400 GREATER texel (texels where reference &gt; texel pass); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3P16_-6.00-193.00_5.9400_LE Projected LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) shadow map via programmable vertex shader (depth slope ..6.00-193.00, boxes around 5.9400) under STAGE_3D_PROJECTIVE with shadow compare LEQUAL. Evaluates projected 5.9400 LEQUAL texel (texels where reference &lt;= texel pass); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3P16_-6.00-193.00_5.9400_LT Projected LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) shadow map via programmable vertex shader (depth slope ..6.00-193.00, boxes around 5.9400) under STAGE_3D_PROJECTIVE with shadow compare LESS. Evaluates projected 5.9400 LESS texel (texels where reference &lt; texel pass); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3P16_-6.00-193.00_5.9400_N Projected LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) shadow map via programmable vertex shader (depth slope ..6.00-193.00, boxes around 5.9400) under STAGE_3D_PROJECTIVE with shadow compare NEVER. Evaluates projected 5.9400 NEVER texel (no texels pass (all black)); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3P16_-6.00-193.00_5.9400_NE Projected LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) shadow map via programmable vertex shader (depth slope ..6.00-193.00, boxes around 5.9400) under STAGE_3D_PROJECTIVE with shadow compare NOTEQUAL. Evaluates projected 5.9400 NOTEQUAL texel (texels where reference != texel pass); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3P16_10.00-20.00_15.0000_A Projected LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) shadow map via programmable vertex shader (depth slope 10.00..20.00, boxes around 15.0000) under STAGE_3D_PROJECTIVE with shadow compare ALWAYS. Evaluates projected 15.0000 ALWAYS texel (all texels pass (all white)); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3P16_10.00-20.00_15.0000_EQ Projected LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) shadow map via programmable vertex shader (depth slope 10.00..20.00, boxes around 15.0000) under STAGE_3D_PROJECTIVE with shadow compare EQUAL. Evaluates projected 15.0000 EQUAL texel (texels where reference == texel pass); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3P16_10.00-20.00_15.0000_GE Projected LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) shadow map via programmable vertex shader (depth slope 10.00..20.00, boxes around 15.0000) under STAGE_3D_PROJECTIVE with shadow compare GEQUAL. Evaluates projected 15.0000 GEQUAL texel (texels where reference &gt;= texel pass); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3P16_10.00-20.00_15.0000_GT Projected LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) shadow map via programmable vertex shader (depth slope 10.00..20.00, boxes around 15.0000) under STAGE_3D_PROJECTIVE with shadow compare GREATER. Evaluates projected 15.0000 GREATER texel (texels where reference &gt; texel pass); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3P16_10.00-20.00_15.0000_LE Projected LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) shadow map via programmable vertex shader (depth slope 10.00..20.00, boxes around 15.0000) under STAGE_3D_PROJECTIVE with shadow compare LEQUAL. Evaluates projected 15.0000 LEQUAL texel (texels where reference &lt;= texel pass); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3P16_10.00-20.00_15.0000_LT Projected LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) shadow map via programmable vertex shader (depth slope 10.00..20.00, boxes around 15.0000) under STAGE_3D_PROJECTIVE with shadow compare LESS. Evaluates projected 15.0000 LESS texel (texels where reference &lt; texel pass); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3P16_10.00-20.00_15.0000_N Projected LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) shadow map via programmable vertex shader (depth slope 10.00..20.00, boxes around 15.0000) under STAGE_3D_PROJECTIVE with shadow compare NEVER. Evaluates projected 15.0000 NEVER texel (no texels pass (all black)); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3P16_10.00-20.00_15.0000_NE Projected LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) shadow map via programmable vertex shader (depth slope 10.00..20.00, boxes around 15.0000) under STAGE_3D_PROJECTIVE with shadow compare NOTEQUAL. Evaluates projected 15.0000 NOTEQUAL texel (texels where reference != texel pass); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3P16f_-6.00-193.00_4.5669_A Projected LU_IMAGE_DEPTH_Y16_FLOAT (Z16 float) shadow map via programmable vertex shader (depth slope ..6.00-193.00, boxes around 4.5669) under STAGE_3D_PROJECTIVE with shadow compare ALWAYS. Evaluates projected 4.5669 ALWAYS texel (all texels pass (all white)); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3P16f_-6.00-193.00_4.5669_EQ Projected LU_IMAGE_DEPTH_Y16_FLOAT (Z16 float) shadow map via programmable vertex shader (depth slope ..6.00-193.00, boxes around 4.5669) under STAGE_3D_PROJECTIVE with shadow compare EQUAL. Evaluates projected 4.5669 EQUAL texel (texels where reference == texel pass); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3P16f_-6.00-193.00_4.5669_GE Projected LU_IMAGE_DEPTH_Y16_FLOAT (Z16 float) shadow map via programmable vertex shader (depth slope ..6.00-193.00, boxes around 4.5669) under STAGE_3D_PROJECTIVE with shadow compare GEQUAL. Evaluates projected 4.5669 GEQUAL texel (texels where reference &gt;= texel pass); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3P16f_-6.00-193.00_4.5669_GT Projected LU_IMAGE_DEPTH_Y16_FLOAT (Z16 float) shadow map via programmable vertex shader (depth slope ..6.00-193.00, boxes around 4.5669) under STAGE_3D_PROJECTIVE with shadow compare GREATER. Evaluates projected 4.5669 GREATER texel (texels where reference &gt; texel pass); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3P16f_-6.00-193.00_4.5669_LE Projected LU_IMAGE_DEPTH_Y16_FLOAT (Z16 float) shadow map via programmable vertex shader (depth slope ..6.00-193.00, boxes around 4.5669) under STAGE_3D_PROJECTIVE with shadow compare LEQUAL. Evaluates projected 4.5669 LEQUAL texel (texels where reference &lt;= texel pass); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3P16f_-6.00-193.00_4.5669_LT Projected LU_IMAGE_DEPTH_Y16_FLOAT (Z16 float) shadow map via programmable vertex shader (depth slope ..6.00-193.00, boxes around 4.5669) under STAGE_3D_PROJECTIVE with shadow compare LESS. Evaluates projected 4.5669 LESS texel (texels where reference &lt; texel pass); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3P16f_-6.00-193.00_4.5669_N Projected LU_IMAGE_DEPTH_Y16_FLOAT (Z16 float) shadow map via programmable vertex shader (depth slope ..6.00-193.00, boxes around 4.5669) under STAGE_3D_PROJECTIVE with shadow compare NEVER. Evaluates projected 4.5669 NEVER texel (no texels pass (all black)); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3P16f_-6.00-193.00_4.5669_NE Projected LU_IMAGE_DEPTH_Y16_FLOAT (Z16 float) shadow map via programmable vertex shader (depth slope ..6.00-193.00, boxes around 4.5669) under STAGE_3D_PROJECTIVE with shadow compare NOTEQUAL. Evaluates projected 4.5669 NOTEQUAL texel (texels where reference != texel pass); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3P16f_10.00-20.00_14.0400_A Projected LU_IMAGE_DEPTH_Y16_FLOAT (Z16 float) shadow map via programmable vertex shader (depth slope 10.00..20.00, boxes around 14.0400) under STAGE_3D_PROJECTIVE with shadow compare ALWAYS. Evaluates projected 14.0400 ALWAYS texel (all texels pass (all white)); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3P16f_10.00-20.00_14.0400_EQ Projected LU_IMAGE_DEPTH_Y16_FLOAT (Z16 float) shadow map via programmable vertex shader (depth slope 10.00..20.00, boxes around 14.0400) under STAGE_3D_PROJECTIVE with shadow compare EQUAL. Evaluates projected 14.0400 EQUAL texel (texels where reference == texel pass); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3P16f_10.00-20.00_14.0400_GE Projected LU_IMAGE_DEPTH_Y16_FLOAT (Z16 float) shadow map via programmable vertex shader (depth slope 10.00..20.00, boxes around 14.0400) under STAGE_3D_PROJECTIVE with shadow compare GEQUAL. Evaluates projected 14.0400 GEQUAL texel (texels where reference &gt;= texel pass); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3P16f_10.00-20.00_14.0400_GT Projected LU_IMAGE_DEPTH_Y16_FLOAT (Z16 float) shadow map via programmable vertex shader (depth slope 10.00..20.00, boxes around 14.0400) under STAGE_3D_PROJECTIVE with shadow compare GREATER. Evaluates projected 14.0400 GREATER texel (texels where reference &gt; texel pass); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3P16f_10.00-20.00_14.0400_LE Projected LU_IMAGE_DEPTH_Y16_FLOAT (Z16 float) shadow map via programmable vertex shader (depth slope 10.00..20.00, boxes around 14.0400) under STAGE_3D_PROJECTIVE with shadow compare LEQUAL. Evaluates projected 14.0400 LEQUAL texel (texels where reference &lt;= texel pass); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3P16f_10.00-20.00_14.0400_LT Projected LU_IMAGE_DEPTH_Y16_FLOAT (Z16 float) shadow map via programmable vertex shader (depth slope 10.00..20.00, boxes around 14.0400) under STAGE_3D_PROJECTIVE with shadow compare LESS. Evaluates projected 14.0400 LESS texel (texels where reference &lt; texel pass); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3P16f_10.00-20.00_14.0400_N Projected LU_IMAGE_DEPTH_Y16_FLOAT (Z16 float) shadow map via programmable vertex shader (depth slope 10.00..20.00, boxes around 14.0400) under STAGE_3D_PROJECTIVE with shadow compare NEVER. Evaluates projected 14.0400 NEVER texel (no texels pass (all black)); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3P16f_10.00-20.00_14.0400_NE Projected LU_IMAGE_DEPTH_Y16_FLOAT (Z16 float) shadow map via programmable vertex shader (depth slope 10.00..20.00, boxes around 14.0400) under STAGE_3D_PROJECTIVE with shadow compare NOTEQUAL. Evaluates projected 14.0400 NOTEQUAL texel (texels where reference != texel pass); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3P24_-6.00-193.00_10.6500_A Projected LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) shadow map via programmable vertex shader (depth slope ..6.00-193.00, boxes around 10.6500) under STAGE_3D_PROJECTIVE with shadow compare ALWAYS. Evaluates projected 10.6500 ALWAYS texel (all texels pass (all white)); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3P24_-6.00-193.00_10.6500_EQ Projected LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) shadow map via programmable vertex shader (depth slope ..6.00-193.00, boxes around 10.6500) under STAGE_3D_PROJECTIVE with shadow compare EQUAL. Evaluates projected 10.6500 EQUAL texel (texels where reference == texel pass); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3P24_-6.00-193.00_10.6500_GE Projected LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) shadow map via programmable vertex shader (depth slope ..6.00-193.00, boxes around 10.6500) under STAGE_3D_PROJECTIVE with shadow compare GEQUAL. Evaluates projected 10.6500 GEQUAL texel (texels where reference &gt;= texel pass); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3P24_-6.00-193.00_10.6500_GT Projected LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) shadow map via programmable vertex shader (depth slope ..6.00-193.00, boxes around 10.6500) under STAGE_3D_PROJECTIVE with shadow compare GREATER. Evaluates projected 10.6500 GREATER texel (texels where reference &gt; texel pass); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3P24_-6.00-193.00_10.6500_LE Projected LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) shadow map via programmable vertex shader (depth slope ..6.00-193.00, boxes around 10.6500) under STAGE_3D_PROJECTIVE with shadow compare LEQUAL. Evaluates projected 10.6500 LEQUAL texel (texels where reference &lt;= texel pass); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3P24_-6.00-193.00_10.6500_LT Projected LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) shadow map via programmable vertex shader (depth slope ..6.00-193.00, boxes around 10.6500) under STAGE_3D_PROJECTIVE with shadow compare LESS. Evaluates projected 10.6500 LESS texel (texels where reference &lt; texel pass); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3P24_-6.00-193.00_10.6500_N Projected LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) shadow map via programmable vertex shader (depth slope ..6.00-193.00, boxes around 10.6500) under STAGE_3D_PROJECTIVE with shadow compare NEVER. Evaluates projected 10.6500 NEVER texel (no texels pass (all black)); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3P24_-6.00-193.00_10.6500_NE Projected LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) shadow map via programmable vertex shader (depth slope ..6.00-193.00, boxes around 10.6500) under STAGE_3D_PROJECTIVE with shadow compare NOTEQUAL. Evaluates projected 10.6500 NOTEQUAL texel (texels where reference != texel pass); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3P24_10.00-20.00_11.4500_A Projected LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) shadow map via programmable vertex shader (depth slope 10.00..20.00, boxes around 11.4500) under STAGE_3D_PROJECTIVE with shadow compare ALWAYS. Evaluates projected 11.4500 ALWAYS texel (all texels pass (all white)); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3P24_10.00-20.00_11.4500_EQ Projected LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) shadow map via programmable vertex shader (depth slope 10.00..20.00, boxes around 11.4500) under STAGE_3D_PROJECTIVE with shadow compare EQUAL. Evaluates projected 11.4500 EQUAL texel (texels where reference == texel pass); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3P24_10.00-20.00_11.4500_GE Projected LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) shadow map via programmable vertex shader (depth slope 10.00..20.00, boxes around 11.4500) under STAGE_3D_PROJECTIVE with shadow compare GEQUAL. Evaluates projected 11.4500 GEQUAL texel (texels where reference &gt;= texel pass); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3P24_10.00-20.00_11.4500_GT Projected LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) shadow map via programmable vertex shader (depth slope 10.00..20.00, boxes around 11.4500) under STAGE_3D_PROJECTIVE with shadow compare GREATER. Evaluates projected 11.4500 GREATER texel (texels where reference &gt; texel pass); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3P24_10.00-20.00_11.4500_LE Projected LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) shadow map via programmable vertex shader (depth slope 10.00..20.00, boxes around 11.4500) under STAGE_3D_PROJECTIVE with shadow compare LEQUAL. Evaluates projected 11.4500 LEQUAL texel (texels where reference &lt;= texel pass); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3P24_10.00-20.00_11.4500_LT Projected LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) shadow map via programmable vertex shader (depth slope 10.00..20.00, boxes around 11.4500) under STAGE_3D_PROJECTIVE with shadow compare LESS. Evaluates projected 11.4500 LESS texel (texels where reference &lt; texel pass); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3P24_10.00-20.00_11.4500_N Projected LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) shadow map via programmable vertex shader (depth slope 10.00..20.00, boxes around 11.4500) under STAGE_3D_PROJECTIVE with shadow compare NEVER. Evaluates projected 11.4500 NEVER texel (no texels pass (all black)); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3P24_10.00-20.00_11.4500_NE Projected LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) shadow map via programmable vertex shader (depth slope 10.00..20.00, boxes around 11.4500) under STAGE_3D_PROJECTIVE with shadow compare NOTEQUAL. Evaluates projected 11.4500 NOTEQUAL texel (texels where reference != texel pass); passing regions render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3R16_0-100_80_A Raw LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) texture (0x0..0x100 grid, explicit boxes around 0x80) under STAGE_3D_PROJECTIVE with shadow compare ALWAYS. Evaluates 0x80 ALWAYS texel (all texels pass (all white)); passing texels render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3R16_0-100_80_EQ Raw LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) texture (0x0..0x100 grid, explicit boxes around 0x80) under STAGE_3D_PROJECTIVE with shadow compare EQUAL. Evaluates 0x80 EQUAL texel (texels where reference == texel pass); passing texels render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3R16_0-100_80_GE Raw LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) texture (0x0..0x100 grid, explicit boxes around 0x80) under STAGE_3D_PROJECTIVE with shadow compare GEQUAL. Evaluates 0x80 GEQUAL texel (texels where reference &gt;= texel pass); passing texels render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3R16_0-100_80_GT Raw LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) texture (0x0..0x100 grid, explicit boxes around 0x80) under STAGE_3D_PROJECTIVE with shadow compare GREATER. Evaluates 0x80 GREATER texel (texels where reference &gt; texel pass); passing texels render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3R16_0-100_80_LE Raw LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) texture (0x0..0x100 grid, explicit boxes around 0x80) under STAGE_3D_PROJECTIVE with shadow compare LEQUAL. Evaluates 0x80 LEQUAL texel (texels where reference &lt;= texel pass); passing texels render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3R16_0-100_80_LT Raw LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) texture (0x0..0x100 grid, explicit boxes around 0x80) under STAGE_3D_PROJECTIVE with shadow compare LESS. Evaluates 0x80 LESS texel (texels where reference &lt; texel pass); passing texels render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3R16_0-100_80_N Raw LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) texture (0x0..0x100 grid, explicit boxes around 0x80) under STAGE_3D_PROJECTIVE with shadow compare NEVER. Evaluates 0x80 NEVER texel (no texels pass (all black)); passing texels render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3R16_0-100_80_NE Raw LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) texture (0x0..0x100 grid, explicit boxes around 0x80) under STAGE_3D_PROJECTIVE with shadow compare NOTEQUAL. Evaluates 0x80 NOTEQUAL texel (texels where reference != texel pass); passing texels render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3R16_0-FFFF_7FFF_A Raw LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) texture (0x0..0xFFFF grid, explicit boxes around 0x7FFF) under STAGE_3D_PROJECTIVE with shadow compare ALWAYS. Evaluates 0x7FFF ALWAYS texel (all texels pass (all white)); passing texels render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3R16_0-FFFF_7FFF_EQ Raw LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) texture (0x0..0xFFFF grid, explicit boxes around 0x7FFF) under STAGE_3D_PROJECTIVE with shadow compare EQUAL. Evaluates 0x7FFF EQUAL texel (texels where reference == texel pass); passing texels render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3R16_0-FFFF_7FFF_GE Raw LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) texture (0x0..0xFFFF grid, explicit boxes around 0x7FFF) under STAGE_3D_PROJECTIVE with shadow compare GEQUAL. Evaluates 0x7FFF GEQUAL texel (texels where reference &gt;= texel pass); passing texels render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3R16_0-FFFF_7FFF_GT Raw LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) texture (0x0..0xFFFF grid, explicit boxes around 0x7FFF) under STAGE_3D_PROJECTIVE with shadow compare GREATER. Evaluates 0x7FFF GREATER texel (texels where reference &gt; texel pass); passing texels render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3R16_0-FFFF_7FFF_LE Raw LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) texture (0x0..0xFFFF grid, explicit boxes around 0x7FFF) under STAGE_3D_PROJECTIVE with shadow compare LEQUAL. Evaluates 0x7FFF LEQUAL texel (texels where reference &lt;= texel pass); passing texels render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3R16_0-FFFF_7FFF_LT Raw LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) texture (0x0..0xFFFF grid, explicit boxes around 0x7FFF) under STAGE_3D_PROJECTIVE with shadow compare LESS. Evaluates 0x7FFF LESS texel (texels where reference &lt; texel pass); passing texels render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3R16_0-FFFF_7FFF_N Raw LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) texture (0x0..0xFFFF grid, explicit boxes around 0x7FFF) under STAGE_3D_PROJECTIVE with shadow compare NEVER. Evaluates 0x7FFF NEVER texel (no texels pass (all black)); passing texels render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3R16_0-FFFF_7FFF_NE Raw LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) texture (0x0..0xFFFF grid, explicit boxes around 0x7FFF) under STAGE_3D_PROJECTIVE with shadow compare NOTEQUAL. Evaluates 0x7FFF NOTEQUAL texel (texels where reference != texel pass); passing texels render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3R16_100-200_180_A Raw LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) texture (0x100..0x200 grid, explicit boxes around 0x180) under STAGE_3D_PROJECTIVE with shadow compare ALWAYS. Evaluates 0x180 ALWAYS texel (all texels pass (all white)); passing texels render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3R16_100-200_180_EQ Raw LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) texture (0x100..0x200 grid, explicit boxes around 0x180) under STAGE_3D_PROJECTIVE with shadow compare EQUAL. Evaluates 0x180 EQUAL texel (texels where reference == texel pass); passing texels render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3R16_100-200_180_GE Raw LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) texture (0x100..0x200 grid, explicit boxes around 0x180) under STAGE_3D_PROJECTIVE with shadow compare GEQUAL. Evaluates 0x180 GEQUAL texel (texels where reference &gt;= texel pass); passing texels render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3R16_100-200_180_GT Raw LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) texture (0x100..0x200 grid, explicit boxes around 0x180) under STAGE_3D_PROJECTIVE with shadow compare GREATER. Evaluates 0x180 GREATER texel (texels where reference &gt; texel pass); passing texels render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3R16_100-200_180_LE Raw LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) texture (0x100..0x200 grid, explicit boxes around 0x180) under STAGE_3D_PROJECTIVE with shadow compare LEQUAL. Evaluates 0x180 LEQUAL texel (texels where reference &lt;= texel pass); passing texels render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3R16_100-200_180_LT Raw LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) texture (0x100..0x200 grid, explicit boxes around 0x180) under STAGE_3D_PROJECTIVE with shadow compare LESS. Evaluates 0x180 LESS texel (texels where reference &lt; texel pass); passing texels render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3R16_100-200_180_N Raw LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) texture (0x100..0x200 grid, explicit boxes around 0x180) under STAGE_3D_PROJECTIVE with shadow compare NEVER. Evaluates 0x180 NEVER texel (no texels pass (all black)); passing texels render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3R16_100-200_180_NE Raw LU_IMAGE_DEPTH_Y16_FIXED (Z16 fixed) texture (0x100..0x200 grid, explicit boxes around 0x180) under STAGE_3D_PROJECTIVE with shadow compare NOTEQUAL. Evaluates 0x180 NOTEQUAL texel (texels where reference != texel pass); passing texels render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3R24_0-100_80_A Raw LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) texture (0x0..0x100 grid, explicit boxes around 0x80) under STAGE_3D_PROJECTIVE with shadow compare ALWAYS. Evaluates 0x80 ALWAYS texel (all texels pass (all white)); passing texels render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3R24_0-100_80_EQ Raw LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) texture (0x0..0x100 grid, explicit boxes around 0x80) under STAGE_3D_PROJECTIVE with shadow compare EQUAL. Evaluates 0x80 EQUAL texel (texels where reference == texel pass); passing texels render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3R24_0-100_80_GE Raw LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) texture (0x0..0x100 grid, explicit boxes around 0x80) under STAGE_3D_PROJECTIVE with shadow compare GEQUAL. Evaluates 0x80 GEQUAL texel (texels where reference &gt;= texel pass); passing texels render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3R24_0-100_80_GT Raw LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) texture (0x0..0x100 grid, explicit boxes around 0x80) under STAGE_3D_PROJECTIVE with shadow compare GREATER. Evaluates 0x80 GREATER texel (texels where reference &gt; texel pass); passing texels render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3R24_0-100_80_LE Raw LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) texture (0x0..0x100 grid, explicit boxes around 0x80) under STAGE_3D_PROJECTIVE with shadow compare LEQUAL. Evaluates 0x80 LEQUAL texel (texels where reference &lt;= texel pass); passing texels render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3R24_0-100_80_LT Raw LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) texture (0x0..0x100 grid, explicit boxes around 0x80) under STAGE_3D_PROJECTIVE with shadow compare LESS. Evaluates 0x80 LESS texel (texels where reference &lt; texel pass); passing texels render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3R24_0-100_80_N Raw LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) texture (0x0..0x100 grid, explicit boxes around 0x80) under STAGE_3D_PROJECTIVE with shadow compare NEVER. Evaluates 0x80 NEVER texel (no texels pass (all black)); passing texels render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3R24_0-100_80_NE Raw LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) texture (0x0..0x100 grid, explicit boxes around 0x80) under STAGE_3D_PROJECTIVE with shadow compare NOTEQUAL. Evaluates 0x80 NOTEQUAL texel (texels where reference != texel pass); passing texels render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3R24_0-FFFFFF_7FFFFF_A Raw LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) texture (0x0..0xFFFFFF grid, explicit boxes around 0x7FFFFF) under STAGE_3D_PROJECTIVE with shadow compare ALWAYS. Evaluates 0x7FFFFF ALWAYS texel (all texels pass (all white)); passing texels render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3R24_0-FFFFFF_7FFFFF_EQ Raw LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) texture (0x0..0xFFFFFF grid, explicit boxes around 0x7FFFFF) under STAGE_3D_PROJECTIVE with shadow compare EQUAL. Evaluates 0x7FFFFF EQUAL texel (texels where reference == texel pass); passing texels render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3R24_0-FFFFFF_7FFFFF_GE Raw LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) texture (0x0..0xFFFFFF grid, explicit boxes around 0x7FFFFF) under STAGE_3D_PROJECTIVE with shadow compare GEQUAL. Evaluates 0x7FFFFF GEQUAL texel (texels where reference &gt;= texel pass); passing texels render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3R24_0-FFFFFF_7FFFFF_GT Raw LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) texture (0x0..0xFFFFFF grid, explicit boxes around 0x7FFFFF) under STAGE_3D_PROJECTIVE with shadow compare GREATER. Evaluates 0x7FFFFF GREATER texel (texels where reference &gt; texel pass); passing texels render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3R24_0-FFFFFF_7FFFFF_LE Raw LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) texture (0x0..0xFFFFFF grid, explicit boxes around 0x7FFFFF) under STAGE_3D_PROJECTIVE with shadow compare LEQUAL. Evaluates 0x7FFFFF LEQUAL texel (texels where reference &lt;= texel pass); passing texels render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3R24_0-FFFFFF_7FFFFF_LT Raw LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) texture (0x0..0xFFFFFF grid, explicit boxes around 0x7FFFFF) under STAGE_3D_PROJECTIVE with shadow compare LESS. Evaluates 0x7FFFFF LESS texel (texels where reference &lt; texel pass); passing texels render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3R24_0-FFFFFF_7FFFFF_N Raw LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) texture (0x0..0xFFFFFF grid, explicit boxes around 0x7FFFFF) under STAGE_3D_PROJECTIVE with shadow compare NEVER. Evaluates 0x7FFFFF NEVER texel (no texels pass (all black)); passing texels render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3R24_0-FFFFFF_7FFFFF_NE Raw LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) texture (0x0..0xFFFFFF grid, explicit boxes around 0x7FFFFF) under STAGE_3D_PROJECTIVE with shadow compare NOTEQUAL. Evaluates 0x7FFFFF NOTEQUAL texel (texels where reference != texel pass); passing texels render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3R24_100-200_180_A Raw LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) texture (0x100..0x200 grid, explicit boxes around 0x180) under STAGE_3D_PROJECTIVE with shadow compare ALWAYS. Evaluates 0x180 ALWAYS texel (all texels pass (all white)); passing texels render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3R24_100-200_180_EQ Raw LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) texture (0x100..0x200 grid, explicit boxes around 0x180) under STAGE_3D_PROJECTIVE with shadow compare EQUAL. Evaluates 0x180 EQUAL texel (texels where reference == texel pass); passing texels render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3R24_100-200_180_GE Raw LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) texture (0x100..0x200 grid, explicit boxes around 0x180) under STAGE_3D_PROJECTIVE with shadow compare GEQUAL. Evaluates 0x180 GEQUAL texel (texels where reference &gt;= texel pass); passing texels render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3R24_100-200_180_GT Raw LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) texture (0x100..0x200 grid, explicit boxes around 0x180) under STAGE_3D_PROJECTIVE with shadow compare GREATER. Evaluates 0x180 GREATER texel (texels where reference &gt; texel pass); passing texels render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3R24_100-200_180_LE Raw LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) texture (0x100..0x200 grid, explicit boxes around 0x180) under STAGE_3D_PROJECTIVE with shadow compare LEQUAL. Evaluates 0x180 LEQUAL texel (texels where reference &lt;= texel pass); passing texels render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3R24_100-200_180_LT Raw LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) texture (0x100..0x200 grid, explicit boxes around 0x180) under STAGE_3D_PROJECTIVE with shadow compare LESS. Evaluates 0x180 LESS texel (texels where reference &lt; texel pass); passing texels render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3R24_100-200_180_N Raw LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) texture (0x100..0x200 grid, explicit boxes around 0x180) under STAGE_3D_PROJECTIVE with shadow compare NEVER. Evaluates 0x180 NEVER texel (no texels pass (all black)); passing texels render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3R24_100-200_180_NE Raw LU_IMAGE_DEPTH_X8_Y24_FIXED (Z24S8 fixed) texture (0x100..0x200 grid, explicit boxes around 0x180) under STAGE_3D_PROJECTIVE with shadow compare NOTEQUAL. Evaluates 0x180 NOTEQUAL texel (texels where reference != texel pass); passing texels render white, failing black, with 7 center markers. </para>
+</simplesect>
+<simplesect kind="remark"><para>3Q16_0.5 Tests LU_IMAGE_DEPTH_Y16_FIXED with STAGE_3D_PROJECTIVE and uniform q=0.5, r=16384 (r/q=0x8000) across 6 compare functions (LT, LE, EQ, GT, GE, NE). On hardware, r is divided by q to yield ref=0x8000 (matching q=1): LT/LE pass (white) on the right (texel &gt; 0x8000 / &gt;= 0x8000), GT/GE pass on the left (texel &lt; 0x8000 / &lt;= 0x8000), and EQ/NE isolate the center 0x8000 band. </para>
+</simplesect>
+<simplesect kind="remark"><para>3Q16_4 Tests LU_IMAGE_DEPTH_Y16_FIXED with STAGE_3D_PROJECTIVE and uniform q=4.0, r=131072 (r/q=0x8000) across 6 compare functions. On hardware, r is divided by q to yield ref=0x8000, producing cells identical to 3Q16_0.5. </para>
+</simplesect>
+<simplesect kind="remark"><para>3Q16_N1 Tests LU_IMAGE_DEPTH_Y16_FIXED with STAGE_3D_PROJECTIVE and uniform negative q=-1.0, r=-32768 (r/q=0x8000) across 6 compare functions. On hardware, negative r divided by negative q yields ref=+0x8000, producing cells identical to 3Q16_0.5. </para>
+</simplesect>
+<simplesect kind="remark"><para>3QG16 Tests LU_IMAGE_DEPTH_Y16_FIXED with STAGE_3D_PROJECTIVE and a per-vertex q gradient (q=1 on left to q=4 on right) with r/q=0x8000 constant. On hardware, s/q and t/q warp hyperbolically across the cell, shifting the 0x8000 band and threshold to ~20% from the left edge with a slanted band-to-ramp boundary. </para>
+</simplesect>
+<simplesect kind="remark"><para>3O16_N1 Tests LU_IMAGE_DEPTH_Y16_FIXED with STAGE_3D_PROJECTIVE and out-of-range reference r=-1, q=1. On hardware, negative r/q clamps to 0: LT/NE pass (white) everywhere except the 0 band, LE is all white, EQ/GE pass only on the 0 band, and GT is all black. </para>
+</simplesect>
+<simplesect kind="remark"><para>3O16_N65535 Tests LU_IMAGE_DEPTH_Y16_FIXED with STAGE_3D_PROJECTIVE and large negative reference r=-65535, q=1. On hardware, r/q clamps to 0, producing cells identical to 3O16_N1. </para>
+</simplesect>
+<simplesect kind="remark"><para>3O16_65536 Tests LU_IMAGE_DEPTH_Y16_FIXED with STAGE_3D_PROJECTIVE and out-of-range reference r=65536, q=1. On hardware, r/q clamps to 0xFFFF: LT is all black, LE/EQ pass (white) only on the 0xFFFF band, GT/NE pass everywhere except the 0xFFFF band, and GE is all white. </para>
+</simplesect>
+<simplesect kind="remark"><para>3O16_1E7 Tests LU_IMAGE_DEPTH_Y16_FIXED with STAGE_3D_PROJECTIVE and far out-of-range reference r=1e7, q=1. On hardware, r/q clamps to 0xFFFF, producing cells identical to 3O16_65536. </para>
+</simplesect>
+<simplesect kind="remark"><para>3O16_131070Q2 Tests LU_IMAGE_DEPTH_Y16_FIXED with STAGE_3D_PROJECTIVE and r=131070, q=2 (r/q=0xFFFF). On hardware, division by q precedes clamping to 0xFFFF, producing cells identical to 3O16_65536. </para>
+</simplesect>
+<simplesect kind="remark"><para>3O16_N65534QN2 Tests LU_IMAGE_DEPTH_Y16_FIXED with STAGE_3D_PROJECTIVE and negative r=-65534, q=-2 (r/q=0x7FFF). On hardware, (-65534)/(-2) evaluates to +0x7FFF: EQ/NE isolate the 0x7FFF band, LT/LE pass (white) on the right (texel &gt; 0x7FFF / &gt;= 0x7FFF), and GT/GE pass on the left (texel &lt; 0x7FFF / &lt;= 0x7FFF). </para>
+</simplesect>
+<simplesect kind="remark"><para>3M16_CPU Tests LU_IMAGE_DEPTH_Y16_FIXED with STAGE_3D_PROJECTIVE on a tilted quad using CPU-computed light-space texcoords (reference for 3M16_Mat, 3M16_Obj, and 3M16_Eye). On hardware, r/q ramps vertically from 0x6000 (top) to 0xE000 (bottom), splitting the 0x7FFF/0x8000/0x8001 bands in the upper half, forming a diagonal threshold across the lower-half ramp, and showing a thin horizontal match line across the 0x8000 band in EQ/NE. </para>
+</simplesect>
+<simplesect kind="remark"><para>3M16_Mat Tests LU_IMAGE_DEPTH_Y16_FIXED with STAGE_3D_PROJECTIVE using the fixed-function texture matrix to project texcoords on a tilted quad. Hardware output is identical to 3M16_CPU. </para>
+</simplesect>
+<simplesect kind="remark"><para>3M16_Obj Tests LU_IMAGE_DEPTH_Y16_FIXED with STAGE_3D_PROJECTIVE using OBJECT_LINEAR texgen and texture matrix. Hardware output is identical to 3M16_CPU. </para>
+</simplesect>
+<simplesect kind="remark"><para>3M16_Eye Tests LU_IMAGE_DEPTH_Y16_FIXED with STAGE_3D_PROJECTIVE using EYE_LINEAR texgen and texture matrix (CAMERASPACEPOSITION-style shadow projection). Hardware output is identical to 3M16_CPU. </para>
+</simplesect>
+<simplesect kind="remark"><para>3PCF16 Tests LU_IMAGE_DEPTH_Y16_FIXED with STAGE_3D_PROJECTIVE using bilinear (MIN_TENT_LOD0/MAG_TENT_LOD0) filtering zoomed into texels around 0x8000 at q=1. On hardware, bilinear percentage-closer filtering (PCF) compares each of the 4 tap texels against 0x8000 and bilinearly blends the 0/1 results, producing smooth grayscale gradients across every transition edge (including EQ and NE). </para>
+</simplesect>
+<simplesect kind="remark"><para>3PCF16_Q4 Tests LU_IMAGE_DEPTH_Y16_FIXED with STAGE_3D_PROJECTIVE using bilinear (MIN_TENT_LOD0/MAG_TENT_LOD0) filtering zoomed into texels around 0x8000 at q=4, r=131072. Hardware output shows identical bilinear PCF gradients to 3PCF16. </para>
+</simplesect>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_shadow_comparator_tests.h" line="24" column="3" bodyfile="src/tests/texture_shadow_comparator_tests.cpp" bodystart="1448" bodyend="1578"/>
+      </memberdef>
+      <memberdef kind="function" id="dc/d5d/classTextureShadowComparatorTests_1a6bd3d65a6dac1adbb5720cd2fc06ef83" prot="public" static="no" const="no" explicit="no" inline="no" virt="virtual">
+        <type>void</type>
+        <definition>void TextureShadowComparatorTests::Initialize</definition>
+        <argsstring>() override</argsstring>
+        <name>Initialize</name>
+        <qualifiedname>TextureShadowComparatorTests::Initialize</qualifiedname>
+        <reimplements refid="d2/d3e/classTestSuite_1a1c4756eb905d6d4d35e1630107396c38">Initialize</reimplements>
+        <briefdescription>
+<para>Called to initialize the test suite. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_shadow_comparator_tests.h" line="26" column="8" bodyfile="src/tests/texture_shadow_comparator_tests.cpp" bodystart="1580" bodyend="1594"/>
+      </memberdef>
+      <memberdef kind="function" id="dc/d5d/classTextureShadowComparatorTests_1af6952912addf4a5467498505a4eb21cb" prot="public" static="no" const="no" explicit="no" inline="no" virt="virtual">
+        <type>void</type>
+        <definition>void TextureShadowComparatorTests::Deinitialize</definition>
+        <argsstring>() override</argsstring>
+        <name>Deinitialize</name>
+        <qualifiedname>TextureShadowComparatorTests::Deinitialize</qualifiedname>
+        <reimplements refid="d2/d3e/classTestSuite_1a28742e0a5438926d43d0814c9694836f">Deinitialize</reimplements>
+        <briefdescription>
+<para>Called to tear down the test suite. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_shadow_comparator_tests.h" line="27" column="8" bodyfile="src/tests/texture_shadow_comparator_tests.cpp" bodystart="1596" bodyend="1599"/>
+      </memberdef>
+    </sectiondef>
+    <sectiondef kind="private-func">
+      <memberdef kind="function" id="dc/d5d/classTextureShadowComparatorTests_1abf48495f82502b867db834e5685e1b6c" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void TextureShadowComparatorTests::TestRawValues</definition>
+        <argsstring>(uint32_t depth_format, uint32_t texture_format, TestHost::ShaderStageProgram mode, uint32_t shadow_comp_function, uint32_t min_val, uint32_t max_val, uint32_t ref, const std::string &amp;name)</argsstring>
+        <name>TestRawValues</name>
+        <qualifiedname>TextureShadowComparatorTests::TestRawValues</qualifiedname>
+        <param>
+          <type>uint32_t</type>
+          <declname>depth_format</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>texture_format</declname>
+        </param>
+        <param>
+          <type>TestHost::ShaderStageProgram</type>
+          <declname>mode</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>shadow_comp_function</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>min_val</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>max_val</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>ref</declname>
+        </param>
+        <param>
+          <type>const std::string &amp;</type>
+          <declname>name</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_shadow_comparator_tests.h" line="53" column="8" bodyfile="src/tests/texture_shadow_comparator_tests.cpp" bodystart="1699" bodyend="1813"/>
+      </memberdef>
+      <memberdef kind="function" id="dc/d5d/classTextureShadowComparatorTests_1a7821e175bdb4f8fd71e60e5f37c5d722" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void TextureShadowComparatorTests::TestFixedFunction</definition>
+        <argsstring>(uint32_t depth_format, bool float_depth, uint32_t texture_format, TestHost::ShaderStageProgram mode, uint32_t shadow_comp_function, float min_val, float max_val, float ref_val, const std::string &amp;name)</argsstring>
+        <name>TestFixedFunction</name>
+        <qualifiedname>TextureShadowComparatorTests::TestFixedFunction</qualifiedname>
+        <param>
+          <type>uint32_t</type>
+          <declname>depth_format</declname>
+        </param>
+        <param>
+          <type>bool</type>
+          <declname>float_depth</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>texture_format</declname>
+        </param>
+        <param>
+          <type>TestHost::ShaderStageProgram</type>
+          <declname>mode</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>shadow_comp_function</declname>
+        </param>
+        <param>
+          <type>float</type>
+          <declname>min_val</declname>
+        </param>
+        <param>
+          <type>float</type>
+          <declname>max_val</declname>
+        </param>
+        <param>
+          <type>float</type>
+          <declname>ref_val</declname>
+        </param>
+        <param>
+          <type>const std::string &amp;</type>
+          <declname>name</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_shadow_comparator_tests.h" line="56" column="8" bodyfile="src/tests/texture_shadow_comparator_tests.cpp" bodystart="1815" bodyend="1828"/>
+      </memberdef>
+      <memberdef kind="function" id="dc/d5d/classTextureShadowComparatorTests_1aeac459dc592f32167b8ad10efd97a3ab" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void TextureShadowComparatorTests::TestProgrammable</definition>
+        <argsstring>(uint32_t depth_format, bool float_depth, uint32_t texture_format, TestHost::ShaderStageProgram mode, uint32_t shadow_comp_function, float min_val, float max_val, float ref_val, const std::string &amp;name)</argsstring>
+        <name>TestProgrammable</name>
+        <qualifiedname>TextureShadowComparatorTests::TestProgrammable</qualifiedname>
+        <param>
+          <type>uint32_t</type>
+          <declname>depth_format</declname>
+        </param>
+        <param>
+          <type>bool</type>
+          <declname>float_depth</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>texture_format</declname>
+        </param>
+        <param>
+          <type>TestHost::ShaderStageProgram</type>
+          <declname>mode</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>shadow_comp_function</declname>
+        </param>
+        <param>
+          <type>float</type>
+          <declname>min_val</declname>
+        </param>
+        <param>
+          <type>float</type>
+          <declname>max_val</declname>
+        </param>
+        <param>
+          <type>float</type>
+          <declname>ref_val</declname>
+        </param>
+        <param>
+          <type>const std::string &amp;</type>
+          <declname>name</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_shadow_comparator_tests.h" line="59" column="8" bodyfile="src/tests/texture_shadow_comparator_tests.cpp" bodystart="1830" bodyend="1854"/>
+      </memberdef>
+      <memberdef kind="function" id="dc/d5d/classTextureShadowComparatorTests_1a371f2df9607a70cddead3e5cea607321" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void TextureShadowComparatorTests::TestProjected</definition>
+        <argsstring>(uint32_t depth_format, uint32_t texture_format, TestHost::ShaderStageProgram mode, uint32_t shadow_comp_function, float min_val, float max_val, float ref_val, std::function&lt; void(vector_t &amp;, const vector_t &amp;)&gt; project_point, std::function&lt; void(vector_t &amp;, const vector_t &amp;, float)&gt; unproject_point, const std::string &amp;name)</argsstring>
+        <name>TestProjected</name>
+        <qualifiedname>TextureShadowComparatorTests::TestProjected</qualifiedname>
+        <param>
+          <type>uint32_t</type>
+          <declname>depth_format</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>texture_format</declname>
+        </param>
+        <param>
+          <type>TestHost::ShaderStageProgram</type>
+          <declname>mode</declname>
+        </param>
+        <param>
+          <type>uint32_t</type>
+          <declname>shadow_comp_function</declname>
+        </param>
+        <param>
+          <type>float</type>
+          <declname>min_val</declname>
+        </param>
+        <param>
+          <type>float</type>
+          <declname>max_val</declname>
+        </param>
+        <param>
+          <type>float</type>
+          <declname>ref_val</declname>
+        </param>
+        <param>
+          <type>std::function&lt; void(vector_t &amp;, const vector_t &amp;)&gt;</type>
+          <declname>project_point</declname>
+        </param>
+        <param>
+          <type>std::function&lt; void(vector_t &amp;, const vector_t &amp;, float)&gt;</type>
+          <declname>unproject_point</declname>
+        </param>
+        <param>
+          <type>const std::string &amp;</type>
+          <declname>name</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_shadow_comparator_tests.h" line="63" column="8" bodyfile="src/tests/texture_shadow_comparator_tests.cpp" bodystart="1856" bodyend="2106"/>
+      </memberdef>
+      <memberdef kind="function" id="dc/d5d/classTextureShadowComparatorTests_1abb6b65849cda0031045f0c5744d83595" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void TextureShadowComparatorTests::TestGrid</definition>
+        <argsstring>(const GridScenario &amp;scenario)</argsstring>
+        <name>TestGrid</name>
+        <qualifiedname>TextureShadowComparatorTests::TestGrid</qualifiedname>
+        <param>
+          <type>const GridScenario &amp;</type>
+          <declname>scenario</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/texture_shadow_comparator_tests.h" line="68" column="8" bodyfile="src/tests/texture_shadow_comparator_tests.cpp" bodystart="2108" bodyend="2341"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+<para>Tests shadow map depth comparison under STAGE_2D_PROJECTIVE and STAGE_3D_PROJECTIVE across raw depth textures, fixed-function and programmable projected depth buffers, and LU_IMAGE_DEPTH_Y16_FIXED grid scenarios (covering q != 1, out-of-range reference values, texgen/texture matrix projection, and linear filtering). </para>
+    </detaileddescription>
+    <inheritancegraph>
+      <node id="2">
+        <label>TestSuite</label>
+        <link refid="d2/d3e/classTestSuite"/>
+      </node>
+      <node id="1">
+        <label>TextureShadowComparatorTests</label>
+        <link refid="dc/d5d/classTextureShadowComparatorTests"/>
+        <childnode refid="2" relation="public-inheritance">
+        </childnode>
+      </node>
+    </inheritancegraph>
+    <collaborationgraph>
+      <node id="4">
+        <label>NV2AState</label>
+      </node>
+      <node id="5">
+        <label>PGRAPHDiffToken</label>
+        <link refid="dd/df8/structPGRAPHDiffToken"/>
+      </node>
+      <node id="3">
+        <label>TestHost</label>
+        <link refid="d6/d80/classTestHost"/>
+        <childnode refid="4" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="2">
+        <label>TestSuite</label>
+        <link refid="d2/d3e/classTestSuite"/>
+        <childnode refid="3" relation="usage">
+          <edgelabel>host_</edgelabel>
+        </childnode>
+        <childnode refid="5" relation="usage">
+          <edgelabel>pgraph_diff_</edgelabel>
+        </childnode>
+      </node>
+      <node id="1">
+        <label>TextureShadowComparatorTests</label>
+        <link refid="dc/d5d/classTextureShadowComparatorTests"/>
+        <childnode refid="2" relation="public-inheritance">
+        </childnode>
+      </node>
+    </collaborationgraph>
+    <location file="src/tests/texture_shadow_comparator_tests.h" line="22" column="1" bodyfile="src/tests/texture_shadow_comparator_tests.h" bodystart="22" bodyend="73"/>
+    <listofallmembers>
+      <member refid="d2/d3e/classTestSuite_1a1bb705ad4344ceb8237e0cb60f1c352d" prot="protected" virt="non-virtual"><scope>TextureShadowComparatorTests</scope><name>allow_saving_</name></member>
+      <member refid="dc/d5d/classTextureShadowComparatorTests_1af6952912addf4a5467498505a4eb21cb" prot="public" virt="virtual"><scope>TextureShadowComparatorTests</scope><name>Deinitialize</name></member>
+      <member refid="d2/d3e/classTestSuite_1a7ce09368bd59391f6a9685224cdb8a43" prot="protected" virt="non-virtual"><scope>TextureShadowComparatorTests</scope><name>delay_milliseconds_between_tests_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a165d9da1dec525ffdd299e2dcfaec2ef" prot="public" virt="non-virtual"><scope>TextureShadowComparatorTests</scope><name>DisableTests</name></member>
+      <member refid="d2/d3e/classTestSuite_1ac65ad3a2e3cfa4fe555fc1fa95e0a60b" prot="protected" virt="non-virtual"><scope>TextureShadowComparatorTests</scope><name>enable_pgraph_region_diff_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a391930dfd9c57a4e7cbe8734120dfc73" prot="protected" virt="non-virtual"><scope>TextureShadowComparatorTests</scope><name>enable_progress_log_</name></member>
+      <member refid="d2/d3e/classTestSuite_1ac2af46c389b567bb3c2aed2829e7450e" prot="protected" virt="non-virtual"><scope>TextureShadowComparatorTests</scope><name>FinishDraw</name></member>
+      <member refid="d2/d3e/classTestSuite_1a9208c80e870bdb3e0f7fa6d53053c15a" prot="protected" virt="non-virtual"><scope>TextureShadowComparatorTests</scope><name>FinishDrawNoSave</name></member>
+      <member refid="d2/d3e/classTestSuite_1a518ce9987a1a5037f9083651c056c746" prot="protected" virt="non-virtual"><scope>TextureShadowComparatorTests</scope><name>ftp_logger_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a7059e61572d914cff83ae22da3ea1957" prot="public" virt="non-virtual"><scope>TextureShadowComparatorTests</scope><name>HasEnabledTests</name></member>
+      <member refid="d2/d3e/classTestSuite_1a454f5c2050b66b598a2f2fcffd45ae48" prot="protected" virt="non-virtual"><scope>TextureShadowComparatorTests</scope><name>host_</name></member>
+      <member refid="dc/d5d/classTextureShadowComparatorTests_1a6bd3d65a6dac1adbb5720cd2fc06ef83" prot="public" virt="virtual"><scope>TextureShadowComparatorTests</scope><name>Initialize</name></member>
+      <member refid="d2/d3e/classTestSuite_1ad87fbc52b4011398c9adb39ab62bb018" prot="protected" virt="non-virtual"><scope>TextureShadowComparatorTests</scope><name>interactive_only_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a3158c3988345729a898ef5f9290ad00f" prot="protected" virt="non-virtual"><scope>TextureShadowComparatorTests</scope><name>interactive_only_tests_</name></member>
+      <member refid="d2/d3e/classTestSuite_1ac26e1edd73faf7d732c0e41e816d654e" prot="public" virt="non-virtual"><scope>TextureShadowComparatorTests</scope><name>IsInteractiveOnly</name></member>
+      <member refid="d2/d3e/classTestSuite_1a15144024801f2f885727f7926c826c87" prot="public" virt="non-virtual"><scope>TextureShadowComparatorTests</scope><name>Name</name></member>
+      <member refid="d2/d3e/classTestSuite_1a2e81678d3ac733d517616bd67a837465" prot="protected" virt="non-virtual"><scope>TextureShadowComparatorTests</scope><name>output_dir_</name></member>
+      <member refid="d2/d3e/classTestSuite_1adc29cb178f12adee9cbabd1451a0d3b1" prot="protected" virt="non-virtual"><scope>TextureShadowComparatorTests</scope><name>pgraph_diff_</name></member>
+      <member refid="dc/d5d/classTextureShadowComparatorTests_1ae5c75811d89e3cebe6cf65c435a5e91e" prot="private" virt="non-virtual"><scope>TextureShadowComparatorTests</scope><name>raw_value_shader_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a2ac26a0f362b04bdf3b29c2e68e24cb9" prot="public" virt="non-virtual"><scope>TextureShadowComparatorTests</scope><name>Run</name></member>
+      <member refid="d2/d3e/classTestSuite_1a35c74b1c3e18a066517b885c23323dd9" prot="public" virt="non-virtual"><scope>TextureShadowComparatorTests</scope><name>RunAll</name></member>
+      <member refid="d2/d3e/classTestSuite_1a0d580dbb0e1630ecdc989d5c852e8f91" prot="protected" virt="non-virtual"><scope>TextureShadowComparatorTests</scope><name>SetDefaultTextureFormat</name></member>
+      <member refid="d2/d3e/classTestSuite_1a94c9bf323dd57396c2768e21690bf0d7" prot="public" virt="non-virtual"><scope>TextureShadowComparatorTests</scope><name>SetSavingAllowed</name></member>
+      <member refid="d2/d3e/classTestSuite_1af001b219ae1d7798d9df21b5bb8b9976" prot="public" virt="virtual"><scope>TextureShadowComparatorTests</scope><name>SetupTest</name></member>
+      <member refid="d2/d3e/classTestSuite_1ac59f02a9549a146ed62e6185c0acec8b" prot="protected" virt="non-virtual"><scope>TextureShadowComparatorTests</scope><name>suite_name_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a92d01e0978cf79ad0883532c73434515" prot="public" virt="non-virtual"><scope>TextureShadowComparatorTests</scope><name>TagNV2ATrace</name></member>
+      <member refid="d2/d3e/classTestSuite_1a4a67d49ad17fafd018be9871cc0910c3" prot="public" virt="virtual"><scope>TextureShadowComparatorTests</scope><name>TearDownTest</name></member>
+      <member refid="dc/d5d/classTextureShadowComparatorTests_1a7821e175bdb4f8fd71e60e5f37c5d722" prot="private" virt="non-virtual"><scope>TextureShadowComparatorTests</scope><name>TestFixedFunction</name></member>
+      <member refid="dc/d5d/classTextureShadowComparatorTests_1abb6b65849cda0031045f0c5744d83595" prot="private" virt="non-virtual"><scope>TextureShadowComparatorTests</scope><name>TestGrid</name></member>
+      <member refid="d2/d3e/classTestSuite_1a80f0bc74d8d511547708827e5a549a63" prot="public" virt="non-virtual"><scope>TextureShadowComparatorTests</scope><name>TestNames</name></member>
+      <member refid="dc/d5d/classTextureShadowComparatorTests_1aeac459dc592f32167b8ad10efd97a3ab" prot="private" virt="non-virtual"><scope>TextureShadowComparatorTests</scope><name>TestProgrammable</name></member>
+      <member refid="dc/d5d/classTextureShadowComparatorTests_1a371f2df9607a70cddead3e5cea607321" prot="private" virt="non-virtual"><scope>TextureShadowComparatorTests</scope><name>TestProjected</name></member>
+      <member refid="dc/d5d/classTextureShadowComparatorTests_1abf48495f82502b867db834e5685e1b6c" prot="private" virt="non-virtual"><scope>TextureShadowComparatorTests</scope><name>TestRawValues</name></member>
+      <member refid="d2/d3e/classTestSuite_1a1eaaf3893135b062cd0a09d2a1a2ac0f" prot="protected" virt="non-virtual"><scope>TextureShadowComparatorTests</scope><name>tests_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a57b1ed01dd40328456bf0854043ca68b" prot="public" virt="non-virtual"><scope>TextureShadowComparatorTests</scope><name>TestSuite</name></member>
+      <member refid="d2/d3e/classTestSuite_1a5957b74827526f04ff525b750decafd7" prot="public" virt="non-virtual"><scope>TextureShadowComparatorTests</scope><name>TestSuite</name></member>
+      <member refid="dc/d5d/classTextureShadowComparatorTests_1a2bcd9f0b7d017ba0b53e87ce19eca12a" prot="private" virt="non-virtual"><scope>TextureShadowComparatorTests</scope><name>TexcoordSource</name></member>
+      <member refid="dc/d5d/classTextureShadowComparatorTests_1a01f2640e4bd5dad84ee06861b10a916e" prot="public" virt="non-virtual"><scope>TextureShadowComparatorTests</scope><name>TextureShadowComparatorTests</name></member>
+      <member refid="d2/d3e/classTestSuite_1a1743f0a04119de901cb819111d51192d" prot="public" virt="virtual"><scope>TextureShadowComparatorTests</scope><name>~TestSuite</name></member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>

@@ -1,0 +1,46 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.15.0" xml:lang="en-US">
+  <compounddef id="da/dab/namespace_0d003301117324026145160047373131351330320032166261" kind="namespace" language="C++">
+    <compoundname></compoundname>
+    <sectiondef kind="enum">
+      <memberdef kind="enum" id="da/dab/namespace_0d003301117324026145160047373131351330320032166261_1a09732696af453153004f999e97579953" prot="public" static="no" strong="yes">
+        <type></type>
+        <name>Gradient</name>
+        <qualifiedname>::Gradient</qualifiedname>
+        <enumvalue id="da/dab/namespace_0d003301117324026145160047373131351330320032166261_1a09732696af453153004f999e97579953ae49d11d6f0785a1d10f0db773e138961" prot="public">
+          <name>DY_POSITIVE</name>
+          <briefdescription>
+          </briefdescription>
+          <detaileddescription>
+          </detaileddescription>
+        </enumvalue>
+        <enumvalue id="da/dab/namespace_0d003301117324026145160047373131351330320032166261_1a09732696af453153004f999e97579953ac5ced490ee142fdc4973a12cfe53a847" prot="public">
+          <name>DX_POSITIVE</name>
+          <briefdescription>
+          </briefdescription>
+          <detaileddescription>
+          </detaileddescription>
+        </enumvalue>
+        <enumvalue id="da/dab/namespace_0d003301117324026145160047373131351330320032166261_1a09732696af453153004f999e97579953a4bd749d10a20291a76b6daaf94f98983" prot="public">
+          <name>DY_NEGATIVE</name>
+          <briefdescription>
+          </briefdescription>
+          <detaileddescription>
+          </detaileddescription>
+        </enumvalue>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/polygon_offset_slope_tests.cpp" line="39" column="1" bodyfile="src/tests/polygon_offset_slope_tests.cpp" bodystart="39" bodyend="39"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <location file="src/tests/polygon_offset_slope_tests.cpp" line="20" column="1"/>
+  </compounddef>
+</doxygen>

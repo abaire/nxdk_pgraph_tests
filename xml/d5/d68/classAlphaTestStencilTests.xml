@@ -1,0 +1,224 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.15.0" xml:lang="en-US">
+  <compounddef id="d5/d68/classAlphaTestStencilTests" kind="class" language="C++" prot="public">
+    <compoundname>AlphaTestStencilTests</compoundname>
+    <basecompoundref refid="d2/d3e/classTestSuite" prot="public" virt="non-virtual">TestSuite</basecompoundref>
+    <includes refid="dc/d93/alpha__test__stencil__tests_8h" local="no">alpha_test_stencil_tests.h</includes>
+    <sectiondef kind="public-type">
+      <memberdef kind="enum" id="d5/d68/classAlphaTestStencilTests_1a8d11c5de544c277d4fef6c66f4575488" prot="public" static="no" strong="yes">
+        <type></type>
+        <name>DepthMode</name>
+        <qualifiedname>AlphaTestStencilTests::DepthMode</qualifiedname>
+        <enumvalue id="d5/d68/classAlphaTestStencilTests_1a8d11c5de544c277d4fef6c66f4575488acc9ab5e60ac2a9a675ba64bf4bb49dc8" prot="public">
+          <name>kOff</name>
+          <briefdescription>
+<para>Depth test disabled, stencil ZPASS operation is INCR. </para>
+          </briefdescription>
+          <detaileddescription>
+          </detaileddescription>
+        </enumvalue>
+        <enumvalue id="d5/d68/classAlphaTestStencilTests_1a8d11c5de544c277d4fef6c66f4575488a42b60afb2c7698ee5c4d41840ca1210e" prot="public">
+          <name>kPass</name>
+          <briefdescription>
+<para>Depth test LEQUAL against a depth buffer cleared to the maximum value, stencil ZPASS operation is INCR. </para>
+          </briefdescription>
+          <detaileddescription>
+          </detaileddescription>
+        </enumvalue>
+        <enumvalue id="d5/d68/classAlphaTestStencilTests_1a8d11c5de544c277d4fef6c66f4575488a36f2a6ba7a5a19d5ab451e08bc7a7745" prot="public">
+          <name>kFail</name>
+          <briefdescription>
+<para>Depth test LEQUAL against a depth buffer cleared to 0, stencil ZFAIL operation is INCR. </para>
+          </briefdescription>
+          <detaileddescription>
+          </detaileddescription>
+        </enumvalue>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/alpha_test_stencil_tests.h" line="22" column="3" bodyfile="src/tests/alpha_test_stencil_tests.h" bodystart="22" bodyend="29"/>
+      </memberdef>
+    </sectiondef>
+    <sectiondef kind="public-func">
+      <memberdef kind="function" id="d5/d68/classAlphaTestStencilTests_1af58e2990d3d9c3367d22028c7e7ab715" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type></type>
+        <definition>AlphaTestStencilTests::AlphaTestStencilTests</definition>
+        <argsstring>(TestHost &amp;host, std::string output_dir, const Config &amp;config)</argsstring>
+        <name>AlphaTestStencilTests</name>
+        <qualifiedname>AlphaTestStencilTests::AlphaTestStencilTests</qualifiedname>
+        <param>
+          <type><ref refid="d6/d80/classTestHost" kindref="compound">TestHost</ref> &amp;</type>
+          <declname>host</declname>
+        </param>
+        <param>
+          <type>std::string</type>
+          <declname>output_dir</declname>
+        </param>
+        <param>
+          <type>const <ref refid="da/d85/structTestSuite_1_1Config" kindref="compound">Config</ref> &amp;</type>
+          <declname>config</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Patches, left to right (alpha reference 0x10): Off a=00 - alpha test disabled, alpha 0x00. GT a=00 - alpha test GREATER, alpha 0x00. GT a=08 - alpha test GREATER, alpha 0x08. GT a=40 - alpha test GREATER, alpha 0x40. Never - alpha test NEVER, alpha 0xFF.</para>
+<para><simplesect kind="remark"><para>DepthOff_ZPass Depth test disabled. The stencil ZPASS operation is INCR. On hardware, Off a=00 and GT a=40 are green, while GT a=00, GT a=08, and Never are blue: fragments rejected by the alpha test write neither color nor stencil.</para>
+</simplesect>
+<simplesect kind="remark"><para>DepthPass_ZPass Depth test LEQUAL with depth writes disabled and the depth buffer cleared to the maximum value, so every patch passes the depth test. The stencil ZPASS operation is INCR. On hardware, Off a=00 and GT a=40 are green, while GT a=00, GT a=08, and Never are blue: fragments rejected by the alpha test write neither color nor stencil.</para>
+</simplesect>
+<simplesect kind="remark"><para>DepthFail_ZFail Depth test LEQUAL with depth writes disabled and the depth buffer cleared to 0, so every patch fails the depth test. The stencil ZFAIL operation is INCR. On hardware, Off a=00 and GT a=40 are green, while GT a=00, GT a=08, and Never are blue: fragments rejected by the alpha test do not apply the ZFAIL operation. </para>
+</simplesect>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/alpha_test_stencil_tests.h" line="31" column="3" bodyfile="src/tests/alpha_test_stencil_tests.cpp" bodystart="53" bodyend="58"/>
+      </memberdef>
+      <memberdef kind="function" id="d5/d68/classAlphaTestStencilTests_1ac2bd30912f783702039fa9b0c770796f" prot="public" static="no" const="no" explicit="no" inline="no" virt="virtual">
+        <type>void</type>
+        <definition>void AlphaTestStencilTests::Initialize</definition>
+        <argsstring>() override</argsstring>
+        <name>Initialize</name>
+        <qualifiedname>AlphaTestStencilTests::Initialize</qualifiedname>
+        <reimplements refid="d2/d3e/classTestSuite_1a1c4756eb905d6d4d35e1630107396c38">Initialize</reimplements>
+        <briefdescription>
+<para>Called to initialize the test suite. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/alpha_test_stencil_tests.h" line="33" column="8" bodyfile="src/tests/alpha_test_stencil_tests.cpp" bodystart="60" bodyend="64"/>
+      </memberdef>
+      <memberdef kind="function" id="d5/d68/classAlphaTestStencilTests_1a521b0575d256f78bf7caeec65d44ac45" prot="public" static="no" const="no" explicit="no" inline="no" virt="virtual">
+        <type>void</type>
+        <definition>void AlphaTestStencilTests::Deinitialize</definition>
+        <argsstring>() override</argsstring>
+        <name>Deinitialize</name>
+        <qualifiedname>AlphaTestStencilTests::Deinitialize</qualifiedname>
+        <reimplements refid="d2/d3e/classTestSuite_1a28742e0a5438926d43d0814c9694836f">Deinitialize</reimplements>
+        <briefdescription>
+<para>Called to tear down the test suite. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/alpha_test_stencil_tests.h" line="34" column="8" bodyfile="src/tests/alpha_test_stencil_tests.cpp" bodystart="66" bodyend="79"/>
+      </memberdef>
+    </sectiondef>
+    <sectiondef kind="private-func">
+      <memberdef kind="function" id="d5/d68/classAlphaTestStencilTests_1ace6fd3ab4ebaba1668170afbe76349f1" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void AlphaTestStencilTests::Test</definition>
+        <argsstring>(const std::string &amp;name, DepthMode depth_mode)</argsstring>
+        <name>Test</name>
+        <qualifiedname>AlphaTestStencilTests::Test</qualifiedname>
+        <param>
+          <type>const std::string &amp;</type>
+          <declname>name</declname>
+        </param>
+        <param>
+          <type><ref refid="d5/d68/classAlphaTestStencilTests_1a8d11c5de544c277d4fef6c66f4575488" kindref="member">DepthMode</ref></type>
+          <declname>depth_mode</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/alpha_test_stencil_tests.h" line="37" column="8" bodyfile="src/tests/alpha_test_stencil_tests.cpp" bodystart="81" bodyend="155"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+<para>Tests whether fragments rejected by the alpha test still apply stencil operations.</para>
+<para>Each test clears the color buffer to dark blue and the stencil buffer to 0, then draws five red patches with NV097_SET_STENCIL_FUNC ALWAYS and an INCR stencil operation, using a different alpha test configuration for each patch. A green quad is then drawn across all patches with the stencil function EQUAL 1, so green marks pixels whose stencil value was incremented, red marks pixels whose color was written without a stencil change, and blue marks pixels where neither changed. </para>
+    </detaileddescription>
+    <inheritancegraph>
+      <node id="1">
+        <label>AlphaTestStencilTests</label>
+        <link refid="d5/d68/classAlphaTestStencilTests"/>
+        <childnode refid="2" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="2">
+        <label>TestSuite</label>
+        <link refid="d2/d3e/classTestSuite"/>
+      </node>
+    </inheritancegraph>
+    <collaborationgraph>
+      <node id="1">
+        <label>AlphaTestStencilTests</label>
+        <link refid="d5/d68/classAlphaTestStencilTests"/>
+        <childnode refid="2" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="4">
+        <label>NV2AState</label>
+      </node>
+      <node id="5">
+        <label>PGRAPHDiffToken</label>
+        <link refid="dd/df8/structPGRAPHDiffToken"/>
+      </node>
+      <node id="3">
+        <label>TestHost</label>
+        <link refid="d6/d80/classTestHost"/>
+        <childnode refid="4" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="2">
+        <label>TestSuite</label>
+        <link refid="d2/d3e/classTestSuite"/>
+        <childnode refid="3" relation="usage">
+          <edgelabel>host_</edgelabel>
+        </childnode>
+        <childnode refid="5" relation="usage">
+          <edgelabel>pgraph_diff_</edgelabel>
+        </childnode>
+      </node>
+    </collaborationgraph>
+    <location file="src/tests/alpha_test_stencil_tests.h" line="20" column="1" bodyfile="src/tests/alpha_test_stencil_tests.h" bodystart="20" bodyend="38"/>
+    <listofallmembers>
+      <member refid="d2/d3e/classTestSuite_1a1bb705ad4344ceb8237e0cb60f1c352d" prot="protected" virt="non-virtual"><scope>AlphaTestStencilTests</scope><name>allow_saving_</name></member>
+      <member refid="d5/d68/classAlphaTestStencilTests_1af58e2990d3d9c3367d22028c7e7ab715" prot="public" virt="non-virtual"><scope>AlphaTestStencilTests</scope><name>AlphaTestStencilTests</name></member>
+      <member refid="d5/d68/classAlphaTestStencilTests_1a521b0575d256f78bf7caeec65d44ac45" prot="public" virt="virtual"><scope>AlphaTestStencilTests</scope><name>Deinitialize</name></member>
+      <member refid="d2/d3e/classTestSuite_1a7ce09368bd59391f6a9685224cdb8a43" prot="protected" virt="non-virtual"><scope>AlphaTestStencilTests</scope><name>delay_milliseconds_between_tests_</name></member>
+      <member refid="d5/d68/classAlphaTestStencilTests_1a8d11c5de544c277d4fef6c66f4575488" prot="public" virt="non-virtual"><scope>AlphaTestStencilTests</scope><name>DepthMode</name></member>
+      <member refid="d2/d3e/classTestSuite_1a165d9da1dec525ffdd299e2dcfaec2ef" prot="public" virt="non-virtual"><scope>AlphaTestStencilTests</scope><name>DisableTests</name></member>
+      <member refid="d2/d3e/classTestSuite_1ac65ad3a2e3cfa4fe555fc1fa95e0a60b" prot="protected" virt="non-virtual"><scope>AlphaTestStencilTests</scope><name>enable_pgraph_region_diff_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a391930dfd9c57a4e7cbe8734120dfc73" prot="protected" virt="non-virtual"><scope>AlphaTestStencilTests</scope><name>enable_progress_log_</name></member>
+      <member refid="d2/d3e/classTestSuite_1ac2af46c389b567bb3c2aed2829e7450e" prot="protected" virt="non-virtual"><scope>AlphaTestStencilTests</scope><name>FinishDraw</name></member>
+      <member refid="d2/d3e/classTestSuite_1a9208c80e870bdb3e0f7fa6d53053c15a" prot="protected" virt="non-virtual"><scope>AlphaTestStencilTests</scope><name>FinishDrawNoSave</name></member>
+      <member refid="d2/d3e/classTestSuite_1a518ce9987a1a5037f9083651c056c746" prot="protected" virt="non-virtual"><scope>AlphaTestStencilTests</scope><name>ftp_logger_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a7059e61572d914cff83ae22da3ea1957" prot="public" virt="non-virtual"><scope>AlphaTestStencilTests</scope><name>HasEnabledTests</name></member>
+      <member refid="d2/d3e/classTestSuite_1a454f5c2050b66b598a2f2fcffd45ae48" prot="protected" virt="non-virtual"><scope>AlphaTestStencilTests</scope><name>host_</name></member>
+      <member refid="d5/d68/classAlphaTestStencilTests_1ac2bd30912f783702039fa9b0c770796f" prot="public" virt="virtual"><scope>AlphaTestStencilTests</scope><name>Initialize</name></member>
+      <member refid="d2/d3e/classTestSuite_1ad87fbc52b4011398c9adb39ab62bb018" prot="protected" virt="non-virtual"><scope>AlphaTestStencilTests</scope><name>interactive_only_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a3158c3988345729a898ef5f9290ad00f" prot="protected" virt="non-virtual"><scope>AlphaTestStencilTests</scope><name>interactive_only_tests_</name></member>
+      <member refid="d2/d3e/classTestSuite_1ac26e1edd73faf7d732c0e41e816d654e" prot="public" virt="non-virtual"><scope>AlphaTestStencilTests</scope><name>IsInteractiveOnly</name></member>
+      <member refid="d2/d3e/classTestSuite_1a15144024801f2f885727f7926c826c87" prot="public" virt="non-virtual"><scope>AlphaTestStencilTests</scope><name>Name</name></member>
+      <member refid="d2/d3e/classTestSuite_1a2e81678d3ac733d517616bd67a837465" prot="protected" virt="non-virtual"><scope>AlphaTestStencilTests</scope><name>output_dir_</name></member>
+      <member refid="d2/d3e/classTestSuite_1adc29cb178f12adee9cbabd1451a0d3b1" prot="protected" virt="non-virtual"><scope>AlphaTestStencilTests</scope><name>pgraph_diff_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a2ac26a0f362b04bdf3b29c2e68e24cb9" prot="public" virt="non-virtual"><scope>AlphaTestStencilTests</scope><name>Run</name></member>
+      <member refid="d2/d3e/classTestSuite_1a35c74b1c3e18a066517b885c23323dd9" prot="public" virt="non-virtual"><scope>AlphaTestStencilTests</scope><name>RunAll</name></member>
+      <member refid="d2/d3e/classTestSuite_1a0d580dbb0e1630ecdc989d5c852e8f91" prot="protected" virt="non-virtual"><scope>AlphaTestStencilTests</scope><name>SetDefaultTextureFormat</name></member>
+      <member refid="d2/d3e/classTestSuite_1a94c9bf323dd57396c2768e21690bf0d7" prot="public" virt="non-virtual"><scope>AlphaTestStencilTests</scope><name>SetSavingAllowed</name></member>
+      <member refid="d2/d3e/classTestSuite_1af001b219ae1d7798d9df21b5bb8b9976" prot="public" virt="virtual"><scope>AlphaTestStencilTests</scope><name>SetupTest</name></member>
+      <member refid="d2/d3e/classTestSuite_1ac59f02a9549a146ed62e6185c0acec8b" prot="protected" virt="non-virtual"><scope>AlphaTestStencilTests</scope><name>suite_name_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a92d01e0978cf79ad0883532c73434515" prot="public" virt="non-virtual"><scope>AlphaTestStencilTests</scope><name>TagNV2ATrace</name></member>
+      <member refid="d2/d3e/classTestSuite_1a4a67d49ad17fafd018be9871cc0910c3" prot="public" virt="virtual"><scope>AlphaTestStencilTests</scope><name>TearDownTest</name></member>
+      <member refid="d5/d68/classAlphaTestStencilTests_1ace6fd3ab4ebaba1668170afbe76349f1" prot="private" virt="non-virtual"><scope>AlphaTestStencilTests</scope><name>Test</name></member>
+      <member refid="d2/d3e/classTestSuite_1a80f0bc74d8d511547708827e5a549a63" prot="public" virt="non-virtual"><scope>AlphaTestStencilTests</scope><name>TestNames</name></member>
+      <member refid="d2/d3e/classTestSuite_1a1eaaf3893135b062cd0a09d2a1a2ac0f" prot="protected" virt="non-virtual"><scope>AlphaTestStencilTests</scope><name>tests_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a57b1ed01dd40328456bf0854043ca68b" prot="public" virt="non-virtual"><scope>AlphaTestStencilTests</scope><name>TestSuite</name></member>
+      <member refid="d2/d3e/classTestSuite_1a5957b74827526f04ff525b750decafd7" prot="public" virt="non-virtual"><scope>AlphaTestStencilTests</scope><name>TestSuite</name></member>
+      <member refid="d2/d3e/classTestSuite_1a1743f0a04119de901cb819111d51192d" prot="public" virt="virtual"><scope>AlphaTestStencilTests</scope><name>~TestSuite</name></member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>

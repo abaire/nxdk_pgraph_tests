@@ -1,0 +1,159 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.15.0" xml:lang="en-US">
+  <compounddef id="d2/d8a/classSmoothedLineCoverageTests" kind="class" language="C++" prot="public">
+    <compoundname>SmoothedLineCoverageTests</compoundname>
+    <basecompoundref refid="d2/d3e/classTestSuite" prot="public" virt="non-virtual">TestSuite</basecompoundref>
+    <includes refid="d2/d46/smoothed__line__coverage__tests_8h" local="no">smoothed_line_coverage_tests.h</includes>
+    <sectiondef kind="public-func">
+      <memberdef kind="function" id="d2/d8a/classSmoothedLineCoverageTests_1a7cd53814d193d3410c475ffa089e5b3e" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type></type>
+        <definition>SmoothedLineCoverageTests::SmoothedLineCoverageTests</definition>
+        <argsstring>(TestHost &amp;host, std::string output_dir, const Config &amp;config)</argsstring>
+        <name>SmoothedLineCoverageTests</name>
+        <qualifiedname>SmoothedLineCoverageTests::SmoothedLineCoverageTests</qualifiedname>
+        <param>
+          <type><ref refid="d6/d80/classTestHost" kindref="compound">TestHost</ref> &amp;</type>
+          <declname>host</declname>
+        </param>
+        <param>
+          <type>std::string</type>
+          <declname>output_dir</declname>
+        </param>
+        <param>
+          <type>const <ref refid="da/d85/structTestSuite_1_1Config" kindref="compound">Config</ref> &amp;</type>
+          <declname>config</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Initializes the test suite and creates test cases.</para>
+<para>Every page renders into an A8R8G8B8 surface with NV097_SET_LINE_SMOOTH_ENABLE set, NV097_SET_SMOOTHING_CONTROL multisample enable clear (so SMOOTHING_CONTROL[3:0] = 0), and SRC_ALPHA / ONE_MINUS_SRC_ALPHA blending over a black clear. White lines therefore store their coverage as the colour, so the stored byte is the coverage of the line (the blue byte is read; all three colour channels are equal). The surface is read back with M2M before any downsample, so each byte is one raw sample. The line layout is:<itemizedlist>
+<listitem><para>width 1 vertical lines at x = 3 + 6k + k/8 (k = 0..7), covering pixel columns x0-1 .. x0+1,</para>
+</listitem><listitem><para>width 1 horizontal lines at y = 36 + 5k + k/8, covering pixel rows y0-1 .. y0+1,</para>
+</listitem><listitem><para>one row of width 2 vertical lines at x = 55 + 6k + k/8, covering pixel columns x0-1 .. x0+1. Vertical lines run over rows 2..30 and horizontal lines over columns 2..101, so no two lines&apos; read-back windows touch. Each page prints, per offset k/8: the stored bytes of the vertical width 1 line across pixel row 16 (V), the stored bytes of the horizontal width 1 line down pixel column 24 (H), and then, in the lower block, the vertical width 2 line in the same way (two offsets per text row). On antialiased surfaces each cell lists every sample of the 3 pixel window along the axis across the line: V cells have 6 bytes on both AA pages, H cells have 3 bytes on the 2x1 page and 6 on the 2x2 page.</para>
+</listitem></itemizedlist>
+</para>
+<para>Coverage is computed per pixel, and every sample of a pixel stores the same byte. A pixel with n/8 coverage stores 32n - 1 (00 for no coverage, FF for full). Horizontal lines behave as a one-pixel box centred on y, with pixel y covering [y, y+1). Vertical lines behave as the same box centred on x + 1/8, so a vertical line at offset k stores what a horizontal line stores at offset k + 1.</para>
+<para><simplesect kind="remark"><para>SmoothedLine_NonAA Non-antialiased (AA_CENTER_1) surface. Bytes for pixels x0-1, x0, x0+1 (V) or y0-1, y0, y0+1 (H) at k = 0..7: V w1: 5F 9F 00, 3F BF 00, 1F DF 00, 00 FF 00, 00 DF 1F, 00 BF 3F, 00 9F 5F, 00 7F 7F. H w1: 7F 7F 00, 5F 9F 00, 3F BF 00, 1F DF 00, 00 FF 00, 00 DF 1F, 00 BF 3F, 00 9F 5F. V w2: DF FF 1F, BF FF 3F, 9F FF 5F, 7F FF 7F, 5F FF 9F, 3F FF BF, 1F FF DF, 00 FF FF.</para>
+</simplesect>
+<simplesect kind="remark"><para>SmoothedLine_AA2x1 CenterCorner2 surface (2 samples across each pixel, 1 down). Both samples of each pixel store the NonAA byte of that pixel, e.g. V w1 at k = 0 reads 5F 5F 9F 9F 00 00 and V w2 at k = 0 reads DF DF FF FF 1F 1F. H w1 cells match the NonAA page exactly.</para>
+</simplesect>
+<simplesect kind="remark"><para>SmoothedLine_AA2x2 SquareOffset4 surface (2 samples across and 2 down each pixel). V cells match the 2x1 page. Both sample rows of each pixel of a horizontal line store the NonAA byte of that pixel, e.g. H w1 at k = 0 reads 7F 7F 7F 7F 00 00.</para>
+</simplesect>
+Each page clears colour and depth itself and sets every state it depends on. It restores the line width, line smoothing and smoothing control; depth test stays disabled and blending is left to RenderToSurfaceEnd. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/smoothed_line_coverage_tests.h" line="17" column="3" bodyfile="src/tests/smoothed_line_coverage_tests.cpp" bodystart="100" bodyend="105"/>
+      </memberdef>
+    </sectiondef>
+    <sectiondef kind="private-func">
+      <memberdef kind="function" id="d2/d8a/classSmoothedLineCoverageTests_1abb985ed045c803edb4ada60469bc393d" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void SmoothedLineCoverageTests::Test</definition>
+        <argsstring>(const std::string &amp;name, TestHost::AntiAliasingSetting aa)</argsstring>
+        <name>Test</name>
+        <qualifiedname>SmoothedLineCoverageTests::Test</qualifiedname>
+        <param>
+          <type>const std::string &amp;</type>
+          <declname>name</declname>
+        </param>
+        <param>
+          <type>TestHost::AntiAliasingSetting</type>
+          <declname>aa</declname>
+        </param>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/smoothed_line_coverage_tests.h" line="20" column="8" bodyfile="src/tests/smoothed_line_coverage_tests.cpp" bodystart="107" bodyend="248"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+<para>Reads back the raw sample coverage that smoothed (NV097_SET_LINE_SMOOTH_ENABLE) 1 and 2 pixel wide lines leave in an A8R8G8B8 surface, before any downsample, at sub-pixel offsets of 0 .. 7/8 pixel, on a non-antialiased surface and on the 2x1 and 2x2 antialiased surfaces. </para>
+    </detaileddescription>
+    <inheritancegraph>
+      <node id="1">
+        <label>SmoothedLineCoverageTests</label>
+        <link refid="d2/d8a/classSmoothedLineCoverageTests"/>
+        <childnode refid="2" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="2">
+        <label>TestSuite</label>
+        <link refid="d2/d3e/classTestSuite"/>
+      </node>
+    </inheritancegraph>
+    <collaborationgraph>
+      <node id="4">
+        <label>NV2AState</label>
+      </node>
+      <node id="5">
+        <label>PGRAPHDiffToken</label>
+        <link refid="dd/df8/structPGRAPHDiffToken"/>
+      </node>
+      <node id="1">
+        <label>SmoothedLineCoverageTests</label>
+        <link refid="d2/d8a/classSmoothedLineCoverageTests"/>
+        <childnode refid="2" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="3">
+        <label>TestHost</label>
+        <link refid="d6/d80/classTestHost"/>
+        <childnode refid="4" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="2">
+        <label>TestSuite</label>
+        <link refid="d2/d3e/classTestSuite"/>
+        <childnode refid="3" relation="usage">
+          <edgelabel>host_</edgelabel>
+        </childnode>
+        <childnode refid="5" relation="usage">
+          <edgelabel>pgraph_diff_</edgelabel>
+        </childnode>
+      </node>
+    </collaborationgraph>
+    <location file="src/tests/smoothed_line_coverage_tests.h" line="15" column="1" bodyfile="src/tests/smoothed_line_coverage_tests.h" bodystart="15" bodyend="21"/>
+    <listofallmembers>
+      <member refid="d2/d3e/classTestSuite_1a1bb705ad4344ceb8237e0cb60f1c352d" prot="protected" virt="non-virtual"><scope>SmoothedLineCoverageTests</scope><name>allow_saving_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a28742e0a5438926d43d0814c9694836f" prot="public" virt="virtual"><scope>SmoothedLineCoverageTests</scope><name>Deinitialize</name></member>
+      <member refid="d2/d3e/classTestSuite_1a7ce09368bd59391f6a9685224cdb8a43" prot="protected" virt="non-virtual"><scope>SmoothedLineCoverageTests</scope><name>delay_milliseconds_between_tests_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a165d9da1dec525ffdd299e2dcfaec2ef" prot="public" virt="non-virtual"><scope>SmoothedLineCoverageTests</scope><name>DisableTests</name></member>
+      <member refid="d2/d3e/classTestSuite_1ac65ad3a2e3cfa4fe555fc1fa95e0a60b" prot="protected" virt="non-virtual"><scope>SmoothedLineCoverageTests</scope><name>enable_pgraph_region_diff_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a391930dfd9c57a4e7cbe8734120dfc73" prot="protected" virt="non-virtual"><scope>SmoothedLineCoverageTests</scope><name>enable_progress_log_</name></member>
+      <member refid="d2/d3e/classTestSuite_1ac2af46c389b567bb3c2aed2829e7450e" prot="protected" virt="non-virtual"><scope>SmoothedLineCoverageTests</scope><name>FinishDraw</name></member>
+      <member refid="d2/d3e/classTestSuite_1a9208c80e870bdb3e0f7fa6d53053c15a" prot="protected" virt="non-virtual"><scope>SmoothedLineCoverageTests</scope><name>FinishDrawNoSave</name></member>
+      <member refid="d2/d3e/classTestSuite_1a518ce9987a1a5037f9083651c056c746" prot="protected" virt="non-virtual"><scope>SmoothedLineCoverageTests</scope><name>ftp_logger_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a7059e61572d914cff83ae22da3ea1957" prot="public" virt="non-virtual"><scope>SmoothedLineCoverageTests</scope><name>HasEnabledTests</name></member>
+      <member refid="d2/d3e/classTestSuite_1a454f5c2050b66b598a2f2fcffd45ae48" prot="protected" virt="non-virtual"><scope>SmoothedLineCoverageTests</scope><name>host_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a1c4756eb905d6d4d35e1630107396c38" prot="public" virt="virtual"><scope>SmoothedLineCoverageTests</scope><name>Initialize</name></member>
+      <member refid="d2/d3e/classTestSuite_1ad87fbc52b4011398c9adb39ab62bb018" prot="protected" virt="non-virtual"><scope>SmoothedLineCoverageTests</scope><name>interactive_only_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a3158c3988345729a898ef5f9290ad00f" prot="protected" virt="non-virtual"><scope>SmoothedLineCoverageTests</scope><name>interactive_only_tests_</name></member>
+      <member refid="d2/d3e/classTestSuite_1ac26e1edd73faf7d732c0e41e816d654e" prot="public" virt="non-virtual"><scope>SmoothedLineCoverageTests</scope><name>IsInteractiveOnly</name></member>
+      <member refid="d2/d3e/classTestSuite_1a15144024801f2f885727f7926c826c87" prot="public" virt="non-virtual"><scope>SmoothedLineCoverageTests</scope><name>Name</name></member>
+      <member refid="d2/d3e/classTestSuite_1a2e81678d3ac733d517616bd67a837465" prot="protected" virt="non-virtual"><scope>SmoothedLineCoverageTests</scope><name>output_dir_</name></member>
+      <member refid="d2/d3e/classTestSuite_1adc29cb178f12adee9cbabd1451a0d3b1" prot="protected" virt="non-virtual"><scope>SmoothedLineCoverageTests</scope><name>pgraph_diff_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a2ac26a0f362b04bdf3b29c2e68e24cb9" prot="public" virt="non-virtual"><scope>SmoothedLineCoverageTests</scope><name>Run</name></member>
+      <member refid="d2/d3e/classTestSuite_1a35c74b1c3e18a066517b885c23323dd9" prot="public" virt="non-virtual"><scope>SmoothedLineCoverageTests</scope><name>RunAll</name></member>
+      <member refid="d2/d3e/classTestSuite_1a0d580dbb0e1630ecdc989d5c852e8f91" prot="protected" virt="non-virtual"><scope>SmoothedLineCoverageTests</scope><name>SetDefaultTextureFormat</name></member>
+      <member refid="d2/d3e/classTestSuite_1a94c9bf323dd57396c2768e21690bf0d7" prot="public" virt="non-virtual"><scope>SmoothedLineCoverageTests</scope><name>SetSavingAllowed</name></member>
+      <member refid="d2/d3e/classTestSuite_1af001b219ae1d7798d9df21b5bb8b9976" prot="public" virt="virtual"><scope>SmoothedLineCoverageTests</scope><name>SetupTest</name></member>
+      <member refid="d2/d8a/classSmoothedLineCoverageTests_1a7cd53814d193d3410c475ffa089e5b3e" prot="public" virt="non-virtual"><scope>SmoothedLineCoverageTests</scope><name>SmoothedLineCoverageTests</name></member>
+      <member refid="d2/d3e/classTestSuite_1ac59f02a9549a146ed62e6185c0acec8b" prot="protected" virt="non-virtual"><scope>SmoothedLineCoverageTests</scope><name>suite_name_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a92d01e0978cf79ad0883532c73434515" prot="public" virt="non-virtual"><scope>SmoothedLineCoverageTests</scope><name>TagNV2ATrace</name></member>
+      <member refid="d2/d3e/classTestSuite_1a4a67d49ad17fafd018be9871cc0910c3" prot="public" virt="virtual"><scope>SmoothedLineCoverageTests</scope><name>TearDownTest</name></member>
+      <member refid="d2/d8a/classSmoothedLineCoverageTests_1abb985ed045c803edb4ada60469bc393d" prot="private" virt="non-virtual"><scope>SmoothedLineCoverageTests</scope><name>Test</name></member>
+      <member refid="d2/d3e/classTestSuite_1a80f0bc74d8d511547708827e5a549a63" prot="public" virt="non-virtual"><scope>SmoothedLineCoverageTests</scope><name>TestNames</name></member>
+      <member refid="d2/d3e/classTestSuite_1a1eaaf3893135b062cd0a09d2a1a2ac0f" prot="protected" virt="non-virtual"><scope>SmoothedLineCoverageTests</scope><name>tests_</name></member>
+      <member refid="d2/d3e/classTestSuite_1a57b1ed01dd40328456bf0854043ca68b" prot="public" virt="non-virtual"><scope>SmoothedLineCoverageTests</scope><name>TestSuite</name></member>
+      <member refid="d2/d3e/classTestSuite_1a5957b74827526f04ff525b750decafd7" prot="public" virt="non-virtual"><scope>SmoothedLineCoverageTests</scope><name>TestSuite</name></member>
+      <member refid="d2/d3e/classTestSuite_1a1743f0a04119de901cb819111d51192d" prot="public" virt="virtual"><scope>SmoothedLineCoverageTests</scope><name>~TestSuite</name></member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>

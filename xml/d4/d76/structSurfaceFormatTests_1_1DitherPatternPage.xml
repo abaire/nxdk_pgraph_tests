@@ -1,0 +1,103 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.15.0" xml:lang="en-US">
+  <compounddef id="d4/d76/structSurfaceFormatTests_1_1DitherPatternPage" kind="struct" language="C++" prot="public">
+    <compoundname>SurfaceFormatTests::DitherPatternPage</compoundname>
+    <sectiondef kind="public-attrib">
+      <memberdef kind="variable" id="d4/d76/structSurfaceFormatTests_1_1DitherPatternPage_1a12435eca8be843e53719ea4f13847b27" prot="public" static="no" mutable="no">
+        <type>const char *</type>
+        <definition>const char* SurfaceFormatTests::DitherPatternPage::name</definition>
+        <argsstring></argsstring>
+        <name>name</name>
+        <qualifiedname>SurfaceFormatTests::DitherPatternPage::name</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/surface_format_tests.cpp" line="106" column="14" bodyfile="src/tests/surface_format_tests.cpp" bodystart="106" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="d4/d76/structSurfaceFormatTests_1_1DitherPatternPage_1a8f353d4764f082bb6ed0197451c4189c" prot="public" static="no" mutable="no">
+        <type>const char *</type>
+        <definition>const char* SurfaceFormatTests::DitherPatternPage::header</definition>
+        <argsstring></argsstring>
+        <name>header</name>
+        <qualifiedname>SurfaceFormatTests::DitherPatternPage::header</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/surface_format_tests.cpp" line="107" column="14" bodyfile="src/tests/surface_format_tests.cpp" bodystart="107" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="d4/d76/structSurfaceFormatTests_1_1DitherPatternPage_1af94b4fdfebf0ac6af84b568449d957d1" prot="public" static="no" mutable="no">
+        <type>bool</type>
+        <definition>bool SurfaceFormatTests::DitherPatternPage::anchor</definition>
+        <argsstring></argsstring>
+        <name>anchor</name>
+        <qualifiedname>SurfaceFormatTests::DitherPatternPage::anchor</qualifiedname>
+        <briefdescription>
+<para>True to print match counts against block 0 (block-relative and surface-anchored) instead of min/+1 stats. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/surface_format_tests.cpp" line="109" column="8" bodyfile="src/tests/surface_format_tests.cpp" bodystart="109" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="d4/d76/structSurfaceFormatTests_1_1DitherPatternPage_1a496a0626bf700b0a0bd0d9c192a9091e" prot="public" static="no" mutable="no">
+        <type>const DitherSection *</type>
+        <definition>const DitherSection* SurfaceFormatTests::DitherPatternPage::sections</definition>
+        <argsstring></argsstring>
+        <name>sections</name>
+        <qualifiedname>SurfaceFormatTests::DitherPatternPage::sections</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/surface_format_tests.cpp" line="110" column="23" bodyfile="src/tests/surface_format_tests.cpp" bodystart="110" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="d4/d76/structSurfaceFormatTests_1_1DitherPatternPage_1a568af1148ff51cd3b3d642d957e6af06" prot="public" static="no" mutable="no">
+        <type>uint32_t</type>
+        <definition>uint32_t SurfaceFormatTests::DitherPatternPage::num_sections</definition>
+        <argsstring></argsstring>
+        <name>num_sections</name>
+        <qualifiedname>SurfaceFormatTests::DitherPatternPage::num_sections</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/surface_format_tests.cpp" line="111" column="12" bodyfile="src/tests/surface_format_tests.cpp" bodystart="111" bodyend="-1"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <collaborationgraph>
+      <node id="1">
+        <label>SurfaceFormatTests::DitherPatternPage</label>
+        <link refid="d4/d76/structSurfaceFormatTests_1_1DitherPatternPage"/>
+        <childnode refid="2" relation="usage">
+          <edgelabel>sections</edgelabel>
+        </childnode>
+      </node>
+      <node id="2">
+        <label>anonymous:sections</label>
+      </node>
+    </collaborationgraph>
+    <location file="src/tests/surface_format_tests.cpp" line="105" column="1" bodyfile="src/tests/surface_format_tests.cpp" bodystart="105" bodyend="112"/>
+    <listofallmembers>
+      <member refid="d4/d76/structSurfaceFormatTests_1_1DitherPatternPage_1af94b4fdfebf0ac6af84b568449d957d1" prot="public" virt="non-virtual"><scope>SurfaceFormatTests::DitherPatternPage</scope><name>anchor</name></member>
+      <member refid="d4/d76/structSurfaceFormatTests_1_1DitherPatternPage_1a8f353d4764f082bb6ed0197451c4189c" prot="public" virt="non-virtual"><scope>SurfaceFormatTests::DitherPatternPage</scope><name>header</name></member>
+      <member refid="d4/d76/structSurfaceFormatTests_1_1DitherPatternPage_1a12435eca8be843e53719ea4f13847b27" prot="public" virt="non-virtual"><scope>SurfaceFormatTests::DitherPatternPage</scope><name>name</name></member>
+      <member refid="d4/d76/structSurfaceFormatTests_1_1DitherPatternPage_1a568af1148ff51cd3b3d642d957e6af06" prot="public" virt="non-virtual"><scope>SurfaceFormatTests::DitherPatternPage</scope><name>num_sections</name></member>
+      <member refid="d4/d76/structSurfaceFormatTests_1_1DitherPatternPage_1a496a0626bf700b0a0bd0d9c192a9091e" prot="public" virt="non-virtual"><scope>SurfaceFormatTests::DitherPatternPage</scope><name>sections</name></member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>

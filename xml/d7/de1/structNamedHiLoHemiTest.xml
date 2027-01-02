@@ -1,0 +1,75 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.15.0" xml:lang="en-US">
+  <compounddef id="d7/de1/structNamedHiLoHemiTest" kind="struct" language="C++" prot="public">
+    <compoundname>NamedHiLoHemiTest</compoundname>
+    <sectiondef kind="public-attrib">
+      <memberdef kind="variable" id="d7/de1/structNamedHiLoHemiTest_1ac892c25e15a2fbcf796fffdba20abed9" prot="public" static="no" mutable="no">
+        <type>const char *</type>
+        <definition>const char* NamedHiLoHemiTest::name</definition>
+        <argsstring></argsstring>
+        <name>name</name>
+        <qualifiedname>NamedHiLoHemiTest::name</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/pixel_shader_tests.cpp" line="86" column="14" bodyfile="src/tests/pixel_shader_tests.cpp" bodystart="86" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="d7/de1/structNamedHiLoHemiTest_1a0fd51366c33eae16257221eb4f28722e" prot="public" static="no" mutable="no">
+        <type>uint32_t</type>
+        <definition>uint32_t NamedHiLoHemiTest::format</definition>
+        <argsstring></argsstring>
+        <name>format</name>
+        <qualifiedname>NamedHiLoHemiTest::format</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/pixel_shader_tests.cpp" line="87" column="12" bodyfile="src/tests/pixel_shader_tests.cpp" bodystart="87" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="d7/de1/structNamedHiLoHemiTest_1a6b2c72b76b7504fc10c48e5feed93502" prot="public" static="no" mutable="no">
+        <type>uint32_t</type>
+        <definition>uint32_t NamedHiLoHemiTest::texel</definition>
+        <argsstring></argsstring>
+        <name>texel</name>
+        <qualifiedname>NamedHiLoHemiTest::texel</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/pixel_shader_tests.cpp" line="88" column="12" bodyfile="src/tests/pixel_shader_tests.cpp" bodystart="88" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="d7/de1/structNamedHiLoHemiTest_1a798e16b200bbd2a6c794df9b65f9b6b1" prot="public" static="no" mutable="no">
+        <type>bool</type>
+        <definition>bool NamedHiLoHemiTest::signed_texture</definition>
+        <argsstring></argsstring>
+        <name>signed_texture</name>
+        <qualifiedname>NamedHiLoHemiTest::signed_texture</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="src/tests/pixel_shader_tests.cpp" line="89" column="8" bodyfile="src/tests/pixel_shader_tests.cpp" bodystart="89" bodyend="-1"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <location file="src/tests/pixel_shader_tests.cpp" line="85" column="1" bodyfile="src/tests/pixel_shader_tests.cpp" bodystart="85" bodyend="90"/>
+    <listofallmembers>
+      <member refid="d7/de1/structNamedHiLoHemiTest_1a0fd51366c33eae16257221eb4f28722e" prot="public" virt="non-virtual"><scope>NamedHiLoHemiTest</scope><name>format</name></member>
+      <member refid="d7/de1/structNamedHiLoHemiTest_1ac892c25e15a2fbcf796fffdba20abed9" prot="public" virt="non-virtual"><scope>NamedHiLoHemiTest</scope><name>name</name></member>
+      <member refid="d7/de1/structNamedHiLoHemiTest_1a798e16b200bbd2a6c794df9b65f9b6b1" prot="public" virt="non-virtual"><scope>NamedHiLoHemiTest</scope><name>signed_texture</name></member>
+      <member refid="d7/de1/structNamedHiLoHemiTest_1a6b2c72b76b7504fc10c48e5feed93502" prot="public" virt="non-virtual"><scope>NamedHiLoHemiTest</scope><name>texel</name></member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>
