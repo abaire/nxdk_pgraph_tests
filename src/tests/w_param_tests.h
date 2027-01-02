@@ -70,7 +70,9 @@ class WParamTests : public TestSuite {
   void TestZeroLenLineStrip();
   void TestFarVertexFirstProg();
   void TestTinyWReadout();
-  void TestTinyWWeights();
+  void BeginTinyW();
+  void EndTinyW();
+  void TestTinyWConstantS();
 
  private:
   std::shared_ptr<PBKitPlusPlus::VertexBuffer> triangle_strip_;

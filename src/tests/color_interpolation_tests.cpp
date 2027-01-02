@@ -11,6 +11,7 @@
 
 static constexpr char kQuantizationPointTest[] = "QuantizationPoint";
 static constexpr char kPerspectiveOffWTest[] = "PerspectiveOff_W";
+static constexpr char kVertexOrderTest[] = "VertexOrder";
 
 namespace {
 
@@ -79,11 +80,24 @@ constexpr uint32_t RowTop(uint32_t row) { return 25 + 25 * (kFirstRowTextRow + r
  *   "1/1 off" in every column (red 129 at column 128, 0 differing columns, +0+0): w does not affect colour. "1/4 on"
  *   is perspective correct: green extends much further to the right, red is 52 at column 128 and all 256 columns
  *   differ from "1/1 off", by -84 to +0.
+ *
+ * @tc VertexOrder
+ *   Shows where the rounding error of an interpolated colour goes. A passthrough vertex program draws the same smooth
+ *   shaded triangle (w = 1, culling off) in all six vertex orders. Its corners are pure red, green and blue, so each
+ *   channel of a pixel is the weight of one vertex. The label gives the order in which the vertices are emitted: GRB
+ *   is green first, red second, blue third.
+ *   The table gives, per order, the mean difference of each channel from the exact value in 1/255 and the number of
+ *   pixels that do not follow this rule: the weights of the first and the third vertex are rounded down to a multiple
+ *   of 1/256, the second vertex gets the rest of 256/256, and the channel is that weight times 255, rounded to nearest.
+ *   On hardware the channel of the second vertex is too high by 1.06 to 1.08 on average and the other two are too low
+ *   by 0.40 to 0.41, in every order. The rule gives every pixel except one, in GBR, BRG, RBG and BGR: the one centred
+ *   on the red - green edge, whose exact weights are 128/256, 128/256 and 0. There 128/256 is rounded down to 127/256.
  */
 ColorInterpolationTests::ColorInterpolationTests(TestHost& host, std::string output_dir, const Config& config)
     : TestSuite(host, std::move(output_dir), "Color interpolation", config) {
   tests_[kQuantizationPointTest] = [this]() { TestQuantizationPoint(kQuantizationPointTest); };
   tests_[kPerspectiveOffWTest] = [this]() { TestPerspectiveOffW(kPerspectiveOffWTest); };
+  tests_[kVertexOrderTest] = [this]() { TestVertexOrder(kVertexOrderTest); };
 }
 
 void ColorInterpolationTests::Initialize() {
@@ -232,6 +246,101 @@ void ColorInterpolationTests::TestPerspectiveOffW(const std::string& name) {
   pb_printat(0, 0, "%s", name.c_str());
   pb_printat(1, 0, "Green -> red over x 192..448; w left/right, bit 20");
   pb_printat(2, 45, "@128 ndif d");
+  pb_draw_text_screen();
+  FinishDraw(name);
+}
+
+void ColorInterpolationTests::TestVertexOrder(const std::string& name) {
+  //! Red, green and blue vertex, relative to the cell. Twice the area is prime, so no weight inside is exactly n / 256.
+  static constexpr int kVertices[3][2] = {{0, 3}, {91, 0}, {33, 67}};
+  static constexpr int kTwiceArea = 5923;
+  static constexpr int kOrders[][3] = {{0, 1, 2}, {1, 2, 0}, {2, 0, 1}, {0, 2, 1}, {2, 1, 0}, {1, 0, 2}};
+  static constexpr int kNumOrders = sizeof(kOrders) / sizeof(kOrders[0]);
+  static constexpr char kChannelNames[] = "RGB";
+  static constexpr int kCellLeft = 24;
+  static constexpr int kCellPitch = 100;
+  static constexpr int kCellTop = 80;
+  static constexpr int kCellWidth = 92;
+  static constexpr int kCellHeight = 68;
+  static constexpr int kFirstTextRow = 7;
+
+  host_.PrepareDraw(0xFF000000);
+  Pushbuffer::Begin();
+  Pushbuffer::Push(NV097_SET_CULL_FACE_ENABLE, false);
+  Pushbuffer::End();
+
+  for (int i = 0; i < kNumOrders; ++i) {
+    host_.Begin(TestHost::PRIMITIVE_TRIANGLES);
+    for (auto v : kOrders[i]) {
+      host_.SetDiffuse(v == 0 ? 1.f : 0.f, v == 1 ? 1.f : 0.f, v == 2 ? 1.f : 0.f, 1.f);
+      host_.SetVertex(static_cast<float>(kCellLeft + kCellPitch * i + kVertices[v][0]),
+                      static_cast<float>(kCellTop + kVertices[v][1]), 0.1f, 1.f);
+    }
+    host_.End();
+  }
+
+  Pushbuffer::Begin();
+  Pushbuffer::Push(NV097_SET_CULL_FACE_ENABLE, true);
+  Pushbuffer::End();
+
+  host_.PBKitBusyWait();
+  auto fb = static_cast<const uint32_t*>(pb_agp_access(pb_back_buffer()));
+  const uint32_t pitch_pixels = pb_back_buffer_pitch() / 4;
+
+  for (int i = 0; i < kNumOrders; ++i) {
+    const auto& order = kOrders[i];
+    int pixels = 0;
+    int mismatches = 0;
+    double error[3] = {0.0, 0.0, 0.0};
+    for (int y = 0; y < kCellHeight; ++y) {
+      for (int x = 0; x < kCellWidth; ++x) {
+        const uint32_t pixel = fb[(kCellTop + y) * pitch_pixels + kCellLeft + kCellPitch * i + x] & 0xFFFFFF;
+        if (!pixel) {
+          continue;
+        }
+        ++pixels;
+
+        // Exact weights at the pixel centre, in units of 1 / (4 * kTwiceArea).
+        int weight[3];
+        for (int v = 0; v < 3; ++v) {
+          const auto& a = kVertices[(v + 1) % 3];
+          const auto& b = kVertices[(v + 2) % 3];
+          weight[v] = 2 * ((b[0] - a[0]) * (2 * y + 1 - 2 * a[1]) - (b[1] - a[1]) * (2 * x + 1 - 2 * a[0]));
+        }
+
+        // The first and third weight are rounded down to 1 / 256 and the second is what remains.
+        int expected[3];
+        expected[order[0]] = 256 * weight[order[0]] / (4 * kTwiceArea);
+        expected[order[2]] = 256 * weight[order[2]] / (4 * kTwiceArea);
+        expected[order[1]] = 256 - expected[order[0]] - expected[order[2]];
+
+        bool match = true;
+        for (int v = 0; v < 3; ++v) {
+          const int value = static_cast<int>((pixel >> (16 - 8 * v)) & 0xFF);
+          error[v] += value - 255.0 * weight[v] / (4 * kTwiceArea);
+          match = match && value == (255 * expected[v] + 128) / 256;
+        }
+        mismatches += !match;
+      }
+    }
+
+    char label[4] = {kChannelNames[order[0]], kChannelNames[order[1]], kChannelNames[order[2]], 0};
+    pb_printat(1, (kCellLeft + kCellPitch * i + 10) / 10, "%s", label);
+    const int text_row = kFirstTextRow + i;
+    pb_printat(text_row, 0, "%s", label);
+    for (int v = 0; v < 3; ++v) {
+      const int hundredths = pixels ? static_cast<int>(std::floor(100.0 * error[v] / pixels + 0.5)) : 0;
+      pb_printat(text_row, 8 + 9 * v, "%c%d.%02d", hundredths < 0 ? '-' : '+', std::abs(hundredths) / 100,
+                 std::abs(hundredths) % 100);
+    }
+    pb_printat(text_row, 36, "%4d of %4d", mismatches, pixels);
+  }
+
+  pb_printat(0, 0, "%s", name.c_str());
+  pb_printat(kFirstTextRow - 1, 0, "Order   R        G        B           Not by rule");
+  pb_printat(13, 0, "R G B: mean error of the channel in 1/255");
+  pb_printat(14, 0, "Rule: weights 1 and 3 rounded down to 1/256,");
+  pb_printat(15, 6, "weight 2 is the rest of 256");
   pb_draw_text_screen();
   FinishDraw(name);
 }
