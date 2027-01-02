@@ -9,6 +9,8 @@
 
 class TestHost;
 
+struct OffsetSetupRow;
+
 class WBufTests : public TestSuite {
  public:
   WBufTests(TestHost &host, std::string output_dir, const Config &config);
@@ -32,21 +34,26 @@ class WBufTests : public TestSuite {
   //! Sets up the OffsetSetup_* state: WBuf24D, passthrough program, depth LEQUAL, colour writes off.
   void BeginOffsetSetup(uint32_t clip_left);
   //! Restores the state changed by BeginOffsetSetup and prints the page.
-  void EndOffsetSetup(const char *name);
-  //! Clears the zeta buffer, runs draw with the given polygon offset factor and returns Z24 at (x, y), or 0xFFFFFFFF
-  //! if the pixel still holds the clear value.
+  void EndOffsetSetup(const char *name, bool save_zbuffer = false);
+  void SetPolygonOffset(float factor, float bias);
+  void SetDepthWriteAndFunc(bool write, uint32_t func);
+  enum BarDirection { BAR_RIGHT, BAR_DOWN };
+  //! Draws the polygon offset of the geometry in the zeta buffer as a bar, by running draw, which must emit the same
+  //! geometry, once per pixel line across the bar with a bias in place of the offset. Line n, counted from start, is
+  //! painted if the offset is at least first + n * step. The color alternates every 20 lines.
   template <typename Func>
-  uint32_t DrawAndReadZeta(float slope, int x, int y, Func draw);
-  //! Draws with factor 65536 and 0 and prints Z24(ZS1) - Z24(ZS0) at (x, y) to the given text cell. If flagged is
-  //! given, ZS0 is expected to be 0x145: otherwise the value is followed by ! and (label, ZS0) is appended to
-  //! flagged.
-  template <typename Func>
-  void PrintOffset(int text_row, int text_column, int x, int y, Func draw,
-                   std::vector<std::pair<std::string, uint32_t>> *flagged = nullptr, const std::string &label = {});
+  void DrawOffsetBars(BarDirection direction, int start, int length, float first, float step, Func draw);
 
+  template <typename Func>
+  void DrawOffsetSetupPage(BarDirection direction, int start, Func draw_phase);
+  void TestOffsetSetupRows(const char *name, const OffsetSetupRow (&rows)[8]);
   void TestOffsetSetupShape();
+  void TestOffsetSetupShapeY();
   void TestOffsetSetupSubpixel();
-  void TestOffsetSetupRoofSplit();
+
+  //! The roof quad, or the two triangles it has if it is split on the given diagonal.
+  enum RoofShape { ROOF_QUAD, ROOF_TRIANGLES_V0V2, ROOF_TRIANGLES_V1V3 };
+  void TestOffsetSetupRoofSplit(const char *name, RoofShape shape, uint32_t clip_left);
   void TestWInterpLargeW();
   void TestWInterpLargeWOffset();
   void TestOffsetSetupHugeW();
