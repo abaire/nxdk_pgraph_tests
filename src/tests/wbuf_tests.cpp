@@ -50,8 +50,12 @@ static constexpr uint32_t kOffsetRefClipTopBase = 100;
 static constexpr uint32_t kOffsetRefClipLeftBase = 440;
 
 static constexpr const char kOffsetSetupShape[] = "OffsetSetup_Shape";
+static constexpr const char kOffsetSetupShapeY[] = "OffsetSetup_ShapeY";
 static constexpr const char kOffsetSetupSubpixel[] = "OffsetSetup_Subpixel";
 static constexpr const char kOffsetSetupRoofSplit[] = "OffsetSetup_RoofSplit";
+static constexpr const char kOffsetSetupRoofSplitV0V2Clip[] = "OffsetSetup_RoofSplit_V0V2_Clip150";
+static constexpr const char kOffsetSetupRoofSplitV1V3[] = "OffsetSetup_RoofSplit_V1V3";
+static constexpr const char kOffsetSetupRoofSplitV1V3Clip[] = "OffsetSetup_RoofSplit_V1V3_Clip150";
 static constexpr const char kWInterpLargeW[] = "WInterp_LargeW";
 static constexpr const char kWInterpLargeWOffset[] = "WInterp_LargeW_Offset";
 static constexpr const char kOffsetHugeW[] = "OffsetSetup_HugeW";
@@ -1005,67 +1009,67 @@ static std::string MakeTestName(const char *prim_name, int depthf, bool zbias, b
  *   As OffsetRef_ClipLeft0 with the window clip left edge at column 443 and values read at column 447. On hardware,
  *   DIFF matches OffsetRef_ClipLeft2 to within 1 for every V.
  *
- * The OffsetSetup_* tests read the w-buffer polygon offset of single triangles at exact sample points, one triangle per
- * pass: WBuf24D, passthrough program, factor 65536, bias 0, depth test LEQUAL with writes, colour writes disabled, the
- * zeta buffer cleared to its maximum before every pass. Each value is drawn once with the factor (ZS1) and once with
- * factor 0 (ZS0) into a fresh buffer, and the page prints Z24(ZS1) - Z24(ZS0) at the sample in decimal. In
- * OffsetSetup_Shape and OffsetSetup_Subpixel the sample is a vertex with z = w = 325 at a pixel centre, or lies on a
- * triangle edge whose ends both have z = w = 325, so ZS0 is expected to read 0x000145 there; a value is followed by !
- * if ZS0 read anything else, and a line below the table gives the ZS0 value of the flagged cells (or says that none was
- * flagged). "-" marks a sample the triangle did not cover.
+ * The OffsetSetup_* tests and WInterp_LargeW_Offset show the w-buffer polygon offset of single primitives: WBuf24D,
+ * passthrough program, bias 0. The primitive is drawn with the polygon offset factor. It is then drawn again with
+ * factor 0 and a bias in its place, without depth writes, so that the depth test compares the offset with the bias at
+ * every pixel. Where the offset is shown as a bar, each pixel line across the bar uses a larger bias and is painted
+ * if the offset is at least as large; the bar color alternates every 20 pixels. Except for OffsetSetup_HugeW, the
+ * zeta buffer is saved with each page and holds floor(w + offset).
  *
  * @tc OffsetSetup_Shape
- *   Window clip left edge at column 150, top at row 0, as in WBuf24D_TriV_V1_ZB0_ZS1. Every triangle uses one of two
- *   1/w planes: X rows have w = 325 at x = x0 + 0.5 and w = 58 at x = x0 + 200 for every y; Y rows have w = 325 at
- *   y = y0 + 0.5 and w = 58 at y = y0 + 200 for every x. Vertex S is at the centre of pixel (x0, y0), w = 325, and is
- *   the sample unless noted, as in WBuf24D_TriV_V1. With a = x0 + 0.5 and b = y0 + 0.5, the rows are:
- *   SFT, FTS, TSF, STF, TFS, FST: the TriV triangle S, F = (x0 + 200, b) at w = 58, T = (a, b + 10) at w = 325,
- *   emitted in the six vertex orders the label gives (the first three are rotations, the last three the reverse
- *   winding).
- *   B: S, (x0 + 200, b), (x0 + 200, b + 10), both at w = 58: the far edge vertical at the right, S the left tip.
- *   C: S, (a, b + 10) at w = 325, (x0 + 200, b + 10) at w = 58: the far vertex level with the lower end of the w = 325
- *      edge; S lies on the right edge S-F and is not covered, so this row is sampled one row below S, on the left
- *      edge.
- *   H: the TriH triangle S, (a + 10, b) at w = 325, (a, y0 + 200) at w = 58 (Y plane).
- *   R: S, (a + 10, b) at w = 325, (a + 10, y0 + 200) at w = 58: the far vertex below the right end of the w = 325
- *      edge (Y plane).
- *   The columns move the triangle by p = 0, 1, 2, 3 pixels along its plane's gradient: X rows use x0 = 160 + p,
- *   y0 = 60, so p = 3 is the fourth triangle of WBuf24D_TriV_V1_ZB0_ZS1 (sample (163, 60)); Y rows use x0 = 220,
- *   y0 = p, so p = 3 is the fourth triangle of WBuf24D_TriH_V1_ZB0_ZS1 (sample (220, 3)). No value is flagged with !,
- * and the page prints "ZS0 = 0x145 at every sample". On hardware, the offset depends on the vertex order, not on the
- * plane alone: SFT reads 403283, 421475, 440927, 461755 for p = 0 to 3 (the TriV_V1_ZB0_ZS1 samples minus 0x145).
- * FTS, TSF, C, H and R all read 439380, 459200, 480392, 503086 (H matches the TriH_V1_ZB0_ZS1 samples minus 0x145),
- * and B reads the same to within 1. The X plane rows other than SFT therefore match the Y plane rows. STF and FST
- * read 15782, 15652, 15782, 15652; TFS reads 17079, 16938, 17079, 16938. One computation reproduces the values of all
- * six orders to within 1. With v0, v1 and v2 in the order they are emitted, w = v1.w + L0 * (v0.w - v1.w) + L2 *
- * (v2.w - v1.w), where L0 and L2 are perspective correct weights. The offset is the factor times the change of this w
- * from one pixel to the next along x within one 2x2 pixel quad at even coordinates, with L0 taken from the bottom and
- * L2 from the top row of the quad. The quad that fits is at column 162 for SFT, FTS and TSF at every p, and near F,
- * at column 358, 360, 360 and 362, for STF, TFS and FST. SFT and TFS differ from the other orders because w = 58 is
- * emitted second, which makes the two rows matter.
+ *   The offset for factor 65536 depends on the vertex order of a triangle, not on its plane alone. Window clip left
+ *   edge at column 150, as in WBuf24D_TriV_V1_ZB0_ZS1. All triangles have w = 325 at x = x0 + 0.5 and w = 58 at x =
+ *   x0 + 200 for every y, and start on an even row y0. Each shape is drawn four times from top to bottom, with x0 =
+ *   160, 161, 162 and 163. With b = y0 + 0.5, the shapes are:
+ *   SFT, FTS, TSF, STF, TFS, FST: the TriV triangle S = (x0 + 0.5, b), F = (x0 + 200, b), T = (x0 + 0.5, b + 10),
+ *   emitted in the vertex order the label gives (three rotations, then the three of the reverse winding).
+ *   B: S, (x0 + 200, b), (x0 + 200, b + 10), with the edge at w = 58 vertical.
+ *   C: S, (x0 + 0.5, b + 10), (x0 + 200, b + 10), with the w = 58 vertex level with the lower end of the w = 325
+ *   edge.
+ *   On hardware, the offsets are 403283, 421475, 440927 and 461755 for SFT; 439380, 459200, 480392 and 503086 for
+ *   FTS, TSF, B and C; 15782, 15652, 15782 and 15652 for STF and FST; and 17079, 16938, 17079 and 16938 for TFS, all
+ *   to within 1. The bars of STF, TFS and FST are therefore only 4 pixels long.
+ *   One computation reproduces the values of all six orders to within 1. With v0, v1 and v2 in the order they are
+ *   emitted, w = v1.w + L0 * (v0.w - v1.w) + L2 * (v2.w - v1.w), where L0 and L2 are perspective correct weights. The
+ *   offset is the factor times the change of this w from one pixel to the next along x within one 2x2 pixel quad at
+ *   even coordinates, with L0 taken from the bottom and L2 from the top row of the quad. The quad that fits is at
+ *   column 162 for SFT, FTS and TSF. For STF, TFS and FST it is near F, at column 358, 360, 360 and 362 for the four
+ *   triangles. SFT and TFS differ from the other orders because w = 58 is emitted second, which makes the two rows
+ *   matter.
+ *
+ * @tc OffsetSetup_ShapeY
+ *   As OffsetSetup_Shape for triangles whose w changes along y: w = 325 at y = y0 + 0.5 and w = 58 at y = y0 + 200
+ *   for every x. Each group has four triangles from left to right, with y0 = 80, 81, 82 and 83. With a = x0 + 0.5 and
+ *   b = y0 + 0.5, the groups are:
+ *   0 to 7: the TriH triangle (a, b), (a + 10, b), (a, y0 + 200), moved right by 0 to 7 / 16 pixel.
+ *   R: (a, b), (a + 10, b), (a + 10, y0 + 200).
+ *   On hardware, every group has the offsets 439380, 459200, 480392 and 503086, the same as FTS in OffsetSetup_Shape.
  *
  * @tc OffsetSetup_Subpixel
- *   As OffsetSetup_Shape with sub-pixel shifts. Row k moves the triangle by k / 16 pixel along the edge that carries
- *   the sample: the first four columns are the SFT triangle moved down by k / 16 and sampled one row below S
- *   (x0 = 160 + p, y0 = 60), the last four the H triangle moved right by k / 16 and sampled one column right of S
- *   (x0 = 220, y0 = p), for p = 0, 1, 2, 3. Rows k = 0 to 7. On hardware, the sub-pixel shift does not change the
- *   offset: the H columns read 439380, 459200, 480392, 503086 in every row, and the SFT columns stay within 3 of
- *   403283, 421476, 440927, 461756. All four SFT values of rows k = 0, 3 and 5 are flagged with !, and the page prints
- *   "ZS0 = 0x144 at every !": in those rows ZS0 one row below S is one below 0x145, even with no shift (k = 0).
+ *   SFT of OffsetSetup_Shape moved down by 0 to 7 / 16 pixel. On hardware, the shift does not change the offset by
+ *   more than 3, so the bars of all rows are the same.
  *
  * @tc OffsetSetup_RoofSplit
- *   The RoofQuad of WBuf24D_RoofQuad_V1 (v0 (-1168.6875, 0) and v1 (1808.6875, 0) at z 16572698, w 58.38; v2
- *   (586.75, 487.3125) and v3 (53.1875, 487.3125) at z 16809768, w 325.8) drawn whole and as single triangles: Q the
- *   quad, T1 = v0 v1 v2 and T2 = v0 v2 v3 (split on the v0-v2 diagonal), T3 = v0 v1 v3 and T4 = v1 v2 v3 (split on
- *   the v1-v3 diagonal). Each is drawn with the window clip left edge at column 0 and, in the rows with the suffix c,
- *   at column 150 (as in WBuf24D_RoofQuad_V1). The columns are the samples (159, 0), (159, 320), (159, 448), (60, 448),
- *   (480, 96), (480, 416), (600, 448) and (300, 460); w is not exactly representable there, so a value is
- *   floor(w + o) - floor(w). On hardware:
- *   Q reads 6510 where T1 covers the sample and 31938 (31937 at s7) where T2 does: the quad is split on v0-v2 and each
- *   sample takes the offset of its triangle. T3 reads 6510 at every covered sample, T4 31938.
- *   With clip left 150, Qc reads 6466 (6467 at s1) where T1c covers the sample and 44202 (44201 at s7) where T2c does,
- *   matching WBuf24D_RoofQuad_V1_ZB0_ZS1 minus ZB0_ZS0 at s0 to s2; T3c reads 6466 (6467 at s1) and T4c still reads
- *   31938. s3 lies left of the clip and reads - in every c row.
+ *   A quad is split into two triangles and each uses its own offset. Draws the RoofQuad of WBuf24D_RoofQuad_V1 (v0
+ *   (-1168.6875, 0) and v1 (1808.6875, 0) at z 16572698, w 58.38; v2 (586.75, 487.3125) and v3 (53.1875, 487.3125) at
+ *   z 16809768, w 325.8) with factor 65536 and the window clip at the full screen. The color of a pixel gives its
+ *   offset: purple for 6466 and 6467, blue for 6510 and 6511, green for 31937 and 31938, yellow for 44201 and 44202,
+ *   with the larger value of each pair lighter, and red for any other offset.
+ *   On hardware the quad is split on the v0-v2 diagonal: v0 v1 v2 is blue and v0 v2 v3 is green. There is no red. The
+ *   lines of the second shade in each triangle are where the fractions of w and of the offset add up to one.
+ *
+ * @tc OffsetSetup_RoofSplit_V0V2_Clip150
+ *   As OffsetSetup_RoofSplit, but drawn as the triangles v0 v1 v2 and v0 v2 v3, with the window clip left edge at
+ *   column 150. On hardware v0 v1 v2 is purple and v0 v2 v3 is yellow: the clip changes both offsets. The zeta buffer
+ *   is the same as that of the quad in WBuf24D_RoofQuad_V1_ZB0_ZS1.
+ *
+ * @tc OffsetSetup_RoofSplit_V1V3
+ *   As OffsetSetup_RoofSplit, but drawn as the triangles v0 v1 v3 and v1 v2 v3, which split the quad on the other
+ *   diagonal. On hardware v0 v1 v3 is blue and v1 v2 v3 is green.
+ *
+ * @tc OffsetSetup_RoofSplit_V1V3_Clip150
+ *   As OffsetSetup_RoofSplit_V1V3 with the window clip left edge at column 150. On hardware v0 v1 v3 is purple, and
+ *   v1 v2 v3 is still green: the clip changes only the offset of v0 v1 v3.
  *
  * @tc WInterp_LargeW
  *   The precision of the interpolated w that a w-buffer stores, and its dependence on the vertex order. WBuf24D,
@@ -1097,19 +1101,10 @@ static std::string MakeTestName(const char *prim_name, int depthf, bool zbias, b
  *   differ at 90 to 309 of the 2780 pixels.
  *
  * @tc WInterp_LargeW_Offset
- *   The w-buffer polygon offset of the 18 WInterp_LargeW triangles, showing how the offset is computed and why it
- *   depends on the vertex order. Each triangle is drawn with polygon offset factor 64 (ZS1) and without an offset
- *   (ZS0), bias 0. The table has a row per vertex order and two columns per plane (X, Y and D): the slope, which is
- *   the mean of Z24(ZS1) - Z24(ZS0) over the triangle divided by the factor, followed by ! if the difference varies
- *   by more than 1, and the error, which is the slope minus the one computed as follows.
- *   With v0, v1 and v2 in the order they are emitted, w = v1.w + L0 * (v0.w - v1.w) + L2 * (v2.w - v1.w), where L0
- *   and L2 are perspective correct weights. The computed slope is the change of this w from one pixel to the next
- *   within one 2x2 pixel quad at even coordinates, with L0 and L2 taken from different lines of the quad: along x, L0
- *   from the bottom and L2 from the top row; along y, L0 from the left and L2 from the right column. The larger of the
- *   two slopes is used. Which quad the hardware uses is not known, so the page tries every quad in and next to the
- *   cell and takes the closest slope.
- *   On hardware no value has a !, so each triangle has a single offset, and every error is between -0.2 and +0.3,
- *   about the size of the errors of the interpolated w in WInterp_LargeW. The slopes are:
+ *   The w-buffer polygon offset of the 18 WInterp_LargeW triangles, drawn with factor 64, depends on the vertex
+ *   order. The bar in each triangle starts at its left edge and shows the offset divided by the factor, from 24500
+ *   up, with 50 per pixel.
+ *   On hardware each triangle has a single offset. Divided by the factor, they are:
  *          X         Y        D
  *   ABC    27391.7   26713.2  25088.6
  *   BCA    27053.5   27047.4  25289.4
@@ -1117,7 +1112,12 @@ static std::string MakeTestName(const char *prim_name, int depthf, bool zbias, b
  *   ACB   101037.3   26379.5  25001.5
  *   CBA    99774.1   26713.2  25202.5
  *   BAC   101037.3   26713.2  25061.8
- *   In X the first three orders use a quad near A and the last three, of the opposite winding, one near B.
+ *   so the bars of ACB, CBA and BAC in X, which are beyond the end of the scale, fill the triangle. Each value is the
+ *   change of w from one pixel to the next within one 2x2 pixel quad, computed as in OffsetSetup_Shape, to within
+ *   0.3, about the size of the errors of the interpolated w in WInterp_LargeW. Along y, L0 is taken from the left and
+ *   L2 from the right column of the quad, and the larger of the slopes along x and y is used. Which quad the hardware
+ *   uses is not known. In X the values of the first three orders fit a quad near A and those of the last three, of
+ *   the opposite winding, one near B.
  *
  * @tc OffsetSetup_HugeW
  *   Shows that the fraction is lost when the w-buffer polygon offset is added to a large w. State as the other
@@ -1470,8 +1470,18 @@ WBufTests::WBufTests(TestHost &host, std::string output_dir, const Config &confi
     tests_[name] = [this, name, phase]() { TestOffsetReference(name, OFFSET_REF_CLIP_LEFT, phase); };
   }
   tests_[kOffsetSetupShape] = [this]() { TestOffsetSetupShape(); };
+  tests_[kOffsetSetupShapeY] = [this]() { TestOffsetSetupShapeY(); };
   tests_[kOffsetSetupSubpixel] = [this]() { TestOffsetSetupSubpixel(); };
-  tests_[kOffsetSetupRoofSplit] = [this]() { TestOffsetSetupRoofSplit(); };
+  tests_[kOffsetSetupRoofSplit] = [this]() { TestOffsetSetupRoofSplit(kOffsetSetupRoofSplit, ROOF_QUAD, 0); };
+  tests_[kOffsetSetupRoofSplitV0V2Clip] = [this]() {
+    TestOffsetSetupRoofSplit(kOffsetSetupRoofSplitV0V2Clip, ROOF_TRIANGLES_V0V2, 150);
+  };
+  tests_[kOffsetSetupRoofSplitV1V3] = [this]() {
+    TestOffsetSetupRoofSplit(kOffsetSetupRoofSplitV1V3, ROOF_TRIANGLES_V1V3, 0);
+  };
+  tests_[kOffsetSetupRoofSplitV1V3Clip] = [this]() {
+    TestOffsetSetupRoofSplit(kOffsetSetupRoofSplitV1V3Clip, ROOF_TRIANGLES_V1V3, 150);
+  };
   tests_[kWInterpLargeW] = [this]() { TestWInterpLargeW(); };
   tests_[kWInterpLargeWOffset] = [this]() { TestWInterpLargeWOffset(); };
   tests_[kOffsetHugeW] = [this]() { TestOffsetSetupHugeW(); };
@@ -1827,7 +1837,7 @@ void WBufTests::BeginOffsetSetup(uint32_t clip_left) {
   Pushbuffer::End();
 }
 
-void WBufTests::EndOffsetSetup(const char *name) {
+void WBufTests::EndOffsetSetup(const char *name, bool save_zbuffer) {
   host_.SetColorMask();
   Pushbuffer::Begin();
   Pushbuffer::Push(NV097_SET_CULL_FACE_ENABLE, true);
@@ -1839,6 +1849,7 @@ void WBufTests::EndOffsetSetup(const char *name) {
                                                    NV097_SET_ZMIN_MAX_CONTROL_ZCLAMP_EN_CULL |
                                                    NV097_SET_ZMIN_MAX_CONTROL_CULL_IGNORE_W_FALSE);
   Pushbuffer::PushF(NV097_SET_POLYGON_OFFSET_SCALE_FACTOR, 0.0f);
+  Pushbuffer::PushF(NV097_SET_POLYGON_OFFSET_BIAS, 0.0f);
   Pushbuffer::Push(NV097_SET_POLY_OFFSET_FILL_ENABLE, false);
   Pushbuffer::End();
   host_.SetupControl0();
@@ -1847,69 +1858,43 @@ void WBufTests::EndOffsetSetup(const char *name) {
 
   pb_printat(0, 0, "%s", name);
   pb_draw_text_screen();
-  FinishDraw(name);
+  FinishDraw(name, save_zbuffer);
 }
 
-template <typename Func>
-uint32_t WBufTests::DrawAndReadZeta(float slope, int x, int y, Func draw) {
-  host_.ClearDepthStencilRegion(0xFFFFFF, 0);
+void WBufTests::SetPolygonOffset(float factor, float bias) {
   Pushbuffer::Begin();
-  Pushbuffer::PushF(NV097_SET_POLYGON_OFFSET_SCALE_FACTOR, slope);
+  Pushbuffer::PushF(NV097_SET_POLYGON_OFFSET_SCALE_FACTOR, factor);
+  Pushbuffer::PushF(NV097_SET_POLYGON_OFFSET_BIAS, bias);
   Pushbuffer::End();
-  draw();
-  host_.PBKitBusyWait();
+}
 
-  // Copies only the sampled row.
-  const uint32_t depth_pitch = pb_depth_stencil_pitch();
-  auto row = static_cast<uint32_t *>(MmAllocateContiguousMemoryEx(depth_pitch, 0, MAXRAM, 0, PAGE_READWRITE));
-  ASSERT(row && "Failed to allocate contiguous buffer for depth readback");
-  ASSERT(gpum_copy(row, static_cast<const uint8_t *>(pb_depth_stencil_buffer()) + y * depth_pitch, depth_pitch) &&
-         "Failed to copy depth buffer with M2M");
-  const uint32_t zeta = row[x] >> 8;
-  MmFreeContiguousMemory(row);
-  return zeta == 0xFFFFFF ? 0xFFFFFFFF : zeta;
+void WBufTests::SetDepthWriteAndFunc(bool write, uint32_t func) {
+  Pushbuffer::Begin();
+  Pushbuffer::Push(NV097_SET_DEPTH_MASK, write);
+  Pushbuffer::Push(NV097_SET_DEPTH_FUNC, func);
+  Pushbuffer::End();
 }
 
 template <typename Func>
-void WBufTests::PrintOffset(int text_row, int text_column, int x, int y, Func draw,
-                            std::vector<std::pair<std::string, uint32_t>> *flagged, const std::string &label) {
-  const uint32_t offset_z = DrawAndReadZeta(kOffsetRefSlope, x, y, draw);
-  const uint32_t plain_z = DrawAndReadZeta(0.0f, x, y, draw);
-  if (offset_z == 0xFFFFFFFF || plain_z == 0xFFFFFFFF) {
-    pb_printat(text_row, text_column, "-");
-    return;
+void WBufTests::DrawOffsetBars(BarDirection direction, int start, int length, float first, float step, Func draw) {
+  static constexpr int kTickLength = 20;
+  SetDepthWriteAndFunc(false, NV097_SET_DEPTH_FUNC_V_LEQUAL);
+  for (int i = 0; i < length; ++i) {
+    // The right and bottom edges of the window clip are inclusive.
+    const int line = start + i;
+    if (direction == BAR_RIGHT) {
+      host_.SetWindowClip(line, host_.GetFramebufferHeight(), line, 0);
+    } else {
+      host_.SetWindowClip(host_.GetFramebufferWidth(), line, 0, line);
+    }
+    SetPolygonOffset(0.0f, first + step * static_cast<float>(i));
+    if ((i / kTickLength) & 1) {
+      host_.SetDiffuse(1.0f, 0.5f, 0.0f);
+    } else {
+      host_.SetDiffuse(1.0f, 1.0f, 0.0f);
+    }
+    draw();
   }
-  const bool flag = flagged && plain_z != 0x145;
-  pb_printat(text_row, text_column, "%u%s", offset_z - plain_z, flag ? "!" : "");
-  if (flag) {
-    flagged->emplace_back(label, plain_z);
-  }
-}
-
-//! Prints the ZS0 values of the cells flagged with !: the value if all of them read the same, otherwise each cell.
-static void PrintFlaggedZS0(int text_row, const std::vector<std::pair<std::string, uint32_t>> &flagged) {
-  static constexpr size_t kMaxColumns = 60;
-  if (flagged.empty()) {
-    pb_printat(text_row, 0, "ZS0 = 0x145 at every sample");
-    return;
-  }
-  const bool same = std::all_of(flagged.begin(), flagged.end(),
-                                [&flagged](const auto &entry) { return entry.second == flagged.front().second; });
-  if (same) {
-    pb_printat(text_row, 0, "ZS0 = 0x%X at every !", flagged.front().second);
-    return;
-  }
-  std::string line = "ZS0 at !:";
-  for (const auto &[label, value] : flagged) {
-    char entry[32];
-    snprintf(entry, sizeof(entry), " %s=%X", label.c_str(), value);
-    line += entry;
-  }
-  if (line.size() > kMaxColumns) {
-    line.resize(kMaxColumns - 3);
-    line += "...";
-  }
-  pb_printat(text_row, 0, "%s", line.c_str());
 }
 
 //! Pixel-centre vertex of an OffsetSetup triangle: screen position and w (= z).
@@ -1921,7 +1906,6 @@ struct OffsetSetupVertex {
 
 static void DrawOffsetSetupTriangle(TestHost &host, const OffsetSetupVertex (&vertices)[3], const int (&order)[3]) {
   host.Begin(TestHost::PRIMITIVE_TRIANGLES);
-  host.SetDiffuse(1.0f, 1.0f, 0.0f);
   for (auto index : order) {
     const auto &v = vertices[index];
     host.SetVertex(v.x, v.y, v.w, v.w);
@@ -1963,89 +1947,109 @@ static void MakeOffsetSetupTriangle(OffsetSetupShape shape, float x0, float y0, 
   }
 }
 
-static bool IsOffsetSetupYPlane(OffsetSetupShape shape) { return shape == SHAPE_TRIH || shape == SHAPE_FAR_RIGHT; }
-
-static constexpr int kOffsetSetupXPlaneLeft = 160;
-static constexpr int kOffsetSetupXPlaneTop = 60;
-static constexpr int kOffsetSetupYPlaneLeft = 220;
-static constexpr int kOffsetSetupYPlaneTop = 0;
+static constexpr int kOffsetSetupNumPhases = 4;
 static constexpr uint32_t kOffsetSetupClipLeft = 150;
 
-void WBufTests::TestOffsetSetupShape() {
-  struct Row {
-    const char *label;
-    OffsetSetupShape shape;
-    int order[3];
-  };
-  static constexpr Row kRows[] = {
-      {"SFT", SHAPE_TRIV, {0, 1, 2}},    {"FTS", SHAPE_TRIV, {1, 2, 0}},  {"TSF", SHAPE_TRIV, {2, 0, 1}},
-      {"STF", SHAPE_TRIV, {0, 2, 1}},    {"TFS", SHAPE_TRIV, {2, 1, 0}},  {"FST", SHAPE_TRIV, {1, 0, 2}},
-      {"B", SHAPE_TIP_LEFT, {0, 1, 2}},  {"C", SHAPE_FAR_LOW, {0, 1, 2}}, {"H", SHAPE_TRIH, {0, 1, 2}},
-      {"R", SHAPE_FAR_RIGHT, {0, 1, 2}},
-  };
-
+//! Draws the triangles of an OffsetSetup page with the offset, then the bars that show it. draw_phase(p) must draw all
+//! triangles that are moved by p pixels along the gradient of w, in which direction the bars extend from start + p.
+template <typename Func>
+void WBufTests::DrawOffsetSetupPage(BarDirection direction, int start, Func draw_phase) {
+  static constexpr int kBarLength = 200;
+  static constexpr float kOffsetPerPixel = 5000.0f;
   BeginOffsetSetup(kOffsetSetupClipLeft);
-  pb_printat(1, 0, "    p=0     p=1     p=2     p=3");
-  std::vector<std::pair<std::string, uint32_t>> flagged;
-  for (int row = 0; row < static_cast<int>(sizeof(kRows) / sizeof(kRows[0])); ++row) {
-    const auto &r = kRows[row];
-    const int text_row = 2 + row;
-    pb_printat(text_row, 0, "%s", r.label);
-    const bool y_plane = IsOffsetSetupYPlane(r.shape);
-    for (int phase = 0; phase < 4; ++phase) {
-      const int x0 = y_plane ? kOffsetSetupYPlaneLeft : kOffsetSetupXPlaneLeft + phase;
-      const int y0 = y_plane ? kOffsetSetupYPlaneTop + phase : kOffsetSetupXPlaneTop;
-      OffsetSetupVertex vertices[3];
-      MakeOffsetSetupTriangle(r.shape, static_cast<float>(x0), static_cast<float>(y0), vertices);
-      const int sample_y = r.shape == SHAPE_FAR_LOW ? y0 + 1 : y0;
-      PrintOffset(
-          text_row, 4 + 8 * phase, x0, sample_y,
-          [this, &vertices, &r]() { DrawOffsetSetupTriangle(host_, vertices, r.order); }, &flagged,
-          std::string(r.label) + std::to_string(phase));
-    }
+  host_.SetColorMask();
+  SetPolygonOffset(kOffsetRefSlope, 0.0f);
+  host_.SetDiffuse(0.4f, 0.4f, 0.45f);
+  for (int phase = 0; phase < kOffsetSetupNumPhases; ++phase) {
+    draw_phase(phase);
   }
-  PrintFlaggedZS0(12, flagged);
-  pb_printat(13, 0, "WBuf24D, factor 65536, clip left %u", kOffsetSetupClipLeft);
-  pb_printat(14, 0, "X: S (%d+p, %d), Y: S (%d, %d+p)", kOffsetSetupXPlaneLeft, kOffsetSetupXPlaneTop,
-             kOffsetSetupYPlaneLeft, kOffsetSetupYPlaneTop);
-  pb_printat(15, 0, "Z24(ZS1)-Z24(ZS0); ! ZS0 not 0x145");
-  EndOffsetSetup(kOffsetSetupShape);
+  for (int phase = 0; phase < kOffsetSetupNumPhases; ++phase) {
+    DrawOffsetBars(direction, start + phase, kBarLength, 0.0f, kOffsetPerPixel,
+                   [&draw_phase, phase]() { draw_phase(phase); });
+  }
+}
+
+struct OffsetSetupRow {
+  const char *label;
+  OffsetSetupShape shape;
+  int order[3];
+  float shift;
+};
+
+void WBufTests::TestOffsetSetupRows(const char *name, const OffsetSetupRow (&rows)[8]) {
+  static constexpr int kLeft = 160;
+  DrawOffsetSetupPage(BAR_RIGHT, kLeft, [this, &rows](int phase) {
+    for (int row = 0; row < 8; ++row) {
+      // The offset depends on where the 2x2 pixel quads lie, so every triangle starts on an even row.
+      const int top = 50 + 50 * row + 10 * phase;
+      OffsetSetupVertex vertices[3];
+      MakeOffsetSetupTriangle(rows[row].shape, static_cast<float>(kLeft + phase),
+                              static_cast<float>(top) + rows[row].shift, vertices);
+      DrawOffsetSetupTriangle(host_, vertices, rows[row].order);
+    }
+  });
+  for (int row = 0; row < 8; ++row) {
+    pb_printat(1 + 2 * row, 0, "%s", rows[row].label);
+  }
+  pb_printat(1, 38, "Bar: offset,");
+  pb_printat(2, 38, "5000 per pixel,");
+  pb_printat(3, 38, "color changes");
+  pb_printat(4, 38, "every 100000");
+  pb_printat(6, 38, "Left edges at");
+  pb_printat(7, 38, "x = %d to %d", kLeft, kLeft + kOffsetSetupNumPhases - 1);
+  EndOffsetSetup(name, true);
+}
+
+void WBufTests::TestOffsetSetupShape() {
+  static constexpr OffsetSetupRow kRows[] = {
+      {"SFT", SHAPE_TRIV, {0, 1, 2}, 0.0f},   {"FTS", SHAPE_TRIV, {1, 2, 0}, 0.0f},
+      {"TSF", SHAPE_TRIV, {2, 0, 1}, 0.0f},   {"STF", SHAPE_TRIV, {0, 2, 1}, 0.0f},
+      {"TFS", SHAPE_TRIV, {2, 1, 0}, 0.0f},   {"FST", SHAPE_TRIV, {1, 0, 2}, 0.0f},
+      {"B", SHAPE_TIP_LEFT, {0, 1, 2}, 0.0f}, {"C", SHAPE_FAR_LOW, {0, 1, 2}, 0.0f},
+  };
+  TestOffsetSetupRows(kOffsetSetupShape, kRows);
 }
 
 void WBufTests::TestOffsetSetupSubpixel() {
-  static constexpr int kOrder[3] = {0, 1, 2};
-
-  BeginOffsetSetup(kOffsetSetupClipLeft);
-  pb_printat(1, 0, "k SFT down k/16, p=0..3");
-  pb_printat(1, 30, "H right k/16, p=0..3");
-  std::vector<std::pair<std::string, uint32_t>> flagged;
-  for (int k = 0; k < 8; ++k) {
-    const int text_row = 2 + k;
-    const float shift = static_cast<float>(k) / 16.0f;
-    pb_printat(text_row, 0, "%d", k);
-    for (int column = 0; column < 8; ++column) {
-      const bool y_plane = column >= 4;
-      const int phase = column & 3;
-      const int x0 = y_plane ? kOffsetSetupYPlaneLeft : kOffsetSetupXPlaneLeft + phase;
-      const int y0 = y_plane ? kOffsetSetupYPlaneTop + phase : kOffsetSetupXPlaneTop;
-      OffsetSetupVertex vertices[3];
-      MakeOffsetSetupTriangle(y_plane ? SHAPE_TRIH : SHAPE_TRIV, static_cast<float>(x0) + (y_plane ? shift : 0.0f),
-                              static_cast<float>(y0) + (y_plane ? 0.0f : shift), vertices);
-      PrintOffset(
-          text_row, 2 + 7 * column, y_plane ? x0 + 1 : x0, y_plane ? y0 : y0 + 1,
-          [this, &vertices]() { DrawOffsetSetupTriangle(host_, vertices, kOrder); }, &flagged,
-          "k" + std::to_string(k) + (y_plane ? "H" : "S") + std::to_string(phase));
-    }
-  }
-  pb_printat(11, 0, "WBuf24D, factor 65536, clip left %u", kOffsetSetupClipLeft);
-  pb_printat(12, 0, "SFT: S (%d+p, %d), read 1 row below S", kOffsetSetupXPlaneLeft, kOffsetSetupXPlaneTop);
-  pb_printat(13, 0, "H: S (%d, %d+p), read 1 column right of S", kOffsetSetupYPlaneLeft, kOffsetSetupYPlaneTop);
-  pb_printat(14, 0, "Z24(ZS1)-Z24(ZS0); ! ZS0 not 0x145");
-  PrintFlaggedZS0(15, flagged);
-  EndOffsetSetup(kOffsetSetupSubpixel);
+  static constexpr OffsetSetupRow kRows[] = {
+      {"SFT", SHAPE_TRIV, {0, 1, 2}, 0.0f},        {"SFT+1/16", SHAPE_TRIV, {0, 1, 2}, 0.0625f},
+      {"SFT+2/16", SHAPE_TRIV, {0, 1, 2}, 0.125f}, {"SFT+3/16", SHAPE_TRIV, {0, 1, 2}, 0.1875f},
+      {"SFT+4/16", SHAPE_TRIV, {0, 1, 2}, 0.25f},  {"SFT+5/16", SHAPE_TRIV, {0, 1, 2}, 0.3125f},
+      {"SFT+6/16", SHAPE_TRIV, {0, 1, 2}, 0.375f}, {"SFT+7/16", SHAPE_TRIV, {0, 1, 2}, 0.4375f},
+  };
+  TestOffsetSetupRows(kOffsetSetupSubpixel, kRows);
 }
 
-void WBufTests::TestOffsetSetupRoofSplit() {
+void WBufTests::TestOffsetSetupShapeY() {
+  static constexpr int kLeft = 160;
+  static constexpr int kTop = 80;
+  static constexpr int kNumShifts = 8;
+  static constexpr int kGroupPitch = 48;
+  static constexpr int kOrder[3] = {0, 1, 2};
+
+  DrawOffsetSetupPage(BAR_DOWN, kTop, [this](int phase) {
+    // H with each shift, then R.
+    for (int group = 0; group <= kNumShifts; ++group) {
+      const bool is_r = group == kNumShifts;
+      const float shift = is_r ? 0.0f : static_cast<float>(group) / 16.0f;
+      OffsetSetupVertex vertices[3];
+      MakeOffsetSetupTriangle(is_r ? SHAPE_FAR_RIGHT : SHAPE_TRIH,
+                              static_cast<float>(kLeft + kGroupPitch * group + 12 * phase) + shift,
+                              static_cast<float>(kTop + phase), vertices);
+      DrawOffsetSetupTriangle(host_, vertices, kOrder);
+    }
+  });
+  pb_printat(1, 0, "H + k/16, k =");
+  for (int group = 0; group < kNumShifts; ++group) {
+    pb_printat(1, (kLeft + kGroupPitch * group) / 10, "%d", group);
+  }
+  pb_printat(1, (kLeft + kGroupPitch * kNumShifts) / 10, "R");
+  pb_printat(12, 0, "Bar: offset, 5000 per pixel, color changes every 100000");
+  pb_printat(13, 0, "Top edges at y = %d to %d", kTop, kTop + kOffsetSetupNumPhases - 1);
+  EndOffsetSetup(kOffsetSetupShapeY, true);
+}
+
+void WBufTests::TestOffsetSetupRoofSplit(const char *name, RoofShape shape, uint32_t clip_left) {
   static constexpr float kFarZ = 16572698.0f;
   static constexpr float kFarW = 58.379993438720703f;
   static constexpr float kNearZ = 16809768.0f;
@@ -2062,44 +2066,51 @@ void WBufTests::TestOffsetSetupRoofSplit() {
       {586.75f, 487.3125f, kNearZ, kNearW},
       {53.1875f, 487.3125f, kNearZ, kNearW},
   };
-  struct Shape {
-    const char *label;
-    int count;
-    int vertices[4];
+  struct Band {
+    float offset;
+    float r;
+    float g;
+    float b;
   };
-  static constexpr Shape kShapes[] = {
-      {"Q", 4, {0, 1, 2, 3}}, {"T1", 3, {0, 1, 2}}, {"T2", 3, {0, 2, 3}}, {"T3", 3, {0, 1, 3}}, {"T4", 3, {1, 2, 3}},
+  static constexpr Band kBands[] = {
+      {6466.0f, 0.4f, 0.1f, 0.5f},   {6467.0f, 0.6f, 0.3f, 0.8f},   {6510.0f, 0.1f, 0.2f, 0.6f},
+      {6511.0f, 0.2f, 0.4f, 0.9f},   {31937.0f, 0.1f, 0.35f, 0.1f}, {31938.0f, 0.1f, 0.5f, 0.2f},
+      {44201.0f, 0.5f, 0.35f, 0.0f}, {44202.0f, 0.7f, 0.5f, 0.1f},
   };
-  static constexpr int kSamples[][2] = {{159, 0},  {159, 320}, {159, 448}, {60, 448},
-                                        {480, 96}, {480, 416}, {600, 448}, {300, 460}};
-  static constexpr uint32_t kClips[] = {0, kOffsetSetupClipLeft};
+  // The two triangles of each split.
+  static constexpr int kTriangles[2][6] = {{0, 1, 2, 0, 2, 3}, {0, 1, 3, 1, 2, 3}};
 
-  BeginOffsetSetup(0);
-  pb_printat(1, 0, "    s0     s1     s2     s3     s4     s5     s6     s7");
-  int text_row = 2;
-  for (auto clip_left : kClips) {
-    host_.SetWindowClip(host_.GetFramebufferWidth(), host_.GetFramebufferHeight(), clip_left, 0);
-    for (const auto &shape : kShapes) {
-      pb_printat(text_row, 0, "%s%s", shape.label, clip_left ? "c" : "");
-      for (int column = 0; column < static_cast<int>(sizeof(kSamples) / sizeof(kSamples[0])); ++column) {
-        PrintOffset(text_row, 4 + 7 * column, kSamples[column][0], kSamples[column][1], [this, &shape]() {
-          host_.Begin(shape.count == 4 ? TestHost::PRIMITIVE_QUADS : TestHost::PRIMITIVE_TRIANGLES);
-          host_.SetDiffuse(0.0f, 1.0f, 1.0f);
-          for (int i = 0; i < shape.count; ++i) {
-            const auto &v = kRoof[shape.vertices[i]];
-            host_.SetVertex(v.x, v.y, v.z, v.w);
-          }
-          host_.End();
-        });
+  BeginOffsetSetup(clip_left);
+  host_.SetColorMask();
+
+  auto draw = [this, shape]() {
+    auto emit = [this](const RoofVertex &v) { host_.SetVertex(v.x, v.y, v.z, v.w); };
+    if (shape == ROOF_QUAD) {
+      host_.Begin(TestHost::PRIMITIVE_QUADS);
+      for (const auto &v : kRoof) {
+        emit(v);
       }
-      ++text_row;
+    } else {
+      host_.Begin(TestHost::PRIMITIVE_TRIANGLES);
+      for (auto index : kTriangles[shape == ROOF_TRIANGLES_V1V3]) {
+        emit(kRoof[index]);
+      }
     }
+    host_.End();
+  };
+  SetPolygonOffset(kOffsetRefSlope, 0.0f);
+  host_.SetDiffuse(1.0f, 0.0f, 0.0f);
+  draw();
+  SetDepthWriteAndFunc(false, NV097_SET_DEPTH_FUNC_V_EQUAL);
+  for (const auto &band : kBands) {
+    SetPolygonOffset(0.0f, band.offset);
+    host_.SetDiffuse(band.r, band.g, band.b);
+    draw();
   }
-  pb_printat(12, 0, "WBuf24D 65536, Z24(ZS1)-Z24(ZS0), c: clip 150");
-  pb_printat(13, 0, "T1 v0v1v2 T2 v0v2v3 T3 v0v1v3 T4 v1v2v3");
-  pb_printat(14, 0, "s0-3 (159,0) (159,320) (159,448) (60,448)");
-  pb_printat(15, 0, "s4-7 (480,96) (480,416) (600,448) (300,460)");
-  EndOffsetSetup(kOffsetSetupRoofSplit);
+
+  pb_printat(1, 0, "Offsets: purple 6466, 6467; blue 6510, 6511;");
+  pb_printat(2, 0, "green 31937, 31938; yellow 44201, 44202; red other");
+  EndOffsetSetup(name, true);
 }
 
 //! WInterp_LargeW vertex: the pixel at whose centre it lies, relative to its cell, and w (= z) in units of 2^21.
@@ -2136,26 +2147,30 @@ static void GetWInterpExactW(const WInterpVertex (&tri)[3], int x, int y, int64_
   denominator = e0 * tri[1].w * tri[2].w + e1 * tri[0].w * tri[2].w + e2 * tri[0].w * tri[1].w;
 }
 
-//! Draws the WInterp_LargeW triangles into a cleared zeta buffer and returns a copy of it, to be freed by the caller.
-static uint8_t *DrawWInterpTriangles(TestHost &host, float offset_factor) {
+//! Draws one WInterp_LargeW triangle.
+static void DrawWInterpTriangle(TestHost &host, int row, int column) {
+  const auto x0 = static_cast<float>(WInterpCellLeft(column));
+  const auto y0 = static_cast<float>(WInterpCellTop(row));
+  host.Begin(TestHost::PRIMITIVE_TRIANGLES);
+  for (auto index : kWInterpOrders[column]) {
+    const auto &v = kWInterpTriangles[row][index];
+    const auto w = static_cast<float>(v.w * kWInterpWUnit);
+    host.SetVertex(x0 + static_cast<float>(v.x) + 0.5f, y0 + static_cast<float>(v.y) + 0.5f, w, w);
+  }
+  host.End();
+}
+
+//! Draws the WInterp_LargeW triangles without a polygon offset into a cleared zeta buffer and returns a copy of it, to
+//! be freed by the caller.
+static uint8_t *DrawWInterpTriangles(TestHost &host) {
   host.ClearDepthStencilRegion(0xFFFFFF, 0);
   Pushbuffer::Begin();
-  Pushbuffer::PushF(NV097_SET_POLYGON_OFFSET_SCALE_FACTOR, offset_factor);
-  Pushbuffer::Push(NV097_SET_POLY_OFFSET_FILL_ENABLE, offset_factor != 0.0f);
+  Pushbuffer::Push(NV097_SET_POLY_OFFSET_FILL_ENABLE, false);
   Pushbuffer::End();
 
   for (int row = 0; row < kWInterpNumPlanes; ++row) {
     for (int column = 0; column < kWInterpNumOrders; ++column) {
-      const auto x0 = static_cast<float>(WInterpCellLeft(column));
-      const auto y0 = static_cast<float>(WInterpCellTop(row));
-      host.Begin(TestHost::PRIMITIVE_TRIANGLES);
-      host.SetDiffuse(1.0f, 1.0f, 0.0f);
-      for (auto index : kWInterpOrders[column]) {
-        const auto &v = kWInterpTriangles[row][index];
-        const auto w = static_cast<float>(v.w * kWInterpWUnit);
-        host.SetVertex(x0 + static_cast<float>(v.x) + 0.5f, y0 + static_cast<float>(v.y) + 0.5f, w, w);
-      }
-      host.End();
+      DrawWInterpTriangle(host, row, column);
     }
   }
   host.PBKitBusyWait();
@@ -2171,7 +2186,7 @@ void WBufTests::TestWInterpLargeW() {
   static constexpr uint32_t kUndrawn = 0xFFFFFF;
 
   BeginOffsetSetup(0);
-  auto zeta = DrawWInterpTriangles(host_, 0.0f);
+  auto zeta = DrawWInterpTriangles(host_);
   const uint32_t depth_pitch = pb_depth_stencil_pitch();
 
   auto shade = [](int d) -> uint32_t {
@@ -2230,120 +2245,34 @@ void WBufTests::TestWInterpLargeW() {
   EndOffsetSetup(kWInterpLargeW);
 }
 
-//! Returns the slope that the polygon offset factor is multiplied with, in a model that takes it from the 2 x 2 pixel
-//! quad with its top left pixel at (qx, qy) relative to the cell, or a negative value if w is not positive there.
-//!
-//! w is v1.w + L0 * (v0.w - v1.w) + L2 * (v2.w - v1.w), where v0, v1 and v2 are the vertices in the order they are
-//! emitted and L0 and L2 are perspective correct weights. The slope along x takes the change of L0 from the bottom row
-//! of the quad and that of L2 from the top row. The slope along y takes them from the left and the right column. The
-//! larger of the two slopes is used.
-static double GetWInterpOffsetSlope(const WInterpVertex (&tri)[3], const int (&order)[3], int qx, int qy) {
-  const auto &v0 = tri[order[0]];
-  const auto &v1 = tri[order[1]];
-  const auto &v2 = tri[order[2]];
-  const int area = (v1.x - v0.x) * (v2.y - v0.y) - (v2.x - v0.x) * (v1.y - v0.y);
-
-  // L0 and L2 at the pixels (qx, qy), (qx + 1, qy), (qx, qy + 1) and (qx + 1, qy + 1).
-  double l0[4];
-  double l2[4];
-  for (int i = 0; i < 4; ++i) {
-    const int x = qx + (i & 1);
-    const int y = qy + (i >> 1);
-    const int e1 = (x - v0.x) * (v2.y - v0.y) - (v2.x - v0.x) * (y - v0.y);
-    const int e2 = (v1.x - v0.x) * (y - v0.y) - (x - v0.x) * (v1.y - v0.y);
-    const double q0 = static_cast<double>(area - e1 - e2) / v0.w;
-    const double q1 = static_cast<double>(e1) / v1.w;
-    const double q2 = static_cast<double>(e2) / v2.w;
-    const double sum = q0 + q1 + q2;
-    if (sum * area <= 0.0) {
-      return -1.0;
-    }
-    l0[i] = q0 / sum;
-    l2[i] = q2 / sum;
-  }
-  const double w01 = static_cast<double>(v0.w - v1.w) * kWInterpWUnit;
-  const double w21 = static_cast<double>(v2.w - v1.w) * kWInterpWUnit;
-  const double slope_x = (l0[3] - l0[2]) * w01 + (l2[1] - l2[0]) * w21;
-  const double slope_y = (l0[2] - l0[0]) * w01 + (l2[3] - l2[1]) * w21;
-  return std::max(std::abs(slope_x), std::abs(slope_y));
-}
-
 void WBufTests::TestWInterpLargeWOffset() {
-  static constexpr int kFactor = 64;
-  static constexpr uint32_t kUndrawn = 0xFFFFFF;
+  static constexpr float kFactor = 64.0f;
+  static constexpr int kFirstSlope = 24500;
+  static constexpr int kSlopePerPixel = 50;
 
   BeginOffsetSetup(0);
-  auto plain = DrawWInterpTriangles(host_, 0.0f);
-  auto offset = DrawWInterpTriangles(host_, static_cast<float>(kFactor));
-  const uint32_t depth_pitch = pb_depth_stencil_pitch();
+  host_.SetColorMask();
 
-  // pb_printat cannot print floats.
-  auto format_tenths = [](double value, bool sign) {
-    const int tenths = static_cast<int>(std::abs(value) * 10.0 + 0.5);
-    char buf[24];
-    snprintf(buf, sizeof(buf), "%s%d.%d", value < 0 && tenths ? "-" : (sign ? "+" : ""), tenths / 10, tenths % 10);
-    return std::string(buf);
-  };
-
-  for (int plane = 0; plane < kWInterpNumPlanes; ++plane) {
-    const auto &tri = kWInterpTriangles[plane];
-    const int text_column = 5 + 19 * plane;
-    pb_printat(2, text_column, "%s: slope", kWInterpPlaneLabels[plane]);
-    pb_printat(2, text_column + 10, "error");
-
-    for (int order = 0; order < kWInterpNumOrders; ++order) {
-      const int text_row = 3 + order;
-      pb_printat(text_row, 0, "%s", kWInterpOrderLabels[order]);
-
-      int min_offset = 0x7FFFFFFF;
-      int max_offset = -0x7FFFFFFF;
-      int64_t sum = 0;
-      int count = 0;
-      for (int y = 0; y <= kWInterpCellSize; ++y) {
-        const uint32_t row_start = (WInterpCellTop(plane) + y) * depth_pitch;
-        auto plain_row = reinterpret_cast<const uint32_t *>(plain + row_start) + WInterpCellLeft(order);
-        auto offset_row = reinterpret_cast<const uint32_t *>(offset + row_start) + WInterpCellLeft(order);
-        for (int x = 0; x <= kWInterpCellSize; ++x) {
-          if (plain_row[x] >> 8 == kUndrawn) {
-            continue;
-          }
-          const int diff = static_cast<int>(offset_row[x] >> 8) - static_cast<int>(plain_row[x] >> 8);
-          min_offset = std::min(min_offset, diff);
-          max_offset = std::max(max_offset, diff);
-          sum += diff;
-          ++count;
-        }
-      }
-      if (!count) {
-        pb_printat(text_row, text_column, "-");
-        continue;
-      }
-      const double slope = static_cast<double>(sum) / count / kFactor;
-
-      // Quads are aligned to even framebuffer coordinates. Slopes of neighbouring quads differ by about 1%, so the
-      // closest one is unambiguous.
-      double error = 1e30;
-      for (int y = -4 - WInterpCellTop(plane) % 2; y <= kWInterpCellSize + 4; y += 2) {
-        for (int x = -4 - WInterpCellLeft(order) % 2; x <= kWInterpCellSize + 4; x += 2) {
-          const double expected = GetWInterpOffsetSlope(tri, kWInterpOrders[order], x, y);
-          if (expected >= 0.0 && std::abs(slope - expected) < std::abs(error)) {
-            error = slope - expected;
-          }
-        }
-      }
-      pb_printat(text_row, text_column, "%s%s", format_tenths(slope, false).c_str(),
-                 max_offset - min_offset > 1 ? "!" : "");
-      pb_printat(text_row, text_column + 10, "%s", format_tenths(error, true).c_str());
+  auto draw_column = [this](int column) {
+    for (int row = 0; row < kWInterpNumPlanes; ++row) {
+      DrawWInterpTriangle(host_, row, column);
     }
+  };
+  SetPolygonOffset(kFactor, 0.0f);
+  host_.SetDiffuse(0.4f, 0.4f, 0.45f);
+  for (int column = 0; column < kWInterpNumOrders; ++column) {
+    draw_column(column);
   }
-  MmFreeContiguousMemory(offset);
-  MmFreeContiguousMemory(plain);
-
-  pb_printat(10, 0, "slope = (Z24(ZS1) - Z24(ZS0)) / factor %d", kFactor);
-  pb_printat(11, 0, "! = not the same at every pixel");
-  pb_printat(12, 0, "error = slope - change of w in the closest quad,");
-  pb_printat(13, 8, "weights 0 and 2 on different lines");
-  EndOffsetSetup(kWInterpLargeWOffset);
+  for (int column = 0; column < kWInterpNumOrders; ++column) {
+    DrawOffsetBars(BAR_RIGHT, WInterpCellLeft(column), kWInterpCellSize, kFactor * kFirstSlope,
+                   kFactor * kSlopePerPixel, [&draw_column, column]() { draw_column(column); });
+    pb_printat(1, (WInterpCellLeft(column) + 15) / 10, "%s", kWInterpOrderLabels[column]);
+  }
+  for (int row = 0; row < kWInterpNumPlanes; ++row) {
+    pb_printat(2 + 5 * row, 0, "%s", kWInterpPlaneLabels[row]);
+  }
+  pb_printat(15, 0, "Bar: offset / %d, from %d, %d per pixel", static_cast<int>(kFactor), kFirstSlope, kSlopePerPixel);
+  EndOffsetSetup(kWInterpLargeWOffset, true);
 }
 
 void WBufTests::TestOffsetSetupHugeW() {
