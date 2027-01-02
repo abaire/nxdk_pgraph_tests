@@ -3,6 +3,8 @@
 #include <pbkit/pbkit.h>
 
 #include <algorithm>
+#include <cmath>
+#include <cstdlib>
 
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wmacro-redefined"
@@ -51,6 +53,7 @@ static constexpr uint32_t kOffsetRefClipLeftBase = 440;
 static constexpr const char kOffsetSetupShape[] = "OffsetSetup_Shape";
 static constexpr const char kOffsetSetupSubpixel[] = "OffsetSetup_Subpixel";
 static constexpr const char kOffsetSetupRoofSplit[] = "OffsetSetup_RoofSplit";
+static constexpr const char kWInterpLargeW[] = "WInterp_LargeW";
 
 static const std::vector<int> kVertSampleCoords = {
     159, 0,   159, 32,  159, 64,  159, 96,  159, 128, 159, 160, 159, 192, 159,
@@ -1047,6 +1050,27 @@ static std::string MakeTestName(const char *prim_name, int depthf, bool zbias, b
  *   With clip left 150, Qc reads 6466 (6467 at s1) where T1c covers the sample and 44202 (44201 at s7) where T2c does,
  *   matching WBuf24D_RoofQuad_V1_ZB0_ZS1 minus ZB0_ZS0 at s0 to s2; T3c reads 6466 (6467 at s1) and T4c still reads
  *   31938. s3 lies left of the clip and reads - in every c row.
+ *
+ * @tc WInterp_LargeW
+ *   Shows the precision of the interpolated w that a w-buffer stores, per pixel. WBuf24D (Z24S8, Z_PERSPECTIVE_ENABLE),
+ *   passthrough program, no polygon offset, depth test LEQUAL with writes, colour writes disabled while drawing, window
+ *   clip at the full screen, the zeta buffer cleared to its maximum. With w between 2^22 and 2^23 the stored word,
+ *   floor(w), has a resolution of 2^-22 to 2^-23 relative to w, about that of a 32-bit float. 18 triangles in 3 rows
+ *   of 6 cells, each inside an 80 x 80 pixel cell with its top left corner at (x0, y0) = (40 + 100 * column,
+ *   68 + 125 * row). Every vertex lies on a pixel centre and has z = w:
+ *   X row: A (x0 + 0.5, y0 + 0.5) w = 2^22, B (x0 + 80.5, y0 + 0.5) w = 2^23, C (x0 + 0.5, y0 + 80.5) w = 2^22, so
+ *   that 1 / w changes along x only.
+ *   Y row: A as in X, B (x0 + 80.5, y0 + 0.5) w = 2^22, C (x0 + 0.5, y0 + 80.5) w = 2^23, so that 1 / w changes along
+ *   y only.
+ *   D row: A as in X, B (x0 + 80.5, y0 + 40.5) w = 3 * 2^21, C (x0 + 20.5, y0 + 80.5) w = 2^23.
+ *   The columns, labelled at the top, emit the same triangle in the vertex orders ABC, BCA, CAB, ACB, CBA and BAC
+ *   (three rotations, then the three of the reverse winding; culling is disabled).
+ *   After drawing, the zeta buffer is read back and the CPU computes, in double precision, the exact perspective w at
+ *   every pixel centre of each triangle (1 / w interpolated linearly in screen space between the vertices) and
+ *   d = stored word - floor(exact w). It paints every pixel that the triangle wrote with d: grey (0x808080) for 0,
+ *   blue for d < 0 and red for d > 0, with blue or red 0x50 for |d| = 1, 0x70 for 2, and so on up to 0xF0 for 6 or
+ *   more. Pixels the triangle did not write keep the background colour. Below each row, each cell prints the smallest
+ *   and largest d and the number of pixels with d other than 0, as "min max:count".
  */
 WBufTests::WBufTests(TestHost &host, std::string output_dir, const Config &config)
     : TestSuite(host, std::move(output_dir), "W buffering", config) {
@@ -1386,6 +1410,7 @@ WBufTests::WBufTests(TestHost &host, std::string output_dir, const Config &confi
   tests_[kOffsetSetupShape] = [this]() { TestOffsetSetupShape(); };
   tests_[kOffsetSetupSubpixel] = [this]() { TestOffsetSetupSubpixel(); };
   tests_[kOffsetSetupRoofSplit] = [this]() { TestOffsetSetupRoofSplit(); };
+  tests_[kWInterpLargeW] = [this]() { TestWInterpLargeW(); };
 }
 
 void WBufTests::Initialize() { TestSuite::Initialize(); }
@@ -2011,4 +2036,113 @@ void WBufTests::TestOffsetSetupRoofSplit() {
   pb_printat(14, 0, "s0-3 (159,0) (159,320) (159,448) (60,448)");
   pb_printat(15, 0, "s4-7 (480,96) (480,416) (600,448) (300,460)");
   EndOffsetSetup(kOffsetSetupRoofSplit);
+}
+
+//! Screen position and w (= z) of a WInterp_LargeW vertex, relative to its cell.
+struct WInterpVertex {
+  double x;
+  double y;
+  double w;
+};
+
+void WBufTests::TestWInterpLargeW() {
+  static constexpr int kCellSize = 80;
+  static constexpr int kNumColumns = 6;
+  static constexpr int kNumRows = 3;
+  static constexpr double kTwo22 = 4194304.0;
+  static constexpr double kTwo23 = 8388608.0;
+  static constexpr const char *kRowLabels[kNumRows] = {"X", "Y", "D"};
+  static constexpr WInterpVertex kTriangles[kNumRows][3] = {
+      {{0.5, 0.5, kTwo22}, {80.5, 0.5, kTwo23}, {0.5, 80.5, kTwo22}},
+      {{0.5, 0.5, kTwo22}, {80.5, 0.5, kTwo22}, {0.5, 80.5, kTwo23}},
+      {{0.5, 0.5, kTwo22}, {80.5, 40.5, 3.0 * kTwo22 / 2.0}, {20.5, 80.5, kTwo23}},
+  };
+  static constexpr int kOrders[kNumColumns][3] = {{0, 1, 2}, {1, 2, 0}, {2, 0, 1}, {0, 2, 1}, {2, 1, 0}, {1, 0, 2}};
+  static constexpr uint32_t kUndrawn = 0xFFFFFF;
+
+  auto cell_left = [](int column) { return 40 + 100 * column; };
+  auto cell_top = [](int row) { return 68 + 125 * row; };
+
+  BeginOffsetSetup(0);
+  Pushbuffer::Begin();
+  Pushbuffer::PushF(NV097_SET_POLYGON_OFFSET_SCALE_FACTOR, 0.0f);
+  Pushbuffer::Push(NV097_SET_POLY_OFFSET_FILL_ENABLE, false);
+  Pushbuffer::End();
+  host_.ClearDepthStencilRegion(0xFFFFFF, 0);
+
+  for (int row = 0; row < kNumRows; ++row) {
+    for (int column = 0; column < kNumColumns; ++column) {
+      const auto x0 = static_cast<float>(cell_left(column));
+      const auto y0 = static_cast<float>(cell_top(row));
+      host_.Begin(TestHost::PRIMITIVE_TRIANGLES);
+      host_.SetDiffuse(1.0f, 1.0f, 0.0f);
+      for (auto index : kOrders[column]) {
+        const auto &v = kTriangles[row][index];
+        const auto w = static_cast<float>(v.w);
+        host_.SetVertex(x0 + static_cast<float>(v.x), y0 + static_cast<float>(v.y), w, w);
+      }
+      host_.End();
+    }
+  }
+  host_.PBKitBusyWait();
+
+  const uint32_t depth_pitch = pb_depth_stencil_pitch();
+  const uint32_t depth_size = depth_pitch * host_.GetFramebufferHeight();
+  auto zeta = static_cast<uint8_t *>(MmAllocateContiguousMemoryEx(depth_size, 0, MAXRAM, 0, PAGE_READWRITE));
+  ASSERT(zeta && "Failed to allocate contiguous buffer for depth readback");
+  ASSERT(gpum_copy(zeta, pb_depth_stencil_buffer(), depth_size) && "Failed to copy depth buffer with M2M");
+
+  auto shade = [](int d) -> uint32_t {
+    if (!d) {
+      return 0xFF808080;
+    }
+    const uint32_t level = 0x50 + 0x20 * static_cast<uint32_t>(std::min(std::abs(d), 6) - 1);
+    return 0xFF000000 | (d > 0 ? level << 16 : level);
+  };
+
+  const uint32_t framebuffer_pitch = pb_back_buffer_pitch();
+  auto framebuffer = reinterpret_cast<uint8_t *>(pb_back_buffer());
+  for (int row = 0; row < kNumRows; ++row) {
+    const auto &tri = kTriangles[row];
+    // Screen-space barycentrics of a point relative to the cell origin.
+    const double area = (tri[1].x - tri[0].x) * (tri[2].y - tri[0].y) - (tri[2].x - tri[0].x) * (tri[1].y - tri[0].y);
+    pb_printat((cell_top(row) + 30) / 25 - 1, 0, "%s", kRowLabels[row]);
+    for (int column = 0; column < kNumColumns; ++column) {
+      const int x0 = cell_left(column);
+      const int y0 = cell_top(row);
+      int min_d = 0;
+      int max_d = 0;
+      int count = 0;
+      for (int y = 0; y <= kCellSize; ++y) {
+        auto dst = reinterpret_cast<uint32_t *>(framebuffer + (y0 + y) * framebuffer_pitch);
+        auto src = reinterpret_cast<const uint32_t *>(zeta + (y0 + y) * depth_pitch);
+        for (int x = 0; x <= kCellSize; ++x) {
+          const uint32_t word = src[x0 + x] >> 8;
+          if (word == kUndrawn) {
+            continue;
+          }
+          const double px = x + 0.5;
+          const double py = y + 0.5;
+          const double l1 = ((px - tri[0].x) * (tri[2].y - tri[0].y) - (tri[2].x - tri[0].x) * (py - tri[0].y)) / area;
+          const double l2 = ((tri[1].x - tri[0].x) * (py - tri[0].y) - (px - tri[0].x) * (tri[1].y - tri[0].y)) / area;
+          const double l0 = 1.0 - l1 - l2;
+          const double exact_w = 1.0 / (l0 / tri[0].w + l1 / tri[1].w + l2 / tri[2].w);
+          const int d = static_cast<int>(static_cast<int64_t>(word) - static_cast<int64_t>(floor(exact_w)));
+          min_d = std::min(min_d, d);
+          max_d = std::max(max_d, d);
+          count += d != 0;
+          dst[x0 + x] = shade(d);
+        }
+      }
+      pb_printat(5 + 5 * row, 1 + 10 * column, "%+d%+d:%d", min_d, max_d, count);
+    }
+  }
+  MmFreeContiguousMemory(zeta);
+
+  pb_printat(0, 17, "d=Z24-floor(w): 0 grey, <0 blue, >0 red");
+  static constexpr const char *kOrderLabels[kNumColumns] = {"ABC", "BCA", "CAB", "ACB", "CBA", "BAC"};
+  for (int column = 0; column < kNumColumns; ++column) {
+    pb_printat(1, 2 + 10 * column, "%s", kOrderLabels[column]);
+  }
+  EndOffsetSetup(kWInterpLargeW);
 }
