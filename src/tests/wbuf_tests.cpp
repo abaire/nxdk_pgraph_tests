@@ -1118,18 +1118,21 @@ static std::string MakeTestName(const char *prim_name, int depthf, bool zbias, b
  *   CBA    99774.1   26713.2  25202.5
  *   BAC   101037.3   26713.2  25061.8
  *   In X the first three orders use a quad near A and the last three, of the opposite winding, one near B.
+ *
  * @tc OffsetSetup_HugeW
- *   The w-buffer polygon offset of a nearly constant w near 2^20 to 2^24, where the offset is a small fraction of w
- *   (WBuf24D_LargeZ_V1 at other w, gradients and factors). State as the other OffsetSetup_* tests (WBuf24D,
- *   passthrough program, bias 0, one triangle per pass, ZS1 and ZS0 into a fresh buffer) with the window clip at the
- *   full screen. Each cell draws one triangle with z = w: (0.5, 0.5) and (639.5, 0.5) at w = W and (320.5, H + 0.5) at
- *   w = W + 1, so 1 / w changes along y only, and reads the zeta at (320, 0), on the top edge, where the exact w is W.
- *   The rows are W = 2^20, 2^22, 2^23 and 2^24 - 2^13 (all integers, so ZS0 is expected to read W). The columns are
- *   the polygon offset scale factor F = 2^16, 2^18 and 2^20, each with H = 480 and 240. Each W has two lines: the
- *   measured Z24(ZS1) - Z24(ZS0), followed by ! if ZS0 did not read W, and "ex", the offset of the exact plane,
- *   F * w^2 * |d(1/w)/dy| = F * W / ((W + 1) * H), truncated to one decimal (it is F / H to within 0.005 in every
- *   cell).
- *   A line below the table gives the ZS0 values of the cells flagged with !, or says that none was flagged.
+ *   Shows that the fraction is lost when the w-buffer polygon offset is added to a large w. State as the other
+ *   OffsetSetup_* tests, with color writes on. Each triangle has z = w, with w = 2^20, 2^21, 2^22 or 2^23 along its
+ *   top edge and one more at its bottom vertex 320 rows below. It is drawn in red with a polygon offset of 136.9
+ *   (factor 43808), then with a bias of 136 in blue and of 137 in green with depth func EQUAL, so the color shows how
+ *   much the offset added to Z24. The change from blue to green is where the fractions of w and of the offset add up
+ *   to one. The white line is the last blue row for exact arithmetic.
+ *   On hardware the first green row below the top edge is 41 for w = 2^20, 81 for 2^21 and 161 for 2^22, and the
+ *   triangle for 2^23 is blue throughout; exact arithmetic gives 33 for each. There is no red. These are the rows
+ *   that result if w, the offset or both are rounded down to the step of a float with 24 significant bits at w (1/8,
+ *   1/4, 1/2 and 1) before they are added; the test does not tell which of them is. For 2^22, 11 pixels of row 160,
+ *   where w is less than 1e-7 below the boundary, are green too. At 2^23 and above no fraction is left, so
+ *   WBuf24D_LargeZ_V1_ZB0_ZS1 is 136 above WBuf24D_LargeZ_V1_ZB0_ZS0 at every pixel although the exact offset there
+ *   is 136.53.
  */
 WBufTests::WBufTests(TestHost &host, std::string output_dir, const Config &config)
     : TestSuite(host, std::move(output_dir), "W buffering", config) {
@@ -2344,80 +2347,62 @@ void WBufTests::TestWInterpLargeWOffset() {
 }
 
 void WBufTests::TestOffsetSetupHugeW() {
-  struct Row {
-    const char *label;
-    float w;
-  };
-  static constexpr Row kRows[] = {
-      {"2^20", 1048576.0f}, {"2^22", 4194304.0f}, {"2^23", 8388608.0f}, {"2^24-2^13", 16769024.0f}};
-  struct Column {
-    float factor;
-    int height;
-  };
-  static constexpr Column kColumns[] = {{65536.0f, 480},  {65536.0f, 240},   {262144.0f, 480},
-                                        {262144.0f, 240}, {1048576.0f, 480}, {1048576.0f, 240}};
-  static constexpr int kSampleX = 320;
-  static constexpr int kSampleY = 0;
+  static constexpr int kExponents[] = {20, 21, 22, 23};
+  static constexpr int kCellLeft = 24;
+  static constexpr int kCellPitch = 150;
+  static constexpr int kCellWidth = 140;
+  static constexpr int kCellTop = 76;
+  static constexpr int kCellHeight = 320;
+  // The offset is kFactor / kCellHeight = 136.9.
+  static constexpr float kFactor = 43808.0f;
+  // With exact arithmetic, the offset rounds to 136 up to this row of a cell and to 137 below it.
+  static constexpr int kExactRow = 32;
 
   BeginOffsetSetup(0);
-  pb_printat(1, 0, "F,H");
-  for (int column = 0; column < static_cast<int>(sizeof(kColumns) / sizeof(kColumns[0])); ++column) {
-    const int exponent = kColumns[column].factor == 65536.0f ? 16 : kColumns[column].factor == 262144.0f ? 18 : 20;
-    pb_printat(1, 10 + 8 * column, "%d,%d", exponent, kColumns[column].height);
-  }
+  host_.SetColorMask();
 
-  std::vector<std::pair<std::string, uint32_t>> flagged;
-  int text_row = 2;
-  for (const auto &row : kRows) {
-    pb_printat(text_row, 0, "%s", row.label);
-    pb_printat(text_row + 1, 0, "ex");
-    for (int column = 0; column < static_cast<int>(sizeof(kColumns) / sizeof(kColumns[0])); ++column) {
-      const auto &c = kColumns[column];
-      auto draw = [this, &row, &c]() {
-        const float far_w = row.w + 1.0f;
-        host_.Begin(TestHost::PRIMITIVE_TRIANGLES);
-        host_.SetDiffuse(1.0f, 1.0f, 0.0f);
-        host_.SetVertex(0.5f, 0.5f, row.w, row.w);
-        host_.SetVertex(639.5f, 0.5f, row.w, row.w);
-        host_.SetVertex(320.5f, static_cast<float>(c.height) + 0.5f, far_w, far_w);
-        host_.End();
-      };
-      const uint32_t offset_z = DrawAndReadZeta(c.factor, kSampleX, kSampleY, draw);
-      const uint32_t plain_z = DrawAndReadZeta(0.0f, kSampleX, kSampleY, draw);
-      const int text_column = 10 + 8 * column;
-      if (offset_z == 0xFFFFFFFF || plain_z == 0xFFFFFFFF) {
-        pb_printat(text_row, text_column, "-");
-      } else {
-        const bool flag = plain_z != static_cast<uint32_t>(row.w);
-        pb_printat(text_row, text_column, "%u%s", offset_z - plain_z, flag ? "!" : "");
-        if (flag) {
-          flagged.emplace_back(std::string(row.label) + "/" + std::to_string(column), plain_z);
-        }
-      }
-      const double w = row.w;
-      const double exact = static_cast<double>(c.factor) * w / ((w + 1.0) * static_cast<double>(c.height));
-      const auto tenths = static_cast<uint32_t>(exact * 10.0);
-      pb_printat(text_row + 1, text_column, "%u.%u", tenths / 10, tenths % 10);
-    }
-    text_row += 2;
-  }
+  // Visible between the triangles, which are drawn over it.
+  const auto line_top = static_cast<float>(kCellTop + kExactRow);
+  host_.Begin(TestHost::PRIMITIVE_QUADS);
+  host_.SetDiffuse(1.0f, 1.0f, 1.0f);
+  host_.SetVertex(0.0f, line_top, 1.0f, 1.0f);
+  host_.SetVertex(host_.GetFramebufferWidthF(), line_top, 1.0f, 1.0f);
+  host_.SetVertex(host_.GetFramebufferWidthF(), line_top + 1.0f, 1.0f, 1.0f);
+  host_.SetVertex(0.0f, line_top + 1.0f, 1.0f, 1.0f);
+  host_.End();
+  host_.ClearDepthStencilRegion(0xFFFFFF, 0);
 
-  if (flagged.empty()) {
-    pb_printat(11, 0, "ZS0 = W at every sample");
-  } else {
-    std::string line = "ZS0 at !:";
-    for (const auto &[label, value] : flagged) {
-      char entry[32];
-      snprintf(entry, sizeof(entry), " %s=%X", label.c_str(), value);
-      line += entry;
+  auto draw = [this](float factor, float bias, uint32_t depth_func, float r, float g, float b) {
+    Pushbuffer::Begin();
+    Pushbuffer::PushF(NV097_SET_POLYGON_OFFSET_SCALE_FACTOR, factor);
+    Pushbuffer::PushF(NV097_SET_POLYGON_OFFSET_BIAS, bias);
+    Pushbuffer::Push(NV097_SET_DEPTH_FUNC, depth_func);
+    Pushbuffer::End();
+    for (int i = 0; i < static_cast<int>(sizeof(kExponents) / sizeof(kExponents[0])); ++i) {
+      const auto w = static_cast<float>(1 << kExponents[i]);
+      const auto left = static_cast<float>(kCellLeft + kCellPitch * i) + 0.5f;
+      const auto top = static_cast<float>(kCellTop) + 0.5f;
+      host_.Begin(TestHost::PRIMITIVE_TRIANGLES);
+      host_.SetDiffuse(r, g, b);
+      host_.SetVertex(left, top, w, w);
+      host_.SetVertex(left + static_cast<float>(kCellWidth), top, w, w);
+      host_.SetVertex(left + static_cast<float>(kCellWidth / 2), top + static_cast<float>(kCellHeight), w + 1.0f,
+                      w + 1.0f);
+      host_.End();
     }
-    if (line.size() > 60) {
-      line.resize(57);
-      line += "...";
-    }
-    pb_printat(11, 0, "%s", line.c_str());
+  };
+  // The first pass writes Z24 with the offset. The others keep it, since they only draw where they match it.
+  draw(kFactor, 0.0f, NV097_SET_DEPTH_FUNC_V_LEQUAL, 1.0f, 0.0f, 0.0f);
+  draw(0.0f, 136.0f, NV097_SET_DEPTH_FUNC_V_EQUAL, 0.2f, 0.4f, 1.0f);
+  draw(0.0f, 137.0f, NV097_SET_DEPTH_FUNC_V_EQUAL, 0.2f, 0.8f, 0.2f);
+
+  Pushbuffer::Begin();
+  Pushbuffer::PushF(NV097_SET_POLYGON_OFFSET_BIAS, 0.0f);
+  Pushbuffer::End();
+
+  for (int i = 0; i < static_cast<int>(sizeof(kExponents) / sizeof(kExponents[0])); ++i) {
+    pb_printat(1, (kCellLeft + kCellPitch * i + kCellWidth / 2 - 50) / 10, "w = 2^%d", kExponents[i]);
   }
-  pb_printat(12, 0, "WBuf24D, F = 2^n, w: W at y 0.5, W+1 at y H+0.5");
-  pb_printat(13, 0, "Z24(ZS1)-Z24(ZS0) at (%d, %d); ! ZS0 not W", kSampleX, kSampleY);
+  pb_printat(15, 0, "Offset 136.9. Blue +136, green +137. Line: exact change");
   EndOffsetSetup(kOffsetHugeW);
 }
