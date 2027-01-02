@@ -78,7 +78,7 @@ static const TestConfig testConfigs[]{
  *  Tests NV097_SET_ALPHA_FUNC_V_ALWAYS with NV097_SET_ALPHA_TEST_ENABLE = false
  *
  * @tc AlphaRampPlacement
- *  Asks what decides which columns of an interpolated alpha ramp equal the alpha reference 0x7F. In
+ *  Shows what decides which columns of an interpolated alpha ramp equal the alpha reference 0x7F. In
  *  AlphaFuncEqual_Enabled the alpha == 0x7F columns sit at different offsets from the exact screen-linear value in the
  *  red (rising), blue (falling) and green (0.495 - 0.505) rects, which differ in alpha direction, alpha range, vertical
  *  position and draw order at once. This page separates those.
@@ -104,8 +104,8 @@ static const TestConfig testConfigs[]{
  *  falling on it) and on the triangle / its vertex order, but not on vertical position or draw order.
  *
  * @tc AlphaRampOrder_XR
- *  Asks which vertex of a triangle sets where the columns of an interpolated alpha ramp equal 0x7F, the question left
- *  open by AlphaRampPlacement (the 0x7F columns move with the triangle and its vertex order). Every band is one white
+ *  Shows which vertex of a triangle sets where the columns of an interpolated alpha ramp equal 0x7F, left open
+ *  by AlphaRampPlacement (the 0x7F columns move with the triangle and its vertex order). Every band is one white
  *  triangle (PRIMITIVE_TRIANGLES, culling off) drawn with NV097_SET_ALPHA_FUNC_V_EQUAL and reference 0x7F, alpha 0 at
  *  x = 64 rising to 1 at x = 576 (alpha depends on x only), 16 pixels tall, bands 18 pixels apart from y = 40.
  *  Bands 0 - 5, 6 - 11, 12 - 17 and 18 - 23 are the right triangles S0 - S3 with corners (in units of the band, u
