@@ -47,6 +47,7 @@ class WBufTests : public TestSuite {
   void TestOffsetSetupShape();
   void TestOffsetSetupSubpixel();
   void TestOffsetSetupRoofSplit();
+  void TestWInterpLargeW();
 };
 
 #endif  // NXDK_PGRAPH_TESTS_WBUF_TESTS_H
