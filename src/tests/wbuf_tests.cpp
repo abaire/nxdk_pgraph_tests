@@ -666,10 +666,13 @@ static std::string MakeTestName(const char *prim_name, int depthf, bool zbias, b
  *   0x000063, 0x000054, 0x000049, 0x000041, 0xFFFFFF, 0x000051, 0x000081, 0x000141.
  *
  * @tc WBuf24D_TriH_V1_ZB0_ZS0
- *   TriH. On hardware, every sample is 0x000145.
+ *   TriH. On hardware, every sample is 0x000145, and every covered pixel stores floor(exact w).
  *
  * @tc WBuf24D_TriV_V1_ZB0_ZS0
- *   TriV. On hardware, every sample is 0x000145.
+ *   TriV. On hardware, every sample is 0x000145, but below it in the left edge column, where w is also 325, each
+ *   triangle stores 0x000144 in 6 of its rows (1, 3, 4, 6, 7 and 9 in the first). Every other covered pixel stores
+ *   floor(exact w). TriV is TriH with x and y exchanged, except that it gives the w = 58 vertex second and TriH gives
+ *   it third.
  *
  * @tc WBuf24D_FloorQuad_V1_ZB0_ZS1
  *   FloorQuad (V1). On hardware, the samples fall from 0x01BAE6 to 0x01BA2B.
@@ -735,7 +738,9 @@ static std::string MakeTestName(const char *prim_name, int depthf, bool zbias, b
  *   TriV. On hardware, each sample is 0x10 more than in WBuf24D_TriV_V1_ZB0_ZS1.
  *
  * @tc WBuf24F_FloorQuad_V1_ZB0_ZS0
- *   FloorQuad (V1). On hardware, the samples fall from 0x86EAF3 to 0x84D69B.
+ *   FloorQuad (V1). On hardware, the samples fall from 0x86EAF3 to 0x84D69B. The interpolated w has about the precision
+ *   of a 32-bit float: 893 of the 221970 covered pixels store a value one step away from the exact w rounded down, 509
+ *   below and 384 above.
  *
  * @tc WBuf24F_RoofQuad_V1_ZB0_ZS0
  *   RoofQuad. On hardware, the samples rise from 0x84D36F to 0x86DD6D.
@@ -751,10 +756,14 @@ static std::string MakeTestName(const char *prim_name, int depthf, bool zbias, b
  *   0x858C11, 0x85515C, 0x8525CF, 0x850438, 0xFFFFFF, 0x85441F, 0x8602D5, 0x87413F.
  *
  * @tc WBuf24F_TriH_V1_ZB0_ZS0
- *   TriH. On hardware, every sample is 0x874500.
+ *   TriH. On hardware, every sample is 0x874500. In each triangle all 6 covered pixels of the row 84 below the top edge
+ *   store one step less than the exact w rounded down. No other pixel does.
  *
  * @tc WBuf24F_TriV_V1_ZB0_ZS0
- *   TriV. On hardware, every sample is 0x874500.
+ *   TriV. On hardware, every sample is 0x874500. In each triangle 20 pixels store one step less than the exact w
+ *   rounded down: 6 of 10 in the left edge column, 3 of 10 in column 7 right of it, 5 of 6 in column 84 and all 6 in
+ *   column 87. w is the same along each column, so the error also changes from row to row. It does not in
+ *   WBuf24F_TriH_V1_ZB0_ZS0, where the w = 58 vertex is given third instead of second.
  *
  * @tc WBuf24F_FloorQuad_V1_ZB0_ZS1
  *   FloorQuad (V1). On hardware, the samples fall from 0x8FBAE6 to 0x8FBA2B.
@@ -1023,10 +1032,16 @@ static std::string MakeTestName(const char *prim_name, int depthf, bool zbias, b
  *   y0 = 60, so p = 3 is the fourth triangle of WBuf24D_TriV_V1_ZB0_ZS1 (sample (163, 60)); Y rows use x0 = 220,
  *   y0 = p, so p = 3 is the fourth triangle of WBuf24D_TriH_V1_ZB0_ZS1 (sample (220, 3)). No value is flagged with !,
  * and the page prints "ZS0 = 0x145 at every sample". On hardware, the offset depends on the vertex order, not on the
- * plane alone: SFT reads 403283, 421475, 440927, 461755 for p = 0 to 3 (the TriV_V1_ZB0_ZS1 samples minus 0x145). FTS,
- * TSF, C, H and R all read 439380, 459200, 480392, 503086 (H matches the TriH_V1_ZB0_ZS1 samples minus 0x145), and B
- * reads the same to within 1. The X plane rows other than SFT therefore match the Y plane rows. STF and FST read 15782,
- * 15652, 15782, 15652; TFS reads 17079, 16938, 17079, 16938.
+ * plane alone: SFT reads 403283, 421475, 440927, 461755 for p = 0 to 3 (the TriV_V1_ZB0_ZS1 samples minus 0x145).
+ * FTS, TSF, C, H and R all read 439380, 459200, 480392, 503086 (H matches the TriH_V1_ZB0_ZS1 samples minus 0x145),
+ * and B reads the same to within 1. The X plane rows other than SFT therefore match the Y plane rows. STF and FST
+ * read 15782, 15652, 15782, 15652; TFS reads 17079, 16938, 17079, 16938. One computation reproduces the values of all
+ * six orders to within 1. With v0, v1 and v2 in the order they are emitted, w = v1.w + L0 * (v0.w - v1.w) + L2 *
+ * (v2.w - v1.w), where L0 and L2 are perspective correct weights. The offset is the factor times the change of this w
+ * from one pixel to the next along x within one 2x2 pixel quad at even coordinates, with L0 taken from the bottom and
+ * L2 from the top row of the quad. The quad that fits is at column 162 for SFT, FTS and TSF at every p, and near F,
+ * at column 358, 360, 360 and 362, for STF, TFS and FST. SFT and TFS differ from the other orders because w = 58 is
+ * emitted second, which makes the two rows matter.
  *
  * @tc OffsetSetup_Subpixel
  *   As OffsetSetup_Shape with sub-pixel shifts. Row k moves the triangle by k / 16 pixel along the edge that carries
