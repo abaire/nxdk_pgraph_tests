@@ -54,6 +54,7 @@ static constexpr const char kOffsetSetupSubpixel[] = "OffsetSetup_Subpixel";
 static constexpr const char kOffsetSetupRoofSplit[] = "OffsetSetup_RoofSplit";
 static constexpr const char kWInterpLargeW[] = "WInterp_LargeW";
 static constexpr const char kWInterpLargeWOffset[] = "WInterp_LargeW_Offset";
+static constexpr const char kOffsetHugeW[] = "OffsetSetup_HugeW";
 
 static const std::vector<int> kVertSampleCoords = {
     159, 0,   159, 32,  159, 64,  159, 96,  159, 128, 159, 160, 159, 192, 159,
@@ -1117,6 +1118,18 @@ static std::string MakeTestName(const char *prim_name, int depthf, bool zbias, b
  *   CBA    99774.1   26713.2  25202.5
  *   BAC   101037.3   26713.2  25061.8
  *   In X the first three orders use a quad near A and the last three, of the opposite winding, one near B.
+ * @tc OffsetSetup_HugeW
+ *   The w-buffer polygon offset of a nearly constant w near 2^20 to 2^24, where the offset is a small fraction of w
+ *   (WBuf24D_LargeZ_V1 at other w, gradients and factors). State as the other OffsetSetup_* tests (WBuf24D,
+ *   passthrough program, bias 0, one triangle per pass, ZS1 and ZS0 into a fresh buffer) with the window clip at the
+ *   full screen. Each cell draws one triangle with z = w: (0.5, 0.5) and (639.5, 0.5) at w = W and (320.5, H + 0.5) at
+ *   w = W + 1, so 1 / w changes along y only, and reads the zeta at (320, 0), on the top edge, where the exact w is W.
+ *   The rows are W = 2^20, 2^22, 2^23 and 2^24 - 2^13 (all integers, so ZS0 is expected to read W). The columns are
+ *   the polygon offset scale factor F = 2^16, 2^18 and 2^20, each with H = 480 and 240. Each W has two lines: the
+ *   measured Z24(ZS1) - Z24(ZS0), followed by ! if ZS0 did not read W, and "ex", the offset of the exact plane,
+ *   F * w^2 * |d(1/w)/dy| = F * W / ((W + 1) * H), truncated to one decimal (it is F / H to within 0.005 in every
+ *   cell).
+ *   A line below the table gives the ZS0 values of the cells flagged with !, or says that none was flagged.
  */
 WBufTests::WBufTests(TestHost &host, std::string output_dir, const Config &config)
     : TestSuite(host, std::move(output_dir), "W buffering", config) {
@@ -1458,6 +1471,7 @@ WBufTests::WBufTests(TestHost &host, std::string output_dir, const Config &confi
   tests_[kOffsetSetupRoofSplit] = [this]() { TestOffsetSetupRoofSplit(); };
   tests_[kWInterpLargeW] = [this]() { TestWInterpLargeW(); };
   tests_[kWInterpLargeWOffset] = [this]() { TestWInterpLargeWOffset(); };
+  tests_[kOffsetHugeW] = [this]() { TestOffsetSetupHugeW(); };
 }
 
 void WBufTests::Initialize() { TestSuite::Initialize(); }
@@ -2327,4 +2341,83 @@ void WBufTests::TestWInterpLargeWOffset() {
   pb_printat(12, 0, "error = slope - change of w in the closest quad,");
   pb_printat(13, 8, "weights 0 and 2 on different lines");
   EndOffsetSetup(kWInterpLargeWOffset);
+}
+
+void WBufTests::TestOffsetSetupHugeW() {
+  struct Row {
+    const char *label;
+    float w;
+  };
+  static constexpr Row kRows[] = {
+      {"2^20", 1048576.0f}, {"2^22", 4194304.0f}, {"2^23", 8388608.0f}, {"2^24-2^13", 16769024.0f}};
+  struct Column {
+    float factor;
+    int height;
+  };
+  static constexpr Column kColumns[] = {{65536.0f, 480},  {65536.0f, 240},   {262144.0f, 480},
+                                        {262144.0f, 240}, {1048576.0f, 480}, {1048576.0f, 240}};
+  static constexpr int kSampleX = 320;
+  static constexpr int kSampleY = 0;
+
+  BeginOffsetSetup(0);
+  pb_printat(1, 0, "F,H");
+  for (int column = 0; column < static_cast<int>(sizeof(kColumns) / sizeof(kColumns[0])); ++column) {
+    const int exponent = kColumns[column].factor == 65536.0f ? 16 : kColumns[column].factor == 262144.0f ? 18 : 20;
+    pb_printat(1, 10 + 8 * column, "%d,%d", exponent, kColumns[column].height);
+  }
+
+  std::vector<std::pair<std::string, uint32_t>> flagged;
+  int text_row = 2;
+  for (const auto &row : kRows) {
+    pb_printat(text_row, 0, "%s", row.label);
+    pb_printat(text_row + 1, 0, "ex");
+    for (int column = 0; column < static_cast<int>(sizeof(kColumns) / sizeof(kColumns[0])); ++column) {
+      const auto &c = kColumns[column];
+      auto draw = [this, &row, &c]() {
+        const float far_w = row.w + 1.0f;
+        host_.Begin(TestHost::PRIMITIVE_TRIANGLES);
+        host_.SetDiffuse(1.0f, 1.0f, 0.0f);
+        host_.SetVertex(0.5f, 0.5f, row.w, row.w);
+        host_.SetVertex(639.5f, 0.5f, row.w, row.w);
+        host_.SetVertex(320.5f, static_cast<float>(c.height) + 0.5f, far_w, far_w);
+        host_.End();
+      };
+      const uint32_t offset_z = DrawAndReadZeta(c.factor, kSampleX, kSampleY, draw);
+      const uint32_t plain_z = DrawAndReadZeta(0.0f, kSampleX, kSampleY, draw);
+      const int text_column = 10 + 8 * column;
+      if (offset_z == 0xFFFFFFFF || plain_z == 0xFFFFFFFF) {
+        pb_printat(text_row, text_column, "-");
+      } else {
+        const bool flag = plain_z != static_cast<uint32_t>(row.w);
+        pb_printat(text_row, text_column, "%u%s", offset_z - plain_z, flag ? "!" : "");
+        if (flag) {
+          flagged.emplace_back(std::string(row.label) + "/" + std::to_string(column), plain_z);
+        }
+      }
+      const double w = row.w;
+      const double exact = static_cast<double>(c.factor) * w / ((w + 1.0) * static_cast<double>(c.height));
+      const auto tenths = static_cast<uint32_t>(exact * 10.0);
+      pb_printat(text_row + 1, text_column, "%u.%u", tenths / 10, tenths % 10);
+    }
+    text_row += 2;
+  }
+
+  if (flagged.empty()) {
+    pb_printat(11, 0, "ZS0 = W at every sample");
+  } else {
+    std::string line = "ZS0 at !:";
+    for (const auto &[label, value] : flagged) {
+      char entry[32];
+      snprintf(entry, sizeof(entry), " %s=%X", label.c_str(), value);
+      line += entry;
+    }
+    if (line.size() > 60) {
+      line.resize(57);
+      line += "...";
+    }
+    pb_printat(11, 0, "%s", line.c_str());
+  }
+  pb_printat(12, 0, "WBuf24D, F = 2^n, w: W at y 0.5, W+1 at y H+0.5");
+  pb_printat(13, 0, "Z24(ZS1)-Z24(ZS0) at (%d, %d); ! ZS0 not W", kSampleX, kSampleY);
+  EndOffsetSetup(kOffsetHugeW);
 }
