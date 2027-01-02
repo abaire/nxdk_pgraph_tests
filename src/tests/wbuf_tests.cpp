@@ -3,7 +3,6 @@
 #include <pbkit/pbkit.h>
 
 #include <algorithm>
-#include <cmath>
 #include <cstdlib>
 
 #pragma clang diagnostic push
@@ -54,6 +53,7 @@ static constexpr const char kOffsetSetupShape[] = "OffsetSetup_Shape";
 static constexpr const char kOffsetSetupSubpixel[] = "OffsetSetup_Subpixel";
 static constexpr const char kOffsetSetupRoofSplit[] = "OffsetSetup_RoofSplit";
 static constexpr const char kWInterpLargeW[] = "WInterp_LargeW";
+static constexpr const char kWInterpLargeWOffset[] = "WInterp_LargeW_Offset";
 
 static const std::vector<int> kVertSampleCoords = {
     159, 0,   159, 32,  159, 64,  159, 96,  159, 128, 159, 160, 159, 192, 159,
@@ -1052,12 +1052,12 @@ static std::string MakeTestName(const char *prim_name, int depthf, bool zbias, b
  *   31938. s3 lies left of the clip and reads - in every c row.
  *
  * @tc WInterp_LargeW
- *   Shows the precision of the interpolated w that a w-buffer stores, per pixel. WBuf24D (Z24S8, Z_PERSPECTIVE_ENABLE),
+ *   The precision of the interpolated w that a w-buffer stores, and its dependence on the vertex order. WBuf24D,
  *   passthrough program, no polygon offset, depth test LEQUAL with writes, colour writes disabled while drawing, window
  *   clip at the full screen, the zeta buffer cleared to its maximum. With w between 2^22 and 2^23 the stored word,
  *   floor(w), has a resolution of 2^-22 to 2^-23 relative to w, about that of a 32-bit float. 18 triangles in 3 rows
- *   of 6 cells, each inside an 80 x 80 pixel cell with its top left corner at (x0, y0) = (40 + 100 * column,
- *   68 + 125 * row). Every vertex lies on a pixel centre and has z = w:
+ *   of 6 cells, each inside a cell with its top left pixel at (x0, y0) = (40 + 100 * column, 68 + 125 * row). Every
+ *   vertex lies on a pixel centre and has z = w:
  *   X row: A (x0 + 0.5, y0 + 0.5) w = 2^22, B (x0 + 80.5, y0 + 0.5) w = 2^23, C (x0 + 0.5, y0 + 80.5) w = 2^22, so
  *   that 1 / w changes along x only.
  *   Y row: A as in X, B (x0 + 80.5, y0 + 0.5) w = 2^22, C (x0 + 0.5, y0 + 80.5) w = 2^23, so that 1 / w changes along
@@ -1065,12 +1065,43 @@ static std::string MakeTestName(const char *prim_name, int depthf, bool zbias, b
  *   D row: A as in X, B (x0 + 80.5, y0 + 40.5) w = 3 * 2^21, C (x0 + 20.5, y0 + 80.5) w = 2^23.
  *   The columns, labelled at the top, emit the same triangle in the vertex orders ABC, BCA, CAB, ACB, CBA and BAC
  *   (three rotations, then the three of the reverse winding; culling is disabled).
- *   After drawing, the zeta buffer is read back and the CPU computes, in double precision, the exact perspective w at
- *   every pixel centre of each triangle (1 / w interpolated linearly in screen space between the vertices) and
- *   d = stored word - floor(exact w). It paints every pixel that the triangle wrote with d: grey (0x808080) for 0,
- *   blue for d < 0 and red for d > 0, with blue or red 0x50 for |d| = 1, 0x70 for 2, and so on up to 0xF0 for 6 or
- *   more. Pixels the triangle did not write keep the background colour. Below each row, each cell prints the smallest
- *   and largest d and the number of pixels with d other than 0, as "min max:count".
+ *   Every pixel the triangle wrote is painted with d = stored word - floor(exact w), where the exact w is the
+ *   perspective w at the pixel centre (1 / w interpolated linearly in screen space): grey for 0, blue for d < 0 and red
+ *   for d > 0, with green added in steps of 0x28 for each further unit of |d| (towards cyan and yellow) up to |d| = 7
+ *   or more. Pixels the triangle did not write keep the background colour. Below each cell, the page prints the
+ *   smallest and largest d (a magnitude above 9 as *) and the number of pixels with d other than 0, as "min max:count".
+ *   On hardware, every cell reads -1+1: every stored word is within 1 of floor(exact w), and about 90% of the pixels
+ *   are grey. The pixels that differ depend on the vertex order, and no two columns of a row are identical.
+ *   In the X and Y rows they fill all or part of some lines of constant w (pixel columns in X, pixel rows in Y). The
+ *   count is 247 when the w = 2^23 vertex is emitted first, 337 when it is second and 270 when it is third, for either
+ *   winding: 337, 247, 270, 270, 337, 247 for X and 270, 337, 247, 337, 247, 270 for Y. When it is second, many of the
+ *   lines break up into dots that change from one pixel to the next along the line.
+ *   The direction of the gradient has no effect: each Y cell is an X cell with x and y exchanged (Y ACB is X ABC).
+ *   In the D row the pixels are scattered and the counts are 214, 254, 206, 238, 210, 245. Any two of its six orders
+ *   differ at 90 to 309 of the 2780 pixels.
+ *
+ * @tc WInterp_LargeW_Offset
+ *   The w-buffer polygon offset of the 18 WInterp_LargeW triangles, showing how the offset is computed and why it
+ *   depends on the vertex order. Each triangle is drawn with polygon offset factor 64 (ZS1) and without an offset
+ *   (ZS0), bias 0. The table has a row per vertex order and two columns per plane (X, Y and D): the slope, which is
+ *   the mean of Z24(ZS1) - Z24(ZS0) over the triangle divided by the factor, followed by ! if the difference varies
+ *   by more than 1, and the error, which is the slope minus the one computed as follows.
+ *   With v0, v1 and v2 in the order they are emitted, w = v1.w + L0 * (v0.w - v1.w) + L2 * (v2.w - v1.w), where L0
+ *   and L2 are perspective correct weights. The computed slope is the change of this w from one pixel to the next
+ *   within one 2x2 pixel quad at even coordinates, with L0 and L2 taken from different lines of the quad: along x, L0
+ *   from the bottom and L2 from the top row; along y, L0 from the left and L2 from the right column. The larger of the
+ *   two slopes is used. Which quad the hardware uses is not known, so the page tries every quad in and next to the
+ *   cell and takes the closest slope.
+ *   On hardware no value has a !, so each triangle has a single offset, and every error is between -0.2 and +0.3,
+ *   about the size of the errors of the interpolated w in WInterp_LargeW. The slopes are:
+ *          X         Y        D
+ *   ABC    27391.7   26713.2  25088.6
+ *   BCA    27053.5   27047.4  25289.4
+ *   CAB    27053.5   26713.2  25229.4
+ *   ACB   101037.3   26379.5  25001.5
+ *   CBA    99774.1   26713.2  25202.5
+ *   BAC   101037.3   26713.2  25061.8
+ *   In X the first three orders use a quad near A and the last three, of the opposite winding, one near B.
  */
 WBufTests::WBufTests(TestHost &host, std::string output_dir, const Config &config)
     : TestSuite(host, std::move(output_dir), "W buffering", config) {
@@ -1411,6 +1442,7 @@ WBufTests::WBufTests(TestHost &host, std::string output_dir, const Config &confi
   tests_[kOffsetSetupSubpixel] = [this]() { TestOffsetSetupSubpixel(); };
   tests_[kOffsetSetupRoofSplit] = [this]() { TestOffsetSetupRoofSplit(); };
   tests_[kWInterpLargeW] = [this]() { TestWInterpLargeW(); };
+  tests_[kWInterpLargeWOffset] = [this]() { TestWInterpLargeWOffset(); };
 }
 
 void WBufTests::Initialize() { TestSuite::Initialize(); }
@@ -2038,111 +2070,246 @@ void WBufTests::TestOffsetSetupRoofSplit() {
   EndOffsetSetup(kOffsetSetupRoofSplit);
 }
 
-//! Screen position and w (= z) of a WInterp_LargeW vertex, relative to its cell.
+//! WInterp_LargeW vertex: the pixel at whose centre it lies, relative to its cell, and w (= z) in units of 2^21.
 struct WInterpVertex {
-  double x;
-  double y;
-  double w;
+  int x;
+  int y;
+  int w;
 };
 
-void WBufTests::TestWInterpLargeW() {
-  static constexpr int kCellSize = 80;
-  static constexpr int kNumColumns = 6;
-  static constexpr int kNumRows = 3;
-  static constexpr double kTwo22 = 4194304.0;
-  static constexpr double kTwo23 = 8388608.0;
-  static constexpr const char *kRowLabels[kNumRows] = {"X", "Y", "D"};
-  static constexpr WInterpVertex kTriangles[kNumRows][3] = {
-      {{0.5, 0.5, kTwo22}, {80.5, 0.5, kTwo23}, {0.5, 80.5, kTwo22}},
-      {{0.5, 0.5, kTwo22}, {80.5, 0.5, kTwo22}, {0.5, 80.5, kTwo23}},
-      {{0.5, 0.5, kTwo22}, {80.5, 40.5, 3.0 * kTwo22 / 2.0}, {20.5, 80.5, kTwo23}},
-  };
-  static constexpr int kOrders[kNumColumns][3] = {{0, 1, 2}, {1, 2, 0}, {2, 0, 1}, {0, 2, 1}, {2, 1, 0}, {1, 0, 2}};
-  static constexpr uint32_t kUndrawn = 0xFFFFFF;
+static constexpr int kWInterpCellSize = 80;
+static constexpr int kWInterpNumOrders = 6;
+static constexpr int kWInterpNumPlanes = 3;
+static constexpr int kWInterpWUnit = 1 << 21;
+static constexpr const char *kWInterpPlaneLabels[kWInterpNumPlanes] = {"X", "Y", "D"};
+static constexpr WInterpVertex kWInterpTriangles[kWInterpNumPlanes][3] = {
+    {{0, 0, 2}, {80, 0, 4}, {0, 80, 2}},
+    {{0, 0, 2}, {80, 0, 2}, {0, 80, 4}},
+    {{0, 0, 2}, {80, 40, 3}, {20, 80, 4}},
+};
+static constexpr const char *kWInterpOrderLabels[kWInterpNumOrders] = {"ABC", "BCA", "CAB", "ACB", "CBA", "BAC"};
+static constexpr int kWInterpOrders[kWInterpNumOrders][3] = {{0, 1, 2}, {1, 2, 0}, {2, 0, 1},
+                                                             {0, 2, 1}, {2, 1, 0}, {1, 0, 2}};
 
-  auto cell_left = [](int column) { return 40 + 100 * column; };
-  auto cell_top = [](int row) { return 68 + 125 * row; };
+static int WInterpCellLeft(int column) { return 40 + 100 * column; }
+static int WInterpCellTop(int row) { return 68 + 125 * row; }
 
-  BeginOffsetSetup(0);
+//! Exact w, as numerator / denominator, at the centre of pixel (x, y) of a WInterp_LargeW cell.
+static void GetWInterpExactW(const WInterpVertex (&tri)[3], int x, int y, int64_t &numerator, int &denominator) {
+  const int area = (tri[1].x - tri[0].x) * (tri[2].y - tri[0].y) - (tri[2].x - tri[0].x) * (tri[1].y - tri[0].y);
+  const int e1 = (x - tri[0].x) * (tri[2].y - tri[0].y) - (tri[2].x - tri[0].x) * (y - tri[0].y);
+  const int e2 = (tri[1].x - tri[0].x) * (y - tri[0].y) - (x - tri[0].x) * (tri[1].y - tri[0].y);
+  const int e0 = area - e1 - e2;
+  numerator = static_cast<int64_t>(area) * tri[0].w * tri[1].w * tri[2].w * kWInterpWUnit;
+  denominator = e0 * tri[1].w * tri[2].w + e1 * tri[0].w * tri[2].w + e2 * tri[0].w * tri[1].w;
+}
+
+//! Draws the WInterp_LargeW triangles into a cleared zeta buffer and returns a copy of it, to be freed by the caller.
+static uint8_t *DrawWInterpTriangles(TestHost &host, float offset_factor) {
+  host.ClearDepthStencilRegion(0xFFFFFF, 0);
   Pushbuffer::Begin();
-  Pushbuffer::PushF(NV097_SET_POLYGON_OFFSET_SCALE_FACTOR, 0.0f);
-  Pushbuffer::Push(NV097_SET_POLY_OFFSET_FILL_ENABLE, false);
+  Pushbuffer::PushF(NV097_SET_POLYGON_OFFSET_SCALE_FACTOR, offset_factor);
+  Pushbuffer::Push(NV097_SET_POLY_OFFSET_FILL_ENABLE, offset_factor != 0.0f);
   Pushbuffer::End();
-  host_.ClearDepthStencilRegion(0xFFFFFF, 0);
 
-  for (int row = 0; row < kNumRows; ++row) {
-    for (int column = 0; column < kNumColumns; ++column) {
-      const auto x0 = static_cast<float>(cell_left(column));
-      const auto y0 = static_cast<float>(cell_top(row));
-      host_.Begin(TestHost::PRIMITIVE_TRIANGLES);
-      host_.SetDiffuse(1.0f, 1.0f, 0.0f);
-      for (auto index : kOrders[column]) {
-        const auto &v = kTriangles[row][index];
-        const auto w = static_cast<float>(v.w);
-        host_.SetVertex(x0 + static_cast<float>(v.x), y0 + static_cast<float>(v.y), w, w);
+  for (int row = 0; row < kWInterpNumPlanes; ++row) {
+    for (int column = 0; column < kWInterpNumOrders; ++column) {
+      const auto x0 = static_cast<float>(WInterpCellLeft(column));
+      const auto y0 = static_cast<float>(WInterpCellTop(row));
+      host.Begin(TestHost::PRIMITIVE_TRIANGLES);
+      host.SetDiffuse(1.0f, 1.0f, 0.0f);
+      for (auto index : kWInterpOrders[column]) {
+        const auto &v = kWInterpTriangles[row][index];
+        const auto w = static_cast<float>(v.w * kWInterpWUnit);
+        host.SetVertex(x0 + static_cast<float>(v.x) + 0.5f, y0 + static_cast<float>(v.y) + 0.5f, w, w);
       }
-      host_.End();
+      host.End();
     }
   }
-  host_.PBKitBusyWait();
+  host.PBKitBusyWait();
 
-  const uint32_t depth_pitch = pb_depth_stencil_pitch();
-  const uint32_t depth_size = depth_pitch * host_.GetFramebufferHeight();
+  const uint32_t depth_size = pb_depth_stencil_pitch() * host.GetFramebufferHeight();
   auto zeta = static_cast<uint8_t *>(MmAllocateContiguousMemoryEx(depth_size, 0, MAXRAM, 0, PAGE_READWRITE));
   ASSERT(zeta && "Failed to allocate contiguous buffer for depth readback");
   ASSERT(gpum_copy(zeta, pb_depth_stencil_buffer(), depth_size) && "Failed to copy depth buffer with M2M");
+  return zeta;
+}
+
+void WBufTests::TestWInterpLargeW() {
+  static constexpr uint32_t kUndrawn = 0xFFFFFF;
+
+  BeginOffsetSetup(0);
+  auto zeta = DrawWInterpTriangles(host_, 0.0f);
+  const uint32_t depth_pitch = pb_depth_stencil_pitch();
 
   auto shade = [](int d) -> uint32_t {
     if (!d) {
       return 0xFF808080;
     }
-    const uint32_t level = 0x50 + 0x20 * static_cast<uint32_t>(std::min(std::abs(d), 6) - 1);
-    return 0xFF000000 | (d > 0 ? level << 16 : level);
+    const uint32_t green = 0x28 * static_cast<uint32_t>(std::min(std::abs(d), 7) - 1);
+    return (d > 0 ? 0xFFFF0000 : 0xFF0000FF) | green << 8;
+  };
+
+  // Always two characters: a longer string in the last cell of row 15 would scroll the page.
+  auto format_d = [](int d) {
+    std::string ret(1, d < 0 ? '-' : '+');
+    ret += std::abs(d) > 9 ? '*' : static_cast<char>('0' + std::abs(d));
+    return ret;
   };
 
   const uint32_t framebuffer_pitch = pb_back_buffer_pitch();
   auto framebuffer = reinterpret_cast<uint8_t *>(pb_back_buffer());
-  for (int row = 0; row < kNumRows; ++row) {
-    const auto &tri = kTriangles[row];
-    // Screen-space barycentrics of a point relative to the cell origin.
-    const double area = (tri[1].x - tri[0].x) * (tri[2].y - tri[0].y) - (tri[2].x - tri[0].x) * (tri[1].y - tri[0].y);
-    pb_printat((cell_top(row) + 30) / 25 - 1, 0, "%s", kRowLabels[row]);
-    for (int column = 0; column < kNumColumns; ++column) {
-      const int x0 = cell_left(column);
-      const int y0 = cell_top(row);
+  for (int row = 0; row < kWInterpNumPlanes; ++row) {
+    pb_printat((WInterpCellTop(row) + 30) / 25 - 1, 0, "%s", kWInterpPlaneLabels[row]);
+    for (int column = 0; column < kWInterpNumOrders; ++column) {
+      const int x0 = WInterpCellLeft(column);
+      const int y0 = WInterpCellTop(row);
       int min_d = 0;
       int max_d = 0;
       int count = 0;
-      for (int y = 0; y <= kCellSize; ++y) {
+      for (int y = 0; y <= kWInterpCellSize; ++y) {
         auto dst = reinterpret_cast<uint32_t *>(framebuffer + (y0 + y) * framebuffer_pitch);
         auto src = reinterpret_cast<const uint32_t *>(zeta + (y0 + y) * depth_pitch);
-        for (int x = 0; x <= kCellSize; ++x) {
+        for (int x = 0; x <= kWInterpCellSize; ++x) {
           const uint32_t word = src[x0 + x] >> 8;
           if (word == kUndrawn) {
             continue;
           }
-          const double px = x + 0.5;
-          const double py = y + 0.5;
-          const double l1 = ((px - tri[0].x) * (tri[2].y - tri[0].y) - (tri[2].x - tri[0].x) * (py - tri[0].y)) / area;
-          const double l2 = ((tri[1].x - tri[0].x) * (py - tri[0].y) - (px - tri[0].x) * (tri[1].y - tri[0].y)) / area;
-          const double l0 = 1.0 - l1 - l2;
-          const double exact_w = 1.0 / (l0 / tri[0].w + l1 / tri[1].w + l2 / tri[2].w);
-          const int d = static_cast<int>(static_cast<int64_t>(word) - static_cast<int64_t>(floor(exact_w)));
+          // Exact integer arithmetic: w is an integer at some pixels, where a rounded value can have a floor 1 too low.
+          int64_t numerator;
+          int denominator;
+          GetWInterpExactW(kWInterpTriangles[row], x, y, numerator, denominator);
+          const int d = static_cast<int>(word - numerator / denominator);
           min_d = std::min(min_d, d);
           max_d = std::max(max_d, d);
           count += d != 0;
           dst[x0 + x] = shade(d);
         }
       }
-      pb_printat(5 + 5 * row, 1 + 10 * column, "%+d%+d:%d", min_d, max_d, count);
+      pb_printat(5 + 5 * row, 10 * column, "%s%s:%d", format_d(min_d).c_str(), format_d(max_d).c_str(), count);
     }
   }
   MmFreeContiguousMemory(zeta);
 
-  pb_printat(0, 17, "d=Z24-floor(w): 0 grey, <0 blue, >0 red");
-  static constexpr const char *kOrderLabels[kNumColumns] = {"ABC", "BCA", "CAB", "ACB", "CBA", "BAC"};
-  for (int column = 0; column < kNumColumns; ++column) {
-    pb_printat(1, 2 + 10 * column, "%s", kOrderLabels[column]);
+  pb_printat(0, 17, "d=Z24-floor(w) 0 grey, neg blue, pos red");
+  for (int column = 0; column < kWInterpNumOrders; ++column) {
+    pb_printat(1, 2 + 10 * column, "%s", kWInterpOrderLabels[column]);
   }
   EndOffsetSetup(kWInterpLargeW);
+}
+
+//! Returns the slope that the polygon offset factor is multiplied with, in a model that takes it from the 2 x 2 pixel
+//! quad with its top left pixel at (qx, qy) relative to the cell, or a negative value if w is not positive there.
+//!
+//! w is v1.w + L0 * (v0.w - v1.w) + L2 * (v2.w - v1.w), where v0, v1 and v2 are the vertices in the order they are
+//! emitted and L0 and L2 are perspective correct weights. The slope along x takes the change of L0 from the bottom row
+//! of the quad and that of L2 from the top row. The slope along y takes them from the left and the right column. The
+//! larger of the two slopes is used.
+static double GetWInterpOffsetSlope(const WInterpVertex (&tri)[3], const int (&order)[3], int qx, int qy) {
+  const auto &v0 = tri[order[0]];
+  const auto &v1 = tri[order[1]];
+  const auto &v2 = tri[order[2]];
+  const int area = (v1.x - v0.x) * (v2.y - v0.y) - (v2.x - v0.x) * (v1.y - v0.y);
+
+  // L0 and L2 at the pixels (qx, qy), (qx + 1, qy), (qx, qy + 1) and (qx + 1, qy + 1).
+  double l0[4];
+  double l2[4];
+  for (int i = 0; i < 4; ++i) {
+    const int x = qx + (i & 1);
+    const int y = qy + (i >> 1);
+    const int e1 = (x - v0.x) * (v2.y - v0.y) - (v2.x - v0.x) * (y - v0.y);
+    const int e2 = (v1.x - v0.x) * (y - v0.y) - (x - v0.x) * (v1.y - v0.y);
+    const double q0 = static_cast<double>(area - e1 - e2) / v0.w;
+    const double q1 = static_cast<double>(e1) / v1.w;
+    const double q2 = static_cast<double>(e2) / v2.w;
+    const double sum = q0 + q1 + q2;
+    if (sum * area <= 0.0) {
+      return -1.0;
+    }
+    l0[i] = q0 / sum;
+    l2[i] = q2 / sum;
+  }
+  const double w01 = static_cast<double>(v0.w - v1.w) * kWInterpWUnit;
+  const double w21 = static_cast<double>(v2.w - v1.w) * kWInterpWUnit;
+  const double slope_x = (l0[3] - l0[2]) * w01 + (l2[1] - l2[0]) * w21;
+  const double slope_y = (l0[2] - l0[0]) * w01 + (l2[3] - l2[1]) * w21;
+  return std::max(std::abs(slope_x), std::abs(slope_y));
+}
+
+void WBufTests::TestWInterpLargeWOffset() {
+  static constexpr int kFactor = 64;
+  static constexpr uint32_t kUndrawn = 0xFFFFFF;
+
+  BeginOffsetSetup(0);
+  auto plain = DrawWInterpTriangles(host_, 0.0f);
+  auto offset = DrawWInterpTriangles(host_, static_cast<float>(kFactor));
+  const uint32_t depth_pitch = pb_depth_stencil_pitch();
+
+  // pb_printat cannot print floats.
+  auto format_tenths = [](double value, bool sign) {
+    const int tenths = static_cast<int>(std::abs(value) * 10.0 + 0.5);
+    char buf[24];
+    snprintf(buf, sizeof(buf), "%s%d.%d", value < 0 && tenths ? "-" : (sign ? "+" : ""), tenths / 10, tenths % 10);
+    return std::string(buf);
+  };
+
+  for (int plane = 0; plane < kWInterpNumPlanes; ++plane) {
+    const auto &tri = kWInterpTriangles[plane];
+    const int text_column = 5 + 19 * plane;
+    pb_printat(2, text_column, "%s: slope", kWInterpPlaneLabels[plane]);
+    pb_printat(2, text_column + 10, "error");
+
+    for (int order = 0; order < kWInterpNumOrders; ++order) {
+      const int text_row = 3 + order;
+      pb_printat(text_row, 0, "%s", kWInterpOrderLabels[order]);
+
+      int min_offset = 0x7FFFFFFF;
+      int max_offset = -0x7FFFFFFF;
+      int64_t sum = 0;
+      int count = 0;
+      for (int y = 0; y <= kWInterpCellSize; ++y) {
+        const uint32_t row_start = (WInterpCellTop(plane) + y) * depth_pitch;
+        auto plain_row = reinterpret_cast<const uint32_t *>(plain + row_start) + WInterpCellLeft(order);
+        auto offset_row = reinterpret_cast<const uint32_t *>(offset + row_start) + WInterpCellLeft(order);
+        for (int x = 0; x <= kWInterpCellSize; ++x) {
+          if (plain_row[x] >> 8 == kUndrawn) {
+            continue;
+          }
+          const int diff = static_cast<int>(offset_row[x] >> 8) - static_cast<int>(plain_row[x] >> 8);
+          min_offset = std::min(min_offset, diff);
+          max_offset = std::max(max_offset, diff);
+          sum += diff;
+          ++count;
+        }
+      }
+      if (!count) {
+        pb_printat(text_row, text_column, "-");
+        continue;
+      }
+      const double slope = static_cast<double>(sum) / count / kFactor;
+
+      // Quads are aligned to even framebuffer coordinates. Slopes of neighbouring quads differ by about 1%, so the
+      // closest one is unambiguous.
+      double error = 1e30;
+      for (int y = -4 - WInterpCellTop(plane) % 2; y <= kWInterpCellSize + 4; y += 2) {
+        for (int x = -4 - WInterpCellLeft(order) % 2; x <= kWInterpCellSize + 4; x += 2) {
+          const double expected = GetWInterpOffsetSlope(tri, kWInterpOrders[order], x, y);
+          if (expected >= 0.0 && std::abs(slope - expected) < std::abs(error)) {
+            error = slope - expected;
+          }
+        }
+      }
+      pb_printat(text_row, text_column, "%s%s", format_tenths(slope, false).c_str(),
+                 max_offset - min_offset > 1 ? "!" : "");
+      pb_printat(text_row, text_column + 10, "%s", format_tenths(error, true).c_str());
+    }
+  }
+  MmFreeContiguousMemory(offset);
+  MmFreeContiguousMemory(plain);
+
+  pb_printat(10, 0, "slope = (Z24(ZS1) - Z24(ZS0)) / factor %d", kFactor);
+  pb_printat(11, 0, "! = not the same at every pixel");
+  pb_printat(12, 0, "error = slope - change of w in the closest quad,");
+  pb_printat(13, 8, "weights 0 and 2 on different lines");
+  EndOffsetSetup(kWInterpLargeWOffset);
 }
